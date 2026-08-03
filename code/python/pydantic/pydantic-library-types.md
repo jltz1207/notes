@@ -9,28 +9,54 @@
 - behaves like a string  
 - but if try to print() the model / convert it to a string, it shows as '\*\*\*\*\*\*\*\*\*\*'.
 
-![][image38]
+```python
+from pydantic import BaseModel, SecretStr
+
+class Config(BaseModel):
+    api_key: SecretStr
+
+cfg = Config(api_key="12345")
+print(cfg) # api_key=SecretStr('**********')
+print(cfg.api_key.get_secret_value()) # '12345'
+```
 
 ## EmailStr
 
 - valid email format
 
-![][image39]
+```python
+from pydantic import BaseModel, EmailStr
+
+class User(BaseModel):
+    email: EmailStr
+```
 
 ## PositiveInt 
 
-![][image40]
+```python
+from pydantic import BaseModel, PositiveInt
 
-![][image41]
+class Profile(BaseModel):
+    age: PositiveInt # 0 or -5 will raise a ValidationError
+```
+
+| Type | What it validates |
+| :---- | :---- |
+| `HttpUrl` | A valid URL starting with `http` or `https`. |
+| `FilePath` | A string that must point to an existing file on your computer. |
+| `IPvAnyAddress` | A valid IPv4 or IPv6 address. |
+| `PastDatetime` | A date/time that must be in the past. |
+| `FutureDatetime` | A date/time that must be in the future. |
 
 ---
 
 ## Union Types (Multiple Types)
 
-![][image42]
+```python
+class SearchResult(BaseModel):
+    # 'data' can be a single string OR a list of strings
+    data: str | list[str]
 
-[image38]: images/image38.png
-[image39]: images/image39.png
-[image40]: images/image40.png
-[image41]: images/image41.png
-[image42]: images/image42.png
+    # 'description' can be a string OR None (Optional)
+    description: str | None = None
+```

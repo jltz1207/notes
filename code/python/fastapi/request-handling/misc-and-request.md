@@ -9,7 +9,13 @@ user \= {“username”: “jose”, “age”: 25}
 
 ## pass request (without pydantic model)
 
-![][image59]  
+```python
+@app.post("/upload-raw")
+async def upload_raw(request: Request):
+    binary_data = await request.body()
+    # Now you can save 'binary_data' using the 'wb' mode we talked about
+    return {"size": len(binary_data)}
+```
 ---
 
 ## request properties
@@ -29,11 +35,18 @@ async def login(loginModel: LoginModel, request:Request, db:Session \= Depends(g
 
 ### request.client
 
-![][image60]
+```python
+@app.get("/who-am-i")
+async def get_ip(request: Request):
+    client_host = request.client.host
+    client_port = request.client.port
+
+    return {
+        "client_ip": client_host,
+        "client_port": client_port
+    }
+```
 
 ---
 
 ## 
-
-[image59]: ../images/image59.png
-[image60]: ../images/image60.png

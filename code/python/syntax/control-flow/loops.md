@@ -10,6 +10,14 @@ for x in fruits:
  print(x)
 ```
 
-![][image1]
+```python
+# Traditional
+for item in my_list:
+    process(item)
 
-[image1]: ../images/image1.png
+
+# Short form for simple operations
+[process(x) for x in my_list]  # Creates list
+
+(process(x) for x in my_list)  # Generator (more memory efficient)
+```

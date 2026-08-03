@@ -5,8 +5,37 @@
 - package manager (for project)  
 - similar to npm
 
-![][image19]  
-![][image20]  
+### 3. The Tool You Must Use: `uv` (The "Dotnet CLI" of Python)
+
+As a C# dev, you will hate standard Python `pip` because it's slow and global. You want `uv`.
+
+It's written in Rust and is 10-100x faster than traditional tools.
+
+- **Install a package:** Instead of `dotret add package OpenAI`, you run:
+
+  Bash
+  ```bash
+  uv add openai
+  ```
+
+- **Restore packages:** Instead of `dotnet restore`, you run:
+
+  Bash
+  ```bash
+  uv sync
+  ```
+
+- **Run the app:** Instead of `dotnet run`, you run:
+
+  Bash
+  ```bash
+  uv run fastapi dev main.py
+  ```
+
+1. **Stop using `pip install` globally:** It's like installing every NuGet package into your Windows System32 folder. Always use a `.venv`.
+2. **Commit your `uv.lock`:** Just like `packages.lock.json`, this ensures that every dev in your team (and your production server in HK) uses the exact same version of every library.
+3. **Use `uv`:** It provides the "tight" feedback loop you're used to in Visual Studio.
+
 ---
 
 ## Core Difference
@@ -33,5 +62,3 @@
 
 ---
 
-[image19]: ../images/image19.png
-[image20]: ../images/image20.png

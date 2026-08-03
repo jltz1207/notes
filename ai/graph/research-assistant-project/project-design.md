@@ -47,6 +47,6 @@ a) write Report (Took 5 analyst's section as context)
 a) write Conclusion   
 b) combine \[Introduction \+ Report \+ Conclusion\], deduplicate citations
 
-![][image216]
+![graph diagram: __start__ → create_analysts ↔ human_feedback (interrupt=before) → conduct_interview subgraph (ask_question → search_web/search_wikipedia → answer_question → save_interview → write_section) → write_conclusion/write_introduction/write_report → finalize_report → __end__][image216]
 
 [image216]: ../images/image216.png

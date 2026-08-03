@@ -19,7 +19,17 @@
 
 from langgraph.types import interrupt
 
-![][image206]
+```python
+def call_model(state: State):
+    response = model.invoke(state.messages)
+    if response:
+        print("Asking Owner Approval...")
+        decision = interrupt("Please approve this action")
+        if decision != "approved":
+            return {"messages": ["AI Message rejected by owner."]}
+
+    return { "messages": [response]}
+```
 
 - Graph waits indefinitely until you resume execution with a response  
 - Response is passed back into the node when you resume, becoming the return value of the interrupt() call
@@ -28,9 +38,23 @@ from langgraph.types import interrupt
 
 ### With custom defined dictionary (show state)
 
-![][image207]
+```python
+decision = interrupt({
+    "question": "Please approve this action",
+    "preview": response,        # pass context to the reviewer in Studio UI
+})
+```
 
-![][image208]
+```
+INTERRUPT
+  question
+Please approve this action
+  preview
+    AI    As an AI, I don't have feelings or a physical body, so I...
+
+Provide a value to resume execution for call_model
+1  ""
+```
 
 - question, preview are **custom** fields
 
@@ -43,16 +67,54 @@ from langgraph.types import interrupt
 - Easier no additional code needed  
 - studio handles UI
 
-![][image206]
+```python
+def call_model(state: State):
+    response = model.invoke(state.messages)
+    if response:
+        print("Asking Owner Approval...")
+        decision = interrupt("Please approve this action")
+        if decision != "approved":
+            return {"messages": ["AI Message rejected by owner."]}
+
+    return { "messages": [response]}
+```
 
 **Break in local**
 
 - handle the **input part** after interrupt  
 - invoke/stream again to resume the code
 
-![][image209]
+```python
+interrupted_result = graph.invoke({"messages": "How are you"}, config=config)
+print(interrupted_result)
 
-![][image210]
+# Check if the graph was interrupted and prompt for approval
+if "__interrupt__" in interrupted_result:
+    interrupt_data = interrupted_result["__interrupt__"][0]
+    print("\n--- INTERRUPT ---")
+    print("Question:", interrupt_data.value["question"])
+    print("Preview:", interrupt_data.value["preview"].content)
+    user_input = input("\nType 'approved' to approve, or anything else to reject: ").strip()
+
+    # Resume the graph with the user's decision
+    final_result = graph.invoke(Command(resume=user_input), config=config)
+    print("\n--- FINAL RESULT ---")
+    print(final_result)
+```
+
+```
+{'messages': [HumanMessage(content='How are you', additional_kwargs={}, response_metadata={}, id='ef911c7d-9d55-4cbb-97f6-e4af6fbe5f9a'), HumanMessage(content='How are you', additional_kwargs={}, response_metadata={}, id='ee464711-4e80-4e9e-a385-197b0d25a835')], '__interrupt__': [Interrupt(value={'question': 'Please approve this action', 'preview': AIMessage(content='I am fine.', additional_kwargs={}, response_metadata={}, tool_calls=[], invalid_tool_calls=[], id='4c03d4fb995f752a6558db7774fc555')})]}
+
+--- INTERRUPT ---
+Question: Please approve this action
+Preview: I am fine.
+
+Type 'approved' to approve, or anything else to reject: approved
+Asking Owner Approval...
+
+--- FINAL RESULT ---
+{'messages': [HumanMessage(content='How are you', additional_kwargs={}, response_metadata={}, id='ef911c7d-9d55-4cbb-97f6-e4af6fbe5f9a'), HumanMessage(content='How are you', additional_kwargs={}, response_metadata={}, id='ee464711-4e80-4e9e-a385-197b0d25a835'), AIMessage(content='I am fine.', additional_kwargs={}, response_metadata={}, id='8863794f-8b45-4cc4-91c9-79fd91fb38e8', tool_calls=[], invalid_tool_calls=[])]}
+```
 
 ---
 
@@ -60,17 +122,33 @@ from langgraph.types import interrupt
 
 ### Resume moment
 
-- the code before “interrupt” won’t be implemented again  
+- the code before "interrupt" won't be implemented again  
 - start after interrupt
 
-![][image211]
+```python
+feedback = interrupt(feedback_info)
+```
 
 ### Passed object
 
 - user\_feedback object will be passed to the feedback
 
-![][image212]  
-![][image213]
+```python
+def get_user_feedback(state: OverallState):
+    feedback_info = {
+        "question": "Please provide the feedback of the Site Map. If there is...",
+        "sitemap" : state.siteMap
+    }
+    feedback = interrupt(feedback_info)
+    if feedback.lower().strip() == "approved":
+        feedback = "approved"
+    return {"user_feedback": feedback}
+```
+
+```python
+user_feedback = input("type \"approved\" to approve, otherwise please give the feedback ba...")
+final_result = graph.invoke(Command(resume=user_feedback), config=config)
+```
 
 ---
 
@@ -78,11 +156,3 @@ from langgraph.types import interrupt
 
 - the NodeInterrupt exception has been deprecated (starting from version 0.2) in favor of a more flexible and intuitive interrupt() function.
 
-[image206]: ../images/image206.png
-[image207]: ../images/image207.png
-[image208]: ../images/image208.png
-[image209]: ../images/image209.png
-[image210]: ../images/image210.png
-[image211]: ../images/image211.png
-[image212]: ../images/image212.png
-[image213]: ../images/image213.png

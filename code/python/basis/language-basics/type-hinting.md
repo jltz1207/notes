@@ -6,6 +6,18 @@
 - allows developers to add optional annotations to specify the expected data types of variables, function arguments, and return values.  
 - better code completion, error checking
 
-![][image28]
+```python
+# The syntax is: variable_name: type = value
+username: str = "jason_codes"
+user_id: int = 101
+is_active: bool = True
 
-[image28]: ../images/image28.png
+# For lists, use the modern bracket syntax
+tags: list[str] = ["admin", "developer", "vip"]
+
+# In a function (FastAPI style)
+def get_status(age: int) -> str:
+    if age > 18:
+        return "Adult"
+    return "Minor"
+```

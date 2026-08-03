@@ -34,6 +34,23 @@ hk-ai-backend/
 │   │   └── user\_service.py  
 │   └── tests/            \# Unit & Integration Tests  
 └── scripts/              \# Helper scripts (data seeding, etc.)  
-![][image23]
+### Key Component Breakdown
 
-[image23]: ../images/image23.png
+1. `app/api/` (The Controllers)
+
+In C#, you use `[Route("api/[controller]")]`. In FastAPI, we use **APIRouter**. Each file in `endpoints/` acts as a Controller. You import them into `v1/api.py` to create a clean versioned tree.
+
+2. `app/schemas/` **vs** `app/models/`
+
+This is the most important distinction for a C# dev:
+
+- **Models:** These are your **Database Entities** (e.g., SQLAlchemy or SQLModel). They represent how data looks in Postgres.
+- **Schemas:** These are your **DTOs** (Pydantic). They represent how data looks in the JSON request/response. This prevents over-posting attacks and hides sensitive DB fields.
+
+3. `app/services/` (The Business Logic)
+
+Don't put AI logic (like calling OpenAI or RAG) inside the route functions. Put them in **Services**. This makes your code testable and keeps your "Controllers" thin.
+
+4. `app/core/config.py`
+
+This is where your `BaseSettings` (Topic 3) live. It reads your `.env` and provides a single source of truth for your OpenAI keys and DB URLs.

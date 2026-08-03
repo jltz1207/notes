@@ -27,8 +27,12 @@ User 20 Request ──► \[ Worker Thread 20 \] ──► (Waiting for Database
 
 To handle thousands of concurrent users using a synchronous architecture, you are forced to spawn hundreds of operating system threads or heavy container workers (like Gunicorn sync workers).
 
-* **High Overhead:** Each operating system thread consumes significant system memory (often up to 8MB per thread just for the stack trace) and creates massive CPU overhead due to constant operating system **context switching**.  
-  ![][image21]  
+* **High Overhead:** Each operating system thread consumes significant system memory (often up to 8MB per thread just for the stack trace) and creates massive CPU overhead due to constant operating system **context switching**.
+
+  In a synchronous system, when code executes a database query, that specific thread is physically blocked by the operating system. It cannot do any other work.
+
+  If you want to process a second request while the first one is waiting, the server is forced to spawn a brand-new operating system thread.
+
 * **Lightweight Concurrency:** Asynchronous pools allow a single container process to handle thousands of concurrent open database sessions simultaneously. Instead of spawning heavy OS threads, it relies on lightweight, low-overhead Python `Tasks` that consume mere kilobytes of memory.
 
 ---
@@ -39,7 +43,11 @@ Because your LangGraph agentic architecture executes complex, multi-step RAG pip
 
 With an async connection pool, you can use utilities like `asyncio.gather()` to fire these separate queries concurrently over separate connections in the pool:
 
-![][image22]
+```python
+# Multiple independent database queries running simultaneously in parallel
+user_task = session.execute(select(User).where(User.id == uid))
+kb_task = session.execute(select(KnowledgeBase).where(KnowledgeBase.id == kbid))
 
-[image21]: ../images/image21.png
-[image22]: ../images/image22.png
+# Await both network requests together, cutting total database latency in half
+user_res, kb_res = await asyncio.gather(user_task, kb_task)
+```

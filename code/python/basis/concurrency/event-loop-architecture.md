@@ -10,8 +10,15 @@
 
 ![][image92]\\
 
-**Handle Request:**  
-![][image93]
+**Handle Request:**
+
+**4. Handling Requests**
+
+When a client finally hits your endpoint:
+
+1. The event loop detects the new incoming socket connection.
+2. It packages your FastAPI route handler and your LangGraph workflow into an asynchronous task object.
+3. It drops that task right into its **Ready Queue** to start processing it on the next loop tick.
 
 - it is started **the exact moment you launch your server application** and runs continuously until the server is shut down. 
 
@@ -35,10 +42,25 @@ The single-threaded event loop relies entirely on **cooperative multitasking**. 
 However, two massive categories of operations cannot cooperate:
 
 1. **Blocking I/O operations** that don't support async at the operating system level (like reading files from a hard drive).  
-   ![][image96]  
+   ```python
+   def blocking_io_task():
+       # 1. Local File I/O: Reading a large file synchronously
+       with open("large_log_file.txt", "r") as f:
+           data = f.read()
+   ```  
      
 2. **CPU-bound operations** that require heavy math or computation, meaning the CPU is physically busy calculating and cannot pause to look for network tokens.  
-   ![][image97]
+   ```python
+   def cpu_bound_task():
+       # Calculating millions of password hashes (Intense CPU work)
+       # The CPU core is trapped inside this loop for a few seconds
+       counter = 0
+       for i in range(10_000_000):
+           hashlib.sha256(b"secure_password_string").hexdigest()
+           counter += 1
+
+       return f"Processed {counter} heavy calculations"
+   ```
 
 If you ran these directly on the main event loop thread, the entire application would lock up. To solve this, the event loop maintains a pool of actual background operating system threads and delegates these problematic tasks to them.
 
@@ -65,7 +87,33 @@ If you ran these directly on the main event loop thread, the entire application 
 * **Mechanism:** A thread pool (managed by AnyIO/Starlette, typically up to 40+ worker threads by default).  
 * **Behavior:** Blocking. When a request hits a synchronous endpoint, FastAPI offloads the entire function execution to a separate worker thread from this pool. This isolates the blocking call so it **does not freeze the main async event loop thread**.
 
-![][image99]
+```python
+from fastapi import FastAPI
+import asyncio
+import time
+
+app = FastAPI()
+
+# ---------------------------------------------------
+# 1. RUNS ON THE SINGLE ASYNC EVENT LOOP THREAD
+# Non-blocking: Freezes nothing. Thousands of users can hit this concurrently.
+# ---------------------------------------------------
+@app.get("/async-endpoint")
+async def handle_async():
+    await asyncio.sleep(1)  # Yields control back to the event loop thread
+    return {"status": "success"}
+
+
+# ---------------------------------------------------
+# 2. RUNS ON A THREAD FROM THE THREAD POOL
+# Blocking: Consumes 1 thread from the pool until finished, but keeps
+# the main event loop free for async requests.
+# ---------------------------------------------------
+@app.get("/sync-endpoint")
+def handle_sync():
+    time.sleep(1)  # Blocks only THIS worker thread in the pool
+    return {"status": "success"}
+```
 
 - “async def” : FastAPI registers and executes that function on the event loop’s main thread
 
@@ -98,11 +146,7 @@ FastAPI handles synchronous functions intelligently:
 To serve hundreds of millions of users, the application is containerized (Docker/Kubernetes) and scaled across dozens or hundreds of virtual servers behind a load balancer (like AWS ALB or Nginx).
 
 [image92]: ../images/image92.png
-[image93]: ../images/image93.png
 [image94]: ../images/image94.png
 [image95]: ../images/image95.png
-[image96]: ../images/image96.png
-[image97]: ../images/image97.png
 [image98]: ../images/image98.png
-[image99]: ../images/image99.png
 [image100]: ../images/image100.png

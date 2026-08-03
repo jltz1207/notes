@@ -6,7 +6,13 @@
 
 ## Structure of  .env
 
-![][image26]
+```ini
+# This is a comment
+DATABASE_URL=postgres://user:password@localhost:5432/mydb
+STRIPE_API_KEY=sk_test_4eC39HqLyjWDarjtT1zdp7dc
+DEBUG=True
+PORT=8000
+```
 
 ## Use
 
@@ -16,7 +22,16 @@ pip install python-dotenv
 
 ### (b) Load and Access
 
-![][image27]
+```python
+import os
+from dotenv import load_dotenv
 
-[image26]: ../images/image26.png
-[image27]: ../images/image27.png
+# This searches for a .env file and loads the variables into os.environ
+load_dotenv()
+
+# Now you can access them like normal environment variables
+api_key = os.getenv("STRIPE_API_KEY")
+debug_mode = os.getenv("DEBUG")
+
+print(f"Connecting with key: {api_key}")
+```

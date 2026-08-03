@@ -4,7 +4,10 @@
 
 ## with (Synchronous Context Manager )
 
-**![][image81]**
+```python
+with open("log.txt", "w") as file:
+    file.write("Hello")
+```
 
 - open and close automatically
 
@@ -14,12 +17,54 @@ When Python enters the block, it calls `__enter__()`. When it leaves the block (
 
 ## async with (Asynchronous Context Manager)
 
-![][image82]
+```python
+async with httpx.AsyncClient() as client:
+    response = await client.get("https://api.example.com")
+```
 
 The `async with` syntax replaces those synchronous hooks with two asynchronous magic methods: **`__aenter__()`** and **`__aexit__()`**. Because these methods are asynchronous, they can use the `await` keyword internally. 
 
-|  using async with, the class must have; ![][image83] build your own asynchronous context manager from scratch  ![][image84]  |
-| :---- |
+Using `async with`, the class must have:
+
+- `__aenter__(self)`
+- `__aexit__(self, exc_type, exc_val, exc_tb)`
+
+Build your own asynchronous context manager from scratch:
+
+```python
+import asyncio
+
+class AsyncDatabaseConnection:
+    def __init__(self, db_url: str):
+        self.db_url = db_url
+        self.connection = None
+
+    async def __aenter__(self):
+        """
+        Runs when entering the 'async with' block.
+        Must return the object you want to bind to the 'as' variable.
+        """
+        print("Connecting to database non-blockingly...")
+        await asyncio.sleep(1) # Simulating network latency
+        self.connection = f"Active connection to {self.db_url}"
+
+        return self.connection # This goes into the 'as' variable
+
+    async def __aexit__(self, exc_type, exc_val, exc_tb):
+        """
+        Runs when leaving the 'async with' block (or on a crash).
+        Receives error information if an exception occurred inside the block.
+        """
+        print("Closing database connection non-blockingly...")
+        await asyncio.sleep(0.5) # Simulating socket cleanup
+
+        # Error handling behavior:
+        if exc_type is not None:
+            print(f"An error occurred inside the block: {exc_val}")
+        # Returning True suppresses the error.
+        # Returning False (or None) allows the error to bubble up and crash saf...
+        return False
+```
 
 ---
 
@@ -39,8 +84,13 @@ The `async with` syntax replaces those synchronous hooks with two asynchronous m
 
 - wraps your generator inside an internal utility class called `_AsyncGeneratorContextManager` 
 
-**Main Purpose**  
-![][image86]  
+**Main Purpose**
+
+Using `@asynccontextmanager` allows you to completely bypass writing a custom class, initializing it, and manually overriding the verbose low-level dunder methods:
+
+- `__aenter__(self)`
+- `__aexit__(self, exc_type, exc_val, exc_tb)`
+
 ---
 
 ## Logic
@@ -48,7 +98,41 @@ The `async with` syntax replaces those synchronous hooks with two asynchronous m
 | 進入階段 (`__aenter__`)： when running `async with template()` , Decorator intercepts, and 啟動Generator execute codes in the blocks，until `yield` 那一行 交出控制權 (`yield`)： Generator 會在 `yield` 這一行立刻凍結它的狀態機 `yield` 右邊的物件會被 `__aenter__` 捕獲，並直接賦值給 `as` 後面的變數。 沙盒執行中： 此時，run `async with` code block此時 Generator 在記憶體中處於暫停（凍結）狀態，它完整地保留了當下的區域變數、資料庫連線或 Socket 控制權。 結束階段 (`__aexit__`)： finished running  `async with` code block（或者中間突然崩潰噴出 Error） 控制權會一秒跳回 Generator。它會從剛才 `yield` 凍結的地方解凍（喚醒），並繼續執行 `yield` 以下的所有清理程式碼。  |
 | :---- |
 
-![][image87]
+```python
+class ManualAsyncContextManager:
+    def __init__(self, func, *args, **kwargs):
+        # 儲存我們寫的非同步 Generator
+        self.gen = func(*args, **kwargs)
+
+    async def __aenter__(self):
+        try:
+            # 推進 Generator，執行到第一個 yield 並拿到資源
+            return await self.gen.__anext__()
+        except StopAsyncIteration:
+            raise RuntimeError("Generator 沒有 yield 任何資源！")
+
+    async def __aexit__(self, exc_type, exc_val, exc_tb):
+        # 情況 A：如果 async with 內部的程式碼「平安無事」地執行完了
+        if exc_type is None:
+            try:
+                # 再次推進 Generator，讓 yield 後面的清理程式碼執行
+                await self.gen.__anext__()
+            except StopAsyncIteration:
+                return False  # 正常結束
+            raise RuntimeError("Generator 在清理後沒有正常結束！")
+
+        # 情況 B：如果 async with 內部的程式碼「崩潰噴錯」了
+        else:
+            try:
+                # 關鍵：把內部的錯誤，直接「丟回 (Throw)」Generator 當時停在 yield 的那一行！
+                await self.gen.athrow(exc_type, exc_val, exc_tb)
+            except StopAsyncIteration:
+                return True  # 錯誤在 Generator 內部被成功捕獲/吞掉了
+            except Exception as e:
+                if e is exc_val:
+                    return False  # 讓原本的錯誤繼續往上拋，正常引發程式崩潰
+                raise  # 在清理過程中引發了新的錯誤
+```
 
 ---
 
@@ -58,13 +142,44 @@ The `async with` syntax replaces those synchronous hooks with two asynchronous m
 
 - 當你**不想隱瞞或處理錯誤**，但**鐵定要保證**資源（如資料庫 socket）不論如何都必須關閉時使用
 
-![][image88]
+```python
+from contextlib import asynccontextmanager
+
+@asynccontextmanager
+async def database_session_pool(engine):
+    # 1. 進入時執行 Setup
+    connection = await engine.connect()
+    try:
+        # 2. 交出連線物件
+        yield connection
+    finally:
+        # 3. 離開時執行 Cleanup（不論內部有沒有噴錯，finally 鐵定會執行）
+        # 這能百分之百防止資料庫連線洩漏 (Connection Leak)
+        await connection.close()
+```
 
 ### Pattern B \- 事務攔截模式 (`try...except...finally`) 
 
 - 如果你的上下文管理器需要主動**監聽錯誤**，並在崩潰時執行資料庫**回滾 (Rollback)** 事務時使用
 
-![][image89]
+```python
+@asynccontextmanager
+async def transactional_context(session_factory):
+    session = session_factory()
+    await session.begin()  # 開啟 Transaction 事務
+    try:
+        yield session
+        # 如果 async with 裡面的程式碼沒事，順利走完，就 Commit 寫入
+        await session.commit()
+    except Exception as e:
+        # 如果 async with 裡面的程式碼炸了，控制權會一秒跳到這裡！
+        print(f"業務程式碼崩潰: {e}。立即執行 ROLLBACK。")
+        await session.rollback()
+        raise e  # 重新把錯誤丟出去，讓 FastAPI 拋出 500 錯誤或記錄 Log
+    finally:
+        # 最後不管成功失敗，一定要關閉 session 釋放 Socket 回 Pool 裡
+        await session.close()
+```
 
 # complicated flow demo
 
@@ -73,14 +188,6 @@ The `async with` syntax replaces those synchronous hooks with two asynchronous m
 
 ![][image91]
 
-[image81]: ../images/image81.png
-[image82]: ../images/image82.png
-[image83]: ../images/image83.png
-[image84]: ../images/image84.png
 [image85]: ../images/image85.png
-[image86]: ../images/image86.png
-[image87]: ../images/image87.png
-[image88]: ../images/image88.png
-[image89]: ../images/image89.png
 [image90]: ../images/image90.png
 [image91]: ../images/image91.png

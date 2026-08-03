@@ -4,10 +4,21 @@
 
 - After setting up the Base, it has to import **app.models (to run the app.models.init)**
 
-![][image46]
+```python
+from logging.config import fileConfig
 
-| app.models.\_\_init\_\_ ![][image47] run the file under models, registering all the table Alembic can see all metadata of these tables (inside the Base) |
+from sqlalchemy import engine_from_config
+from sqlalchemy import pool
+
+from alembic import context
+from app.db.session import Base
+import app.models  # noqa: F401 — registers all OR
+
+# this is the Alembic Config object, which provide
+# access to the values within the .ini file in use
+
+config = context.config
+```
+
+| app.models.\_\_init\_\_ `from app.db.session import Base` `from .user import User` `from .user_collection import UserCollection` run the file under models, registering all the table Alembic can see all metadata of these tables (inside the Base) |
 | :---- |
-
-[image46]: images/image46.png
-[image47]: images/image47.png

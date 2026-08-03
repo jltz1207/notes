@@ -6,7 +6,14 @@
 
 - use a standard Python **`import`**. You don't need `Depends` for this.
 
-![][image12]
+```python
+# app/api/users.py
+from app.schemas.user import UserCreate  # Standard Import
+
+@router.post("/")
+def create(payload: UserCreate): # Use it directly as a type hint
+    return payload
+```
 
 ### Method B: Dependency Injection
 
@@ -18,9 +25,12 @@
 
 - **Use for:** Shared clients like an OpenAI client or a Redis cache that doesn't change per request
 
-![][image13]
+```python
+# app/core/ai_client.py
+client = OpenAI(api_key="...")
+
+# app/api/ai.py
+from app.core.ai_client import client # Use the same instance everywhere
+```
 
 ### Method D: Static class
-
-[image12]: ../images/image12.png
-[image13]: ../images/image13.png

@@ -2,13 +2,57 @@
 
 ## Application Flow (Place Order from online book store)
 
-![][image10]
+```
+[ Browser / Client ]        [ Backend App Server ]        [ Connection Pool ]        [ Database Engine (DBMS) ]
+        |                            |                             |                             |
+        |--- 1. HTTP POST Request -->|                             |                             |
+        |    (UserID, ItemID,        |                             |                             |
+        |     Payment)               |                             |                             |
+        |                            |--- 2. Request Connection -->|                             |
+        |                            |                             |-- Get warm physical pipe -->|
+        |                            |<-- Returns Raw Connection --|                             |
+        |                            |                             |                             |
+        |                            |------ [ START OF DATABASE SESSION (Allocated) ] ---------|
+        |                            |                             |                             |
+        |                            |--- 3. Run Transaction Block (BEGIN TRANSACTION) --------->|
+        |                            |                             |                             |
+        |                            |    Query 1: INSERT INTO orders ...                       >|
+        |                            |    Query 2: UPDATE inventory SET stock = stock - 1        >|
+        |                            |    Query 3: INSERT INTO payment_log ...                   >|
+        |                            |                             |                             |
+        |                            |    +                             Evaluation Layer      +  |
+        |                            |    | If ALL queries succeed   >  Issue COMMIT             |
+        |                            |    | If ANY query fails       >  Issue ROLLBACK           |
+        |                            |    +--------------------------------------------------+   |
+        |                            |                             |                             |
+        |                            |--- 4. Finalize State (COMMIT / ROLLBACK) ---------------->|
+        |                            |                             |                             |
+        |============================|=== [ END OF DATABASE SESSION (Released) ] ===============|
+        |                            |                             |                             |
+        |                            |--- 5. Release Pipe back to Pool ------------------------->|
+        |                            |                             |                             |
+        |<-- 6. HTTP 200 Success ----|                             |                             |
+        |    ("Order Placed!")       |                             |                             |
+```
 
 ---
 
 ## Assign Connection from Connection Pool
 
-![][image11]
+```
+Your App Code              Connection Pool (Using ONE Conn String)              Database Server
+      |                                    |                                          |
+      |-- 1. Give me a pipe for "DB_HR" -->| [ Internal Queue ]                       |
+      |                                    |  - Pipe #1 (Idle)  <-- Grabs this        |
+      |<-- 2. Hands you Pipe #1 -----------|  - Pipe #2 (Idle)                        |
+      |                                    |  - Pipe #3 (Idle)                        |
+      |                                    |                                          |
+      |-- 3. (Parallel Request from User 2)|                                          |
+      |     Give me a pipe for "DB_HR" --->| [ Internal Queue ]                       |
+      |                                    |  - Pipe #1 (IN USE)                      |
+      |                                    |  - Pipe #2 (Idle)  <-- Grabs this        |
+      |<-- 4. Hands User 2 Pipe #2 --------|  - Pipe #3 (Idle)                        |
+```
 
 ---
 
@@ -53,7 +97,15 @@ Your application code receives this, exits the `connection.Open()` line, and you
 
 ## Session Generation (Code part)
 
-![][image12]
+```python
+# STEP 1 & 2: The Trigger and Extraction
+with Session(self.engine) as session:
+
+    # STEP 3: Executing the Work
+    session.execute(query)
+
+# STEP 4: Automatic Termination
+```
 
 #### **1\. The Trigger: Pulling from the Engine (`with Session(self.engine)`)**
 
@@ -82,6 +134,3 @@ Python handles the teardown automatically:
 * **If a crash happened:** It issues a `ROLLBACK` to wipe out the partial changes cleanly.  
 * **The Release:** It tears down the logical session context, drops the Session ID tracking, and safely places the clean, physical network pipe back into the `self.engine` pool so the next request can use it.
 
-[image10]: ../images/image10.png
-[image11]: ../images/image11.png
-[image12]: ../images/image12.png

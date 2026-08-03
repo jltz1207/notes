@@ -9,8 +9,13 @@ The way your edges are defined creates a split after node "a".
 * **Fan-out:** Node **"a"** points to **both** "b" and "c". This tells LangGraph that "b" and "c" are independent and can be executed in **parallel**.  
 * **Fan-in:** Both "b" and "c" point to node **"d"**. This creates a synchronization point; node "d" will only execute once both "b" and "c" have finished their work.
 
-| Parallel Branching vs Map-Reduce It is conceptually similar, but technically different in how it scales.  ![][image170] |
-| :---- |
+Parallel Branching vs Map-Reduce: It is conceptually similar, but technically different in how it scales.
+
+| Feature | Standard Branching (The A → B & C example) | Map-Reduce (The `Send()` API) |
+| :---- | :---- | :---- |
+| **Structure** | **Static.** You must explicitly draw the edges to B and C in your code. | **Dynamic.** One node can spawn 1, 10, or 100 workers based on the data. |
+| **Use Case** | Known, different tasks (e.g., "Check SQL" and "Check Slack"). | Repeating the same task for a list (e.g., "Sync these 50 staff records"). |
+| **Flexibility** | Rigid. To add a third branch "E", you must change the graph code. | Fluid. You just return a longer list of `Send()` objects. |
 
 ---
 
@@ -18,7 +23,15 @@ The way your edges are defined creates a split after node "a".
 
 ## Flow 
 
-![][image171]
+When you call `graph.invoke()`, the following sequence occurs:
+
+1. **Step 1:** Node "a" runs. It returns `{"state": ["I'm A"]}`.
+2. **Step 2 (The Parallel Step):** LangGraph sees that "a" leads to "b" AND "c". It triggers both.
+   - Node "b" runs and returns `{"state": ["I'm B"]}`.
+   - Node "c" runs and returns `{"state": ["I'm C"]}`.
+3. **Step 3 (The Wait):** The graph waits for both "b" and "c" to complete.
+4. **Step 4:** Node "d" runs and returns `{"state": ["I'm D"]}`.
+5. **Step 5:** The graph reaches `END`.
 
 ### 
 
@@ -53,8 +66,19 @@ graph **\=** builder**.**compile()
 
 display(Image(graph**.**get\_graph()**.**draw\_mermaid\_png()))
 
-| aware ERROR  both b and c are writing to the same state key / channel in the same step. If two nodes try to update a non-list or non-reducer key with different values at the exact same moment, the graph might actually raise an exception because it doesn't know how to resolve the conflict. InvalidUpdateError ![][image172] Fixes reducer function tell LanGraph how to merge with their contribution  |
-| :---- |
+aware ERROR: both b and c are writing to the same state key / channel in the same step. If two nodes try to update a non-list or non-reducer key with different values at the exact same moment, the graph might actually raise an exception because it doesn't know how to resolve the conflict. `InvalidUpdateError`.
+
+This is because both `b` and `c` are writing to the same state key / channel in the same step.
+
+```python
+from langgraph.errors import InvalidUpdateError
+try:
+    graph.invoke({"state": []})
+except InvalidUpdateError as e:
+    print(f"An error occurred: {e}")
+```
+
+Fixes: reducer function tell LangGraph how to merge with their contribution.
 
 ## ---
 
@@ -62,8 +86,16 @@ display(Image(graph**.**get\_graph()**.**draw\_mermaid\_png()))
 
 - The graph will wait for all of these to be completed before proceeding to step d. 
 
+```python
+builder.add_edge(START, "a")
+builder.add_edge("a", "b")
+builder.add_edge("a", "c")
+builder.add_edge("b", "b2")
+builder.add_edge(["b2", "c"], "d")
+builder.add_edge("d", END)
+```
 
-![][image173]![][image174]
+![graph diagram: __start__ → a → (b → b2, c) → d → __end__, where d waits on both b2 and c][image174]
 
 ## ---
 
@@ -71,16 +103,29 @@ display(Image(graph**.**get\_graph()**.**draw\_mermaid\_png()))
 
 - use a reducer method
 
-![][image175]
+```python
+def sorting_reducer(left, right):
+    """ Combines and sorts the values in a list"""
+    if not isinstance(left, list):
+        left = [left]
+
+    if not isinstance(right, list):
+        right = [right]
+
+    return sorted(left + right, reverse=False)
+
+class State(TypedDict):
+    # sorting_reducer will sort the values in state
+    state: Annotated[list, sorting_reducer]
+```
 
 ## ---
 
 ## Working with LLMs (Example)
 
-| Notes a raw LLM model (like Gemini 2.5 Pro or Flash-Lite) does not search the web by default |
-| :---- |
+Notes: a raw LLM model (like Gemini 2.5 Pro or Flash-Lite) does not search the web by default.
 
-![][image176]
+![graph diagram: __start__ branches into search_web and search_wikipedia, both feeding into generate_answer → __end__][image176]
 
 **from** langchain\_openai **import** ChatOpenAI  
 llm **\=** ChatOpenAI(model**\=**"gpt-4o", temperature**\=**0)
@@ -169,10 +214,5 @@ graph **\=** builder**.**compile()
 
 display(Image(graph**.**get\_graph()**.**draw\_mermaid\_png()))
 
-[image170]: ../images/image170.png
-[image171]: ../images/image171.png
-[image172]: ../images/image172.png
-[image173]: ../images/image173.png
 [image174]: ../images/image174.png
-[image175]: ../images/image175.png
 [image176]: ../images/image176.png

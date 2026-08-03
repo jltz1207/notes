@@ -4,8 +4,44 @@
 
 When you use an `async def` generator with `StreamingResponse`, FastAPI relies on the **ASGI** (Asynchronous Server Gateway Interface) standard. Instead of holding up a thread waiting for data, the server yields control back to the system whenever it hits an `await` statement. 
 
-![][image44]  
-![][image45]
+```
+[ Client Browser ]              [ Uvicorn (ASGI Web Server) ]           [ FastAPI / Generator ]
+       |                                    |                                    |
+       |------ 1. GET /stream ------------->|                                    |
+       |                                    |------ 2. Initialize Generator ---->|
+       |                                    |                                    |
+       |<----- 3. HTTP 200 Headers ---------|                                    |
+       |     (Transfer-Encoding: chunked)   |                                    |
+       |                                    |                                    |
+       |                                    |============ LOOP START ===========|
+       |                                    |<----- 4. Next Chunk? (await) ------|
+       |                                    |     [Generates State Async / Pauses]
+       |                                    |<----- 5. Yields Chunk -------------|
+       |<----- 6. Sends TCP Chunk ----------|                                    |
+       |                                    |============ LOOP END ==============|
+       |                                    |                                    |
+       |                                    |<----- 7. Generator Exhausted ------|
+       |<----- 8. Terminal Chunk (0) -------|                                    |
+       |                                    |                                    |
+       X-- 9. Connection Closed ------------X                                    X
+```
+
+```python
+async def event_stream() -> AsyncGenerator[str, None]:
+    full_answer = ""
+    model_used = "unknown model"
+    documents = []
+    input_tokens = 0
+    output_tokens = 0
+
+    # await
+    async for event in graph.astream_events(input=init_state, config=config, version="v2"):
+        kind = event["event"]
+        node_name = event.get("metadata", {}).get("langgraph_node")
+
+        if kind == "on_chain_start" and event["name"] in STATUS_NODES:
+            yield f"data: {json.dumps({'type': 'status', 'node': event['name']})}\n\n"
+```
 
 ---
 
@@ -14,8 +50,15 @@ When you use an `async def` generator with `StreamingResponse`, FastAPI relies o
 ### **Step 1: The Request and Handshake**
 
 * The client sends an HTTP request.  
-* FastAPI matches the route and invokes your endpoint. Because it returns a `StreamingResponse`, FastAPI immediately sends the **HTTP response headers** back to the client:  
-  ![][image46]  
+* FastAPI matches the route and invokes your endpoint. Because it returns a `StreamingResponse`, FastAPI immediately sends the **HTTP response headers** back to the client:
+
+```
+HTTP/1.1 200 OK
+Content-Type: text/plain (or text/event-stream)
+Transfer-Encoding: chunked
+Connection: keep-alive
+```
+
 - At this point, the connection is officially locked open, but no body data has been sent yet. 
 
 ### **Step 2: The Async Loop and State Creation**
@@ -55,7 +98,7 @@ Eventually, the Python generator runs out of items and raises a StopAsyncIterati
 
 ## Example /chat
 
-## ![][image47]
+![flowchart: client request feeds into graph.astream_events loop which yields status, token, and doc-capture events, then saves messages and yields done][image47]
 
 @router.post("/chat")  
 async def chat(  
@@ -141,7 +184,4 @@ async def chat(
 
     return StreamingResponse(event\_stream(), media\_type\="text/event-stream")
 
-[image44]: ../images/image44.png
-[image45]: ../images/image45.png
-[image46]: ../images/image46.png
 [image47]: ../images/image47.png

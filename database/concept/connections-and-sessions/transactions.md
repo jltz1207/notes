@@ -6,7 +6,12 @@
 - defined by the space between a **BEGIN** command and a **COMMIT** (or ROLLBACK) command.  
 - bundles one or more SQL statements (like `INSERT`, `UPDATE`, `DELETE`) 
 
-![][image8]
+```sql
+BEGIN; -- Start the block
+  UPDATE accounts SET balance = balance - 100 WHERE id = 1;
+  UPDATE accounts SET balance = balance + 100 WHERE id = 2;
+COMMIT; -- End the block and save everything
+```
 
 ---
 
@@ -14,7 +19,12 @@
 
 - every single execute() command is its own mini-transaction. It is saved to the disk (db) immediately.
 
-![][image9]
+In Autocommit mode, the database does not wait for a `COMMIT` command. Every individual SQL statement you send is treated as its own independent transaction.
+
+- **Command 1:** `INSERT...` -> Database immediately writes to disk.
+- **Command 2:** `UPDATE...` -> Database immediately writes to disk.
+
+There is no "Undo" button in Autocommit. Once the command finishes, the data is changed permanently for all users to see.
 
 ---
 
@@ -41,5 +51,3 @@ It requires to work in autocommiit mode (X inside Transaction Block)
 | Why? a Concurrent Index build is a massive, multi-step operation that needs to see what everyone else is doing in real-time. It doesn't happen in one step; it happens in two distinct phases (scanning the table twice). Deadlock logic (Save state in step 1, then start step 2\) The Concurrent Index says: "I need to see other people's changes and wait for them to finish before I can move to Phase 2." If the index were allowed inside your transaction, it would be waiting for itself to finish  |
 | :---- |
 
-[image8]: ../images/image8.png
-[image9]: ../images/image9.png

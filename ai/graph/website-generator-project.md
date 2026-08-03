@@ -20,6 +20,8 @@ Once the sitemap is approved, you use the **`Send()` API** to spawn parallel dev
     ![software development life cycle diagram，由 AI 生成][image267]  
     Shutterstock
 
+[image267]: images/image267.png
+
 ## **3\. The Asset Phase (Parallel Tools)**
 
 While pages are being built, you can run a separate branch for assets.

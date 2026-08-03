@@ -6,7 +6,16 @@
 
 from (path) import (class/func/obj)
 
-![][image4]  
+**How Python Processes Imports**
+
+When Python sees an `import` statement, it follows these steps:
+
+1. It locates the file (e.g., `math_helper.py`).
+2. It **executes** all the code in that file to initialize the module.
+3. It creates a namespace so you can access the specific parts you asked for.
+
+Without the `if __name__ == "__main__":` guard, any code sitting at the "top level" (left-aligned, not inside a function) runs immediately during that second step.
+
 \=\> Execute al the code inside the file
 
 ### Flow
@@ -19,20 +28,46 @@ from (path) import (class/func/obj)
 
 ## Pycache
 
-![][image5]
+```text
+> __pycache__
+∨ utils
+  ∨ __pycache__
+      math_util.cpython-3...
+      string_util.cpython-3...
+    🐍 math_util.py
+```
 
 - anytime you import a module from script, it will automatically be cached inside Pycache  
 - no need to keep re-compiling  
 - similar to /bin
 
-![][image6]  
-![][image7]
+**1. How it Works (The Workflow)**
+
+When you run a Python script or import a module, Python goes through these steps:
+
+1. **Source Code:** It reads your `.py` file (human-readable).
+2. **Compilation:** It converts that code into **Bytecode** (`.pyc` files).
+3. **Caching:** It saves those `.pyc` files inside the `__pycache__` folder.
+4. **Execution:** The **Python Virtual Machine (PVM)** runs the bytecode.
+
+**2. Why do we need it?**
+
+The main reason is **Speed**.
+
+- The next time you run your FastAPI server, Python checks if the `.py` file has changed.
+- If it hasn't, it skips the "Compilation" step and loads the `.pyc` file directly from `__pycache__`.
+- This makes your application start up much faster.
 
 ---
 
 ## \_\_init\_\_.py
 
-![][image8]
+```text
+∨ utils
+    __init__.py
+    math_util.py
+    string_util.py
+```
 
 \~\~\~
 
@@ -60,11 +95,18 @@ from (path) import (class/func/obj)
 
 #### Example
 
-utils/\_\_init\_\_.py  
-**![][image9]**
+utils/\_\_init\_\_.py
 
-main.py  
-**![][image10]**
+```python
+from .math_util import add
+from .string_util import capitalize
+```
+
+main.py
+
+```python
+from utils import add, capitalize
+```
 
 #### Relative Imports
 
@@ -77,9 +119,23 @@ main.py
 
 - look into the parent parent directory (2 levels up)
 
-#### ![][image11]
+```python
+# utils > m_util > math_util.py > ...
+from ..general import general_util
 
-![][image12]
+def add(a, b):
+    return a + b
+```
+
+```text
+∨ utils
+  ∨ m_util
+      math_util.py
+  ∨ s_util
+      string_util.py
+    __init__.py
+    general.py
+```
 
 \~\~\~
 
@@ -87,22 +143,39 @@ main.py
 
 - Depending on where you run the code the import is gonna work differently.
 
-GIVEN:  \_\_init\_\_.py is the entry points  
-![][image13]  
-![][image14]
+GIVEN:  \_\_init\_\_.py is the entry points
+
+```text
+∨ utils
+  > __pycache__
+    __init__.py   <-- (entry point)
+    math_util.py
+    string_util.py
+```
+
+```
+ImportError: attempted relative import with no known parent package
+```
 
 **Explanation**
 
 - doesn't look "up" at the folder containing it, so it has no idea that a parent package even exists.  
 - In the aspect of \_\_init\_\_.py, doesn’t see any directory/package
 
-![][image15]
+1. **The "Folder" Reality:** You see `__init__.py` inside `my_package`.
+2. **The "Script" Reality:** When you run `python __init__.py`, Python ignores the `my_package` folder. It thinks `__init__.py` is the top-level king of the hill.
+3. **The Conflict:** When that file says `from . import utils`, Python looks for a parent. Since it thinks it's at the top, it says: *"Parent? What parent? I'm the only one here!"* — and crashes.
 
 ---
 
 ## \_\_all\_\_
 
-![][image16]
+```python
+# app > schemas > __init__.py
+from .users import UserBase, UserCreate, UserUpdate, UserLogin, UserRes...
+
+__all__ = ["UserBase", "UserCreate", "UserUpdate", "UserLogin", "UserRe...
+```
 
 - telling Python: **"Only allow these specific things to be exported."**
 
@@ -113,13 +186,27 @@ from package import \*
 
 Example
 
-\_\_init\_\_.py  
-![][image17]
+\_\_init\_\_.py
+
+```python
+import os
+import sys
+import datetime
+from .users import UserBase
+
+# No __all__ defined here
+```
 
 Developer users your package:
 
-main.py  
-![][image18]
+main.py
+
+```python
+from my_package import *
+
+# The developer wanted UserBase, but now they also have:
+# os, sys, and datetime
+```
 
 #### Bad:
 
@@ -128,19 +215,3 @@ main.py
 - **loat:** Your script's memory now holds references to modules you never intended to use in that specific file.
 
 ---
-
-[image4]: ../images/image4.png
-[image5]: ../images/image5.png
-[image6]: ../images/image6.png
-[image7]: ../images/image7.png
-[image8]: ../images/image8.png
-[image9]: ../images/image9.png
-[image10]: ../images/image10.png
-[image11]: ../images/image11.png
-[image12]: ../images/image12.png
-[image13]: ../images/image13.png
-[image14]: ../images/image14.png
-[image15]: ../images/image15.png
-[image16]: ../images/image16.png
-[image17]: ../images/image17.png
-[image18]: ../images/image18.png

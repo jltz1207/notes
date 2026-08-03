@@ -6,13 +6,21 @@ In the `models/` folder, you define the **Database Schema**.
 
 - These classes represent your tables in PostgreSQL or SQL Server.  
     
-  ![][image46]
+  ```text
+      ├── models/         # Database Entities (EF Entities)
+      │   ├── user.py
+      │   └── document.py
+  ```
 
 ---
 
 ## SQLAlchemy ORM Setup
 
-![][image47]
+```text
+├── db/              # Data Access Layer
+│   ├── session.py   # DB Connection / Engine
+│   └── base.py      # Base class for Models
+```
 
 ### db/session.py (SQLAlchemy version 2.0)
 
@@ -73,15 +81,46 @@ class User(Base):
 
 #### Enum
 
-![][image48]
+```python
+from sqlalchemy import Column, Integer, String, Boolean, DateTime, Enum
+from sqlalchemy.sql import func
+from app.models import Base
+import enum
+
+class OTPType(enum.Enum):
+    LOGIN = "LOGIN"
+    PASSWORD_RESET = "PASSWORD_RESET"
+    PAYROLL_VIEW = "PAYROLL_VIEW"
+
+class Otp_verification(Base):
+    __tablename__ = "Otp_verifications"
+
+    id = Column(Integer, primary_key=True, index=True)
+    userId = Column(String, nullable=False)
+    code = Column(String, nullable=False)
+    type = Column(Enum(OTPType), nullable=False, default=OTPType.LOGIN)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+```
 
 #### Enum in Pydantic
 
-![][image49]  
-![][image50]
+```python
+import enum
 
-[image46]: ../images/image46.png
-[image47]: ../images/image47.png
-[image48]: ../images/image48.png
-[image49]: ../images/image49.png
-[image50]: ../images/image50.png
+class OTPType(str, enum.Enum):  # Inheriting from 'str' is the "Pro Tip"
+    LOGIN = "LOGIN"
+    PASSWORD_RESET = "PASSWORD_RESET"
+    PAYROLL_VIEW = "PAYROLL_VIEW"
+```
+
+Why `(str, enum.Enum)`? By inheriting from `str`, Pydantic and FastAPI will treat it as a string automatically when serializing to JSON. This prevents "Object is not JSON serializable" errors.
+
+```python
+from pydantic import BaseModel, Field
+
+class OTPCreate(BaseModel):
+    email: str
+    # Use the Enum class here!
+    type: OTPType = OTPType.LOGIN
+```

@@ -7,7 +7,13 @@ uv
 - package manager  
 - similar to npm
 
-![][image1]
+| Action | Node.js (`npm`) | Python (`uv`) |
+| --- | --- | --- |
+| **The Command** | `npm install express` | `uv add fastapi` |
+| **Manifest Update** | Updates `dependencies` in `package.json` | Updates `dependencies` in `pyproject.toml` |
+| **Locking** | Creates/Updates `package-lock.json` | Creates/Updates `uv.lock` |
+| **Storage** | Downloads code to `node_modules/` | Downloads code to `.venv/lib/python3.x/site-packages/` |
+| **Binary Check** | Checks `npm-shrinkwrap.json` (optional) | Checks cryptographic hashes (always) |
 
 ---
 
@@ -31,4 +37,3 @@ mkdir app, app/api, app/api/v1, app/api/v1/endpoints, app/core, app/db, app/mode
 
  uv run fastapi dev app/main.py \--app app
 
-[image1]: ../images/image1.png

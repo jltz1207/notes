@@ -13,7 +13,12 @@
 
 **why never ends?**
 
-`![][image10]`
+```python
+# FastAPI does something like this internally:
+async with lifespan(app):
+    await serve_requests_forever()  # <-- blocks here until Ctrl+C
+# exits here only when serve_requests_forever() finishes
+```
 
 **flow:** 
 
@@ -54,7 +59,30 @@ app \= FastAPI(openapi\_tags\=tags\_metadata, lifespan\=lifespan)
 
 ### Two yield operation
 
-![][image11]
-
-[image10]: ../images/image10.png
-[image11]: ../images/image11.png
+```text
+FastAPI enters lifespan(app)
+|
+├── lifespan() hits:  async with checkpointer_lifespan()
+|       |
+|       └── checkpointer_lifespan() runs startup:
+|               - opens DB connection
+|               - saver.setup()
+|               - _saver = saver
+|               - hits yield  <-- PAUSES here, hands control back to lifespan()
+|
+├── lifespan() resumes, hits its own yield
+|       |
+|       └── PAUSES here, hands control back to FastAPI
+|
+|   === APP IS LIVE, SERVING REQUESTS ===
+|
+├── FastAPI shuts down, resumes lifespan() after its yield
+|
+├── lifespan() exits  async with checkpointer_lifespan()
+|       |
+|       └── checkpointer_lifespan() resumes after its yield:
+|               - _saver = None
+|               - DB connection closes
+|
+└── done
+```

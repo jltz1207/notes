@@ -19,13 +19,34 @@ In a standard Web API, a DB query takes 10–50ms. In an AI API, a GPT-4o respon
 
 ## Streaming Concept
 
-![][image21]
+**1. The Mechanics: How it Works**
+
+The "Magic" happens through the interaction between the **Event Loop** and **Asynchronous Generators**.
+
+1. **The Request:** The client (browser/app) hits your endpoint.
+2. **The Handshake:** FastAPI sends a header: `Transfer-Encoding: chunked`. This tells the client, *"I don't know how big this is yet, just stay open."*
+3. **The Loop:** The **Async Generator** runs until it hits a `yield`.
+   - It "pauses" its execution state.
+   - The **Event Loop** immediately takes that chunk and sends it over the socket.
+   - While the AI is "thinking" for the next chunk (during an `await`), the Event Loop is **free** to handle other users.
+4. **The Close:** When the generator finishes, a final "zero-length" chunk is sent to close the connection.
 
 ## 
 
 ## Example
 
-![][image22]
+```python
+from fastapi.responses import StreamingResponse
+import asyncio
 
-[image21]: ../images/image21.png
-[image22]: ../images/image22.png
+async def ai_word_generator():
+    words = ["This", "is", "a", "streaming", "AI", "response."]
+    for word in words:
+        yield f"{word} "
+        await asyncio.sleep(0.2) # Simulate AI thinking delay
+
+@app.get("/stream")
+async def stream_ai():
+    # StreamingResponse is a specialized FastAPI response type
+    return StreamingResponse(ai_word_generator(), media_type="text/plain")
+```

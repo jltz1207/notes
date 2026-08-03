@@ -2,7 +2,7 @@
 
 # Design
 
-![][image146]
+![graph diagram: __start__ → task_mAIstro, which conditionally routes to update_todos / update_instructions / update_profile (each looping back to task_mAIstro) or __end__][image146]
 
 - Three types of long-term memory  
 1. profile  

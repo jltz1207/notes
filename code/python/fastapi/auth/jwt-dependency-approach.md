@@ -5,7 +5,30 @@
 - dependencies approach  
 - **Cons:** need pass dependencies in every request
 
-![][image54]
+```python
+from fastapi import Depends, HTTPException, status
+from fastapi.security import OAuth2PasswordBearer
+import jose # Use python-jose for JWT
+
+# 1. Define where to find the token (the 'Authorization: Bearer' header)
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
+
+def get_current_user(token: str = Depends(oauth2_scheme)):
+    try:
+        # 2. Decode the JWT
+        payload = jose.jwt.decode(token, "SECRET_KEY", algorithms=["HS256"])
+        username: str = payload.get("sub")
+        if username is None:
+            raise HTTPException(status_code=401, detail="Invalid token")
+        return username
+    except jose.JWTError:
+        raise HTTPException(status_code=401, detail="Could not validate credentials")
+
+# 3. Use it in any route
+@app.get("/users/me")
+def read_user_me(current_user: str = Depends(get_current_user)):
+    return {"user": current_user}
+```
 
 ---
 
@@ -67,7 +90,12 @@ async def get\_current\_user(token: str \= Depends(oauth2\_scheme), db:Session \
     return user
 
 - dependencies approach  
-- ![][image55]  
+- **2. It creates the "Lock" Icon in Swagger Docs**
+
+  The `tokenUrl="token"` part is specifically for the interactive documentation (`/docs`).
+  - **The "Authorize" Button:** It adds a button at the top of your Swagger page.
+  - **The Login Flow:** When you click that button and enter a username/password, the browser will send a `POST` request to the URL you defined (`/token`) to get the JWT.
+  - **Automatic Storage:** Once you "log in" through the docs, Swagger will automatically attach that token to every future request you make through the UI.
 - **oauth2\_scheme**: Whenever a route uses this dependency, look at the incoming request's headers. Find the one named `Authorization`, make sure it starts with `Bearer` , and give me the string that comes after it.	  
 * **Input**: Authorization: Bearer abc123xyz  
 * **Output**: abc123xyz
@@ -106,5 +134,3 @@ async def read\_users\_me(current\_user: dict \= Depends(get\_current\_user)):
 
 ---
 
-[image54]: ../images/image54.png
-[image55]: ../images/image55.png

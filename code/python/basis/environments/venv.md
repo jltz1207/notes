@@ -41,11 +41,30 @@
 3. pip install python-dotenv  
 - Since you are now "active" inside the venv, `pip` looks at the local `site-packages` folder. It sees that it's empty, so it downloads and installs the library **right there** in your project folder.
 
-![][image21]
+```text
+venv
+├── Include
+├── Lib
+└── Scripts
+    ├── activate
+    ├── activate.bat
+    ├── Activate.ps1
+    ├── deactivate.bat
+    ├── dotenv.exe
+    ├── pip.exe
+    ├── pip3.10.exe
+    ├── pip3.exe
+    ├── python.exe
+    └── pythonw.exe
+```
 
 ---
 
-![][image22]
+**Summary Table: The "Before and After"**
 
-[image21]: ../images/image21.png
-[image22]: ../images/image22.png
+| Action | Global (No venv) | Local (With venv) |
+| :---- | :---- | :---- |
+| **Where is code?** | `C:\Users\User\AppData\...` | `D:\Jason_codespace\python\test\venv` |
+| **Installing tools** | Messy; affects the whole computer | Clean; only affects this project |
+| **Moving project** | Hard (must remember every library) | Easy (just share `requirements.txt`) |
+| **Error risk** | High ("Requirement already satisfied") | Low (Everything is isolated) |

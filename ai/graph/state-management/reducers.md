@@ -19,17 +19,113 @@ By default, Python dictionaries (and LangGraph states) follow the Overwrite Rule
 - add\_messages \-\> function reference  
 - TypedDict \-\> Inherence, state\["messages"\] instead of state.messages
 
-![][image82]
+```python
+from typing import Annotated
+from typing_extensions import TypedDict
+from langgraph.graph.message import add_messages
 
-| Annotated attaching a meta-data (secret note) to that variable Annotated taks at least two arguments: Annotated\[*The Type*, *The Metadata*\]  ![][image83] Annotated \+ add\_messages (in Langraph) ![][image84] |
-| :---- |
+class MessagesState(TypedDict):
+    # The 'Annotated' tag attaches the 'add_messages' instruction to the list
+    messages: Annotated[list, add_messages]
+```
 
-| add\_messages ![][image85] FLOW ![][image86] |
-| :---- |
+Annotated: attaching a meta-data (secret note) to that variable. Annotated takes at least two arguments: `Annotated[The Type, The Metadata]`
+
+```python
+from typing import Annotated
+
+# A simple example:
+age: Annotated[int, "must be positive"] = 25
+```
+
+Annotated + add\_messages (in LangGraph):
+
+Think of `Annotated` as a generic label.
+
+- **Standard Python:** `Annotated[int, "this is a comment"]` → The metadata is a string (passive).
+- **LangGraph:** `Annotated[list, add_messages]` → The metadata is a **function reference** (active).
+
+When you "compile" your graph, LangGraph scans your `TypedDict`. When it sees a function name in that second slot, it doesn't just treat it as a comment; it **internally maps** that function to that specific key.
+
+add\_messages:
+
+This function is a "**Reducer**." Its job is to take the **Old State** and the **New Update** and return the **Final Result**. Here is exactly how it executes those three rules:
+
+**A. The Unique ID Check (The "Append")**
+
+Every message in LangChain/LangGraph has an `id`.
+
+- If the Node returns a message with `id="msg_5"`, `add_messages` scans the current list.
+- If it doesn't see `msg_5`, it simply performs `current_list + [new_message]`.
+
+**B. The ID Match (The "Upsert")**
+
+This is the most powerful part.
+
+- If your list already has a message with `id="msg_2"`, and your Node returns a *new* message with `id="msg_2"`, `add_messages` **replaces** the old one in its current position.
+- **Why is this useful?** This allows you to "re-write" history. If your AI makes a mistake and you want to fix that specific message without deleting the rest of the conversation, you just send an update with the same ID.
+
+**C. The Polymorphic Input (The "Merging")**
+
+`add_messages` is very flexible. It can accept:
+
+- A single `BaseMessage` object.
+- A list of messages `[msg1, msg2]`.
+- A dictionary update `{"messages": [msg1]}`. It automatically flattens these into a single clean list for you.
+
+FLOW:
+
+1. **Node A** finishes its work. It returns `{"messages": [AI_Response]}`.
+2. **LangGraph** looks at the `MessagesState` definition.
+3. It sees that the `messages` key is **Annotated** with `add_messages`.
+4. **LangGraph** calls `add_messages(current_state_list, new_AI_Response)`.
+5. The result of that function becomes the **New State**.
+6. **Node B** starts and receives this updated list.
 
 ### Full Implementation Code
 
-![][image87]
+```python
+from langgraph.graph import StateGraph, MessagesState, START, END
+from langchain_core.messages import HumanMessage, AIMessage
+
+# --- STEP 1: Define your State ---
+# MessagesState already contains: messages: Annotated[list[BaseMessage], add_messages]
+class MyGraphState(MessagesState):
+    # You can add custom keys here if you want
+    user_name: str
+
+# --- STEP 2: Define Nodes that operate on the state ---
+def assistant_node(state: MyGraphState):
+    # ACCESSING: We look at the list of messages
+    chat_history = state["messages"]
+    last_user_message = chat_history[-1].content
+
+    print(f"The AI is thinking about: {last_user_message}")
+
+    # UPDATING: We return a NEW message.
+    # Because of the reducer, this will be APPENDED, not overwrite the list.
+    return {"messages": [AIMessage(content=f"Hello {state['user_name']}, I heard you say: {last_user_message}")]}
+
+# --- STEP 3: Build the Graph ---
+builder = StateGraph(MyGraphState)
+builder.add_node("assistant", assistant_node)
+builder.add_edge(START, "assistant")
+builder.add_edge("assistant", END)
+
+graph = builder.compile()
+
+# --- STEP 4: Execute ---
+initial_input = {
+    "messages": [HumanMessage(content="What's up?")],
+    "user_name": "Jason"
+}
+
+final_state = graph.invoke(initial_input)
+
+# Check the list size
+print(f"Total messages in list: {len(final_state['messages'])}")
+# Output will be 2: The original HumanMessage + the new AIMessage
+```
 
 # Custom Reducer
 
@@ -39,7 +135,9 @@ By default, Python dictionaries (and LangGraph states) follow the Overwrite Rule
 
 ## Problem: The "Infinite Pile"
 
-![][image88]
+If you use `operator.add` for every research task, your state eventually looks like this:
+`["Data A", "Data B", "Data A", "Data C"]`.
+This wastes tokens and confuses the LLM. We need a way to tell LangGraph: "Don't just add; merge intelligently."
 
 ## ---
 
@@ -67,34 +165,65 @@ A Reducer is just a Python function that takes two inputs:
 
 ### Example \- List State 
 
-![][image89]
+```python
+from typing import Annotated, List
+from typing_extensions import TypedDict
+
+def reduce_unique_findings(existing: List[str], new: List[str]) -> List[str]:
+    """Combines two lists and removes duplicates."""
+    # We use a set to find unique items, then convert back to list
+    combined = (existing or []) + (new or [])
+    return list(dict.fromkeys(combined))  # Preserves order while deduplicating
+
+class ResearchState(TypedDict):
+    # Map the custom function to the key
+    findings: Annotated[List[str], reduce_unique_findings]
+```
 
 ### Example \- Dict State 
 
-![][image90]
+```python
+from typing import TypedDict, Annotated
+
+# Define a custom reducer function
+def merge_configs(existing: dict, incoming: dict) -> dict:
+    # Update the existing dict with the new keys
+    return {**existing, **incoming}
+
+class State(TypedDict):
+    # Use the custom function here
+    config: Annotated[dict, merge_configs]
+```
 
 ### Example \- Keep the highest mark
 
-![][image91]
+```python
+def keep_highest(existing: int, incoming: int) -> int:
+    return max(existing, incoming)
+
+class State(TypedDict):
+    high_score: Annotated[int, keep_highest]
+```
 
 ### Example \- Deduplicate \+ Merge List
 
-![][image92]
+```python
+def unique_append(existing: list, incoming: list) -> list:
+    # Combine lists and convert to set to remove duplicates, then back to list
+    return list(set(existing + incoming))
+
+class State(TypedDict):
+    user_ids: Annotated[list[str], unique_append]
+```
 
 ---
 
-Reducers run *every time* a node returns a value for that key. If you have a node that returns a value for a key with a reducer, ensure the `incoming_value` matches the type that your reducer expects, or you will trigger a runtime error.   
-![][image93]
+Reducers run *every time* a node returns a value for that key. If you have a node that returns a value for a key with a reducer, ensure the `incoming_value` matches the type that your reducer expects, or you will trigger a runtime error.
 
-[image82]: ../images/image82.png
-[image83]: ../images/image83.png
-[image84]: ../images/image84.png
-[image85]: ../images/image85.png
-[image86]: ../images/image86.png
-[image87]: ../images/image87.png
-[image88]: ../images/image88.png
-[image89]: ../images/image89.png
-[image90]: ../images/image90.png
-[image91]: ../images/image91.png
-[image92]: ../images/image92.png
-[image93]: ../images/image93.png
+```python
+def keep_highest(existing: int, incoming: int) -> int:
+    return max(existing, incoming)
+
+class State(TypedDict):
+    high_score: Annotated[int, keep_highest]
+```

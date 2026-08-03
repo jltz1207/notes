@@ -4,11 +4,33 @@
 
 ## List Comprehensions
 
-![][image31]
+```python
+# The "Old" way
+active_usernames = []
+for user in users:
+    if user.is_active:
+        active_usernames.append(user.username)
+
+# The "Pythonic" way (List Comprehension)
+active_usernames = [u.username for u in users if u.is_active]
+```
 
 ## Complicated Example
 
-![][image32]
+```python
+shipping_tiers = [
+    f"{o['user']}: " + (
+        "Free Express" if o["total"] >= 100 else "Free Standard"
+    ) if o["status"] == "VIP" else (
+        "Discounted Standard ($5)" if o["total"] >= 100 else "Standard ($10)"
+    ) if o["status"] == "Regular" else (
+        "Standard ($10)" if o["total"] >= 150 else "High-Rate ($15)"
+    )
+    for o in orders
+]
+
+print(shipping_tiers)
+```
 
 # in
 
@@ -35,19 +57,47 @@ While both `getattr()` and `.get()` are used to retrieve values dynamically in P
 
 ## Example
 
-![][image33]
+```python
+# ai_msg is an OBJECT
+# ai_msg.response_metadata is a DICTIONARY
+
+# Step 1: Use getattr() to safely grab the dictionary from the object
+metadata_dict = getattr(ai_msg, "response_metadata", {})
+
+# Step 2: Use .get() to safely grab a specific key from that dictionary
+model_used = metadata_dict.get("model_name", "unknown-model")
+```
 
 # enumerate, zip
 
 ## Enumerate
 
-![][image34]![][image35]
+```python
+>>> seasons = ['Spring', 'Summer', 'Fall', 'Winter']
+>>> list(enumerate(seasons))
+[(0, 'Spring'), (1, 'Summer'), (2, 'Fall'), (3, 'Winter')]
+```
+```python
+for page_idx, page in enumerate(reader.pages):
+    page_text = (page.extract_text() or "").strip()
+    if not page_text:
+        continue
+    chunks = split_text(page_text)
+    for chunk_idx, chunk in enumerate(chunks):
+        documents.append(chunk)
+```
 
 \- \- \- \- \- \- \- \-
 
 ### Example (with start argument）
 
-![][image36]
+```python
+tasks = ["Write code", "Review PR", "Deploy to prod", "Drink coffee"]
+
+# We pass start=1 so our list starts at 1 instead of 0
+for priority, task in enumerate(tasks, start=1):
+    print(f"{priority}. {task}")
+```
 
 ---
 
@@ -55,8 +105,19 @@ While both `getattr()` and `.get()` are used to retrieve values dynamically in P
 
 - If result\["responses"\] has 3 items, but result\["response\_metadata"\] only has 2 items, the loop will only run 2 times. The 3rd memory will be completely ignored.
 
-![][image37]  
-![][image38]
+```python
+names = ["Alice", "Bob", "Charlie"]
+scores = [85, 92, 78]
+
+# Zip them together
+paired = list(zip(names, scores))
+print(paired)
+# Output: [('Alice', 85), ('Bob', 92), ('Charlie', 78)]
+```
+```python
+for name, score in zip(names, scores):
+    print(f"{name} got a score of {score}")
+```
 
 # copy(), for dict, list, set
 
@@ -69,12 +130,3 @@ user2 \= user.copy()
 
 - create a shallow copy of most mutable built-in collections  
 - e.g. dict, list, set
-
-[image31]: ../images/image31.png
-[image32]: ../images/image32.png
-[image33]: ../images/image33.png
-[image34]: ../images/image34.png
-[image35]: ../images/image35.png
-[image36]: ../images/image36.png
-[image37]: ../images/image37.png
-[image38]: ../images/image38.png

@@ -9,9 +9,36 @@ Instead of storing the integer values (`1`, `2`, `3`), SQLAlchemy by default use
 * In Python: You interact with it as `StatusEnum.ACTIVE`  
 * In PostgreSQL: It is stored as a custom enum type containing the labels `'ACTIVE'`, `'ARCHIVED'`, or `'DELETED'`.
 
-![][image27]
+```python
+from sqlalchemy import UUID, DateTime, Enum, String
+from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.sql import func
+
+from app.db.session import Base
+
+
+class StatusEnum(enum.Enum):
+    ACTIVE = 1
+    ARCHIVED = 2
+    DELETED = 3
+
+
+class AsistantKnowledgeBase(Base):
+    __tablename__ = "AsistantKnowledgeBases"
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        primary_key=True,
+        default=uuid.uuid4,
+        server_default=func.gen_random_uuid(),
+    )
+    user_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), index=True, nullable=False)
+    title: Mapped[Optional[str]] = mapped_column(String, default="Untitled Knowledge Base")
+    status: Mapped[StatusEnum] = mapped_column(Enum(StatusEnum), default=StatusEnum.ACTIVE, nullable=False)
+    last_message_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_dt: Mapped[Optional[datetime]] = mapped_column(
+```
 
 ![][image28]
 
-[image27]: images/image27.png
 [image28]: images/image28.png

@@ -4,7 +4,12 @@
 
 - graph.get\_state(config)
 
-![][image113]
+```python
+state_snapshot = graph.get_state(config)
+print(state_snapshot.values)     # the state dict
+print(state_snapshot.next)       # next nodes to run (empty if finished)
+print(state_snapshot.metadata)   # step count, etc.
+```
 
 ---
 
@@ -12,12 +17,28 @@
 
 - graph.get\_state\_history(config)
 
-![][image114]
+```python
+for snapshot in graph.get_state_history(config):
+    print(snapshot.values)
+    print(snapshot.metadata)
+    print("---")
+```
 
-![][image115]
+```
+{'log': 'Log 1[added][added][added][added][added]', 'ans': 7}
+{'step': 26, 'source': 'loop', 'parents': {}}
+---
+{'log': 'Log 1[added][added][added][added]', 'ans': 7}
+{'step': 25, 'source': 'loop', 'parents': {}}
+---
+{'log': 'Log 1[added][added][added]', 'ans': 6}
+{'step': 24, 'source': 'loop', 'parents': {}}
+---
+{'log': 'Log 1[added][added]', 'ans': 6}
+{'step': 23, 'source': 'input', 'parents': {}}
+---
+{'log': 'Log 1[added]', 'ans': 6}
+{'step': 22, 'source': 'loop', 'parents': {}}
+```
 
 -  from latest to oldest
-
-[image113]: ../images/image113.png
-[image114]: ../images/image114.png
-[image115]: ../images/image115.png

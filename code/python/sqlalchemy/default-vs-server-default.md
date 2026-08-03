@@ -6,17 +6,39 @@ The core difference is where the calculation happens: default executes inside yo
 
 ### Python-side: `default` 
 
-![][image36]
+- **How it works:** When you create an object and call `db.commit()`, SQLAlchemy evaluates the default value in Python and injects it into the `INSERT` statement sent to the database.
+- **Database perspective:** The database receives a fully formed value. As far as the database is concerned, you provided that data manually.
+- **Best used for:** Dynamic Python logic, generating UUIDs via Python libraries, or passing values that depend on Python state.
 
 ### Database-side: server\_default
 
-![][image37]
+- **How it works:** SQLAlchemy does *not* send a value for this column during an `INSERT` statement. Instead, it lets the table's schema definition handle it natively inside the database engine.
+- **Database perspective:** The database looks at its own internal schema (e.g., `DEFAULT NOW()`), calculates the value, and writes it to the table.
+- **Best used for:** High-performance database functions (like timestamps), default text flags, or tables that are modified by multiple applications outside of Python.
 
 ---
 
 ## Example (Code)
 
-![][image38]
+```python
+# 1. Python-Side Default
+# Passes a reference to the Python function. Python runs it on insert.
+status: Mapped[str] = mapped_column(String, default="active")
+python_uuid: Mapped[uuid.UUID] = mapped_column(default=uuid.uuid4)
+
+# 2. Database-Side (Server) Default
+# Adds "DEFAULT 'pending'" and "DEFAULT gen_random_uuid()" to the SQL table schema
+role: Mapped[str] = mapped_column(String, server_default="pending")
+db_uuid: Mapped[uuid.UUID] = mapped_column(server_default=func.gen_random_uuid())
+
+# 3. Modern Hybrid Best Practice (Timestamps)
+# Combining both ensures Python sees it immediately, and the DB guards it eternally
+created_at: Mapped[datetime] = mapped_column(
+    DateTime(timezone=True),
+    default=func.now(),        # Python triggers SQL execution
+    server_default=func.now()  # DB schema fallback
+)
+```
 
 \- \- \- \- \- \- 
 
@@ -54,9 +76,25 @@ created\_at \= mapped\_column(DateTime, default=datetime.utcnow)
 
 ## Flow \- Create
 
-![][image39]
+**Step 1: Python Instantiation**
 
-[image36]: images/image36.png
-[image37]: images/image37.png
-[image38]: images/image38.png
-[image39]: images/image39.png
+You create your model instance in your FastAPI code:
+
+```python
+new_doc = Document(filename="invoice.pdf")
+db.add(new_doc)
+```
+
+**Step 2: Session Commit (`db.commit()`)**
+
+When you commit, SQLAlchemy dynamically compiles the raw `INSERT` SQL statement.
+
+- If using `default` (Python-side): SQLAlchemy executes the Python function (like `uuid.uuid4()`) right now inside your server's RAM, takes the resulting string/object, and injects it directly into the SQL payload.
+- If using `server_default` (Database-side): SQLAlchemy completely leaves that column out of the SQL `INSERT` statement.
+
+**Step 3: Database Engine Processing**
+
+SQLAlchemy transmits the SQL payload over the network to PostgreSQL.
+
+- For `default` columns: PostgreSQL simply receives the pre-calculated value sent by Python and writes it straight to the disk.
+- For `server_default` columns: PostgreSQL notices that no value was provided for this column. It looks at its own internal table blueprint schema, runs its native internal function (like `gen_random_uuid()` or `NOW()`), and writes the generated value to disk.

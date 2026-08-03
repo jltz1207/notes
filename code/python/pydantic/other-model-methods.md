@@ -4,7 +4,10 @@
 
 - converts your model into a **serialized JSON string** 
 
-**![][image34]**
+```python
+json_string = user.model_dump_json()
+# Result: '{"id":1,"name":"Alice"}'
+```
 
 ---
 
@@ -13,7 +16,10 @@
 - converts dictionary into Pydantic object  
 - checking base on Pydantic Validation Logic
 
-![][image35]
+```python
+raw_data = {"id": 1, "name": "Alice"}
+user = User.model_validate(raw_data)
+```
 
 ---
 
@@ -21,7 +27,10 @@
 
 - parse a raw JSON string to Pydantic object
 
-![][image36]
+```python
+raw_json = '{"id": 1, "name": "Alice"}'
+user = User.model_validate_json(raw_json)
+```
 
 ---
 
@@ -30,7 +39,10 @@
 - create a complete copy of the model instance  
 - Usecase: You want to change one or two values without modifying the original object
 
-![][image37]
+```python
+new_user = user.model_copy(update={"name": "Bob"})
+# Original 'user' is still Alice, 'new_user' is Bob.
+```
 
 ---
 
@@ -38,8 +50,3 @@
 
 - returns a dictionary representing the JSON Schema of the model  
 - Generating documentation or telling a frontend what the data structure looks like 
-
-[image34]: images/image34.png
-[image35]: images/image35.png
-[image36]: images/image36.png
-[image37]: images/image37.png

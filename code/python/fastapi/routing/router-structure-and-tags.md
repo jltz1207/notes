@@ -2,13 +2,31 @@
 
 ## Folder Structure
 
-![][image24]
+```text
+    ├── api/               # Controllers / Routing Layer
+    │   ├── __init__.py
+    │   ├── v1/            # Versioning
+    │   │   ├── api.py     # Main router assembly
+    │   │   └── endpoints/ # Individual Route files
+    │   │       ├── users.py
+    │   │       └── ai_tasks.py
+```
 
 ---
 
 ## Key Concept to Master
 
-![][image25]
+**1. Routing: The "Navigation" Layer**
+
+In FastAPI, routing is more than just URL paths; it's about how you organize your "AI Skills" into logical groups.
+
+**Key Concepts to Master:**
+
+- **Path & Query Parameters:** *Path:* `/users/{user_id}` (Specific resource).
+  - *Query:* `/users?limit=10` (Filtering/Pagination).
+- **APIRouter (The "Controller" Split):** How to use `app.include_router()` to prevent a 2,000-line `main.py`.
+- **Tags & Metadata:** How to use the `tags=["AI"]` parameter so your Swagger UI (OpenAPI) stays organized for your frontend teammates.
+- **Status Codes:** Learning when to return a `201 Created` vs. a `200 OK` using the `status_code` parameter in your decorator.
 
 ---
 
@@ -19,13 +37,27 @@
 -  break routes into smaller files and "plug" them into the main application using `app.include_router()`.
 
 
-(main.py)  
-![][image26]
+(main.py)
+
+```python
+app = FastAPI()
+
+# Include the routers with prefixes and tags
+app.include_router(
+    users.router,
+    prefix="/users",
+    tags=["Users"]
+)
+```
 
 -  import the routers and register them. This is the **Routing Assembly** phase.
 
-(api.py)  
-![][image27]
+(api.py)
+
+```python
+api_router = APIRouter()
+api_router.include_router(users.router, prefix="/users", tags=["Users"])
+```
 
 - allows you to take a group of routes defined in a separate file (a sub-router) and plug them into a larger router or the main application.
 
@@ -49,25 +81,45 @@ Think of Tags as your "Folder Dividers" and Metadata as the "Labels and Descript
 - visual difference  
   ![][image28]
 
-![][image29]  
-![][image30]
+```python
+# app/api/v1/endpoints/users.py
+router = APIRouter(tags=["Users"]) # Everything in this file is now 'Tagged' as Users
+
+@router.get("/")
+async def get_users():
+    return {"message": "All users"}
+```
+
+```python
+api_router.include_router(users.router, prefix="/users", tags=["Users"])
+```
 
 ### Metadata: The Detailed Context
 
 - allows adding rich descriptions, summaries, and external links to your API. You can define metadata for the **entire app** or for **specific tags**
 
-**![][image31]**
+```python
+tags_metadata = [
+    {
+        "name": "Users",
+        "description": "Operations with **Users**. The *login* logic is also handled here.",
+    },
+    {
+        "name": "AI",
+        "description": "Powerful AI processing endpoints.",
+        "externalDocs": {
+            "description": "Learn more about our AI Model",
+            "url": "https://openai.com",
+        },
+    },
+]
+
+app = FastAPI(openapi_tags=tags_metadata)
+```
 
 **Visual Difference:**  
 **![][image32]**  
 ---
 
-[image24]: ../images/image24.png
-[image25]: ../images/image25.png
-[image26]: ../images/image26.png
-[image27]: ../images/image27.png
 [image28]: ../images/image28.png
-[image29]: ../images/image29.png
-[image30]: ../images/image30.png
-[image31]: ../images/image31.png
 [image32]: ../images/image32.png

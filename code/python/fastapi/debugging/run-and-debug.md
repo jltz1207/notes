@@ -3,23 +3,48 @@
 1. Python: Select Interpreter \=\> `.\.venv\Scripts\python.exe`  
 2. "create a launch.json file" \=\> Python \=\> FastApi  
 3. Automatically generate a file  
-   ![][image51]
+   ```json
+   {
+       "version": "0.2.0",
+       "configurations": [
+           {
+               "name": "Python: FastAPI",
+               "type": "python",
+               "request": "launch",
+               "module": "uvicorn",
+               "args": [
+                   "main:app", // Replace 'main' with your filename (e.g., app:app)
+                   "--reload"
+               ],
+               "jinja": true
+           }
+       ]
+   }
+   ```
 
 ---
 
 ## main:app
 
 - is a pointer that tells the server where to find the application code  
-- ![][image52]
+- `main`: This refers to the Python **module** (the file). Uvicorn looks for a file named `main.py` in your current directory.
+
+  `:`: This is the separator between the file and the object inside it.
+
+  `app`: This is the specific **variable** inside `main.py` that holds your FastAPI instance.
 
 \~\~\~
 
-![][image53]
+```text
+LoginFastapi/            <-- You are here in your terminal
+├── .venv/
+├── pyproject.toml
+├── app/                 <-- This is a "Package"
+│   ├── __init__.py
+│   ├── main.py          <-- This is the "Module"
+│   └── models.py
+```
 
 - In this case, app.main:app is needed
 
 ---
-
-[image51]: ../images/image51.png
-[image52]: ../images/image52.png
-[image53]: ../images/image53.png

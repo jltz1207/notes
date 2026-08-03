@@ -5,8 +5,15 @@
 - ordered (based on original order)
 - can be of any data type:
 
-![][image2]
-![][image3]
+```python
+list1 = ["apple", "banana", "cherry"]
+list2 = [1, 5, 7, 9, 3]
+list3 = [True, False, False]
+```
+
+```python
+list1 = ["abc", 34, True, 40, "male"]
+```
 
 ## Create
 
@@ -155,6 +162,3 @@ list1 = ["a", "b", "c"]
 list2 = [1, 2, 3]
 list1.extend(list2) # ['a', 'b', 'c', 1, 2, 3]
 ```
-
-[image2]: ../images/image2.png
-[image3]: ../images/image3.png

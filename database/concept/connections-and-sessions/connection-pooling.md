@@ -40,9 +40,14 @@
 
 - a single connection can actually serve **thousands** of users over the span of a minute 
 
-![][image1]  
+**Users:** You might have 10,000 active users browsing your site.
+
+**Active Requests:** Only 50 of those users might be clicking "Save" at the exact same millisecond.
+
+**The Pool:** You only need a pool of, say, 60 connections to handle all 10,000 users seamlessly.
+
+**The "Wait" Factor:** If all connections in the pool are busy, the next user doesn't get an error; they simply wait a few milliseconds for the next available connection to be returned to the pool.
+
 ---
 
 ## \[warning\] Closed pool at the end
-
-[image1]: ../images/image1.png
