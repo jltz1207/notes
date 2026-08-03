@@ -1,7 +1,9 @@
 {
   "permissions": {
     "allow": [
-      "PowerShell(New-Item -ItemType Directory -Force -Path \"c:\\\\Users\\\\jthlee\\\\Documents\\\\Jason-storage\\\\notes\\\\RAG_Techniques\\\\docs\")"
+      "PowerShell(New-Item -ItemType Directory -Force -Path \"c:\\\\Users\\\\jthlee\\\\Documents\\\\Jason-storage\\\\notes\\\\RAG_Techniques\\\\docs\")",
+      "Bash(python \"C:\\\\Users\\\\jthlee\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\c--Users-jthlee-Documents-Jason-storage-notes\\\\46802b64-17cb-40f2-a7e7-8e8842624923\\\\scratchpad\\\\split_langchain_notes.py\")",
+      "Bash(python -c ' *)"
     ]
   }
 }
