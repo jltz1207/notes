@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(New-Item -ItemType Directory -Force -Path \"c:\\\\Users\\\\jthlee\\\\Documents\\\\Jason-storage\\\\notes\\\\RAG_Techniques\\\\docs\")"
+    ]
+  }
+}
