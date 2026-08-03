@@ -8,7 +8,22 @@ Callbacks work as **asynchronous/synchronous event listeners** bound to the exec
 
 ## Event Lifecycle
 
-![][image66]
+```
+[ Your App ]
+  |
+  1. Calls model.invoke()
+  |
+  ├──→ [LangChain Core Engine]
+  |          |
+  |          ├──→ Emits 'on_llm_start' event ──→ Executes Handler 1, Handler 2...
+  |          |
+  |          ├──→ Makes actual HTTP API call to Provider (e.g., OpenAI, Ollama)
+  |          |
+  |          ├──→ Emits 'on_llm_end' event ────→ Executes Handler 1, Handler 2...
+  |          |     (or 'on_llm_error')
+  |
+  └── Returns LLM Response to Your App
+```
 
 | Lifecycle Hook | When It Triggers | Common Use Case |
 | :---- | :---- | :---- |
@@ -56,4 +71,3 @@ chain.invoke(
 for handler in self.callback\_manager.handlers:  
     handler.on\_llm\_start(serialized, prompts, \*\*kwargs)
 
-[image66]: ../images/image66.png

@@ -6,8 +6,36 @@
 * Prompt, LLM, Output Parser, Retriever等  
 * 解決現代 LLM 應用開發中的四大痛點
 
-| LangGraph Module  Graph 也是 Runnable ![][image9] Graph 能裝進LCEL ![][image10] \- \- \- \- \- \- \- Node 是 Runnable `builder.add_node("my_node", function node)`  在 graph \= builder.compile() 裏，背後會把function\_node，轉成 `RunnableLambda`  \- \- \- \- \- \- \- StateGraph的角色 `StateGraph` 的角色非常純粹，它在被compile 之前就是一個 單純的配置器（Configurator）。你要怎麼增刪查改節點都可以，直到按下 `.compile()` 的按鈕，它才正式化身為一個不可變的（Immutable）高效率執行引擎。  `在 .compile() 時`：真正把那些register的function\_node全部打包、轉換成 `RunnableLambda`，並黏合成最終的 `CompiledStateGraph`。   |
-| :---- |
+LangGraph Module: Graph 也是 Runnable
+
+```python
+# 步驟 1：建立藍圖（這時候它還不是 Runnable，只是個 Builder）
+builder = StateGraph(MyStateClass)
+
+# ... 在這裡定義節點 (Nodes) 和邊 (Edges)
+# builder.add_node("agent", agent_node)
+# builder.add_edge(START, "agent")
+
+# 步驟 2：🔥 編譯 (Compile)
+# 這一步會把所有的節點和邊鎖定，並正式打包成一個標準的 Runnable 物件！
+graph = builder.compile()  # <-- 這是 Runnable
+```
+
+Graph 能裝進LCEL
+
+```python
+# 打造一條包含 LangGraph 的複合管線
+mega_chain = (
+    preprocess_user_input  # 1. 普通函數 (自動變 RunnableLambda)
+    | graph                # 2. 🔥 你的 LangGraph 元件！
+    | post_process_output  # 3. 另一個處理函數
+)
+```
+
+\- \- \- \- \- \- \-  
+Node 是 Runnable `builder.add_node("my_node", function node)`  在 graph \= builder.compile() 裏，背後會把function\_node，轉成 `RunnableLambda`  
+\- \- \- \- \- \- \-  
+StateGraph的角色 `StateGraph` 的角色非常純粹，它在被compile 之前就是一個 單純的配置器（Configurator）。你要怎麼增刪查改節點都可以，直到按下 `.compile()` 的按鈕，它才正式化身為一個不可變的（Immutable）高效率執行引擎。  `在 .compile() 時`：真正把那些register的function\_node全部打包、轉換成 `RunnableLambda`，並黏合成最終的 `CompiledStateGraph`。
 
 ---
 
@@ -15,14 +43,24 @@
 
 ### 1\. 統一的輸入與輸出契約 
 
-![][image11]
+在沒有 Runnable 之前，每個元件、每個模型的呼叫方式都長得不一樣。有的叫 `.generate()`，有的叫 `.predict()`，得入的參數有些是字串（String），有些是字典（Dictionary）。
+
+當所有元件都繼承了 Runnable，它們就必須遵守一套統一的契約：
+
+- 它們都接受一個輸入 (Input)，並產生一個輸出 (Output)。
+- 它們都一定支援 `.invoke()`、`.stream()`、`.batch()`。
+
+這就像是插座的國家標準。不論你是吹風機、筆電充電器還是電視機，只要你的插頭符合標準，就能插進同一個插座。
 
 \- \- \- \- \- \- \-
 
 ### 2\. Clean Syntax with LCEL
 
-- 每個都是 `Runnable`，LangChain 重新定義了 Python 的 chain  
-  ![][image12]
+- 每個都是 `Runnable`，LangChain 重新定義了 Python 的 chain
+
+```python
+chain = prompt | model | output_parser
+```
 
 背後的運作邏輯是：
 
@@ -30,8 +68,14 @@
 2. `model` 也是一個 `Runnable`，它發現前面的輸出剛好符合它的輸入需求（PromptValue），於是接收它，並輸出一個 ChatMessage。  
 3. `output_parser` 同樣是 `Runnable`，它接收 ChatMessage，並將其解析成乾淨的字串。
 
-| 如果元件們沒有統一繼承 `Runnable`，你就必須寫成極其臃腫的巢狀程式碼：  ![][image13] |
-| :---- |
+如果元件們沒有統一繼承 `Runnable`，你就必須寫成極其臃腫的巢狀程式碼：
+
+```python
+# 沒有 Runnable 的痛苦寫法
+formatted_prompt = prompt.format_prompt(topic="AI")
+model_output = model.generate_chat_completion(formatted_prompt)
+final_result = output_parser.parse_model_response(model_output)
+```
 
 \- \- \- \- \- \- \-
 
@@ -72,10 +116,50 @@ LLM 生成文本是一個字一個字跳出來的。`.stream()` 允許你**在�
 
 \- \- \- \- \- 
 
-| 為什麼 Async 方法這麼重要？ 因為 LLM 的 API 呼叫屬於 I/O 密集型任務（你的伺服器大部分時間都在「等」OpenAI 或其他提供商回傳資料）。使用非同步方法可以讓你的伺服器在等待的過程中，先去處理其他使用者的請求，這對提升系統的併發高負載能力（Concurrency）至關重要。   ![][image14]  |
-| :---- |
+為什麼 Async 方法這麼重要？ 因為 LLM 的 API 呼叫屬於 I/O 密集型任務（你的伺服器大部分時間都在「等」OpenAI 或其他提供商回傳資料）。使用非同步方法可以讓你的伺服器在等待的過程中，先去處理其他使用者的請求，這對提升系統的併發高負載能力（Concurrency）至關重要。
 
-![][image15] 
+```python
+# 情況 A：使用 ainvoke（一次性獲取）
+# 必須手寫 await，因為要等整句話生完
+response = await model.ainvoke("講個冷笑話")
+print(response.content)
+
+# 情況 B：使用 astream（串流逐字獲取）
+# 不用手寫 await，因為 await 的功能被內建在 async for 裡面了
+async for chunk in model.astream("講個冷笑話"):
+    print(chunk.content, end="", flush=True)
+```
+
+```python
+import asyncio
+from langchain_openai import ChatOpenAI
+
+# 初始化模型
+model = ChatOpenAI(model="gpt-4o-mini")
+
+# 1. Invoke 範例：一次性獲取答案
+response = model.invoke("請用一句話形容什麼是寫程式。")
+print("--- Invoke 結果 ---")
+print(response.content)
+
+# 2. Stream 範例：像打字機一樣逐字輸出
+print("\n--- Stream 結果 ---")
+for chunk in model.stream("請寫一首關於貓咪的短詩。"):
+    # chunk.content 包含每次吐出來的新字詞
+    print(chunk.content, end="", flush=True)
+print()
+
+# 3. Batch 範例：平行處理多個任務
+inputs = [
+    "將 'Hello' 翻譯成中文",
+    "將 'Thank you' 翻譯成中文",
+    "將 'Goodbye' 翻譯成中文"
+]
+print("\n--- Batch 結果 ---")
+responses = model.batch(inputs)
+for resp in responses:
+    print(resp.content)
+```
 
 ---
 
@@ -108,10 +192,3 @@ chat\_history
   Input should be a valid list \[type=list\_type, input\_value='Not a list\!', input\_type=str\]  
     For further information visit https://errors.pydantic.dev/2.6/v/list\_type
 
-[image9]: ../images/image9.png
-[image10]: ../images/image10.png
-[image11]: ../images/image11.png
-[image12]: ../images/image12.png
-[image13]: ../images/image13.png
-[image14]: ../images/image14.png
-[image15]: ../images/image15.png

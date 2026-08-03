@@ -1,6 +1,6 @@
 # Alembic
 
-## Alembic
+
 
 - similar to Entity framework  
 - is the "migration tool" that bridges the gap between your **Python models** and your **actual database schema**.  

@@ -77,13 +77,27 @@ retriever.invoke(query)
 
 ## Steps
 
-![][image17]
+1. **Embeds the Query:** It turns your text query into a vector (a list of numbers) using your embedding model (like Gemini).
+2. **Calculates Similarity:** it goes into your **ChromaDB** and finds the chunks that are mathematically closest to that vector.
+3. **Applies Your "Librarian Rules":** It applies the `search_type` (like MMR for diversity) and `k` (the number of results) that you defined earlier.
+4. **Returns the "Document" List:** It gives you back a list of objects, not just raw text.
 
 ## Returning Object
 
 - list of documents
 
-![][image18]
+```python
+[
+    Document(
+        page_content="DevOps engineers earn an average of $120,000.",
+        metadata={'source': 'hr_manual.pdf', 'page': 5}
+    ),
+    Document(
+        page_content="Senior DevOps roles include a 15% bonus.",
+        metadata={'source': 'hr_manual.pdf', 'page': 6}
+    )
+]
+```
 
 ## Code
 
@@ -93,5 +107,3 @@ docs \= retriever.invoke(query)
 ---
 
 [image16]: ../images/image16.png
-[image17]: ../images/image17.png
-[image18]: ../images/image18.png

@@ -11,9 +11,16 @@ Instead of working with a single raw string, chat models expect a structured seq
 ## Relationship
 
 - ChatPromptTemplate 裝著多個 BaseMessagePromptTemplate 的子類別物件  
-  （例如 SystemMessagePromptTemplate、HumanMessagePromptTemplate 等）  
-  ![][image30]  
-    
+  （例如 SystemMessagePromptTemplate、HumanMessagePromptTemplate 等）
+
+```python
+# 這裡展現的就是 Composition 的思想
+prompt = ChatPromptTemplate.from_messages([
+    SystemMessagePromptTemplate.from_template("你是一位資深上程師。"),
+    HumanMessagePromptTemplate.from_template("幫我優化這段代碼：{code}")
+])
+```
+
 - **`BasePromptTemplate`** 是所有 Prompt 範本的最高祖先 
 
 ![][image31]
@@ -22,7 +29,11 @@ Instead of working with a single raw string, chat models expect a structured seq
 
 ## Implementation
 
-![][image32]
+執行時的轉化（Invoke 流水線）：
+
+1. 當你呼叫 `ChatPromptTemplate.invoke({"topic": "..."})` 時，它會把這個字典傳給內部的每一個子工人（`SystemMessage...`、`HumanMessage...`）。
+2. 這些子類別工人各自把變數填入後，分別產生對應的 `SystemMessage` 或 `HumanMessage` 物件。
+3. 最後，`ChatPromptTemplate` 把這些訊息打包成一個 `ChatPromptValue`（底層就是一個 `List[BaseMessage]`），完美遞交給大模型（Chat Model）。
 
 ---
 
@@ -34,10 +45,34 @@ Instead of working with a single raw string, chat models expect a structured seq
 - default output: human message  
 - ChatPromptValue Object containing list of message
 
-![][image33]
+```python
+from langchain_core.prompts import ChatPromptTemplate
 
-| Decoupling (Why using ChatPromptValue) 減少系統中各組件或模組之間的相依性，使程式碼更具彈性、更容易測試與重複利用  ![][image34] ![][image35] |
+# 初始化
+prompt = ChatPromptTemplate.from_template("請幫我分析主題：{topic}")
+
+# 執行 invoke
+print(prompt.invoke({"topic": "快取"}))
+# 輸出底層結構:
+# ChatPromptValue(messages=[HumanMessage(content='請幫我分析主題：快取')])
+```
+
+| Decoupling (Why using ChatPromptValue) 減少系統中各組件或模組之間的相依性，使程式碼更具彈性、更容易測試與重複利用 |
 | :---- |
+
+在 LangChain 誕生之初（以及現今的許多開源生態中），模型被分為兩大類：
+
+- LLMs（如 GPT-3 Davinci, Llama 原服）：只接受純字串（String）輸入。
+- Chat Models（如 GPT-4o, Claude 3.5）：接受結構化訊息列表（`list[BaseMessage]`）輸入。
+
+```python
+prompt_value = prompt.invoke({"topic": "快取"})
+# 1. 如果後面接的是 Chat Model，模型底層會呼叫：
+messages = prompt_value.to_messages()  # 轉化為 list[BaseMessage]
+
+# 2. 如果後面接的是傳統 Text LLM，模型底層會呼叫：
+text = prompt_value.to_string()        # 轉化為 "Human: 請幫我分析主題：快取" 的純字串
+```
 
 \- \- \- \- \- \-
 
@@ -48,15 +83,45 @@ Instead of working with a single raw string, chat models expect a structured seq
 - 當你呼叫 `ChatPromptTemplate.invoke({"topic": "..."})` 時，它會把這個字典傳給內部的每一個子工人（`SystemMessage...`、`HumanMessage...`）。   
 - invoke a dict
 
-![][image36]
+```python
+# 1. 宣告你的 Prompt
+prompt = ChatPromptTemplate.from_messages([
+    ("system", "你是一個 ToDo 助理。當前用戶記憶：{user_profile}"),
+    ("placeholder", "{chat_history}"),
+    ("human", "{input}")
+])
+
+# 2. 準備傳入的 Dictionary
+# 注意：chat_history 必須是一個包含 Message 物件的 list
+inputs = {
+    "user_profile": "喜歡在早上 9 點開會，討厭番茄工作法。",
+    "input": "幫我新增一個明天早上的開會任務",
+    "chat_history": [
+        HumanMessage(content="你好，我是 Jason。"),
+        AIMessage(content="你好 Jason！我是你的 ToDo 助理，很高興為你服務。")
+    ]
+}
+
+# 3. 執行 invoke
+prompt_value = prompt.invoke(inputs)
+```
 
 Using `"placeholder"` tells LangChain: 
 
 - **"Expect a list of message objects here, and unpack them directly into the conversation flow.**   
 - List of BaseMessage
 
-|  ![][image37] 呼叫 `prompt.invoke()` 的時候，所有的 `MessagePromptTemplate` 最后也會成對應的 BaseMessage 變為 list\[BaseMessage\] |
-| :---- |
+```python
+prompt = ChatPromptTemplate.from_messages([
+    # 如果字串內「沒有」大括號 --> 底層自動轉為 BaseMessage 的子類別
+    ("system", "你是一位助手。"),
+
+    # 如果字串內「有」大括號 --> 底層自動轉為 MessagePromptTemplate 的子類別
+    ("human", "幫我分析這個主題：{topic}")
+])
+```
+
+呼叫 `prompt.invoke()` 的時候，所有的 `MessagePromptTemplate` 最后也會成對應的 BaseMessage 變為 list\[BaseMessage\]
 
 ---
 
@@ -73,19 +138,17 @@ Using `"placeholder"` tells LangChain:
 
 ## B) LangChain `ChatPromptTemplate` 
 
-![][image38]  
+```python
+# 1. 宣告範本
+prompt = ChatPromptTemplate.from_template("你是一位資深架構師。請針對主題：{topic}，撰寫評估報告。")
+
+# 2. 傳入 Dictionary 執行 invoke
+prompt_value = prompt.invoke({"topic": "微服務架構"})
+```
 \# ChatPromptValue(messages=\[HumanMessage(content='你是一位資深架構師。請針對主題：微服務架構，撰寫評估報告。')\])
 
 - Runnable, part of LCEL  
 - 延遲執行  
 - return ChatPromptValue object
 
-[image30]: ../images/image30.png
 [image31]: ../images/image31.png
-[image32]: ../images/image32.png
-[image33]: ../images/image33.png
-[image34]: ../images/image34.png
-[image35]: ../images/image35.png
-[image36]: ../images/image36.png
-[image37]: ../images/image37.png
-[image38]: ../images/image38.png

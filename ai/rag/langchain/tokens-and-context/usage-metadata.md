@@ -4,7 +4,13 @@
 
 When you make a call to an LLM node in LangGraph, the `usage_metadata` object tracks three distinct metrics. Each serves a specific purpose in your application's state machine:
 
-![][image130]
+```json
+"usage_metadata": {
+  "input_tokens": 1420,
+  "output_tokens": 435,
+  "total_tokens": 1855
+}
+```
 
 ---
 
@@ -36,4 +42,3 @@ INPUT \+ OUTPUT
 
 This metric is critical for tracking your strict execution limitations, known as the Context Window (e.g., GPT-4o has a context window limit of 128,000 tokens). If your Total Tokens exceed this limit, the model will throw a runtime error and crash.
 
-[image130]: ../images/image130.png

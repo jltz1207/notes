@@ -2,15 +2,68 @@
 
 # 1  \- Knowledge Base Project
 
-![][image97]  
-![][image98]
+![][image97]
+
+```
+src/app/
+├── ...
+├── agent/                              # LangGraph Orchestration Layer
+│   ├── __init__.py
+│   ├── dependencies.py                 # Dynamic injection of runtime tools & graph runtimes
+│   ├── state.py                        # Type definitions for state, input/output schemas
+│   ├── graphs/                         # Houses variant LangGraph compilation instances
+│   │   ├── __init__.py
+│   │   ├── base.py                     # Abstract Base Graph Factory class
+│   │   ├── adaptive_rag.py             # Compiles the Adaptive RAG StateGraph
+│   │   ├── corrective_rag.py           # Compiles the CRAG variant
+│   │   └── self_rag.py                 # Compiles the Self-RAG loop
+│   ├── nodes/                          # Pure execution nodes (stateless, functional inputs)
+│   │   ├── __init__.py
+│   │   ├── base.py                     # Node interface or abstract dependencies
+│   │   ├── retrieval.py                # Executes multi-tenant vector/hybrid search
+│   │   ├── generator.py                # Invokes chat models for generation tasks
+│   │   ├── grader.py                   # Structural evaluation (hallucinations, relevance)
+│   │   ├── rewriter.py                 # Optimizes search terms and fallback variables
+│   │   └── fallback.py                 # Safety mitigation and default system routes
+│   ├── edges/                          # Routing logic determining loop continuations
+│   │   ├── __init__.py
+│   │   └── conditional.py              # Grade-based route selectors
+│   ├── tools/                          # System-managed executable actions
+│   │   ├── __init__.py
+│   │   ├── factory.py                  # Instantiates tools with tenant context isolation
+│   │   ├── web_search.py
+│   │   └── database_query.py
+│   └── persistence/                    # State preservation layers for workflows
+│       ├── __init__.py
+│       └── checkpoint.py               # Custom AsyncPostgresSaver adapter
+├── services/
+│   ├── ...
+│   └── conversation_service.py         # Fetches context, injects state, runs CompiledGraph
+└── api/
+    └── v1/
+        └── endpoints/
+            └── chat.py                 # Handles FastAPI stream requests, streams Graph events
+```
 
 # State
 
 ## The Global State Object (`src/app/agent/state.py`) 
 
-![][image99]
+```python
+from typing import List, Dict, Any, TypedDict
+from pydantic import BaseModel, Field
+
+class AgentState(TypedDict):
+    """Tracks state mutations over a graph lifecycle."""
+    question: str
+    chat_history: List[Dict[str, Any]]
+    knowledge_base_id: str
+    standalone_question: str
+    documents: List[Dict[str, Any]]
+    generation: str
+    route: str        # e.g., "vectorstore" or "web_search"
+    grade: str         # e.g., "relevant" or "irrelevant"
+    loop_count: int    # Prevents infinite cycles in self-correcting states
+```
 
 [image97]: ../images/image97.png
-[image98]: ../images/image98.png
-[image99]: ../images/image99.png

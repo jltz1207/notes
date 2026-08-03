@@ -17,9 +17,24 @@ Models focused on advanced logic (such as OpenAI's `o1` or `o3-mini`) execute an
 * These model thinking steps consume tokens under the hood.  
 * Even though these thinking tokens are hidden from the final text output string (`content`), they are billed as **output tokens** and will show up inside your `output_token_details` configuration matrix.
 
-| ![][image131]  ![][image132] \- \- \- \- \- \- \- \- ![][image133] |
-| :---- |
+```json
+"usage_metadata": {
+  "input_tokens": 1000,
+  "output_tokens": 850,
+  "total_tokens": 1200,
+  "input_token_details": {
+    "cache_read": 800
+  },
+  "output_token_details": {
+    "reasoning": 600
+  }
+}
+```
 
-[image131]: ../images/image131.png
-[image132]: ../images/image132.png
-[image133]: ../images/image133.png
+Input Tokens (1000) = Cached Tokens (800) + Freshly Processed Tokens (200)
+
+\- \- \- \- \- \- \- \-
+
+- `output_tokens` (850): The grand total of generated tokens.
+- `reasoning` (600): The number of tokens spent in the hidden thinking phase.
+- **Visible Content (250):** Calculated dynamically as `output_tokens` − `reasoning` (850 − 600). Only these 250 tokens actually populate your database's `content` string.

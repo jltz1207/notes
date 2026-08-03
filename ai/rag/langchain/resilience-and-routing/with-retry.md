@@ -2,7 +2,19 @@
 
 The `.with_retry()` method is an LCEL (LangChain Expression Language) utility that wraps any `Runnable`—including `BaseChatModel` instances—in a resilience wrapper (`RunnableRetry`) 
 
-![][image67]
+```python
+model_with_retry = model.with_retry(
+    stop_after_attempt=3,                     # Total attempts before giving up
+    retry_if_exception_type=(Exception,),     # Specific exceptions to catch
+    wait_exponential_jitter=True,             # Add random jitter to retry delays
+    exponential_jitter_params={               # Exponential backoff tuning
+        "initial": 1.0,  # First wait duration in seconds
+        "max": 10.0,     # Ceiling cap on delay between retries
+        "exp_base": 2,   # Multiplier base
+        "jitter": 1      # Jitter factor
+    }
+)
+```
 
 ---
 
@@ -21,12 +33,28 @@ Particle Examples
 
 - retry on network errors, 5xx errors (No Bad request)
 
-![][image68]
+```python
+model_with_retry = model.with_retry(
+    stop_after_attempt=3,                     # Total attempts before giving up
+    retry_if_exception_type=(Exception,),     # Specific exceptions to catch
+    wait_exponential_jitter=True,             # Add random jitter to retry delays
+    exponential_jitter_params={               # Exponential backoff tuning
+        "initial": 1.0,  # First wait duration in seconds
+        "max": 10.0,     # Ceiling cap on delay between retries
+        "exp_base": 2,   # Multiplier base
+        "jitter": 1      # Jitter factor
+    }
+)
+```
 
 ### (B) Combine with\_retry() and with\_fallbacks()
 
-![][image69]
+```python
+primary_model = ChatOpenAI(model="gpt-4o").with_retry(stop_after_attempt=3)
+backup_model = ChatOpenAI(model="gpt-4o-mini").with_retry(stop_after_attempt=2)
 
-[image67]: ../images/image67.png
-[image68]: ../images/image68.png
-[image69]: ../images/image69.png
+# If primary fails 3 times, failover to backup
+production_llm = primary_model.with_fallbacks([backup_model])
+
+response = production_llm.invoke("Summarize this document...")
+```
