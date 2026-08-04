@@ -13,7 +13,7 @@ with open("log.txt", "w") as file:
 
 When Python enters the block, it calls `__enter__()`. When it leaves the block (or crashes), it calls `__exit__()`. However, both of these operations are blocking. If `__enter__()` takes 2 seconds to open a network socket, your entire server thread freezes. 
 
----
+
 
 ## async with (Asynchronous Context Manager)
 
@@ -72,8 +72,6 @@ class AsyncDatabaseConnection:
 
 - if using “return” in this block, the return line will end the lifecycle of checkpointer.  
 - the graph will become a zombie (without checkpointer)
-
-# @asynccontextmanager
 
 # @asynccontextmanager 
 

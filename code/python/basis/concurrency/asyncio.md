@@ -144,9 +144,9 @@ async def search_documents(query: str):
     results = await asyncio.to_thread(sync_vector_db.search, query)
     return results
 ```
+## Under the hood, Thread Execution: pass the job to threadpool worker Non-Blocking await
+|  ![][image111]  |
 
-| Under the hood ![][image111] Thread Execution: pass the job to threadpool worker Non-Blocking await |
-| :---- |
 
 [image102]: ../images/image102.png
 [image104]: ../images/image104.png

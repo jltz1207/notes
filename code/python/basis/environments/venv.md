@@ -1,6 +1,4 @@
-# venv
-
-## Virtual Environment (Venv) 
+# Virtual Environment (venv) 
 
 - Folder inside your project that contains its own copy of the Python interpreter and its own set of libraries
 

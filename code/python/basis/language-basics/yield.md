@@ -1,7 +1,5 @@
 # yield
 
-# yield
-
 It is is a keyword used inside a function to return a value to the caller and pause the function's execution while saving its entire state
 
 ---
@@ -21,9 +19,8 @@ It is is a keyword used inside a function to return a value to the caller and pa
    <generator object gen_values at 0x790bb5e90ca0>
    ```
    
+- Generator it knows how to produce values doesn’t produce values until asked
 
-| Generator it knows how to produce values doesn’t produce values until asked |
-| :---- |
 
    
 
@@ -56,8 +53,6 @@ It is is a keyword used inside a function to return a value to the caller and pa
 
 	StopIteration:
 	```
-
-## ---
 
 ## Comparison (return vs yield)
 

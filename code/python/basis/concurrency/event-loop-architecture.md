@@ -22,7 +22,6 @@ When a client finally hits your endpoint:
 
 - it is started **the exact moment you launch your server application** and runs continuously until the server is shut down. 
 
----
 
 ## ONE Main Event Loop Thread
 
@@ -32,8 +31,6 @@ When you boot up your FastAPI application using Uvicorn, it spins up a single pr
 
 ![][image94]  
 ![][image95]
-
----
 
 ## Hidden Thread Pool (ThreadPoolExecutor)
 
