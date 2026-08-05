@@ -56,19 +56,43 @@ Launch 時無條件載入。你把它從 CLAUDE.md 搬到 `rules/conventions.md`
 
 ## (2) 有 paths (Path-scoped rules)
 - 可以放在user-scope/project level
-
 ```markdown
 ---
 paths:
   - "src/api/**/*.ts"
 ---
-
 # API Development Rules
 
 - All API endpoints must include input validation
 - Use the standard error response format
 - Include OpenAPI documentation comments
 ```
+
+> 什麼適合放 global
+> 判斷標準：**換一個專案還成立嗎？**
+> 
+> `~/.claude/CLAUDE.md`（無條件，通常夠用了）：
+> 
+> ```markdown
+> - 回答用繁體中文
+> - Python 專案優先用 uv
+> - 解釋概念時先給結論，再給細節
+> ```
+> 
+> `~/.claude/rules/python.md`（跨專案的語言慣例）：
+> 
+> ```markdown
+> ---
+> paths:
+>   - "**/*.py"
+> ---
+> - 型別註解不可省略
+> - 非同步函式命名不加 async_ 前綴
+> - 例外處理要具體，不要裸 except
+> ```
+> 
+> 這種就合理 —— 你所有 Python 專案都成立。
+
 
 觸發時機是**讀取檔案（file read）**，不是每次 tool use。
 - (A) Claude 讀了 `src/api/users.ts` → 規則進入 context；
