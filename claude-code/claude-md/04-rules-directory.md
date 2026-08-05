@@ -67,40 +67,6 @@ paths:
 - Use the standard error response format
 - Include OpenAPI documentation comments
 ```
-
-> 什麼適合放 global
-> 判斷標準：**換一個專案還成立嗎？**
-> 
-> `~/.claude/CLAUDE.md`（無條件，通常夠用了）：
-> 
-> ```markdown
-> - 回答用繁體中文
-> - Python 專案優先用 uv
-> - 解釋概念時先給結論，再給細節
-> ```
-> 
-> `~/.claude/rules/python.md`（跨專案的語言慣例）：
-> 
-> ```markdown
-> ---
-> paths:
->   - "**/*.py"
-> ---
-> - 型別註解不可省略
-> - 非同步函式命名不加 async_ 前綴
-> - 例外處理要具體，不要裸 except
-> ```
-> 
-> 這種就合理 —— 你所有 Python 專案都成立。
-
-
-觸發時機是**讀取檔案（file read）**，不是每次 tool use。
-- (A) Claude 讀了 `src/api/users.ts` → 規則進入 context；
-- (B) 整個 session 都沒碰 `src/api/` → 這條規則一個 token 都不花。
-
-自 **v2.1.198** 起，當 Claude 是透過指向專案目錄的 symlink 路徑（例如 symlink 過的 checkout）
-取得檔案時，比對同樣有效。
-
 ---
 以 AsistAi 為例：
 - 放在 project level
@@ -111,6 +77,41 @@ paths:
 | ChromaDB 多租戶隔離 | `.claude/rules/indexer.md` | `paths: ["src/indexer/**"]` |
 | LangGraph 節點慣例 | `.claude/rules/graph.md` | `paths: ["src/graph/**"]` |
 | Alembic migration | `.claude/rules/migrations.md` | `paths: ["alembic/**", "src/models/**"]` |
+
+## (2b) 什麼 rules file 適合放 global level
+判斷標準：**換一個專案還成立嗎？**
+
+`~/.claude/CLAUDE.md`（無條件，通常夠用了）：
+
+```markdown
+- 回答用繁體中文
+- Python 專案優先用 uv
+- 解釋概念時先給結論，再給細節
+```
+
+`~/.claude/rules/python.md`（跨專案的語言慣例）：
+
+```markdown
+---
+paths:
+  - "**/*.py"
+---
+- 型別註解不可省略
+- 非同步函式命名不加 async_ 前綴
+- 例外處理要具體，不要裸 except
+```
+
+這種就合理 —— 你所有 Python 專案都成立。
+
+
+觸發時機是**讀取檔案（file read）**，不是每次 tool use。
+- (A) Claude 讀了 `src/api/users.ts` → 規則進入 context；
+- (B) 整個 session 都沒碰 `src/api/` → 這條規則一個 token 都不花。
+
+自 **v2.1.198** 起，當 Claude 是透過指向專案目錄的 symlink 路徑（例如 symlink 過的 checkout）
+取得檔案時，比對同樣有效。
+
+
 
 ---
 ### Glob patterns
