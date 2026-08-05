@@ -4,11 +4,19 @@
 > **Checked:** 2026-08-04
 > **Prereq:** `02-scopes-and-locations.md`
 
+**本篇地圖：**
+- 它做什麼（`@path` 語法、launch 時展開）
+- 常見誤解：imports 只整理檔案，不會縮小 context
+- 語法規則：path 解析 / 遞迴層數 / code span 略過
+- External imports 的核准對話框
+- `AGENTS.md` 橋接
+- 何時該用 imports、何時不該
+
 ---
 
 ## 它做什麼
 
-CLAUDE.md 可以用 reference 的方式拉進其他檔案：
+在CLAUDE.md裏面，可以用 reference 的方式拉進其他檔案：
 
 ```markdown
 See @README for project overview and @package.json for available npm commands.
@@ -22,9 +30,7 @@ See @README for project overview and @package.json for available npm commands.
 
 ---
 
-## 最重要的一個但書
-
-> **Imports 只負責「整理」，不會「減少 context」。**
+## Imports 只負責「整理」，不會「減少 context」
 
 把一份 600 行的 CLAUDE.md 拆成六個 100 行的 import，你得到的是整齊的 repo 和**一模一樣的
 token 成本**，因為每個被 import 的檔案反正都在 launch 時載入。
@@ -36,13 +42,19 @@ token 成本**，因為每個被 import 的檔案反正都在 launch 時載入�
 
 ## 語法規則
 
-**路徑解析。** 相對與絕對路徑皆可。相對路徑是相對於**包含該 import 的那個檔案**，不是你的
-working directory。所以寫在 `docs/CLAUDE.md` 裡的 `@conventions.md` 指的是 `docs/conventions.md`。
+### Relative 與 Absolute Path
 
-**遞迴。** 被 import 的檔案可以再 import，**最多四層（four hops）**。超過就不再展開。
+- relative path 與absolute path 皆可。
+  - relative path 是相對於**包含該 import 的那個檔案**，不是你的
+    working directory。所以寫在 `docs/CLAUDE.md` 裡的 `@conventions.md` 指的是 `docs/conventions.md`。
 
-**Code span 與 code fence 會被略過。** Import 解析會忽略 markdown code span 與 fenced block。
-這就是你「提到路徑但不 import」的方法：
+### 遞迴（最多四層）
+
+被 import 的檔案可以再 import，**最多四層（four hops）**。超過就不再展開。
+
+### Code span 與 code fence 會被略過
+
+Import 解析會忽略 markdown code span 與 fenced block。這就是你「提到路徑但不 import」的方法：
 
 | 你寫 | 結果 |
 | --- | --- |
@@ -55,16 +67,16 @@ working directory。所以寫在 `docs/CLAUDE.md` 裡的 `@conventions.md` 指�
 
 ## External imports 與核准對話框
 
-當一個 **project 層** memory 檔案裡的 import，其路徑解析後落在 working directory **之外**時，
+- 當一個 **project 層** memory 檔案裡的 import，其落在 working directory **之外**時，
 它就是 external — 例如 `02` 那個 `@~/.claude/...` 寫法。
 
-Claude Code 第一次在某專案遇到 external imports 時，會跳出對話框列出這些檔案。
+- Claude Code 第一次在某專案遇到 external imports 時，會跳出對話框列出這些檔案。
 **若你選擇拒絕，這些 import 就保持停用，而且對話框不會再出現。** 如果你習慣性地按了拒絕，
 之後又納悶共用指令為何從來沒生效 — 記得這一條。
 
-這個對話框的用意，是保護你不受別人 commit 進共用 repo 的檔案影響。
+  - 這個對話框的用意，是保護你不受別人 commit 進共用 repo 的檔案影響。
 
-**User scope** 的 import（`~/.claude/CLAUDE.md`、`~/.claude/rules/`）是你自己寫的檔案，因此
+- **User scope** 的 import（`~/.claude/CLAUDE.md`、`~/.claude/rules/`）是你自己寫的檔案，因此
 不會跳對話框，信任層級與你其餘個人設定相同。
 
 ---
@@ -124,9 +136,3 @@ printf '# ROOT\n\n- tooling @docs/tooling.md\n' > CLAUDE.md
 3. 在 project 檔案加一行 `@~/.claude/some-note.md` 後重啟，觀察 external import 核准對話框。
    接受一次，然後注意它再也不會問。
 4. 串五層試試（`a → b → c → d → e`），找出展開在哪裡停下來。
-
----
-
-## Next
-
-`04-rules-directory.md` — 真正能減少 context 的機制。

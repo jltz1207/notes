@@ -4,6 +4,13 @@
 > **Checked:** 2026-08-04
 > **Prereq:** `01-resolution-walk.md`
 
+**本篇地圖：**
+- 四個位置（Managed / User / Project / Local）該怎麼選
+- `./CLAUDE.md` 與 `./.claude/CLAUDE.md` 兩種放法的差異
+- `/init` 產生草稿
+- Worktree 陷阱（`CLAUDE.local.md` 不會跟著 checkout）
+- 排除不想要的檔案、不用檔案的 managed 內容
+
 ---
 
 ## 四個位置（The four slots）
@@ -37,13 +44,24 @@ Project 指令會排在 user 指令**之後**進入 context。那是 load order�
 
 ---
 
-## `./CLAUDE.md` vs `./.claude/CLAUDE.md`
+## `./CLAUDE.md` 與 `./.claude/CLAUDE.md`
 
-兩者都可用、都算 project 層。實務上的取捨：`./CLAUDE.md` 放在 repo 根目錄一眼可見，方便人類
-隊友注意到它的存在；搬進 `.claude/` 則讓根目錄乾淨，並與 `rules/`、`settings.json` 等擺在一起
-— 一旦你採用 `.claude/rules/`（見 `04`）就會很一致。
+**`./CLAUDE.md`（位於專案根目錄）：**
+* **特點：** 直接放在專案的最上層。
+* **優點：** 非常顯眼，任何剛進入專案的人或工具都能第一時間看到。
+* **適合：** 專案結構簡單，或者團隊希望 Claude 指令檔能像 `README.md` 一樣直接公開展示。
 
-**擇一即可，不要兩個同時存在。**
+**`./.claude/CLAUDE.md`（位於隱藏資料夾內）：**
+* **特點：** 放在專案根目錄下的 `.claude/` 隱藏資料夾中。
+* **優點：** 可以保持專案根目錄（Root Directory）的整潔，避免根目錄堆積太多工具的設定檔（例如 `.vscode/`, `.github/` 等）。
+* **適合：** 專案根目錄已有許多設定檔、希望保持根目錄乾淨，或者專案中同時使用了 `.claude/` 資料夾下的其他設定（例如自訂的 commands 或 prompt templates）。
+
+##### 在CLI 工具的「主動搜尋機制」（Scanner Logic）
+
+Claude Code CLI 在初始化專案 Context 時，程式碼內建了固定的搜尋清單。它會在專案根目錄下主動檢查以下路徑是否存在：
+
+1. ./CLAUDE.md
+2. ./.claude/CLAUDE.md
 
 ---
 
@@ -76,17 +94,45 @@ CLAUDE_CODE_NEW_INIT=1
 
 ## Worktree 陷阱
 
+### worktree 是什麼
+`git worktree` 讓同一個 repo 同時 checkout 多個分支到不同資料夾，共用同一份 `.git` 物件庫：
+
+```
+~/code/asistai/          ← 主 worktree，分支 main
+~/code/asistai-hotfix/   ← 第二個 worktree，分支 hotfix
+~/code/asistai-rag/      ← 第三個，分支 feature/reranker
+```
+
+好處是不用 stash 就能平行處理多條線。你在 hotfix 那邊改 bug，main 那邊的 dev server 照跑不受影響。
+
+### 陷阱在哪
+Git 只同步**被追蹤的檔案**。`CLAUDE.md` 有 commit，所以每個 worktree 都拿得到。但 `CLAUDE.local.md` 你刻意放進 `.gitignore` 了（因為裡面是你的 sandbox URL、測試帳號那類東西），git 完全不管它。
+
+結果就是：
+
+| 檔案 | main worktree | 新開的 hotfix worktree |
+|---|---|---|
+| `CLAUDE.md` | ✅ | ✅ 跟著 checkout 過來 |
+| `CLAUDE.local.md` | ✅ 你手動建的 | ❌ 空的 |
+
+它不是壞掉，是**根本沒被複製過去**。而且失敗方式很安靜 —— Claude Code 不會報錯，只是你的個人指令突然不生效了，你可能要 debug 一陣才想到是這個原因。
+
+### 解法的原理
+
 `CLAUDE.local.md` 被 gitignore，因此**只存在於你建立它的那個 worktree**。同一個 repo 再開一個
 worktree，你的個人指令就無聲無息消失了。
 
-解法 — 改成從 home directory import：
+與其在每個 worktree 各放一份（改一次要改三次），不如只留一個**指標**：
 
 ```markdown
+**放在CLAUDE.md (代替claude-local.md)**
+
+# CLAUDE.md（有 commit，所以每個 worktree 都有）
 # Individual Preferences
 - @~/.claude/my-project-instructions.md
 ```
 
-一個檔案，所有 worktree 通吃。注意這算 **external import**，會觸發一次核准對話框 — 見 `03`。
+`CLAUDE.md` 本身會被 git 帶到每個 worktree，而 `~/.claude/my-project-instructions.md` 是 home 底下的單一實體檔案。內容改一次，三個 worktree 同步生效。
 
 ---
 
@@ -123,23 +169,3 @@ worktree，你的個人指令就無聲無息消失了。
 
 Precedence 與 managed CLAUDE.md 檔案相同。**只在 managed / policy settings 中有效** — 設在
 user、project 或 local settings 完全沒有作用。
-
----
-
-## Verify（動手驗證）
-
-沿用 `01` 的 `/tmp/walk-lab`：
-
-1. 建立 `~/.claude/CLAUDE.md`，寫一行辨識度高的內容。確認**從任何目錄**啟動，`/context` 都
-   看得到它。
-2. 把 lab 根目錄的 `CLAUDE.md` 移到 `.claude/CLAUDE.md`，確認 `/context` 仍然找得到。
-3. 執行 `/memory`。它會列出 user 與 project scope 下的 CLAUDE.md、CLAUDE.local.md 及其他
-   memory 位置 — **包含尚未存在的檔案**；選到不存在的那個，會先幫你建立。
-
-> `/memory` = **可能**載入什麼。`/context` = **實際**載入了什麼。兩個都要會用。
-
----
-
-## Next
-
-`03-imports.md` — 用 `@` 把檔案組合起來。

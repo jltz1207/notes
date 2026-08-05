@@ -33,7 +33,7 @@ your-project/
 
 `paths` frontmatter 欄位就是全部的關鍵：
 
-| | **沒有 `paths`** | **有 `paths`** |
+| | (1) **沒有 `paths`** | (2) **有 `paths`** |
 | --- | --- | --- |
 | 載入時機 | launch 時無條件載入 | 只在 Claude 讀到符合的檔案時 |
 | 優先權 | 與 `.claude/CLAUDE.md` 相同 | 不適用 — 這是時機問題，不是位階問題 |
@@ -43,8 +43,19 @@ your-project/
 import 一模一樣。**真正讓你賺到的是 path-scoped 那種**：在相關之前，它根本不在 context 裡。
 
 ---
+## (1) 沒有 paths
+- 跟直接寫在 CLAUDE.md 裡完全等價：
 
-## Path-scoped rules
+```markdown
+# 專案慣例
+- 套件管理用 uv，不要用 pip
+- commit 前跑 uv run pytest
+```
+
+Launch 時無條件載入。你把它從 CLAUDE.md 搬到 `rules/conventions.md`，repo 變整齊了，token 一分沒省。
+
+## (2) 有 paths (Path-scoped rules)
+- 可以放在user-scope/project level
 
 ```markdown
 ---
@@ -59,12 +70,25 @@ paths:
 - Include OpenAPI documentation comments
 ```
 
-觸發時機是**讀取檔案（file read）**，不是每次 tool use。Claude 讀了 `src/api/users.ts` → 規則
-進入 context；整個 session 都沒碰 `src/api/` → 這條規則一個 token 都不花。
+觸發時機是**讀取檔案（file read）**，不是每次 tool use。
+- (A) Claude 讀了 `src/api/users.ts` → 規則進入 context；
+- (B) 整個 session 都沒碰 `src/api/` → 這條規則一個 token 都不花。
 
 自 **v2.1.198** 起，當 Claude 是透過指向專案目錄的 symlink 路徑（例如 symlink 過的 checkout）
 取得檔案時，比對同樣有效。
 
+---
+以 AsistAi 為例：
+- 放在 project level
+
+| 內容 | 檔案路徑 | frontmatter |
+|---|---|---|
+| uv、專案結構、commit 流程 | `CLAUDE.md` | 無（不是 rule） |
+| ChromaDB 多租戶隔離 | `.claude/rules/indexer.md` | `paths: ["src/indexer/**"]` |
+| LangGraph 節點慣例 | `.claude/rules/graph.md` | `paths: ["src/graph/**"]` |
+| Alembic migration | `.claude/rules/migrations.md` | `paths: ["alembic/**", "src/models/**"]` |
+
+---
 ### Glob patterns
 
 | Pattern | 比對到 |
