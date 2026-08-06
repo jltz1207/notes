@@ -108,11 +108,6 @@ paths:
 - (A) Claude 讀了 `src/api/users.ts` → 規則進入 context；
 - (B) 整個 session 都沒碰 `src/api/` → 這條規則一個 token 都不花。
 
-自 **v2.1.198** 起，當 Claude 是透過指向專案目錄的 symlink 路徑（例如 symlink 過的 checkout）
-取得檔案時，比對同樣有效。
-
-
-
 ---
 ### Glob patterns
 
@@ -166,19 +161,6 @@ photos \[2024/**
 ```
 
 **User-level rules 在 project rules 之前載入**，因此 project rules 優先權較高。
-
----
-
-## 跨專案共用
-
-`.claude/rules/` 支援 symlink。維護一份標準集合再連結進來：
-
-```bash
-ln -s ~/shared-claude-rules          .claude/rules/shared
-ln -s ~/company-standards/security.md .claude/rules/security.md
-```
-
-Symlink 會被解析並正常載入，**循環 symlink 會被偵測並妥善處理**。
 
 ---
 
@@ -236,8 +218,3 @@ echo 'def handler(): pass' > src/api/users.py
 5. **量化收益：** 比較步驟 1 與步驟 3 在 `/context` 的 context token 用量。那個差額，就是
    path-scoping 在「沒被觸發的每一個 session」為你省下的量。
 
----
-
-## Next
-
-`05-auto-memory.md` — 不是你寫的那一半 memory。

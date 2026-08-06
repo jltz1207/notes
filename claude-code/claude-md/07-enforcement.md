@@ -6,15 +6,18 @@
 
 ---
 
-## 那條界線
+## Guidance (指引) vs Enforcement (強制)
 
-`01`–`06` 講的所有東西都是 **context**。Claude 讀它、盡量遵守。**沒有任何一項是被強制執行的。**
+| | 誰執行 | 能不能被繞過 |
+|---|---|---|
+| CLAUDE.md、rules、memory | **模型** 讀了之後自己決定 | 會。判斷失誤、context 太長、指令衝突都可能 |
+| settings、hooks | **Client**(Claude Code 程式本身) | 不會。跟模型想什麼無關 |
 
-> Settings 規則由 client 強制執行，與 Claude 的判斷無關。CLAUDE.md 指令會塑造行為，但**不是**
-> 硬性的 enforcement layer。
+`關鍵在於: `
+- CLAUDE.md 是**以 user message 的形式**送進 context 的,不是系統層的規則。它跟你打的字在同一個層級。Claude 會認真讀、盡量遵守,但那始終是「傾向」不是「保證」。
 
-當你需要「保證」時，指令就是錯的工具 — **再怎麼改寫、加粗、換位置，都不會把 guidance 變成
-enforcement。要換機制。**
+- Hook 則是註冊在生命週期事件上的 shell 指令。`PreToolUse` hook 回傳非零,那個 tool call 就是執行不了 —— Claude 連「要不要遵守」的機會都沒有。
+
 
 ---
 
@@ -35,19 +38,51 @@ enforcement。要換機制。**
 如果你的指令是「every commit 前跑 linter」或「每次 file edit 後 format」，那是 hook，不是
 CLAUDE.md 裡的一行字。**判斷關鍵字：before、after、every。**
 
+---
+
 ### Permissions
 
 `permissions.deny` 在 client 端阻擋 tools、commands 或 file paths。**這才是阻止 Claude 讀
 `.env` 的東西** — 而不是 CLAUDE.md 裡一句禮貌的請求。
 
-### `--append-system-prompt`
+```
+// .claude/settings.json
+{
+  "permissions": {
+    "deny": [
+      "Read(.env)",
+      "Read(**/.env.*)",
+      "Edit(alembic/versions/**)",
+      "Bash(rm -rf *)"
+    ]
+  }
+}
+```
+
+---
+
+### --append-system-prompt
 
 當你真的想要指令位於 **system prompt 層級**、而非作為 user message 時使用。它必須在**每次
 啟動時傳入**，因此比較適合腳本與自動化，互動使用則很彆扭。
 
+- 它仍然是 guidance,不是 enforcement。system prompt 一樣是文字
+
+```
+claude --append-system-prompt "回應一律使用繁體中文,不要用簡體。"
+```
+
 ---
 
 ## Managed CLAUDE.md vs managed settings
+### Managed 是什麼?
+```
+Managed 是 IT/資安部門透過 MDM、Group Policy、Ansible 推到全公司每台機器的設定,個人無法覆蓋
+- Windows: C:\Program Files\ClaudeCode\CLAUDE.md
+- C:\Program Files\ClaudeCode\managed-settings.json
+
+Managed CLAUDE.md 連 claudeMdExcludes 都排除不掉 -> 這是刻意的,確保組織指令一定生效。
+```
 
 兩者都是組織級的，但職責不同：
 
@@ -57,6 +92,9 @@ CLAUDE.md 裡的一行字。**判斷關鍵字：before、after、every。**
 | 強制 sandbox 隔離 | Managed settings：`sandbox.enabled` |
 | 環境變數、API provider routing | Managed settings：`env` |
 | 認證方式、組織鎖定 | Managed settings：`forceLoginMethod`、`forceLoginOrgUUID` |
+
+| 需求 | 設定於 |
+| --- | --- |
 | 程式碼風格與品質指引 | Managed CLAUDE.md |
 | 資料處理與合規提醒 | Managed CLAUDE.md |
 | 行為指令 | Managed CLAUDE.md |
@@ -66,16 +104,15 @@ CLAUDE.md 裡的一行字。**判斷關鍵字：before、after、every。**
 
 ---
 
-## 實務上怎麼選
+## 選擇標準
 
 問一句：**如果這條被忽略一次，代價是什麼？**
 
-- 有點惱人（縮排錯、少了 docstring）→ CLAUDE.md。
-- 有代價但可回復（漏跑測試、commit 沒 format）→ hook。
-- 不可回復（洩漏 secret、動到 prod、force-push 到 main）→ permissions。
-
-錯誤在於：第三列明明該寫設定，卻因為「寫一句話比較容易」而預設用了 CLAUDE.md。
-
+| 代價 | 機制 | 為什麼配得上 |
+|---|---|---|
+| 惱人 | CLAUDE.md | 機率性就夠。九成遵守,剩下一成改一下 |
+| 可回復 | hook | 需要每次都攔,但攔漏了還能補救 |
+| 不可回復 | permissions | 只能靠確定性。沒有第二次機會 |
 ---
 
 ## 那 CLAUDE.md 還剩什麼
@@ -95,9 +132,3 @@ CLAUDE.md 裡的一行字。**判斷關鍵字：before、after、every。**
    憑判斷拒絕 vs. 憑機制拒絕。
 3. 把「commit 前跑 `npm test`」先寫成 CLAUDE.md，再寫成 `PreToolUse` hook，比較十次 commit 的
    可靠度。
-
----
-
-## Next
-
-`08-debugging-playbook.md` — 你真正會反覆打開的那一篇。
