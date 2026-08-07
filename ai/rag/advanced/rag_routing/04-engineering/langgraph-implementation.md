@@ -27,6 +27,8 @@ class NoOpRouter(BaseRouter):           # ← 關鍵
 
 解決 `FOLLOW_UP` 的雞生蛋問題：
 
+這段的解法是把這個決策從 router 裡整個拆出去，變成上游一個無條件的階段。這樣 router 就得到一條乾淨的不變式：進到 router 的永遠是完整問句。它不再需要 FOLLOW_UP 這個類別，taxonomy 也回到「每一類都對應真實 pipeline」的乾淨狀態。
+
 ```
 原始 query + 對話歷史
     ↓
@@ -109,6 +111,8 @@ app = g.compile(checkpointer=checkpointer)
 **Document summary index 是最划算的投資** —— 在 ingestion（Celery worker）階段順手生成，查詢時延遲極低。
 ⚠️ 摘要要跟著文件版本更新，schema 加 `summary_version` + `source_content_hash`。
 
+---
+
 ### `METADATA` — 不要用 text-to-SQL
 
 在多租戶系統讓 LLM 生成 SQL 是不必要的風險面。改用**受限的參數化查詢**：
@@ -127,6 +131,8 @@ METADATA_QUERIES = {
 
 犧牲彈性換安全與可預測性，多租戶值得這個交換。
 
+---
+
 ### `MULTI_HOP`
 
 ```
@@ -139,7 +145,12 @@ synthesize
 
 ## 6.5 Streaming 與延遲體感
 
-Router 落在 TTFT 之前，使用者體感是「空白等待」。
+Router 落在 TTFT（Time To First Token）之前，使用者體感是「空白等待」。
+```
+送出 → [resolver] → [router] → [retrieve] → [rerank] → [LLM 生成] → 第一個 token
+       ~300ms      ~200ms     ~400ms      ~300ms
+       └──────────── 全部發生在使用者看到任何東西之前 ────────────┘
+```
 
 **緩解**：router 決策完成後立即 emit status event：
 
@@ -149,16 +160,16 @@ yield {"type": "routing", "route": "GLOBAL", "message": "正在整理全文摘�
 
 這同時提升透明度 —— 使用者知道系統理解了他要的是摘要而非查詢。配合 `astream_events()` 模式，多一種 event type 即可。
 
-## 6.6 多租戶安全（極重要）
+## 6.6 多tenant安全（極重要）
 
-> **租戶隔離永遠不能依賴 router。**
+> **tenant隔離永遠不能依賴 router。**
 
 Router 是概率性元件，隔離必須是確定性的。做法：
 
 - 每個 leaf node **強制注入** `knowledge_base_id` filter，不管 router 說了什麼
 - 這包含 vector 路徑、SQL 路徑、summary index 路徑
-- Router 的 `filters` 輸出只能**收窄**範圍，永遠與租戶條件做 AND，不能取代它
+- Router 的 `filters` 輸出只能**收窄**範圍，永遠與tenant條件做 AND，不能取代它
 
 ---
 
-⬅ [進階技術](../03-advanced-techniques/README.md) ｜ [回索引](../README.md) ｜ 下一篇 → [評估](../05-evaluation/evaluation-and-metrics.md)
+⬅ [進階技術](../03-advanced-techniques/README.md) ｜ [回索引](../README.md) ｜ 下一篇 → [評估](../05-evaluation/00-evaluation-and-metrics.md)

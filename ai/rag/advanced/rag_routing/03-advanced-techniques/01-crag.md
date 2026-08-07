@@ -16,4 +16,4 @@ Incorrect  → 丟棄檢索結果，改走 web search 或拒答
 
 ---
 
-⬅ [Adaptive-RAG](adaptive-rag.md) ｜ [回上一層](README.md) ｜ 下一篇 → [Self-RAG](self-rag.md)
+⬅ [Adaptive-RAG](00-adaptive-rag.md) ｜ [回上一層](README.md) ｜ 下一篇 → [Self-RAG](02-self-rag.md)

@@ -34,4 +34,4 @@ MULTI_HOP ← 最後（複雜度最高）
 
 ---
 
-⬅ [面試 Q&A](../08-learning-path/interview-qa.md) ｜ [回索引](../README.md) ｜ 下一篇 → [術語表](glossary.md)
+⬅ [面試 Q&A](../08-learning-path/02-interview-qa.md) ｜ [回索引](../README.md) ｜ 下一篇 → [術語表](01-glossary.md)

@@ -1,5 +1,4 @@
-# Part 0 — 心智模型
-
+# Part 0
 ## 0.1 RAG 的三層結構
 
 ```
@@ -19,7 +18,8 @@
 - Embedding:轉成向量
 - Indexing:寫進 ChromaDB(帶 knowledge_base_id 等 metadata)以及 PostgreSQL 的 document / document_chunk
 ---
-### **Routing 位於 Retrieval 層的最上游**，且是唯一一個「決定後續整條路徑」的元件。其他元件（rerank、fusion、rewrite）都只改善單一路徑上的品質；routing 改變的是**走哪條路**。
+### **Routing 位於 Retrieval 層的最上游**
+- routing 改變的是**走哪條路**。
 
 這個位置差異很重要：
 
@@ -53,4 +53,4 @@ Routing 是分水嶺右邊的第一課，因為它**強迫你先定義問題的�
 
 ---
 
-⬅ [回索引](../README.md) ｜ 下一篇 → [第一性原理](first-principles.md)
+⬅ [回索引](../README.md) ｜ 下一篇 → [第一性原理](01-first-principles.md)

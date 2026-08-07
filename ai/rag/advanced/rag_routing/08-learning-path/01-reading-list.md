@@ -1,9 +1,9 @@
 # 10.2 必讀清單
 
 **論文（依重要性排序）**
-1. **Adaptive-RAG**（2024）— 依複雜度選策略，routing 的正統論文（見 [adaptive-rag.md](../03-advanced-techniques/adaptive-rag.md)）
-2. **CRAG: Corrective RAG**（2024）— post-retrieval routing，性價比最高（見 [crag.md](../03-advanced-techniques/crag.md)）
-3. **Self-RAG**（2023）— reflection token，理解「決策可以 internalize」（見 [self-rag.md](../03-advanced-techniques/self-rag.md)）
+1. **Adaptive-RAG**（2024）— 依複雜度選策略，routing 的正統論文（見 [00-adaptive-rag.md](../03-advanced-techniques/00-adaptive-rag.md)）
+2. **CRAG: Corrective RAG**（2024）— post-retrieval routing，性價比最高（見 [01-crag.md](../03-advanced-techniques/01-crag.md)）
+3. **Self-RAG**（2023）— reflection token，理解「決策可以 internalize」（見 [02-self-rag.md](../03-advanced-techniques/02-self-rag.md)）
 4. **RouteLLM**（2024）— model routing，省成本的思路
 5. **RAG Survey**（Gao et al.）— 建立全景圖，routing 在其中的定位
 
@@ -20,4 +20,4 @@
 
 ---
 
-⬅ [四週動手計畫](four-week-plan.md) ｜ [回索引](../README.md) ｜ 下一篇 → [面試 Q&A](interview-qa.md)
+⬅ [四週動手計畫](00-four-week-plan.md) ｜ [回索引](../README.md) ｜ 下一篇 → [面試 Q&A](02-interview-qa.md)

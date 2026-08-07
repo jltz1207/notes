@@ -1,4 +1,4 @@
-# Part 3 — Query Taxonomy 設計 (查询分类体系設計)
+# Part 3 — Query Taxonomy（分類） Design
 
 ## 3.1 Taxonomy 決定上限
 
@@ -44,9 +44,23 @@
 - 例：「你能做什麼」「你怎麼找到這答案的」
 - 下游：固定回覆或回傳 trace
 
+---
+
 ### 額外提醒：`FOLLOW_UP` 不該是一個類別
 
-「那它的成本呢」無法分類，因為缺 context。這是**雞生蛋問題**，解法不是加類別，而是在 router 前加一層（見 [Pre-router：對話歷史處理](../04-engineering/langgraph-implementation.md#62-pre-router對話歷史處理)）。
+- 因為缺 context。這是**雞生蛋問題**，解法不是加類別，而是在 router 前加一層（見 [Pre-router：對話歷史處理](../04-engineering/langgraph-implementation.md#62-pre-router對話歷史處理)）。
+
+### `FOLLOW_UP`
+- 指「無法獨立理解、必須依賴對話歷史才能解釋」的問句
+
+| 使用者輸入 | 為何是 FOLLOW_UP |
+|---|---|
+| 「它的延遲多少?」 | 「它」指誰？只有前文知道 |
+| 「那成本呢?」 | 省略了主語，靠上一輪補 |
+| 「為什麼?」 | 完全沒有內容，純粹回指 |
+| 「繼續」 | 連問題都不是 |
+
+---
 
 ## 3.3 從 log 歸納 taxonomy 的實際步驟
 
@@ -75,4 +89,4 @@
 
 ---
 
-⬅ [分類維度](classification-dimensions.md) ｜ [回索引](../README.md) ｜ 下一篇 → [實作方法](../02-implementation/routing-methods.md)
+⬅ [分類維度](00-classification-dimensions.md) ｜ [回索引](../README.md) ｜ 下一篇 → [實作方法](../02-implementation/routing-methods.md)

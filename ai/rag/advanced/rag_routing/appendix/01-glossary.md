@@ -15,4 +15,4 @@
 
 ---
 
-⬅ [快速決策卡](decision-cards.md) ｜ [回索引](../README.md) ｜ 下一篇 → [一句話總結](summary.md)
+⬅ [快速決策卡](00-decision-cards.md) ｜ [回索引](../README.md) ｜ 下一篇 → [一句話總結](02-summary.md)

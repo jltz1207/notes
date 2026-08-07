@@ -2,7 +2,7 @@
 
 > **定位**：這份筆記假設你已能寫出基本的 LangChain RAG，目標是把 routing 從「聽過的技術」變成「能設計、能實作、能評估、能在面試中講清楚」的能力。
 >
-> **讀法**：[00-foundations](00-foundations/mental-model.md) 建立心智模型（必讀）→ [01-taxonomy](01-taxonomy/classification-dimensions.md)–[02-implementation](02-implementation/routing-methods.md) 動手實作 → [03-advanced-techniques](03-advanced-techniques/README.md) 進階研究方向 → [04-engineering](04-engineering/langgraph-implementation.md)–[06-production](06-production/production-considerations.md) 工程化 → [08-learning-path](08-learning-path/four-week-plan.md) 學習路徑與練習。
+> **讀法**：[00-foundations](00-foundations/00-mental-model.md) 建立心智模型（必讀）→ [01-taxonomy](01-taxonomy/00-classification-dimensions.md)–[02-implementation](02-implementation/routing-methods.md) 動手實作 → [03-advanced-techniques](03-advanced-techniques/README.md) 進階研究方向 → [04-engineering](04-engineering/langgraph-implementation.md)–[06-production](06-production/00-production-considerations.md) 工程化 → [08-learning-path](08-learning-path/00-four-week-plan.md) 學習路徑與練習。
 >
 > 每個資料夾對應筆記的一個主題區塊，刻意拆開是為了之後可以在同一個資料夾裡持續加深筆記（讀論文原始碼、補實驗結果、記錄踩坑），而不必再回頭改一份巨大的檔案。
 
@@ -11,21 +11,21 @@
 ## 目錄
 
 - **[00-foundations](00-foundations/)** — 心智模型與第一性原理
-  - [心智模型：Routing 在 RAG 全景中的位置](00-foundations/mental-model.md)（Part 0）
-  - [第一性原理：為什麼需要 Routing](00-foundations/first-principles.md)（Part 1）
+  - [心智模型：Routing 在 RAG 全景中的位置](00-foundations/00-mental-model.md)（Part 0）
+  - [第一性原理：為什麼需要 Routing](00-foundations/01-first-principles.md)（Part 1）
 - **[01-taxonomy](01-taxonomy/)** — 分類學與 Taxonomy 設計
-  - [分類學：Routing 的五個座標維度](01-taxonomy/classification-dimensions.md)（Part 2）
-  - [Query Taxonomy 設計](01-taxonomy/query-taxonomy-design.md)（Part 3）
+  - [分類學：Routing 的五個座標維度](01-taxonomy/00-classification-dimensions.md)（Part 2）
+  - [Query Taxonomy 設計](01-taxonomy/01-query-taxonomy-design.md)（Part 3）
 - **[02-implementation](02-implementation/)** — [實作方法：由淺入深](02-implementation/routing-methods.md)（Part 4）
 - **[03-advanced-techniques](03-advanced-techniques/)** — 進階：Adaptive / Self-reflective RAG（Part 5）
-  - [Adaptive-RAG](03-advanced-techniques/adaptive-rag.md) · [CRAG](03-advanced-techniques/crag.md) · [Self-RAG](03-advanced-techniques/self-rag.md) · [Agentic Routing](03-advanced-techniques/agentic-routing.md)
+  - [Adaptive-RAG](03-advanced-techniques/00-adaptive-rag.md) · [CRAG](03-advanced-techniques/01-crag.md) · [Self-RAG](03-advanced-techniques/02-self-rag.md) · [Agentic Routing](03-advanced-techniques/03-agentic-routing.md)
 - **[04-engineering](04-engineering/)** — [工程實作（LangGraph、多租戶安全）](04-engineering/langgraph-implementation.md)（Part 6）
-- **[05-evaluation](05-evaluation/)** — [評估（confusion matrix、CI 回歸）](05-evaluation/evaluation-and-metrics.md)（Part 7）
-- **[06-production](06-production/)** — [Production 考量（延遲、成本、上線策略）](06-production/production-considerations.md)（Part 8）
+- **[05-evaluation](05-evaluation/)** — [評估（confusion matrix、CI 回歸）](05-evaluation/00-evaluation-and-metrics.md)（Part 7）
+- **[06-production](06-production/)** — [Production 考量（延遲、成本、上線策略）](06-production/00-production-considerations.md)（Part 8）
 - **[07-anti-patterns](07-anti-patterns/)** — [Anti-patterns](07-anti-patterns/anti-patterns.md)（Part 9）
 - **[08-learning-path](08-learning-path/)** — 學習路徑與練習（Part 10）
-  - [四週動手計畫](08-learning-path/four-week-plan.md) · [必讀清單](08-learning-path/reading-list.md) · [面試 Q&A](08-learning-path/interview-qa.md)
-- **[appendix](appendix/)** — [快速決策卡](appendix/decision-cards.md) · [術語表](appendix/glossary.md) · [一句話總結](appendix/summary.md)
+  - [四週動手計畫](08-learning-path/00-four-week-plan.md) · [必讀清單](08-learning-path/01-reading-list.md) · [面試 Q&A](08-learning-path/02-interview-qa.md)
+- **[appendix](appendix/)** — [快速決策卡](appendix/00-decision-cards.md) · [術語表](appendix/01-glossary.md) · [一句話總結](appendix/02-summary.md)
 
 ---
 
@@ -55,4 +55,4 @@
 - 6 → [`production-patterns/`](../rag_techniques/self_notes/production-patterns/)
 - 4、5、7 → 尚無專屬資料夾，開始深入研究時再建立
 
-> 一句話總結見 [appendix/summary.md](appendix/summary.md)。
+> 一句話總結見 [appendix/02-summary.md](appendix/02-summary.md)。

@@ -3,7 +3,7 @@
 ### Week 1 — 建立測量基礎
 - [ ] 準備一個 30–50 份文件的語料（用自己的 PDF / 筆記 / 公開資料集）
 - [ ] 寫 100 條 query，人工標註 `expected_route` + `gt_chunks`
-- [ ] 刻意加入邊界案例與各類崩潰形態（[§1.2 的五種](../00-foundations/first-principles.md#12-假設崩潰的五種形態)）
+- [ ] 刻意加入邊界案例與各類崩潰形態（[§1.2 的五種](../00-foundations/01-first-principles.md#12-假設崩潰的五種形態)）
 - [ ] 跑純 baseline RAG，記錄「哪些問題答錯、錯在哪一類」
 - **產出**：一張表，證明有 X% 的問題標準 RAG 在原理上答不好
 
@@ -30,4 +30,4 @@
 
 ---
 
-⬅ [Anti-patterns](../07-anti-patterns/anti-patterns.md) ｜ [回索引](../README.md) ｜ 下一篇 → [必讀清單](reading-list.md)
+⬅ [Anti-patterns](../07-anti-patterns/anti-patterns.md) ｜ [回索引](../README.md) ｜ 下一篇 → [必讀清單](01-reading-list.md)

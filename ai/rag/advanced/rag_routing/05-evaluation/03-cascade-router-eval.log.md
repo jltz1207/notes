@@ -1,0 +1,49 @@
+---
+type: evidence-log
+status: needs-data
+concept_id: "2.3"
+prerequisites: ["[[02-eval-set-construction.spec]]", "[[02-misclassification-cost-matrix.model]]"]
+related: ["[[04-embedding-router-threshold-curve.log]]", "[[04-route-vs-no-route-decision.log]]"]
+last_reviewed: 2026-08-07
+evidence_status: pending
+---
+
+# Cascade Router 實測記錄
+
+## 對應的 spec/model
+
+本篇記錄拿真實(或標註)query 跑 `02-implementation/routing-methods.md` §4.5 三層 cascade router(規則 → embedding → LLM)的結果,補上該篇原本缺少的「真實誤判案例」。
+
+## 執行日期與版本
+
+> TODO: 填入執行日期、`router_version`(對應 `06-production/00-production-considerations.md` §8.4 提到的版本追蹤欄位)、所用的 embedding 模型與 LLM 模型名稱。
+
+## 數據結果
+
+> TODO: 貼上這次執行的粗略統計(此處只需要初步的分層命中率,不必是完整 confusion matrix pipeline——完整自動化統計留給 `router-eval-ci-pipeline.spec`):
+> - 各層(規則/embedding/LLM)實際攔截的比例,與 `02-implementation/routing-methods.md` §4.5 估計的 30%/60%/10% 比較
+> - 整體 accuracy(相對於 [[02-eval-set-construction.spec]] 產出的標註集)
+> - 觀察到的平均延遲,與 `06-production/00-production-considerations.md` §8.1 的延遲預算比較
+
+## 觀察到的誤判案例(至少 1 則)
+
+> TODO: 記錄至少一則真實跑出來的誤判,需包含:
+> - query 原文
+> - `expected_route`(標註集裡的正確答案)
+> - 實際被判成的 route,以及被哪一層(規則/embedding/LLM)攔下
+> - 若是 embedding 層誤判:附上該 query 與各類別範例的相似度分數,判斷是 threshold 設太低還是範例集本身沒涵蓋這種問法
+> - 這個誤判在 [[02-misclassification-cost-matrix.model]] 中的代價評估
+
+---
+
+## 為什麼要路由,而不是全部檢索後交給 reranker
+
+> TODO: 填寫後才可將 status 改為 solid
+
+## 我實際觀察到的誤判
+
+> TODO: 填寫後才可將 status 改為 solid
+
+## 未解問題
+
+> TODO: 填寫後才可將 status 改為 solid

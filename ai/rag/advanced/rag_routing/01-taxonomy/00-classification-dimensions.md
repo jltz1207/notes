@@ -10,8 +10,11 @@ Routing 在文獻與工業實作中有多種形態。用五個正交的座標維
 | **Post-retrieval** | 檢索後 | 依結果品質決定下一步 | CRAG |
 | **Iterative** | 迴圈中 | 每步都重新決策 | Self-RAG, ReAct agent |
 
-**Post-retrieval 是最被低估的一種。** 它只需要在檢索後加一個評分判斷：
+---
 
+### **Post-retrieval 是最被低估的一種。** 它只需要在檢索後加一個評分判斷：
+- 這裡評的是檢索結果
+- 它問的是「我撈到的這幾個 chunk，夠不夠回答這個問題？」
 ```python
 if max(scores) < THRESHOLD:
     → 觸發 query rewrite 重試，或走拒答
@@ -64,7 +67,7 @@ else:
 
 處理方式二選一：定義複合類別 `METADATA_THEN_GLOBAL`（簡單），或讓 router 輸出小型 plan（通用）。**先用前者**，類別爆炸時再換後者。
 
-## 維度五：路由的對象
+## 維度五：不同routing的對象
 
 Routing 不只用於資料源，這是很多人沒意識到的：
 
@@ -82,7 +85,7 @@ Routing 不只用於資料源，這是很多人沒意識到的：
 
 拿任何一篇 routing 相關論文，都可以用這五維度定位：
 
-| 系統 | 時機 | 依據 | 次數 | 輸出 | 對象 |
+| 系統 | 時機 | 依據 | 次數 | 輸出 | routing的對象 |
 |---|---|---|---|---|---|
 | LlamaIndex Router | Pre | Logical | Static | Single | Data source |
 | semantic-router | Pre | Semantic | Static | Single | Prompt/Tool |
@@ -94,4 +97,4 @@ Routing 不只用於資料源，這是很多人沒意識到的：
 
 ---
 
-⬅ [第一性原理](../00-foundations/first-principles.md) ｜ [回索引](../README.md) ｜ 下一篇 → [Taxonomy 設計](query-taxonomy-design.md)
+⬅ [第一性原理](../00-foundations/01-first-principles.md) ｜ [回索引](../README.md) ｜ 下一篇 → [Taxonomy 設計](01-query-taxonomy-design.md)

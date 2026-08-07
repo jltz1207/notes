@@ -4,10 +4,10 @@
 
 這個資料夾把 Part 5 拆成四篇論文／技術，各自留了空間之後可以繼續加深筆記（原始碼閱讀筆記、實驗結果、踩坑紀錄）：
 
-- [Adaptive-RAG](adaptive-rag.md) — 依複雜度選檢索策略
-- [CRAG（Corrective RAG）](crag.md) — post-retrieval routing 代表作
-- [Self-RAG](self-rag.md) — reflection token，決策 internalize 到模型
-- [Agentic Routing / ReAct](agentic-routing.md) — 迴圈中反覆決策
+- [Adaptive-RAG](00-adaptive-rag.md) — 依複雜度選檢索策略
+- [CRAG（Corrective RAG）](01-crag.md) — post-retrieval routing 代表作
+- [Self-RAG](02-self-rag.md) — reflection token，決策 internalize 到模型
+- [Agentic Routing / ReAct](03-agentic-routing.md) — 迴圈中反覆決策
 
 ## 5.5 選擇指南
 
