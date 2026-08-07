@@ -1,6 +1,6 @@
-# Hooks (鉤子)
+# Hooks
 
-在 Claude Code 的體系中，**Hooks (鉤子)** 是指由使用者提供的 **Shell 指令**，開發工具（Harness）會在會話生命週期的特定時間點自動執行這些指令。
+**Hooks (鉤子)** 是指由使用者提供的 **Shell 指令**，開發工具（Harness）會在會話 Lifecycle的特定時間點自動執行這些指令。
 
 它們是 Claude Code 的主要**強制執行與自動化機制**，讓開發者能攔截生命週期事件，藉此阻擋危險操作、轉換提示詞、記錄事件或觸發外部自動化流程。
 
@@ -8,56 +8,70 @@
 
 ## 存儲在 settings.json
 
-包括不同屬性：
+每個生命週期事件(如 `PreToolUse`)底下是一個**陣列**,陣列元素是 `{matcher, hooks}` 物件,不是扁平的 `{command, match, if}`:
 
-- `if`：只有當執行的 Bash 指令符合特定模式（甚至是子 shell 或反引號中的指令）時才觸發
-- `match`：Hooks 僅針對特定的 Tools（如 `Write` 或 `Edit`）生效，而不會在讀取檔案（`Read`）時被觸發
+- `matcher`:限定這條規則對哪些**工具**生效(如 `"Write|Edit"`),不會在不符合的工具(如 `Read`)上觸發。它比對的是工具名稱,**不是**指令內容本身的模式——若要偵測「這個 Bash 指令是不是 `rm -rf`」這類內容層級的判斷,要在 hook script 自己的邏輯裡做(見下方範例),不是靠一個宣告式的 `if` 欄位。
+- `hooks`:同一個 `matcher` 下可以掛多個 command,依序執行,每個物件目前已知的 `type` 值是 `"command"`。
 
-Example — 實作自動檢查點與歷史備份：
+Example — 實作自動檢查點、歷史備份與危險指令攔截:
 
 ```jsonc
 {
   "hooks": {
-    // 壓縮前 (PreCompact)：自動備份對話紀錄並提交 Git 檢查點
+    // 壓縮前 (PreCompact):自動備份對話紀錄並提交 Git 檢查點
     "PreCompact": [
       {
-        "type": "command",
-        "command": "cat - > transcripts/backup_$(date +%s).md && git add . && git commit -m 'Auto-checkpoint before compaction'"
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cat - > transcripts/backup_$(date +%s).md && git add . && git commit -m 'Auto-checkpoint before compaction'"
+          }
+        ]
       }
     ],
-    // 工具執行後 (PostToolUse)：自動格式化代碼
+    // 工具執行後 (PostToolUse):自動格式化代碼——檔案路徑從 stdin 傳入的 JSON 讀取,
+    // 不是環境變數(舊筆記的 $CLAUDE_TOOL_FILE_PATH 是虛構的)
     "PostToolUse": [
       {
-        "type": "command",
-        "command": "npx prettier --write $CLAUDE_TOOL_FILE_PATH",
-        "match": "Write|Edit"
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "jq -r '.tool_input.file_path' | xargs npx prettier --write"
+          }
+        ]
       }
     ],
+    // 工具執行前 (PreToolUse):偵測危險指令——matcher 只限定「這是 Bash 工具」,
+    // 實際的內容比對(是不是 rm -rf)由 hook script 自己讀 stdin JSON 判斷
     "PreToolUse": [
       {
-        "type": "command",
-        "command": "echo '警告：檢測到刪除操作' && exit 2",
-        "if": "Bash(rm -rf *)"
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "jq -r '.tool_input.command' | grep -qE 'rm -rf' && { echo '警告:偵測到危險刪除操作' >&2; exit 2; } || exit 0"
+          }
+        ]
       }
     ]
   }
 }
 ```
 
+> [VERIFY]:上方 schema 與範例整理自 `claude-code-progress.md` 的修正版本,尚未在本 session 對照 `/hooks` 或官方文件重新確認,細節待查證見 `hooks/hook-config-schema.md`。
+
 ---
 
 ## 1. 核心運作機制
 
 - **觸發方式**：當特定事件發生時，Harness 會將相關資訊（如工具名稱、輸入參數或結果 JSON）透過 **stdin** 傳遞給 Hook 指令。
-- **執行結果 (Exit Codes)**：Hook 指令的結束代碼決定了後續動作：
-  - **`0`**：允許操作，繼續正常執行。
-    - **代碼 0**：告訴系統「這項操作是安全的，請繼續」
-    - **對 AI 的影響**：在代碼為 0 的情況下，AI **完全不會察覺**到 Hook 的存在，它會像平常一樣順暢地執行工具（如寫入檔案或執行指令）
-  - **`1`**：允許執行，但會在界面向 Claude 顯示警告資訊。
-    - 允許執行，但系統會**主動向 AI 顯示警告資訊**。這代表代碼 1 才是真正「與 AI 溝通」的信號，提醒 AI 雖然操作成功，但有些潛在問題
-  - **`2`**：**拒絕操作**，Harness 會中止該工具調用（僅適用於可阻擋的事件）。
-    - 這是「硬拒絕」。系統會攔截 AI 的請求並中止工具調用。這通常用於安全護欄（Guardrails），例如防止 AI 執行危險指令
-- **配置位置**：Hooks 定義在 `settings.json` 的 `hooks` 區塊中，並支援多層級配置（使用者、專案、企業管理層）。
+- **執行結果 (Exit Codes)**:Hook 指令的結束代碼決定了後續動作:
+  - **`0`**:允許操作,繼續正常執行。AI **完全不會察覺**到 Hook 的存在,它會像平常一樣順暢地執行工具(如寫入檔案或執行指令)。
+  - **`2`**:**拒絕操作**(僅適用於可阻擋的事件,如 `PreToolUse`)。Harness 會中止該工具調用,stderr 內容會回饋給 Claude 作為阻擋原因。這通常用於安全護欄(Guardrails),例如防止 AI 執行危險指令。
+  - **其他非 0、非 2 代碼(如 `1`)**:視為一般性錯誤,**不**阻擋執行。stderr 主要顯示給使用者,並非必然進入 Claude 的 context——**修正**:舊版筆記在此主張「代碼 1 = 允許但會向 AI 顯示警告」,依 `claude-code-progress.md` 的審計,這個說法過度簡化,真正「跟 AI 溝通」的可靠管道是上面的 exit 2,以及下方的 JSON stdout channel,不要把 exit 1 當成對 AI 溝通的機制使用。
+  - **JSON stdout channel**:除了 exit code,hook 還可以在 stdout 印出結構化 JSON(例如 `permissionDecision: "allow"/"deny"/"ask"`),表達比 exit code 更細緻的三態決策,或透過 `additionalContext` 在不阻擋的前提下把資訊餵回 Claude。細節與版本敏感的欄位名見 `hooks/exit-code-vs-json-decision-channel.md`。
+- **配置位置**:Hooks 定義在 `settings.json` 的 `hooks` 區塊中,並支援多層級配置(使用者、專案、企業管理層)。
 
 ---
 

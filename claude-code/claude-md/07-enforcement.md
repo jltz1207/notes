@@ -2,7 +2,7 @@
 
 > **Source:** https://code.claude.com/docs/en/memory
 > **Checked:** 2026-08-04
-> **Prereq:** `00-mental-model.md`
+> **Prereq:** `00-basic.md`
 
 ---
 

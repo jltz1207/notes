@@ -10,12 +10,30 @@ Each topic below is its own folder (`<topic>/concept.md`) so new notes on that t
 
 - [permissions/](permissions/concept.md) — Permission evaluation logic (deny > ask > allow), the three permission modes (Default, Auto-Accept Edits, Plan Mode), config syntax, and the 5-level precedence tree
 - [hooks/](hooks/concept.md) — Hook mechanism, exit codes, all lifecycle events (SessionStart/End, PreToolUse/PostToolUse, Stop/SubagentStop, PreCompact/PostCompact, etc.), and practical examples
-- [slash-cmd/](slash-cmd/concept.md) — Slash command basics *(placeholder — not yet documented)*
+- [slash-cmd/](slash-cmd/cmd.md) — Slash command reference table by category (context/session, delegation, loops, review, reporting, your own skills)
 - [tools/](tools/concept.md) — Full built-in tool inventory: file ops, Bash/Glob/Grep, web tools, task management, MCP & permissions
 - [skills/](skills/concept.md) — What a Skill is and how it's structured
 - [plugins/](plugins/concept.md) — What a plugin bundles (skills, subagents, slash commands, hooks, output styles, MCP servers) and install scopes
-- [claude-md-as-system-prompt/](claude-md-as-system-prompt/concept.md) — How `CLAUDE.md` + hooks + settings substitute for a single system prompt
 - [session-and-context-storage/](session-and-context-storage/concept.md) — Where chat history and context window data live, what happens on `/resume`, and how to minimize context loss on restart
+
+> **Fixed 2026-08-06**: this list previously linked `slash-cmd/concept.md` (never existed; the real file is `slash-cmd/cmd.md`, already the most complete file in the repo, not a placeholder) and `claude-md-as-system-prompt/concept.md` (that folder was removed at some point — its content was superseded by the `claude-md/` series below, which this index never linked either). Both are corrected now.
+
+## claude-md/ — CLAUDE.md deep-dive series
+
+A more developed, numbered series that supersedes the old `claude-md-as-system-prompt/` stub above. Read in order; each file ends with a hands-on Verify exercise built on a shared `/tmp/walk-lab` directory tree.
+
+- [claude-md/00-basic.md](claude-md/00-basic.md) — The three separate diagnostic questions (what loads / when / is it obeyed), the two memory systems, the mechanism ladder
+- [claude-md/01-loading-mode.md](claude-md/01-loading-mode.md) — Eager vs. lazy loading, walk-up resolution, ordering, soft weighting
+- [claude-md/02-scopes-and-locations.md](claude-md/02-scopes-and-locations.md) — The four scopes, `/init`, the worktree trap, excluding unwanted files
+- [claude-md/03-imports.md](claude-md/03-imports.md) — `@path` import syntax, why imports don't shrink context, `AGENTS.md` bridging
+- [claude-md/04-rules.md](claude-md/04-rules.md) — `.claude/rules/`, path-scoped rules, glob syntax traps, rules vs. skills vs. CLAUDE.md
+- [claude-md/04b-rules-symlink.md](claude-md/04b-rules-symlink.md) — Sharing rules across projects via symlink
+- [claude-md/05-auto-memory.md](claude-md/05-auto-memory.md) — Auto memory: storage, the 200-line rule, subagent isolation
+- [claude-md/06-when-to-load.md](claude-md/06-when-to-load.md) — Launch / on-demand / never-loads timing table
+- [claude-md/06b-compaction.md](claude-md/06b-compaction.md) — What survives `/compact` and what doesn't
+- [claude-md/07-enforcement.md](claude-md/07-enforcement.md) — Guidance vs. enforcement, the four-mechanism cost table
+- [claude-md/08-debugging-playbook.md](claude-md/08-debugging-playbook.md) — Ordered debugging checklist, symptom → cause table
+- [claude-md/summary/summary.md](claude-md/summary/summary.md) — Two-layer precedence quick reference
 
 ## Workflows
 
@@ -23,3 +41,5 @@ Each topic below is its own folder (`<topic>/concept.md`) so new notes on that t
 - [workflows/prompt-engineering-fundamentals.md](workflows/prompt-engineering-fundamentals.md) — Build Cycle, structure of a good prompt, defining scope, file references, constraints, and expected output format
 - [workflows/plan-mode-prompting.md](workflows/plan-mode-prompting.md) — Why Plan Mode matters, plus a full worked example prompt
 - [workflows/study-plan.md](workflows/study-plan.md) — 7-module Claude Code mastery curriculum, foundation through advanced multi-agent workflows
+
+> **Not yet indexed**: the `hooks/`, `subagents/`, `skills/`, `mcp/`, `plugins/`, `decisions/`, `pitfalls/`, and `context-and-cost/` notes generated from `note-design-spec.md` (see `progress.md` for the full list) aren't listed here yet — out of scope for this pass, flagged for a follow-up index update.

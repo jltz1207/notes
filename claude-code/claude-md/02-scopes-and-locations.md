@@ -2,7 +2,7 @@
 
 > **Source:** https://code.claude.com/docs/en/memory
 > **Checked:** 2026-08-04
-> **Prereq:** `01-resolution-walk.md`
+> **Prereq:** `01-loading-mode.md`
 
 **本篇地圖：**
 - 四個位置（Managed / User / Project / Local）該怎麼選

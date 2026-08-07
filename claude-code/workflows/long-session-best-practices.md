@@ -5,7 +5,7 @@
 - **Branch**：要求 Claude 始終在獨立的 Feature Branch 中工作
 - **Checkpoint Commits**：執行大型任務前進行提交
   - 如果 AI 的修改方向錯誤，開發者可以輕易還原到先前的穩定狀態
-- **Worktrees**：each commit stores feature changed by Claude
+- **Worktrees**:`git worktree` 讓同一個 repo 同時 checkout 多個分支到不同資料夾,共用同一份 `.git` 物件庫,可以平行處理多條開發線而不用 stash(修正說明:此處原本誤將 worktree 描述為「每次 commit 儲存 Claude 改了什麼」,與 commit 本身的行為混為一談;正確定義見 `claude-md/02-scopes-and-locations.md`,修正記錄見 `pitfalls/worktree-definition-corrected.md`)
 
 ---
 
