@@ -1,6 +1,6 @@
 # Part 7 — 評估
 
-## 7.1 為什麼必須獨立評估
+## 7.1 為什麼必須獨立評估 (Router Classify Result)
 
 **Router 錯誤會偽裝成 retrieval 錯誤。**
 
@@ -11,6 +11,9 @@
 ## 7.2 資料集建構
 
 在既有 golden set 加一欄：
+- 加一欄 ``expected_route`` 的好處是同一批資料同時服務兩種 eval：
+    - router-only eval 只讀 query + expected_route（便宜、快）
+    - 完整 eval 讀全部欄位。不用維護兩套資料。
 
 ```jsonl
 {"query": "總結這個 notebook", "expected_route": "GLOBAL", "gt_chunks": null, "reference": "..."}
@@ -23,6 +26,7 @@
 
 ## 7.3 指標
 
+## 指標
 | 指標 | 說明 |
 |---|---|
 | Overall accuracy | 最粗的指標，單看它會誤導 |
@@ -31,6 +35,15 @@
 | **Cost-weighted error** | 不同誤判代價不同 |
 | Router latency p50/p95 | 直接影響 TTFT |
 | Confidence 分佈 | 低信心尾巴 = 潛在的新類別 |
+
+再補兩條原表沒有、但線上會需要的：
+
+| 指標 | 說明 |
+|---|---|
+| **Downstream success by route** | 每條路徑分開算最終答案品質 |
+| **線上 route 分佈漂移** | 各類別佔比隨時間的變化 |
+
+
 
 ## 7.4 Cost-weighted error
 
@@ -61,4 +74,4 @@ Router 是**行為會靜默漂移**的元件（換模型、改 prompt、加類�
 
 ---
 
-⬅ [工程實作](../04-engineering/langgraph-implementation.md) ｜ [回索引](../README.md) ｜ 下一篇 → [Production 考量](../06-production/production-considerations.md)
+⬅ [工程實作](../04-engineering/langgraph-implementation.md) ｜ [回索引](../README.md) ｜ 下一篇 → [Production 考量](../06-production/00-production-considerations.md)

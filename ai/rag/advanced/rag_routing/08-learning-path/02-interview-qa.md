@@ -14,4 +14,4 @@
 
 ---
 
-⬅ [必讀清單](reading-list.md) ｜ [回索引](../README.md) ｜ 下一篇 → [附錄](../appendix/decision-cards.md)
+⬅ [必讀清單](01-reading-list.md) ｜ [回索引](../README.md) ｜ 下一篇 → [附錄](../appendix/00-decision-cards.md)

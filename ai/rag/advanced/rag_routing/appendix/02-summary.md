@@ -10,4 +10,4 @@
 
 ---
 
-⬅ [術語表](glossary.md) ｜ [回索引](../README.md)
+⬅ [術語表](01-glossary.md) ｜ [回索引](../README.md)

@@ -177,4 +177,4 @@ async def route(query: str) -> RouteDecision:
 
 ---
 
-⬅ [Taxonomy 設計](../01-taxonomy/query-taxonomy-design.md) ｜ [回索引](../README.md) ｜ 下一篇 → [進階技術](../03-advanced-techniques/README.md)
+⬅ [Taxonomy 設計](../01-taxonomy/01-query-taxonomy-design.md) ｜ [回索引](../README.md) ｜ 下一篇 → [進階技術](../03-advanced-techniques/README.md)

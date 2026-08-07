@@ -16,4 +16,4 @@
 
 ---
 
-⬅ [Production 考量](../06-production/production-considerations.md) ｜ [回索引](../README.md) ｜ 下一篇 → [學習路徑](../08-learning-path/four-week-plan.md)
+⬅ [Production 考量](../06-production/00-production-considerations.md) ｜ [回索引](../README.md) ｜ 下一篇 → [學習路徑](../08-learning-path/00-four-week-plan.md)
