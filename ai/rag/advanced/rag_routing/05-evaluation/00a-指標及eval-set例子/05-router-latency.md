@@ -58,16 +58,26 @@ p99 = 4200ms —> 99% 比它快，只有最慢的 1% 超過它
 
 ## 修法順序
 
-| 步驟 | accuracy 代價 | 延遲收益 |
+| | 做法 | 為什麼在這個位置 |
 |---|---|---|
-| 1. cache | **零** | 命中的部分 100% |
-| 2. 砍 prompt | 低（可能正向） | 小 |
-| 3. 限 max_tokens | 零（如果沒截斷） | 中 |
-| 4. 換小模型 | **高且不均勻** | 大 |
+| **0** | **開 prompt caching** (provider的) | 影響 100% 呼叫，零 accuracy 代價，且會改變後面幾步的必要性 |
+| **1** | **router 與 retrieve 平行跑** | LOOKUP 佔流量 60%+，先發檢索出去，router 判出來不是就丟掉。用浪費的 token 換掉整段 router 延遲，對 p95 的效果最大 |
+| 2 | 限 `max_tokens` + structured output | 零代價，順便消除 JSON 解析失敗 |
+| 3 | Semantic cache（router 專用，閾值可鬆）(application cache) | 有量，但要多一個向量索引 |
+| 4 | 砍 prompt | 開了 prompt caching 之後收益有限，且可能傷 accuracy |
+| 5 | 換小模型 / 微調小分類器 | 最後手段 |
 
-### 1. cache `(history_hash, standalone_query): 分類`
+---
 
-Key
+### Application caching 
+
+`cache[standalone_query] = 分類`
+
+``` python
+router_key   = f"router:{hash(standalone_query)}"
+resolver_key = f"{kb_id}:resolver:{history_hash}:{raw_query_hash}"
+```
+
 - **standalone query**（resolver 的輸出）而不是原始輸入。
     - 改寫後的「reranker 的延遲」是穩定的，命中率高得多。
 - **history_hash**
@@ -80,9 +90,27 @@ Key
 
 **但這個 key 有個租戶安全問題**：如果不同租戶問了同樣的問題，命中的是同一筆 cache。對 router 來說還好（分類結果不含資料），但如果你之後把 cache 擴大到檢索結果或答案，**key 必須包含 kb_id**，否則就是跨租戶資料洩漏。這是前面 6.6 節提到的坑，很容易在加 cache 時無意中踩到。
 
-另外，還有一種比 exact match 更好的做法：**semantic cache**——把 query 的 embedding 拿去比對，相似度超過閾值就命中。「合約付款期限幾天」和「付款期限是多久」exact match 撈不到，semantic cache 可以。代價是多一次 embedding 呼叫（但那很便宜），以及要小心閾值設太鬆會命中錯誤的 cache。
+---
+### semantic cache
+把 query 的 embedding 拿去比對，相似度超過閾值就命中。「合約付款期限幾天」和「付款期限是多久」exact match 撈不到，semantic cache 可以。代價是多一次 embedding 呼叫（但那很便宜），以及要小心閾值設太鬆會命中錯誤的 cache。
 
-### 2. 砍 prompt
+```
+新 query「付款期限是多久」
+   ↓
+[Embedding model]  →  [0.23, -0.11, 0.87, ...]   ← 一個向量，不是文字
+   ↓
+拿去跟 cache 裡存過的向量算相似度
+   ↓
+最高相似度 0.94 ≥ 閾值 0.90？
+   ├─ 是 → 直接回傳那筆存好的結果（router 判過的 "LOOKUP"）
+   └─ 否 → 跑真正的 router，跑完把 (向量, 結果) 存進 cache
+
+```
+Cache 裡存的是一堆 (向量, router 輸出) 的配對。查詢就是一次向量搜尋——沒有任何生成，沒有任何推理。
+
+---
+
+### 砍 prompt
 
 「從 20 條精簡到 8 條高品質的」——這條的 accuracy 代價**可能是負的**（也就是反而變好），原因就是前面說的注意力稀釋。
 
@@ -90,7 +118,9 @@ Key
 
 **表格漏掉的一項：prompt caching。** 如果你的 provider 支援（Anthropic、OpenAI、Gemini 都有），router 的固定 prompt 部分可以被 cache 住，重複呼叫時 prefill 幾乎免費。這會讓「砍 prompt」的收益大幅下降——因為長 prompt 的成本本來就被 cache 吃掉了。**所以第 2 步之前應該先確認有沒有開 prompt caching**，開了的話這步可能根本不用做。
 
-### 3. 限 max_tokens
+---
+
+### 限 max_tokens
 
 「設 32 就夠」——前提是**沒有用 CoT**。如果輸出格式是 `{"route": "GLOBAL", "confidence": 0.87}`，32 綽綽有餘。
 
