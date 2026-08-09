@@ -71,6 +71,7 @@ flowchart LR
 ### 五個正交維度（定位任何 routing 系統）
 
 ```mermaid
+%%{init: { 'theme': 'forest' }}%%
 mindmap
   root((Routing<br/>五維度))
     決策時機
