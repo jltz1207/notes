@@ -1,17 +1,19 @@
 # Hooks
 
-**Hooks (鉤子)** 是指由使用者提供的 **Shell 指令**，**開發工具** 會在會話 Lifecycle的特定時間點自動執行這些指令。
+**Hooks** 是指由使用者提供的 **Shell 指令**，**Harness** 會在會話 Lifecycle的特定時間點自動執行這些指令。
 
 它們是 Claude Code 的主要**強制執行與自動化機制**，讓開發者能攔截生命週期事件，藉此阻擋危險操作、轉換提示詞、記錄事件或觸發外部自動化流程。
 
 ---
-
 ## 存儲在 settings.json
 
 每個生命週期事件(如 `PreToolUse`)底下是一個**陣列**,陣列元素是 `{matcher, hooks}` 物件,不是扁平的 `{command, match, if}`:
 
-- `matcher`:限定這條規則對哪些**工具**生效(如 `"Write|Edit"`),不會在不符合的工具(如 `Read`)上觸發。它比對的是工具名稱,**不是**指令內容本身的模式——若要偵測「這個 Bash 指令是不是 `rm -rf`」這類內容層級的判斷,要在 hook script 自己的邏輯裡做(見下方範例),不是靠一個宣告式的 `if` 欄位。
+- `matcher`:限定這條規則對哪些**Tools**生效(如 `"Write|Edit"`),不會在不符合的工具(如 `Read`)上觸發。
+  - 它比對的是工具名稱,**不是**指令內容本身的模式——若要偵測「這個 Bash 指令是不是 `rm -rf`」這類內容層級的判斷,要在 hook script 自己的邏輯裡做(見下方範例),不是靠一個宣告式的 `if` 欄位。
 - `hooks`:同一個 `matcher` 下可以掛多個 command,依序執行,每個物件目前已知的 `type` 值是 `"command"`。
+  - see below example "PostToolUse"
+  - 執行順序不保證。 同一個 matcher group 內的 commands 是平行跑的，不是由上而下。
 
 Example — 實作自動檢查點、歷史備份與危險指令攔截:
 
@@ -37,11 +39,20 @@ Example — 實作自動檢查點、歷史備份與危險指令攔截:
         "hooks": [
           {
             "type": "command",
-            "command": "jq -r '.tool_input.file_path' | xargs npx prettier --write"
+            "command": "uv run python .claude/hooks/format_file.py"
+          },
+          {
+            "type": "command",
+            "command": "uv run python .claude/hooks/lint_file.py",
+            "timeout": 30
+          },
+          {
+            "type": "command",
+            "command": "uv run python .claude/hooks/audit_log.py"
           }
-        ]
+        ] 
       }
-    ],
+    ]
     // 工具執行前 (PreToolUse):偵測危險指令——matcher 只限定「這是 Bash 工具」,
     // 實際的內容比對(是不是 rm -rf)由 hook script 自己讀 stdin JSON 判斷
     "PreToolUse": [
