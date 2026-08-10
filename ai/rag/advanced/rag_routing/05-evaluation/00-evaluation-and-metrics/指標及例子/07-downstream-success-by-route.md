@@ -6,8 +6,32 @@ LOOKUP        0.91          0.88
 GLOBAL        0.94          0.61   ← 問題在這
 METADATA      0.65          0.93
 ```
+- `faithfulness`(忠實度)量的是一件很窄、但很關鍵的事:**答案裡講的東西,有多少是「retrieved context 真的支撐得起來」的**。它抓的是「模型有沒有無中生有」,不是「答案對不對」。
+    - `faithfulness = 能被 context 支撐的 claim 數 / 答案裡的總 claim 數`
 
-這張表的讀法是個 2×2：
+```
+計算流程通常是 LLM-as-judge,兩步:
+
+拆解:把生成的答案切成一組獨立、可驗證的陳述句。
+驗證(entailment check):對每一句問裁判模型——「給定這段 context,這句能被推得出來嗎?」yes / no。
+支撐數 ÷ 總數 = 分數。
+```
+### Prompt
+```
+VERIFY_PROMPT = """給定 context,判斷每個 statement 能否被 context 直接推導或支持。
+只能用 context 的資訊,不要用你自己的知識。
+
+context:
+{context}
+
+statements:
+{statements}
+
+對每一句輸出 verdict:1 = context 支持,0 = context 未提及或矛盾。
+只輸出 JSON: [{{"statement": "...", "verdict": 0 或 1, "reason": "..."}}]
+"""
+```
+---
 
 **GLOBAL：分類準確率 0.94，但 faithfulness 只有 0.61。**
 

@@ -1,6 +1,6 @@
 # Hooks
 
-**Hooks (鉤子)** 是指由使用者提供的 **Shell 指令**，開發工具（Harness）會在會話 Lifecycle的特定時間點自動執行這些指令。
+**Hooks (鉤子)** 是指由使用者提供的 **Shell 指令**，**開發工具** 會在會話 Lifecycle的特定時間點自動執行這些指令。
 
 它們是 Claude Code 的主要**強制執行與自動化機制**，讓開發者能攔截生命週期事件，藉此阻擋危險操作、轉換提示詞、記錄事件或觸發外部自動化流程。
 
@@ -76,59 +76,50 @@ Example — 實作自動檢查點、歷史備份與危險指令攔截:
 ---
 
 ## 2. 關鍵生命週期事件
+## 最常用（12 個）
 
-在 Claude Code 中，**鉤子 (Hooks)** 是使用者提供的 Shell 指令，由工具控制台 (Harness) 在會話生命週期的特定時間點自動執行。這些鉤子是主要的強制執行與自動化機制，可用於阻擋工具調用、修改提示詞、記錄審計日誌或觸發外部自動化流程。
+這批覆蓋絕大多數自動化場景：護欄、格式化、審計、上下文注入。
 
-### 1. 會話生命週期鉤子
+| 事件 | 觸發時機 | 能否阻擋 | 典型用途 |
+|---|---|---|---|
+| `PreToolUse` | 工具調用執行前 | ✅ 阻擋工具調用 | 禁止 `rm -rf`、保護 `.env`、改寫工具參數 |
+| `PostToolUse` | 工具調用**成功**後 | ❌ 但可回饋 Claude | 自動 `prettier`、寫入後 lint、改寫工具結果 |
+| `PostToolUseFailure` | 工具調用失敗後 | ❌ 但可回饋 Claude | 失敗重試提示、錯誤分類記錄 |
+| `UserPromptSubmit` | 提交提示詞後、Claude 處理前 | ✅ 阻擋並清除該提示 | 注入上下文、遮蔽秘密、附加全域規則 |
+| `PermissionRequest` | 工具調用需要權限決策時 | ✅ `decision.behavior` | 自動核准安全操作、代使用者決策 |
+| `SessionStart` | 會話開始或恢復時 | ❌ 僅注入上下文 | 載入 git 狀態、`CLAUDE_ENV_FILE`、`reloadSkills` |
+| `SessionEnd` | 會話終止時 | ❌ | 清理、歸檔（注意共用 1.5 秒預算） |
+| `Stop` | Claude 完成回應時 | ✅ 讓對話繼續 | 跑測試才准停、完成音效、`additionalContext` 回饋 |
+| `SubagentStop` | 子代理完成時 | ✅ 阻止子代理停止 | 子代理獨立驗收與審計 |
+| `Notification` | Claude Code 發出通知時 | ❌ | 桌面通知、Slack；用 `terminalSequence` 而非 `/dev/tty` |
+| `PreCompact` | 壓縮前 | ✅ 阻擋壓縮 | 保存紀錄、標記檢查點 |
+| `PostCompact` | 壓縮完成後 | ❌ | 重新注入專案規則、刷新待辦狀態 |
 
-- **`SessionStart`**：在會話**最開始**時觸發。
-  - **接收內容**：會話元數據（Session metadata）。
-  - **典型用途**：設置臨時目錄或傾倒環境資訊。此外，它還可以回傳 `reloadSkills: true` 以使安裝的技能在同一個會話中立即生效。
-- **`SessionEnd`**：在**結束退出**會話時觸發（2026年5月新增）。
-  - **接收內容**：會話摘要。
-  - **典型用途**：執行清理工作或歸檔對話紀錄。
+## 沒有這麼常用（19 個）
 
-### 2. 輸入與顯示鉤子
+多為進階場景：權限細節、子代理／agent team、worktree、MCP elicitation、環境觀測。
 
-- **`UserPromptSubmit`**：當使用者**提交提示詞**時觸發。
-  - **接收內容**：原始提示詞文本。
-  - **特點**：**可以阻擋**並修改提示詞內容。
-  - **典型用途**：注入額外的上下文、遮蔽秘密資訊或附加全域規則。
-- **`MessageDisplay`**：當**助理訊息顯示**前觸發（2026年5月新增）。
-  - **典型用途**：允許鉤子在顯示訊息前對文本進行轉換或隱藏。
-
-### 3. 工具執行鉤子
-
-- **`PreToolUse`**：在**每個工具執行前**觸發。
-  - **接收內容**：工具名稱及工具輸入的 JSON 數據。
-  - **特點**：**可以阻擋**操作。若鉤子結束代碼為 `2`，則拒絕該工具執行。
-  - **典型用途**：設置安全護欄（如禁止 `rm -rf`）、指令檢查或秘密資訊掃描。
-- **`PostToolUse`**：在**每個工具執行後**觸發。
-  - **接收內容**：工具名稱及執行結果的 JSON 數據。
-  - **典型用途**：審計日誌、自動格式化（如執行 `prettier`）或寫入後的 lint 檢查。
-
-### 4. 代理人行為鉤子
-
-- **`Stop`**：當**主代理人完成回應**時觸發。
-  - **接收內容**：會話摘要。
-  - **最新功能**：可回傳 `additionalContext` 給 Claude 以提供反饋並繼續對話。
-  - **典型用途**：播放完成音效、觸發部署或運行測試。
-- **`SubagentStop`**：當**子代理人返回**結果時觸發。
-  - **接收內容**：子代理人摘要。
-  - **最新功能**：同樣支援回傳 `additionalContext`。
-  - **典型用途**：針對各個子代理人進行獨立審計。
-
-### 5. 環境與通知鉤子
-
-- **`Notification`**：當 Claude 發送**系統通知**時觸發。
-  - **接收內容**：通知文本。
-  - **典型用途**：轉發至桌面通知或 Slack 提醒。
-- **`PreCompact`**：在**內容壓縮（Compaction）運行前**觸發。
-  - **接收內容**：壓縮前狀態。
-  - **典型用途**：保存對話紀錄或標記檢查點。
-- **`PostCompact`**：在**內容壓縮完成後**觸發。
-  - **接收內容**：壓縮後的摘要，支援過濾自動或手動觸發。
-  - **典型用途**：重新載入引導上下文、重新注入專案規則或刷新待辦事項狀態。
+| 事件 | 觸發時機 | 能否阻擋 | 典型用途 |
+|---|---|---|---|
+| `Setup` | `--init-only`，或 `-p` 模式下的 `--init` / `--maintenance`；正常啟動不觸發 | ❌ | CI 一次性安裝依賴、排程清理 |
+| `UserPromptExpansion` | 使用者輸入的指令展開成提示詞、送達 Claude 前 | ✅ 阻擋展開 | 檢查自訂 slash command 的展開內容 |
+| `PermissionDenied` | 工具調用被 auto mode 分類器拒絕時 | ❌（退出碼被忽略） | 回傳 `retry: true` 允許模型重試 |
+| `PostToolBatch` | 整批平行工具調用完成後、下次模型調用前 | ✅ 中止 agentic loop | 批次後統一驗證、成本閘門 |
+| `MessageDisplay` | 助理訊息文字顯示時 | ❌ | `displayContent` 只改螢幕顯示，transcript 與 Claude 端仍是原文 |
+| `SubagentStart` | 子代理被生成時 | ❌ 僅注入上下文 | 給特定 agent type 注入專屬規則 |
+| `TaskCreated` | 透過 `TaskCreate` 建立任務時 | ✅ 回滾建立 | 任務命名規範、外部工單同步 |
+| `TaskCompleted` | 任務被標記完成時 | ✅ | 完成前強制驗收條件 |
+| `StopFailure` | 因 API 錯誤結束回合時；輸出與退出碼都被忽略 | ❌ | rate limit／overload 告警 |
+| `TeammateIdle` | agent team 隊友即將 idle 時 | ✅ 讓它繼續工作 | 多代理協作的持續推進閘門（注意迴圈安全） |
+| `InstructionsLoaded` | CLAUDE.md 或 `.claude/rules/*.md` 載入時，含延遲載入 | ❌ | 合規稽核、觀測哪些規則真的進了 context |
+| `ConfigChange` | 會話中設定檔變更時 | ✅（`policy_settings` 除外） | 防止 session 中被竄改設定 |
+| `CwdChanged` | 工作目錄改變時，例如 Claude 執行 `cd` | ❌ | 搭配 direnv 做反應式環境管理 |
+| `DirectoryAdded` | 透過 `/add-dir` 或 SDK `register_repo_root` 中途加入目錄 | ❌ | 多 repo 工作區的權限與規則同步 |
+| `FileChanged` | 被監看檔案在磁碟變動時 | ❌ | `matcher` 指定檔名；配合 SessionStart 的 `watchPaths` |
+| `WorktreeCreate` | 建立 worktree 時，取代預設 git 行為 | ✅ **任何非零退出碼**都會失敗 | 自訂 worktree 建立策略（回傳路徑） |
+| `WorktreeRemove` | 會話結束、子代理完成或刪除背景 session 時 | ❌ | worktree 清理 |
+| `Elicitation` | MCP server 在工具調用中請求使用者輸入時 | ✅ 拒絕 elicitation | 自動填表、封鎖特定 server 的提問 |
+| `ElicitationResult` | 使用者回應後、送回 server 前 | ✅ 變成 decline | 回應內容覆寫與稽核 |
 
 ---
 

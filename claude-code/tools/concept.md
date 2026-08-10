@@ -1,51 +1,17 @@
 # Tools (工具)
 
-Claude Code 的工具（Tools）是其作為「代理人」架構的核心組件。不同於傳統的 AI 對話，Claude Code 透過一個**推理循環（Reasoning Loop）**運作：接收輸入、進行推理、**選擇工具**、執行工具並觀察結果。
+Claude Code 的工具（Tools）是其作為「Agent」架構的核心組件。不同於傳統的 AI 對話，Claude Code 透過一個**推理循環（Reasoning Loop）**運作：接收輸入、進行推理、**選擇工具**、執行工具並觀察結果。
 
-根據來源資料，Claude Code 內建了一系列強大的工具，讓它能直接在你的專案環境中採取行動：
+## Claude Code 內建 tool 分類
+| 能力域 | Tools |
+|---|---|
+| 檔案 | `Read` `Write` `Edit` `NotebookEdit` `Glob` `Grep` `LSP` |
+| 執行 | `Bash` `PowerShell` `Monitor` |
+| 委派 | `Agent` `Skill` `Workflow` `SendMessage` `ListAgents` |
+| 任務 | `TaskCreate` `TaskGet` `TaskList` `TaskUpdate` `TaskStop` `TodoWrite` `CronCreate` `CronList` |
+| 外部 | `WebSearch` `WebFetch` `ToolSearch` MCP resources |
+| 會話控制 | `Enter/ExitPlanMode` `Enter/ExitWorktree` `AskUserQuestion` `EndConversation` |
 
-### 1. 文件與檔案操作工具
 
-- **Read**: 讀取本地文件內容。這是唯讀工具，預設不需要權限，常用於代碼審查和日誌檢查。
+---
 
-- **Edit**: 對現有文件進行精確的字串替換。這會修改檔案，除非另有設定，否則執行前會彈出核准請求，常用於修復 Bug 或重構。
-
-- **Write**: 建立新檔案或覆蓋現有檔案。同樣會修改檔案並需要權限核准。
-
-- **NotebookEdit**: 專門用於修改 Jupyter Notebook 內的儲存格內容。
-
-### 2. 指令與搜索工具
-
-- **Bash**: 在終端機執行 Shell 指令。它可以執行 shell 能做的任何事（如運行測試、建構專案、管理 Git），系統會根據指令模式提示權限。
-
-- **Glob**: 根據模式（Pattern）匹配文件路徑，用於定位專案內的文件。
-
-- **Grep**: 使用 ripgrep 搜尋文件內容，用於在整個倉庫中尋找符號或字串。
-
-- **BashOutput**: 讀取後台運行的 Bash 指令輸出內容。
-
-- **KillShell**: 根據 ID 終止後台運行的 Shell 進程。
-
-### 3. 外部存取與網路工具
-
-- **WebFetch**: 獲取並處理特定 URL 的內容。這會發起網路請求，受特定網域權限控制，常用於閱讀線上文檔。
-
-- **WebSearch**: 執行網路搜尋，以查找未知資訊。
-
-### 4. 流程與任務管理工具
-
-- **Task (Agent)**: 啟動一個**子代理人（Subagent）**或子會話。這常用於並行研究或特定範圍的代碼編輯，子代理人會繼承相應的權限。
-
-- **TodoWrite**: 建立或更新會話待辦事項清單，用於追蹤多步驟工作的進度，無需額外權限。
-
-- **EnterPlanMode / ExitPlanMode**: 讓 Claude 進入或離開「計畫模式」，在實際動手修改檔案前先進行思考與規劃。
-
-- **Skill**: 調用已註冊的「技能（Skill）」，這些是可重複使用的指令、腳本和子工具包。
-
-### 5. 權限與 MCP 擴充
-
-- **MCP 工具**: 透過 **Model Context Protocol (MCP)** 伺服器，Claude Code 可以動態擴充工具集，例如連接資料庫、GitHub API 或 Google Drive。
-
-- **權限控制**: 在 `settings.json` 中，你可以針對這些工具設定 `allow`（允許）、`deny`（拒絕）或 `ask`（詢問）規則。權限模式的評估遵循「最嚴格匹配優先」原則。
-
-透過這些工具，Claude Code 能像經驗豐富的工程師一樣，在你的代碼庫中導航、分析問題並精確執行修改任務。

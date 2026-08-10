@@ -1,4 +1,5 @@
 # 6. Confidence 分佈
+`confidence` 就是前面例子裡 `{"route": "GLOBAL", "confidence": 0.87}` 的那個 `0.87`——**模型自己宣稱「我對這個路由決策有多大把握」**，範圍 0–1。
 
 假設你收集了線上一週的資料：
 
@@ -26,6 +27,14 @@ confidence   數量
 **零散那 131 條**：不要為它們新增類別。它們就是難例，該做的是確保 fallback 路徑（走檢索 + post-retrieval gate）不會出大錯。
 
 **校準警告**：如果你用的是 LLM 自陳的數字（叫它輸出 `"confidence": 0.85`），那個數字跟真實正確率的對應很弱且系統性偏高。實測常見的情況是「模型說 0.9 的那批，實際準確率只有 0.72」。**只能看相對趨勢**——想要能用的絕對值，得取第一個 token 的 logprob，或用微調的小分類器。
+
+---
+
+| 來源 | 怎麼拿到 | 可靠度 |
+|------|---------|--------|
+| **Verbalized**(你例子裡的) | 叫模型在 JSON 裡自己填 | 最差,常灌水 |
+| **Token logprobs** | 讀 route 那個 token 的 log-probability,轉成機率 | 較有根據,但仍需校準 |
+| **Retrieval similarity** | 若用 embedding 路由,取 cosine similarity | 是另一回事,不是「信心」而是「相似度」 |
 
 ---
 

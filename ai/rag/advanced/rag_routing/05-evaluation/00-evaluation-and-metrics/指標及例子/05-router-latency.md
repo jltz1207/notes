@@ -110,9 +110,9 @@ Cache 裡存的是一堆 (向量, router 輸出) 的配對。查詢就是一次�
 
 ---
 
-### 砍 prompt
+### 砍 prompt (前提：沒有prompt caching)
 
-「從 20 條精簡到 8 條高品質的」——這條的 accuracy 代價**可能是負的**（也就是反而變好），原因就是前面說的注意力稀釋。
+「從 20 條精簡到 8 條高品質的」——這條的 accuracy 可能反而變好，原因就是前面說的注意力稀釋。
 
 怎麼選那 8 條？**用 confusion matrix 挑**。你的資料顯示所有錯誤單向流入 LOOKUP，那 8 條就應該優先放「容易被誤判成 LOOKUP 的 GLOBAL / METADATA / OUT_OF_SCOPE 案例」，而不是每類平均分配 2 條。
 
@@ -120,7 +120,7 @@ Cache 裡存的是一堆 (向量, router 輸出) 的配對。查詢就是一次�
 
 ---
 
-### 限 max_tokens
+### 限 max_tokens/structured output (output token)
 
 「設 32 就夠」——前提是**沒有用 CoT**。如果輸出格式是 `{"route": "GLOBAL", "confidence": 0.87}`，32 綽綽有餘。
 
