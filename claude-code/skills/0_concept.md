@@ -84,3 +84,8 @@ script執行與否,取決於作者在 SKILL.md 裡怎麼寫。
 ```
 Run analyze_form.py to extract fields」→ Claude 判斷該執行時就執行
 ```
+
+---
+## Remark
+
+- ### 只要 SKILL.md 沒有用文字連結去指向它,同資料夾裡的任何檔案或子資料夾都不會被載入。
