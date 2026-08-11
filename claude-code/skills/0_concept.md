@@ -20,15 +20,23 @@
 Skill 是一個包含 SKILL.md 的目錄，SKILL.md 由 YAML frontmatter 加 Markdown 內容組成。其中 description 欄位決定 Claude 何時調用這個 Skill——所以 description 寫得夠具體、包含觸發詞，是 Skill 好不好用的關鍵，比內文更重要。
 
 ```
-pdf/
-├── SKILL.md              # 唯一必需檔。入口與導航
-├── FORMS.md              # 填表指南,需要時才讀
-├── reference.md          # API 完整參考,需要時才讀
-├── examples.md           # 使用範例,需要時才讀
-└── scripts/
-    ├── analyze_form.py   # 工具腳本,被「執行」而非「讀取」
-    ├── fill_form.py
-    └── validate.py
+.claude/
+└── skills/                        # 所有 project-level Skill 都放這
+    ├── pdf-forms/                 # Skill 1:一個 Skill = 一個資料夾
+    │   ├── SKILL.md               # 唯一必需檔:入口 + 目錄
+    │   ├── FORMS.md               # 參考檔:填表細節,需要時才讀
+    │   ├── reference.md           # 參考檔:API 參考,需要時才讀
+    │   └── scripts/
+    │       ├── analyze_form.py    # 腳本:被執行,不佔 context
+    │       └── fill_form.py
+    │
+    ├── adding-retrievers/         # Skill 2:你 AsistAi 的自訂 Skill
+    │   ├── SKILL.md
+    │   ├── checklist.md           # 參考檔:新增 retriever 檢查清單
+    │   └── examples.md
+    │
+    └── rag-eval-report/           # Skill 3:最簡形態,只有 SKILL.md
+        └── SKILL.md
 ```
 - 只有 SKILL.md 是必需的,其他所有東西都由 agent 在需要時用 Read 工具載入。
     - 最簡單的 Skill 甚至可以只有一個 SKILL.md,連子資料夾都不用
@@ -65,19 +73,14 @@ pdf/
 | 為何用腳本 | 預先寫好的腳本比臨場生成更可靠、省 token、省時、保證一致性。一支 200 行腳本執行時,程式碼一個 token 都不佔。 |
 | 指令寫法 | 須明確標示用途:執行 →「Run `analyze_form.py`」;當參考讀 →「See `analyze_form.py` for the algorithm」。 |
 
----
-## 3. **載入位置（Claude Code）**
 
-Project Skills 放 `.claude/skills/`，可透過 git 與團隊共享；User Skills 放 `~/.claude/skills/`，跨所有專案生效；另外還有隨 plugin 一起安裝的 Plugin Skills。
+## 可選檔備注
 
-**與其他機制的分別**
+- 可選檔的讀取和腳本的執行,都是 Claude 自己判斷
+- 自動觸發的,不需要使用者下命令
+- 判斷的依據是 SKILL.md 內文裡的「指引」
 
-| 機制 | 觸發方式 | 特點 |
-|---|---|---|
-| CLAUDE.md | 永遠載入 | 專案常駐規則，會一直佔 context |
-| Skill | Claude 自主判斷 | 按需載入，可帶腳本與多層檔案 |
-| Slash command | 使用者手動打 `/xxx` | 明確、可預期 |
-| Subagent | 委派任務 | 獨立 context window |
-| MCP | 外部工具連接 | 提供新的 tool，不是提供知識 |
-
-一個實用的判斷準則：**規則永遠適用 → 寫進 CLAUDE.md；只在特定情境適用 → 寫成 Skill。**你之前建的那套 gap analysis / note generation 的 prompt template，其實正是很典型的 Skill 候選——與其每次貼 prompt，不如包成 Skill 讓 Claude 自己認出情境。
+script執行與否,取決於作者在 SKILL.md 裡怎麼寫。
+```
+Run analyze_form.py to extract fields」→ Claude 判斷該執行時就執行
+```
