@@ -16,13 +16,41 @@ checked_against_version: null
 - `2`:阻擋(僅對可阻擋的 event,如 `PreToolUse`)。這個 tool call 不執行,stderr 內容會回饋給 Claude 作為阻擋原因。
 - 非 0、非 2 的其他碼(例如 1):視為一般性錯誤,不阻擋執行,行為細節依 event 而異。
 
+---
+- exit code 在「程式結束的那一刻」出現
+  - 任何程式——不只 hook——跑完、結束的那一瞬間，一定會回傳一個 exit code 給啟動它的人。這是作業系統的鐵律，沒有例外。
+  - `程式啟動 → 執行中… → 程式結束 ←── 就在這一刻，吐出 exit code`
+- 例子
+```
+① Claude 用了 Edit 改某個檔案 → 檔案「已經改好了」
+        ↓
+② Claude Code 看到 matcher 命中 (Write|Edit) → 觸發這一組 hooks
+        ↓
+③ 三支 script「同時」發車，各自被灌進同一包 JSON payload
+        ├─ format_file.py  執行中…
+        ├─ lint_file.py    執行中…
+        └─ audit_log.py    執行中…
+        ↓
+④ 每支 script 各自「結束」→ 各自在結束那一刻吐出自己的 exit code
+        ├─ format_file.py  結束 → exit 0
+        ├─ lint_file.py    結束 → exit 2   (假設它發現程式有問題)
+        └─ audit_log.py    結束 → exit 0
+        ↓
+⑤ Claude Code 收集這三個 exit code，綜合判斷
+```
 
 > [VERIFY]: `hooks/concept.md:56-57` 舊版筆記主張「exit 1 = 允許但顯示警告給 AI」,`claude-code-progress.md` 的審計認為這個說法過度簡化,真正「跟 AI 溝通」的機制是 exit 2 與下方的 JSON channel,exit 1 本質是一般錯誤、stderr 顯示給使用者而非必然進 Claude context。本節未在本 session 對照官方文件重新確認,以 `claude-code-progress.md` 的修正版為準,但仍標記待查證。
 
 ## **通道 2:JSON stdout**(細粒度,可攜帶額外語意)
-
+- 印 JSON 到 stdout 這條更精細的管道
+```
+allow → 直接放行
+deny  → 直接擋掉
+ask   → 不自己決定，「跳出來問使用者」    ← exit code 做不到這個
+```
+---
 Hook 可以在 stdout 印出結構化 JSON,而非只靠 exit code:
-
+- ask 這個第三態很有用：比方說某個操作你不想直接擋、也不想無條件放行，而是想把決定權丟回給人。這用單一數字的 exit code 是表達不出來的。
 ```json
 {
   "hookSpecificOutput": {
@@ -32,10 +60,43 @@ Hook 可以在 stdout 印出結構化 JSON,而非只靠 exit code:
 }
 ```
 
+
+---
+
 這條通道能表達 exit code 表達不了的三態決策(`allow`/`deny`/`ask`),而非只是「擋/不擋」的二元決定。部分 event(如 `Stop`/`SubagentStop`)還能透過 JSON 回傳 `additionalContext`,把內容餵回 Claude 而不算作阻擋。
 
 > [VERIFY]: 上方 JSON 結構的確切欄位名稱(`hookSpecificOutput`、`permissionDecision`、`permissionDecisionReason`)未在本 session 對照 `/hooks` 或官方 hooks-guide 重新確認,僅整理自 `claude-code-progress.md` 的審計紀錄。實際使用前務必核對官方文件目前版本的欄位名。
 
+---
+## 在哪裏決定？script
+### 通道 1：exit code——用「程式怎麼結束」回話
+```
+# check.py
+import sys, json
+payload = json.load(sys.stdin)
+
+if 有問題:
+    print("這裡有問題", file=sys.stderr)   # 訊息寫 stderr
+    sys.exit(2)                            # 用 exit code 2 表達「擋」
+else:
+    sys.exit(0)                            # 0 = 放行
+```
+### 通道 2：JSON stdout——用「印一段 JSON」回話
+```
+# check.py
+import sys, json
+payload = json.load(sys.stdin)
+
+if 有問題:
+    print(json.dumps({                      # 印 JSON 到 stdout
+        "hookSpecificOutput": {
+            "hookEventName": "PreToolUse",
+            "permissionDecision": "deny",
+            "permissionDecisionReason": "這裡有問題"
+        }
+    }))
+sys.exit(0)                                 # ⚠️ 注意：這裡要 exit 0
+```
 ---
 
 ## 選用判準

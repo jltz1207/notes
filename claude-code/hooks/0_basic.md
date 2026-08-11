@@ -5,6 +5,23 @@
 它們是 Claude Code 的主要**強制執行與自動化機制**，讓開發者能攔截生命週期事件，藉此阻擋危險操作、轉換提示詞、記錄事件或觸發外部自動化流程。
 
 ---
+## 寫的地方
+### 選擇 A：直接寫一行 shell 指令（簡單的事，不用另開檔案）
+```
+{ "type": "command", "command": "echo 'session 開始' >> ~/mylog.txt" }
+```
+---
+### 選擇 B：叫它去跑你寫的 script（邏輯複雜時）
+```
+{ "type": "command", "command": "uv run python .claude/hooks/format_file.py" }
+```
+| 檔案位置 | 生效範圍 | 用途 |
+|---|---|---|
+| `~/.claude/settings.json` | **所有專案**（使用者層級） | 你個人到處都想要的 hook |
+| `.claude/settings.json`（專案根目錄） | **這個專案**，且會 commit 進 git | 團隊共用的 hook |
+| `.claude/settings.local.json` | **這個專案**，但不進 git | 只有你自己、不想分享的 hook |
+
+---
 ## 存儲在 settings.json
 
 每個生命週期事件(如 `PreToolUse`)底下是一個**陣列**,陣列元素是 `{matcher, hooks}` 物件,不是扁平的 `{command, match, if}`:
