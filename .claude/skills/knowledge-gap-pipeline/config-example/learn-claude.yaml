@@ -1,0 +1,44 @@
+# ── 目標 ──────────────────────────────────────────
+DOMAIN: 
+  Claude Code —— 概念模型與架構決策(非 CLI 指令背誦)
+
+GOAL: 
+  能在任何一個新任務前,正確選出該用哪個機制(subagent / agent team /
+  workflow / skill / hook / plugin / CLAUDE.md / MCP),講得出為什麼,
+  並預估它的 context 成本與失效模式。
+
+ACTIVE_DELIVERABLE: 
+  用 Claude Code 完成 AsistAi 的下一個實質改動(例如 retrieval pipeline
+  重構),過程中把整套設定收斂成一份可重用的 project-level 配置:
+  CLAUDE.md + 至少 2 個 skill + 1 個 hook + 1 個自訂 subagent。
+  # ← 這格請你確認或改寫。P0 排序完全依賴它,填錯後面三步都會歪。
+
+CURRENT_CONTEXT: 
+  Windows + VS Code + uv;Python / FastAPI / LangGraph / ChromaDB;
+  已有的習慣:實作前先產生 CLAUDE.md 與 progress.md;
+  已用過 MCP;未系統性用過 hooks、subagents、plugins、sandboxing。
+
+# ── 筆記庫 ─────────────────────────────────────────
+VAULT_PATH: /claude-code
+NOTE_FORMAT: Markdown / Obsidian
+BATCH_SIZE: 4
+
+# ── 判準 ───────────────────────────────────────────
+DEPTH_SOLID_CRITERIA: 
+  一篇筆記要同時具備四項才算 SOLID:
+  1. 選用判準 —— 什麼情況用它,什麼情況改用另一個機制,邊界在哪
+  2. context 成本 —— 它在什麼時機載入、佔多少、會不會使 prompt cache 失效
+  3. 失效模式 —— 至少一個「它不觸發 / 觸發過度 / 行為不如預期」的情形及 debug 路徑
+  4. 一次真實 session 的觀察記錄(不是文件轉述)
+
+EVIDENCE_TYPE: 
+  必須附真實 config 片段(settings.json、skill frontmatter、hooks JSON、
+  subagent 定義),以及一次真實 session 的實際輸出或行為觀察。
+  凡屬版本敏感的內容(flag 清單、hook event 列表、設定欄位),
+  一律連結官方 docs 頁面,不可抄錄成表格 —— 抄下來三個月後就是錯的。
+
+# ── 由我來寫的部分 ────────────────────────────────
+REFLECTION_SECTIONS:
+  - "## 我什麼時候會用它,什麼時候不會"
+  - "## 我實際跑出來的觀察"
+  - "## 未解問題"
