@@ -1,7 +1,7 @@
 ---
 type: mechanism
 status: draft
-prerequisites: [skills/skill-md-frontmatter]
+prerequisites: [skills/1_skill-md-frontmatter]
 related: []
 last_reviewed: 2026-08-06
 checked_against_version: null
@@ -13,13 +13,13 @@ checked_against_version: null
 
 沒有設 `disable-model-invocation: true` 的 skill,不需要你打 `/name`,Claude 會依據 `description` 欄位的文字內容,自行判斷目前任務是否與這個 skill 相關,相關就主動觸發。
 
-這與 `subagents/custom-agent-frontmatter.md` 裡自訂 agent 的 `description` 判準邏輯是同一套機制——skill 與 subagent 都靠這段文字讓 Claude 做「該不該用你」的判斷,寫法原則相通。
+這與 `subagents/1_custom-agent-frontmatter.md` 裡自訂 agent 的 `description` 判準邏輯是同一套機制——skill 與 subagent 都靠這段文字讓 Claude 做「該不該用你」的判斷,寫法原則相通。
 
 > [VERIFY]: 判斷的確切機制(是每個 session 啟動時把所有 skill 的 description 一次性放進某個候選清單讓 Claude 檢索,還是每次使用者發話時才動態比對)未在本 session 查證,只能確定「description 品質直接決定觸發準確度」這個結果,機制本身待確認。
 
 ## 選用判準
 
-這篇要回答的問題是「description 該怎麼寫」,不是「該不該讓這個 skill 可以被自動叫用」(那是 `skills/skill-md-frontmatter.md` 裡 `disable-model-invocation` 的判準)。
+這篇要回答的問題是「description 該怎麼寫」,不是「該不該讓這個 skill 可以被自動叫用」(那是 `skills/1_skill-md-frontmatter.md` 裡 `disable-model-invocation` 的判準)。
 
 寫 description 的具體判準:
 
@@ -28,7 +28,7 @@ checked_against_version: null
 
 ## Context 成本
 
-本篇與 `skills/skill-md-frontmatter.md` 共用同一個未解的 VERIFY:description 欄位是否常駐啟動 context(供比對用),還是每次判斷才動態讀取。兩篇都留了這個問題,不在此重複展開,只互相參照。
+本篇與 `skills/1_skill-md-frontmatter.md` 共用同一個未解的 VERIFY:description 欄位是否常駐啟動 context(供比對用),還是每次判斷才動態讀取。兩篇都留了這個問題,不在此重複展開,只互相參照。
 
 ## 失效模式
 
@@ -49,6 +49,6 @@ checked_against_version: null
 
 ## References
 - Skills 官方文件(URL 待查證)
-- 對照:`skills/skill-md-frontmatter.md`、`subagents/custom-agent-frontmatter.md`(同一套 description 判準邏輯)
+- 對照:`skills/1_skill-md-frontmatter.md`、`subagents/1_custom-agent-frontmatter.md`(同一套 description 判準邏輯)
 
 > [VERIFY]: References 裡官方文件確切 URL 未查證。

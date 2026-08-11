@@ -33,8 +33,8 @@ Cache 失效不影響功能正確性,只影響**成本與延遲**——沒有 ca
 
 受影響的機制清單(理論上,凡是會改變固定前綴內容的機制都有嫌疑,均待驗證):
 
-- `subagents/custom-agent-frontmatter.md`——每次 spawn 一個新 agent,它自己的 context 是全新的,是否也吃同一份帳號級 cache TTL 邏輯待確認。
-- `hooks/hook-config-schema.md`——hook 本身不進 context,理論上不影響 cache,但若 hook 修改了 settings.json 進而改變可用工具清單,間接可能影響。
+- `subagents/1_custom-agent-frontmatter.md`——每次 spawn 一個新 agent,它自己的 context 是全新的,是否也吃同一份帳號級 cache TTL 邏輯待確認。
+- `hooks/1_hook-config-schema.md`——hook 本身不進 context,理論上不影響 cache,但若 hook 修改了 settings.json 進而改變可用工具清單,間接可能影響。
 
 ## 如何觀察/驗證
 

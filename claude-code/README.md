@@ -8,12 +8,12 @@
 
 Each topic below is its own folder (`<topic>/concept.md`) so new notes on that topic have somewhere to land.
 
-- [permissions/](permissions/concept.md) — Permission evaluation logic (deny > ask > allow), the three permission modes (Default, Auto-Accept Edits, Plan Mode), config syntax, and the 5-level precedence tree
-- [hooks/](hooks/concept.md) — Hook mechanism, exit codes, all lifecycle events (SessionStart/End, PreToolUse/PostToolUse, Stop/SubagentStop, PreCompact/PostCompact, etc.), and practical examples
+- [permissions/](permissions/0_concept.md) — Permission evaluation logic (deny > ask > allow), the three permission modes (Default, Auto-Accept Edits, Plan Mode), config syntax, and the 5-level precedence tree
+- [hooks/](hooks/0_basic.md) — Hook mechanism, exit codes, all lifecycle events (SessionStart/End, PreToolUse/PostToolUse, Stop/SubagentStop, PreCompact/PostCompact, etc.), and practical examples
 - [slash-cmd/](slash-cmd/cmd.md) — Slash command reference table by category (context/session, delegation, loops, review, reporting, your own skills)
-- [tools/](tools/concept.md) — Full built-in tool inventory: file ops, Bash/Glob/Grep, web tools, task management, MCP & permissions
-- [skills/](skills/concept.md) — What a Skill is and how it's structured
-- [plugins/](plugins/concept.md) — What a plugin bundles (skills, subagents, slash commands, hooks, output styles, MCP servers) and install scopes
+- [tools/](tools/0_concept.md) — Full built-in tool inventory: file ops, Bash/Glob/Grep, web tools, task management, MCP & permissions
+- [skills/](skills/0_concept.md) — What a Skill is and how it's structured
+- [plugins/](plugins/0_concept.md) — What a plugin bundles (skills, subagents, slash commands, hooks, output styles, MCP servers) and install scopes
 - [session-and-context-storage/](session-and-context-storage/concept.md) — Where chat history and context window data live, what happens on `/resume`, and how to minimize context loss on restart
 
 > **Fixed 2026-08-06**: this list previously linked `slash-cmd/concept.md` (never existed; the real file is `slash-cmd/cmd.md`, already the most complete file in the repo, not a placeholder) and `claude-md-as-system-prompt/concept.md` (that folder was removed at some point — its content was superseded by the `claude-md/` series below, which this index never linked either). Both are corrected now.
@@ -37,9 +37,9 @@ A more developed, numbered series that supersedes the old `claude-md-as-system-p
 
 ## Workflows
 
-- [workflows/long-session-best-practices.md](workflows/long-session-best-practices.md) — Branch isolation, checkpoint commits, PreCompact auto-backup hook, and using TodoWrite as short-term memory
-- [workflows/prompt-engineering-fundamentals.md](workflows/prompt-engineering-fundamentals.md) — Build Cycle, structure of a good prompt, defining scope, file references, constraints, and expected output format
-- [workflows/plan-mode-prompting.md](workflows/plan-mode-prompting.md) — Why Plan Mode matters, plus a full worked example prompt
-- [workflows/study-plan.md](workflows/study-plan.md) — 7-module Claude Code mastery curriculum, foundation through advanced multi-agent workflows
+- [workflows/0_long-session-best-practices.md](workflows/0_long-session-best-practices.md) — Branch isolation, checkpoint commits, PreCompact auto-backup hook, and using TodoWrite as short-term memory
+- [workflows/1_prompt-engineering-fundamentals.md](workflows/1_prompt-engineering-fundamentals.md) — Build Cycle, structure of a good prompt, defining scope, file references, constraints, and expected output format
+- [workflows/2_plan-mode-prompting.md](workflows/2_plan-mode-prompting.md) — Why Plan Mode matters, plus a full worked example prompt
+- [workflows/3_study-plan.md](workflows/3_study-plan.md) — 7-module Claude Code mastery curriculum, foundation through advanced multi-agent workflows
 
 > **Not yet indexed**: the `hooks/`, `subagents/`, `skills/`, `mcp/`, `plugins/`, `decisions/`, `pitfalls/`, and `context-and-cost/` notes generated from `note-design-spec.md` (see `progress.md` for the full list) aren't listed here yet — out of scope for this pass, flagged for a follow-up index update.

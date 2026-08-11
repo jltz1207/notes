@@ -1,8 +1,8 @@
 ---
 type: decision
 status: draft
-prerequisites: [mcp/transport-and-config-location]
-related: [mcp/permission-namespacing]
+prerequisites: [mcp/0_transport-and-config-location]
+related: [mcp/1_permission-namespacing]
 last_reviewed: 2026-08-06
 checked_against_version: null
 ---
@@ -13,14 +13,14 @@ checked_against_version: null
 
 這篇不是在比較兩個機制,而是在回答一個判斷題:**裝上一個 MCP server,本質上是什麼決策?**
 
-`claude-code-progress.md` 的審計已經點出核心:「an MCP server is arbitrary code you're granting tool-call access to, which is a real trust/security boundary decision, not just a config step.」——換句話說,設定一個 MCP server,表面上長得像填一段 JSON 設定(見 `mcp/transport-and-config-location.md`),實際上是在授權一段你不一定寫過、不一定讀過原始碼的第三方程式碼,取得可以呼叫工具、進而影響你的檔案系統或外部服務的能力。這跟裝一個 npm 套件的信任決策性質相同,只是介面是「工具呼叫」而非「import 一個函式庫」。
+`claude-code-progress.md` 的審計已經點出核心:「an MCP server is arbitrary code you're granting tool-call access to, which is a real trust/security boundary decision, not just a config step.」——換句話說,設定一個 MCP server,表面上長得像填一段 JSON 設定(見 `mcp/0_transport-and-config-location.md`),實際上是在授權一段你不一定寫過、不一定讀過原始碼的第三方程式碼,取得可以呼叫工具、進而影響你的檔案系統或外部服務的能力。這跟裝一個 npm 套件的信任決策性質相同,只是介面是「工具呼叫」而非「import 一個函式庫」。
 
 ## 決策測試
 
 裝一個新 MCP server 前,至少問過以下三個問題再決定,而不是看到功能吸引人就直接連:
 
 1. **這個 server 的程式碼你看得到嗎?** 官方/知名開源 server 風險低於來路不明的第三方 server。
-2. **它預設會拿到多寬的工具權限?** 若不能用 `mcp/permission-namespacing.md` 的 tool 級允許縮小範圍,只能整包信任,風險評估要以「最壞情況它能做什麼」為準,而非「它宣稱自己會做什麼」。
+2. **它預設會拿到多寬的工具權限?** 若不能用 `mcp/1_permission-namespacing.md` 的 tool 級允許縮小範圍,只能整包信任,風險評估要以「最壞情況它能做什麼」為準,而非「它宣稱自己會做什麼」。
 3. **它連的是本機資源還是遠端服務?** 遠端服務額外多一層「你的資料/指令會被傳到第三方伺服器」的考量,不只是本機程式碼執行的風險。
 
 ## 邊界案例
@@ -42,4 +42,4 @@ checked_against_version: null
 
 ## References
 - `claude-code-progress.md`(信任邊界論述的原始出處)
-- `mcp/transport-and-config-location.md`、`mcp/permission-namespacing.md`
+- `mcp/0_transport-and-config-location.md`、`mcp/1_permission-namespacing.md`

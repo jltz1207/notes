@@ -1,7 +1,7 @@
 ---
 type: mechanism
 status: draft
-prerequisites: [plugins/plugin-anatomy]
+prerequisites: [plugins/1_plugin-anatomy]
 related: []
 last_reviewed: 2026-08-06
 checked_against_version: null
@@ -28,11 +28,11 @@ checked_against_version: null
 
 ## 選用判準
 
-這篇談的是「怎麼發布/安裝」,不是「plugin 裡面長什麼樣」(見 `plugins/plugin-anatomy.md`)。子指令的選用很直觀:`list` 查現況、`install` 新增、`enable`/`disable` 切換啟用而不移除——四者對應的是明確不同的操作意圖,不需要額外的判準表。
+這篇談的是「怎麼發布/安裝」,不是「plugin 裡面長什麼樣」(見 `plugins/1_plugin-anatomy.md`)。子指令的選用很直觀:`list` 查現況、`install` 新增、`enable`/`disable` 切換啟用而不移除——四者對應的是明確不同的操作意圖,不需要額外的判準表。
 
 ## Context 成本
 
-Plugin 的啟用/停用狀態本身是 client 端的設定狀態,不直接對應到 context 用量——真正的 context 成本來自它打包的個別組件(見 `plugins/plugin-anatomy.md` 的 Context 成本段落),`disable` 一個 plugin 應該等同於讓它打包的 skills/hooks 全部失效,回到未安裝的狀態。
+Plugin 的啟用/停用狀態本身是 client 端的設定狀態,不直接對應到 context 用量——真正的 context 成本來自它打包的個別組件(見 `plugins/1_plugin-anatomy.md` 的 Context 成本段落),`disable` 一個 plugin 應該等同於讓它打包的 skills/hooks 全部失效,回到未安裝的狀態。
 
 > [VERIFY]: `disable`(停用但不移除)與完全未安裝之間,在 context 載入行為上是否真的完全等價,未查證。
 
@@ -57,6 +57,6 @@ Plugin 的啟用/停用狀態本身是 client 端的設定狀態,不直接對應
 
 ## References
 - 既有筆記:`slash-cmd/cmd.md`(`/plugin` 子指令與範例)、`claude-code-progress.md`(`/plugin marketplace add` 的唯一出處)
-- `plugins/plugin-anatomy.md`
+- `plugins/1_plugin-anatomy.md`
 
 > [VERIFY]: Marketplace 官方文件確切 URL 未查證,不可捏造連結。

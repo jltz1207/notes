@@ -1,8 +1,8 @@
 ---
 type: mechanism
 status: draft
-prerequisites: [subagents/context-isolation]
-related: [decisions/skill-vs-claude-md]
+prerequisites: [subagents/0_context-isolation]
+related: [decisions/2_skill-vs-claude-md]
 last_reviewed: 2026-08-06
 checked_against_version: null
 ---
@@ -11,7 +11,7 @@ checked_against_version: null
 
 ## 是什麼
 
-自訂 subagent 定義在 `.claude/agents/*.md`(專案層)或 `~/.claude/agents/*.md`(個人層),一個檔案一個 agent,用 YAML frontmatter + 內文 system prompt 的雙層結構,與 skill 的 `SKILL.md`(見 `skills/skill-md-frontmatter.md`)在組織方式上相似。
+自訂 subagent 定義在 `.claude/agents/*.md`(專案層)或 `~/.claude/agents/*.md`(個人層),一個檔案一個 agent,用 YAML frontmatter + 內文 system prompt 的雙層結構,與 skill 的 `SKILL.md`(見 `skills/1_skill-md-frontmatter.md`)在組織方式上相似。
 
 已知會出現在 frontmatter 的欄位(整理自 `claude-code-progress.md` 審計紀錄,並對照本 session 系統提示裡實際列出的內建 agent 清單):
 
@@ -26,7 +26,7 @@ model: sonnet
 ```
 
 - `name`:subagent 的識別名稱。
-- `description`:不只是文件說明——這段文字是 Claude 判斷「這個任務該不該自動委派給這個 subagent」的依據之一,寫法邏輯類似 skill 的 auto-invocation(見 `skills/auto-invocation.md`)。本 session 系統提示裡列出的內建 agent(如 `claude-code-guide`、`Explore`)的 description 都寫得像「什麼情況該用它」的判準說明,而非單純介紹,可作為寫法參考。
+- `description`:不只是文件說明——這段文字是 Claude 判斷「這個任務該不該自動委派給這個 subagent」的依據之一,寫法邏輯類似 skill 的 auto-invocation(見 `skills/2_auto-invocation.md`)。本 session 系統提示裡列出的內建 agent(如 `claude-code-guide`、`Explore`)的 description 都寫得像「什麼情況該用它」的判準說明,而非單純介紹,可作為寫法參考。
 - `tools`:限制這個 subagent 能用哪些工具。本 session 系統提示裡每個內建 agent 後面都附一個 `(Tools: ...)` 清單(例如 `Explore` 是 `All tools except Agent, Artifact, ExitPlanMode, Edit, Write, NotebookEdit`),證實工具限制確實是 agent 定義的一部分。
 - `model`:可能可以覆寫這個 subagent 使用的模型,不同於主 session 的模型。
 - `memory`:`claude-md/05-auto-memory.md:185` 提到 subagent 可透過 `memory` 欄位維護自己獨立的 auto memory 目錄,但該篇未附實際 frontmatter 語法範例。
@@ -35,7 +35,7 @@ model: sonnet
 
 ## 選用判準
 
-與 `subagents/context-isolation.md` 銜接:一旦確定要委派、且這個委派模式會被重複使用(不是一次性任務)→ 值得寫成自訂 agent 而非每次現場寫 prompt。與內建的泛用 agent(如 `general-purpose`)的差異在於:自訂 agent 可以把「這個角色該知道什麼背景、該用哪些工具、不該碰哪些工具」焊死在定義裡,不用每次呼叫都重複交代。
+與 `subagents/0_context-isolation.md` 銜接:一旦確定要委派、且這個委派模式會被重複使用(不是一次性任務)→ 值得寫成自訂 agent 而非每次現場寫 prompt。與內建的泛用 agent(如 `general-purpose`)的差異在於:自訂 agent 可以把「這個角色該知道什麼背景、該用哪些工具、不該碰哪些工具」焊死在定義裡,不用每次呼叫都重複交代。
 
 ## Context 成本
 
@@ -62,6 +62,6 @@ model: sonnet
 
 ## References
 - Subagents 官方文件(URL 待查證,見下方 VERIFY)
-- 對照:`subagents/context-isolation.md`、`claude-md/05-auto-memory.md`(Subagents 小節)
+- 對照:`subagents/0_context-isolation.md`、`claude-md/05-auto-memory.md`(Subagents 小節)
 
 > [VERIFY]: 官方文件確切 URL 本 session 未查證,不可捏造連結。

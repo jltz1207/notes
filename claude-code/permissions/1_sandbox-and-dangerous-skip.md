@@ -1,8 +1,8 @@
 ---
 type: decision
 status: draft
-prerequisites: [permissions/concept]
-related: [pitfalls/permissions-deny-bypass, decisions/mcp-trust-boundary]
+prerequisites: [permissions/0_concept]
+related: [pitfalls/0_permissions-deny-bypass, decisions/0_mcp-trust-boundary]
 last_reviewed: 2026-08-10
 checked_against_version: "code.claude.com/docs/en/sandboxing (fetched 2026-08-10)"
 ---
@@ -11,7 +11,7 @@ checked_against_version: "code.claude.com/docs/en/sandboxing (fetched 2026-08-10
 
 ## 兩者各自解決什麼問題
 
-`permissions/concept.md` 已經記載三種權限模式(Default / Auto-Accept Edits / Plan Mode)與 `--dangerously-skip-permissions` 這個「跳過所有規則」的旗標,但沒有解釋 sandbox 是什麼、它跟 skip-permissions 是不是同一層機制。依官方文件(`code.claude.com/docs/en/sandboxing`,2026-08-10 查證),兩者控制的是完全不同的東西:
+`permissions/0_concept.md` 已經記載三種權限模式(Default / Auto-Accept Edits / Plan Mode)與 `--dangerously-skip-permissions` 這個「跳過所有規則」的旗標,但沒有解釋 sandbox 是什麼、它跟 skip-permissions 是不是同一層機制。依官方文件(`code.claude.com/docs/en/sandboxing`,2026-08-10 查證),兩者控制的是完全不同的東西:
 
 - **Permission modes / rules**:決定「這次工具呼叫**准不准執行**」,在工具真正跑之前評估,對所有工具生效(`Bash`/`Read`/`Edit`/`WebFetch`/`MCP`……)。
 - **Sandbox**(`sandbox.enabled`):決定「`Bash` 指令**跑起來之後**能碰到什麼」——OS 層級(macOS 用 Seatbelt、Linux/WSL2 用 bubblewrap)強制的檔案系統與網路邊界,只對 `Bash` 工具與其子行程生效,不管模型當初宣稱要做什麼,實際執行時都被這個邊界卡住。
@@ -45,4 +45,4 @@ checked_against_version: "code.claude.com/docs/en/sandboxing (fetched 2026-08-10
 
 ## References
 - 官方文件:`code.claude.com/docs/en/sandboxing`(fetched 2026-08-10)
-- `permissions/concept.md`(既有:三種權限模式、`--dangerously-skip-permissions` 一句帶過的既有記載)
+- `permissions/0_concept.md`(既有:三種權限模式、`--dangerously-skip-permissions` 一句帶過的既有記載)

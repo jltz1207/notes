@@ -1,7 +1,7 @@
 ---
 type: decision
 status: draft
-prerequisites: [plugins/plugin-anatomy, decisions/skill-vs-claude-md]
+prerequisites: [plugins/1_plugin-anatomy, decisions/2_skill-vs-claude-md]
 related: []
 last_reviewed: 2026-08-06
 checked_against_version: null
@@ -11,9 +11,9 @@ checked_against_version: null
 
 ## 兩者各自解決什麼問題
 
-單人使用一個 skill,只需要把 `SKILL.md` 放進 `.claude/skills/`(見 `skills/skill-md-frontmatter.md`)——檔案本身就是完整的單位,你自己的 Claude Code 會直接掃描到它,不需要任何額外的打包、發布、安裝步驟。
+單人使用一個 skill,只需要把 `SKILL.md` 放進 `.claude/skills/`(見 `skills/1_skill-md-frontmatter.md`)——檔案本身就是完整的單位,你自己的 Claude Code 會直接掃描到它,不需要任何額外的打包、發布、安裝步驟。
 
-跨團隊分發解決的是不同問題:**如何讓其他人的機器上也出現這個 skill**,而且未來你更新它時,其他人也能拿到更新,而不是每個人各自維護一份複製貼上的檔案。這就是 `plugins/plugin-anatomy.md` 打包機制與 `plugins/marketplace-lifecycle.md` 的安裝/版本管理存在的理由——它們解決的是「分發」跟「同步更新」,不是「這個 skill 能不能用」。
+跨團隊分發解決的是不同問題:**如何讓其他人的機器上也出現這個 skill**,而且未來你更新它時,其他人也能拿到更新,而不是每個人各自維護一份複製貼上的檔案。這就是 `plugins/1_plugin-anatomy.md` 打包機制與 `plugins/2_marketplace-lifecycle.md` 的安裝/版本管理存在的理由——它們解決的是「分發」跟「同步更新」,不是「這個 skill 能不能用」。
 
 ## 決策測試
 
@@ -40,5 +40,5 @@ checked_against_version: null
 > TODO: 填寫後才可將 status 改為 solid
 
 ## References
-- `plugins/plugin-anatomy.md`、`plugins/marketplace-lifecycle.md`
-- `decisions/skill-vs-claude-md.md`(同一系列的「這個機制解決什麼問題」比較邏輯)
+- `plugins/1_plugin-anatomy.md`、`plugins/2_marketplace-lifecycle.md`
+- `decisions/2_skill-vs-claude-md.md`(同一系列的「這個機制解決什麼問題」比較邏輯)

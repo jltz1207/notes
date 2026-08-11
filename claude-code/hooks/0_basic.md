@@ -70,7 +70,7 @@ Example — 實作自動檢查點、歷史備份與危險指令攔截:
 }
 ```
 
-> [VERIFY]:上方 schema 與範例整理自 `claude-code-progress.md` 的修正版本,尚未在本 session 對照 `/hooks` 或官方文件重新確認,細節待查證見 `hooks/hook-config-schema.md`。
+> [VERIFY]:上方 schema 與範例整理自 `claude-code-progress.md` 的修正版本,尚未在本 session 對照 `/hooks` 或官方文件重新確認,細節待查證見 `hooks/1_hook-config-schema.md`。
 
 ---
 
@@ -81,7 +81,7 @@ Example — 實作自動檢查點、歷史備份與危險指令攔截:
   - **`0`**:允許操作,繼續正常執行。AI **完全不會察覺**到 Hook 的存在,它會像平常一樣順暢地執行工具(如寫入檔案或執行指令)。
   - **`2`**:**拒絕操作**(僅適用於可阻擋的事件,如 `PreToolUse`)。Harness 會中止該工具調用,stderr 內容會回饋給 Claude 作為阻擋原因。這通常用於安全護欄(Guardrails),例如防止 AI 執行危險指令。
   - **其他非 0、非 2 代碼(如 `1`)**:視為一般性錯誤,**不**阻擋執行。stderr 主要顯示給使用者,並非必然進入 Claude 的 context——**修正**:舊版筆記在此主張「代碼 1 = 允許但會向 AI 顯示警告」,依 `claude-code-progress.md` 的審計,這個說法過度簡化,真正「跟 AI 溝通」的可靠管道是上面的 exit 2,以及下方的 JSON stdout channel,不要把 exit 1 當成對 AI 溝通的機制使用。
-  - **JSON stdout channel**:除了 exit code,hook 還可以在 stdout 印出結構化 JSON(例如 `permissionDecision: "allow"/"deny"/"ask"`),表達比 exit code 更細緻的三態決策,或透過 `additionalContext` 在不阻擋的前提下把資訊餵回 Claude。細節與版本敏感的欄位名見 `hooks/exit-code-vs-json-decision-channel.md`。
+  - **JSON stdout channel**:除了 exit code,hook 還可以在 stdout 印出結構化 JSON(例如 `permissionDecision: "allow"/"deny"/"ask"`),表達比 exit code 更細緻的三態決策,或透過 `additionalContext` 在不阻擋的前提下把資訊餵回 Claude。細節與版本敏感的欄位名見 `hooks/2_exit-code-vs-json-decision-channel.md`。
 - **配置位置**:Hooks 定義在 `settings.json` 的 `hooks` 區塊中,並支援多層級配置(使用者、專案、企業管理層)。
 
 ---

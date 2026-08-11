@@ -1,8 +1,8 @@
 ---
 type: decision
 status: draft
-prerequisites: [skills/skill-md-frontmatter, claude-md/06-when-to-load]
-related: [decisions/skill-vs-plugin-distribution]
+prerequisites: [skills/1_skill-md-frontmatter, claude-md/06-when-to-load]
+related: [decisions/3_skill-vs-plugin-distribution]
 last_reviewed: 2026-08-06
 checked_against_version: null
 ---
@@ -13,7 +13,7 @@ checked_against_version: null
 
 CLAUDE.md(含 `.claude/rules/*.md` 無 `paths` 版本)解決的是「每個 session 都成立的規範」——不管這次任務碰不碰得到相關程式碼,這條規則都該在。載入時機是 session 啟動的 eager loading(見既有 `claude-md/01-loading-mode.md`、`claude-md/06-when-to-load.md`)。
 
-Skill 解決的是「偶爾才用得到的多步驟流程或專門知識」——不是每次都成立,而是「被呼叫或被判定相關時才需要」。它的 body 用 progressive disclosure 的方式載入:frontmatter 的 `description` 是輕量的候選清單項目(見 `skills/auto-invocation.md`),完整 body 只在真的被觸發時才進 context。
+Skill 解決的是「偶爾才用得到的多步驟流程或專門知識」——不是每次都成立,而是「被呼叫或被判定相關時才需要」。它的 body 用 progressive disclosure 的方式載入:frontmatter 的 `description` 是輕量的候選清單項目(見 `skills/2_auto-invocation.md`),完整 body 只在真的被觸發時才進 context。
 
 兩者的根本差異不是「內容重不重要」,而是「這條資訊每個 session 都要在場,還是可以等到真的用得到才出現」。
 
@@ -45,4 +45,4 @@ Skill 解決的是「偶爾才用得到的多步驟流程或專門知識」—�
 
 ## References
 - 既有筆記:`claude-md/01-loading-mode.md`、`claude-md/04-rules.md`、`claude-md/06-when-to-load.md`、`claude-md/07-enforcement.md`
-- `skills/skill-md-frontmatter.md`、`skills/auto-invocation.md`
+- `skills/1_skill-md-frontmatter.md`、`skills/2_auto-invocation.md`

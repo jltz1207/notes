@@ -1,8 +1,8 @@
 ---
 type: decision
 status: draft
-prerequisites: [subagents/context-isolation]
-related: [pitfalls/subagent-correction-loop, subagents/foreground-vs-background]
+prerequisites: [subagents/0_context-isolation]
+related: [pitfalls/1_subagent-correction-loop, subagents/2_foreground-vs-background]
 last_reviewed: 2026-08-06
 checked_against_version: null
 ---
@@ -13,7 +13,7 @@ checked_against_version: null
 
 自己做(留在主對話裡處理)解決的是「任務需要主對話已建立的完整脈絡」的情況——不用重新交代任何背景,直接接續現有的心智模型往下做,溝通開銷是零。
 
-委派給 subagent 解決的是「任務的探索/執行過程本身很龐大」的情況——大量讀檔、跑指令、甚至走過幾條錯誤路徑才找到答案,這些過程細節如果留在主對話裡做,會整批灌進主對話的 context;委派出去,主對話只收到 subagent 最後回報的摘要,探索過程的成本被隔離在 subagent 自己的 context 裡(見 `subagents/context-isolation.md`)。
+委派給 subagent 解決的是「任務的探索/執行過程本身很龐大」的情況——大量讀檔、跑指令、甚至走過幾條錯誤路徑才找到答案,這些過程細節如果留在主對話裡做,會整批灌進主對話的 context;委派出去,主對話只收到 subagent 最後回報的摘要,探索過程的成本被隔離在 subagent 自己的 context 裡(見 `subagents/0_context-isolation.md`)。
 
 兩者的取捨核心是同一件事的兩面:主對話的既有脈絡,委派時進不去 subagent(得重講);subagent 的探索過程,不委派時會全部進主對話(躲不掉)。
 
@@ -44,5 +44,5 @@ checked_against_version: null
 > TODO: 填寫後才可將 status 改為 solid
 
 ## References
-- `subagents/context-isolation.md`(零記憶前提,本篇決策測試的基礎)
-- `pitfalls/subagent-correction-loop.md`(委派後仍要辨識何時該停損)
+- `subagents/0_context-isolation.md`(零記憶前提,本篇決策測試的基礎)
+- `pitfalls/1_subagent-correction-loop.md`(委派後仍要辨識何時該停損)

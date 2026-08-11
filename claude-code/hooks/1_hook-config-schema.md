@@ -2,7 +2,7 @@
 type: mechanism
 status: draft
 prerequisites: []
-related: [hooks/exit-code-vs-json-decision-channel]
+related: [hooks/2_exit-code-vs-json-decision-channel]
 last_reviewed: 2026-08-06
 checked_against_version: null
 ---
@@ -52,7 +52,7 @@ Hook 定義在 `settings.json` 的 `hooks` 區塊,結構是「event 名稱 → �
 
 Hook 本身不佔用 LLM context——它是 client 端執行的 shell 指令,不是灌進 prompt 的文字(對照 `claude-md/07-enforcement.md` 的「Client 強制執行 vs Context」二層架構)。真正的成本是:
 
-- Hook 的 stdout/stderr 若被送回 Claude(見 `hooks/exit-code-vs-json-decision-channel.md`),那段輸出才會真的佔 token。
+- Hook 的 stdout/stderr 若被送回 Claude(見 `hooks/2_exit-code-vs-json-decision-channel.md`),那段輸出才會真的佔 token。
 - Hook 指令本身的執行時間會拖慢對應事件的 round-trip,這是時間成本而非 context 成本,規格未另立欄位,在此一併註記。
 
 ## 失效模式

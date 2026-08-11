@@ -1,8 +1,8 @@
 ---
 type: pitfall
 status: draft
-prerequisites: [subagents/context-isolation]
-related: [decisions/subagent-vs-solo]
+prerequisites: [subagents/0_context-isolation]
+related: [decisions/4_subagent-vs-solo]
 last_reviewed: 2026-08-06
 checked_against_version: null
 ---
@@ -19,7 +19,7 @@ checked_against_version: null
 
 ## 根本原因
 
-三者都跟 `subagents/context-isolation.md` 講的零記憶特性有關,但機制略有不同:
+三者都跟 `subagents/0_context-isolation.md` 講的零記憶特性有關,但機制略有不同:
 
 - Correction loop 的根本原因通常是**每一輪糾正都遺失了前幾輪的糾正歷史**——如果你是每次都重新下一個獨立指令而非在同一個 subagent 對話裡延續,它對「你已經講過哪些不要」完全沒有記憶,於是在你沒盯住的維度上又犯一次錯。
 - Phantom file path 的根本原因是 subagent 沒有主對話裡已經建立的、關於這個 codebase 實際長相的認知,只能憑 prompt 裡給的描述加上自己的推測拼湊路徑,推測錯了就是幻覺。
@@ -33,7 +33,7 @@ checked_against_version: null
 
 ## 如何提早發現
 
-不要等到燒了 10 個 turn 才意識到自己在迴圈裡——`decisions/subagent-vs-solo.md` 的成本估算是委派前的判斷,這篇是委派後的即時監控:每一輪 subagent 回報後,先問「這輪修正的東西,跟上一輪糾正的是同一類問題嗎?」,是的話立刻停損,而不是繼續給第三次機會。
+不要等到燒了 10 個 turn 才意識到自己在迴圈裡——`decisions/4_subagent-vs-solo.md` 的成本估算是委派前的判斷,這篇是委派後的即時監控:每一輪 subagent 回報後,先問「這輪修正的東西,跟上一輪糾正的是同一類問題嗎?」,是的話立刻停損,而不是繼續給第三次機會。
 
 ## 我什麼時候會用它,什麼時候不會
 > TODO: 填寫後才可將 status 改為 solid
@@ -45,6 +45,6 @@ checked_against_version: null
 > TODO: 填寫後才可將 status 改為 solid
 
 ## References
-- `subagents/context-isolation.md`
-- `decisions/subagent-vs-solo.md`
-- `workflows/study-plan.md:78`(vault 裡最早點名這三個詞彙、但未展開的位置)
+- `subagents/0_context-isolation.md`
+- `decisions/4_subagent-vs-solo.md`
+- `workflows/3_study-plan.md:78`(vault 裡最早點名這三個詞彙、但未展開的位置)

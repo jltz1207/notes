@@ -1,8 +1,8 @@
 ---
 type: mechanism
 status: draft
-prerequisites: [hooks/hook-config-schema]
-related: [hooks/event-decision-matrix, skills/skill-md-frontmatter]
+prerequisites: [hooks/1_hook-config-schema]
+related: [hooks/4_event-decision-matrix, skills/1_skill-md-frontmatter]
 last_reviewed: 2026-08-10
 checked_against_version: "code.claude.com/docs/en/hooks (fetched 2026-08-10)"
 ---
@@ -11,7 +11,7 @@ checked_against_version: "code.claude.com/docs/en/hooks (fetched 2026-08-10)"
 
 ## 是什麼
 
-`SessionStart` 在「能否阻擋」這件事上跟其他 event 不一樣:它**沒有**阻擋/決策控制能力,純粹用來注入 context 或做一次性的 side effect(記錄、清理)。官方文件(`code.claude.com/docs/en/hooks`,2026-08-10 查證)證實 `hooks/basic.md` 既有的「SessionStart:能否阻擋=❌,僅注入上下文」判斷是對的。
+`SessionStart` 在「能否阻擋」這件事上跟其他 event 不一樣:它**沒有**阻擋/決策控制能力,純粹用來注入 context 或做一次性的 side effect(記錄、清理)。官方文件(`code.claude.com/docs/en/hooks`,2026-08-10 查證)證實 `hooks/0_basic.md` 既有的「SessionStart:能否阻擋=❌,僅注入上下文」判斷是對的。
 
 **輸入端**:除了通用欄位(`session_id`/`cwd`/`permission_mode`/`hook_event_name`/`transcript_path`),`SessionStart` 特有:
 
@@ -48,11 +48,11 @@ checked_against_version: "code.claude.com/docs/en/hooks (fetched 2026-08-10)"
 - 重啟 session(成本最高,會打斷當前對話),或
 - 觸發一次帶 `reloadSkills: true` 的 `SessionStart`(但 `SessionStart` 本身通常只在開始/恢復時觸發,不是任意時間點都能手動叫用——這意味著 `reloadSkills` 實務上主要在 `resume`/`fork` 這類「session 重新進場」的時間點有意義,而不是「session 進行中臨時刷新」的通用手段)。
 
-> [VERIFY]:是否存在其他方式(例如 `/reload-plugins` 之於 plugin,見 `plugins/plugin-anatomy.md`)可以在**不重啟、不 resume** 的情況下單獨觸發 skill 重新索引——官方文件在本篇查證範圍內沒有提到 skill 專屬的等價指令,`reloadSkills` 目前看起來綁定在 `SessionStart` 的生命週期上,未實測確認是否有其他觸發路徑。
+> [VERIFY]:是否存在其他方式(例如 `/reload-plugins` 之於 plugin,見 `plugins/1_plugin-anatomy.md`)可以在**不重啟、不 resume** 的情況下單獨觸發 skill 重新索引——官方文件在本篇查證範圍內沒有提到 skill 專屬的等價指令,`reloadSkills` 目前看起來綁定在 `SessionStart` 的生命週期上,未實測確認是否有其他觸發路徑。
 
 ## Context 成本
 
-`reloadSkills: true` 本身不直接佔 token——它觸發的是「重新建立 skill description 索引」這個動作,而 skill description 索引本身的 context 成本已經在 `decisions/skill-vs-claude-md.md` 與既有 `claude-md/06-when-to-load.md` 討論過(輕量、常駐)。真正的成本增量只有:重新索引後,若新增了 skill,description 清單會變長一點。
+`reloadSkills: true` 本身不直接佔 token——它觸發的是「重新建立 skill description 索引」這個動作,而 skill description 索引本身的 context 成本已經在 `decisions/2_skill-vs-claude-md.md` 與既有 `claude-md/06-when-to-load.md` 討論過(輕量、常駐)。真正的成本增量只有:重新索引後,若新增了 skill,description 清單會變長一點。
 
 ## 失效模式
 
@@ -73,5 +73,5 @@ checked_against_version: "code.claude.com/docs/en/hooks (fetched 2026-08-10)"
 
 ## References
 - 官方文件:`code.claude.com/docs/en/hooks`(fetched 2026-08-10,`SessionStart` 章節)
-- `hooks/hook-config-schema.md`、`hooks/event-decision-matrix.md`
+- `hooks/1_hook-config-schema.md`、`hooks/4_event-decision-matrix.md`
 - `claude-md/06-when-to-load.md`(skill 索引屬於 eager loading 的既有論述)

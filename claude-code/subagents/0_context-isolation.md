@@ -2,7 +2,7 @@
 type: mechanism
 status: draft
 prerequisites: []
-related: [subagents/custom-agent-frontmatter]
+related: [subagents/1_custom-agent-frontmatter]
 last_reviewed: 2026-08-06
 checked_against_version: null
 ---
@@ -14,7 +14,7 @@ checked_against_version: null
 透過 Task 工具(或 `/subtask`)啟動的 subagent,**不會繼承目前對話的任何內容**。它的起點只有:
 
 1. 你在呼叫當下給它的 prompt 文字。
-2. 它自己的 system prompt / 角色定義與工具權限(若是自訂 subagent,見 `subagents/custom-agent-frontmatter.md`)。
+2. 它自己的 system prompt / 角色定義與工具權限(若是自訂 subagent,見 `subagents/1_custom-agent-frontmatter.md`)。
 
 主對話裡讀過的檔案、討論過的架構決策、之前 turn 建立的共識——subagent 一概不知道,除非你在 prompt 裡重新交代,或給它路徑讓它自己去讀。
 
@@ -22,7 +22,7 @@ checked_against_version: null
 
 ## 選用判準
 
-這篇本身不是「該不該用 subagent」的判準(那是 `decisions/subagent-vs-solo.md` 要回答的),而是「一旦決定要用,prompt 該怎麼寫」的前提事實:
+這篇本身不是「該不該用 subagent」的判準(那是 `decisions/4_subagent-vs-solo.md` 要回答的),而是「一旦決定要用,prompt 該怎麼寫」的前提事實:
 
 - 任務需要主對話已建立的上下文(例如「延續我們剛才討論的那個方案」)→ 必須手動把相關內容摘要進 prompt,或明確給檔案路徑讓 subagent 自己讀,不能假設它「知道」。
 - 任務本質上是自包含的(給定路徑/給定規格就能獨立完成)→ 零記憶不是問題,隔離帶來的乾淨環境反而是優點——不會被主對話裡無關的上下文汙染判斷。

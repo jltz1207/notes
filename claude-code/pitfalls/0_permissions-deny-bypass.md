@@ -1,7 +1,7 @@
 ---
 type: pitfall
 status: draft
-prerequisites: [permissions/concept, hooks/hook-config-schema]
+prerequisites: [permissions/0_concept, hooks/1_hook-config-schema]
 related: []
 last_reviewed: 2026-08-06
 checked_against_version: null
@@ -15,7 +15,7 @@ checked_against_version: null
 
 ## 根本原因
 
-依既有 `permissions/concept.md:83` 的記載,Bash 指令的比對方式是**字面首碼匹配**(例如 `"Bash(npm test*)"` 比對的是指令字串是否以 `npm test` 開頭)。字面匹配的天生弱點是:任何在字串層面長得不一樣、但執行效果相同的寫法都不會命中。
+依既有 `permissions/0_concept.md:83` 的記載,Bash 指令的比對方式是**字面首碼匹配**(例如 `"Bash(npm test*)"` 比對的是指令字串是否以 `npm test` 開頭)。字面匹配的天生弱點是:任何在字串層面長得不一樣、但執行效果相同的寫法都不會命中。
 
 `claude-code-progress.md` 的審計已經直接點出這個問題(Q&A 第 2 題):「A `Bash(rm -rf *)` deny pattern is in your settings.json. Give a command that accomplishes the same destructive result but would not be caught by that pattern.」——可能的繞過方向包括(均為根據字面匹配特性的推論示例,未在本 session 實測驗證是否真的繞過):
 
@@ -27,7 +27,7 @@ checked_against_version: null
 
 ## 修法
 
-- 不要把 `permissions.deny` 當成唯一防線——對真正不可回復的操作(見 `claude-md/07-enforcement.md` 的代價分級表),搭配 `hooks/hook-config-schema.md` 的 `PreToolUse` hook,用程式邏輯而非純字串規則做更完整的判斷(例如解析指令語意,而非只比對開頭字串)。
+- 不要把 `permissions.deny` 當成唯一防線——對真正不可回復的操作(見 `claude-md/07-enforcement.md` 的代價分級表),搭配 `hooks/1_hook-config-schema.md` 的 `PreToolUse` hook,用程式邏輯而非純字串規則做更完整的判斷(例如解析指令語意,而非只比對開頭字串)。
 - 寫 deny 規則時,設想「這個規則要防的是行為,不是字面」,盡量把規則寫得涵蓋常見繞過管道(例如同時 deny 常見的間接執行方式),但要接受字面匹配永遠有窮舉不完的風險。
 
 ## 如何提早發現
@@ -44,6 +44,6 @@ checked_against_version: null
 > TODO: 填寫後才可將 status 改為 solid
 
 ## References
-- `permissions/concept.md:83`(字面首碼匹配的原始記載)
+- `permissions/0_concept.md:83`(字面首碼匹配的原始記載)
 - `claude-code-progress.md`(Q&A 第 2 題,此陷阱的原始出處)
-- `hooks/hook-config-schema.md`、`claude-md/07-enforcement.md`
+- `hooks/1_hook-config-schema.md`、`claude-md/07-enforcement.md`

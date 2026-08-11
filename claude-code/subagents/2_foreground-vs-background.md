@@ -1,8 +1,8 @@
 ---
 type: mechanism
 status: draft
-prerequisites: [subagents/context-isolation]
-related: [decisions/subagent-vs-solo]
+prerequisites: [subagents/0_context-isolation]
+related: [decisions/4_subagent-vs-solo]
 last_reviewed: 2026-08-06
 checked_against_version: null
 ---
@@ -14,7 +14,7 @@ checked_against_version: null
 Vault 既有的 `slash-cmd/cmd.md` 已經列出三個委派相關指令,本篇把它們放進一個「執行模式」的框架裡比較,而非重複解釋各指令語法:
 
 - **`/subtask`**——把一個側支任務交給 subagent,結果**匯報回目前這個對話**。適合「想要摘要結果、不想把探索過程灌進 context」的情況(`slash-cmd/cmd.md`)。
-- **`/fork [prompt]`**——把整個對話**複製**成一個獨立的背景 session,你自己則繼續留在原本的對話工作。是目前已知**唯一會繼承 parent conversation 與 system prompt** 的委派模式(見 `claude-md/05-auto-memory.md:183`),與 `subagents/context-isolation.md` 講的零記憶原則相反。
+- **`/fork [prompt]`**——把整個對話**複製**成一個獨立的背景 session,你自己則繼續留在原本的對話工作。是目前已知**唯一會繼承 parent conversation 與 system prompt** 的委派模式(見 `claude-md/05-auto-memory.md:183`),與 `subagents/0_context-isolation.md` 講的零記憶原則相反。
 - **`/background [prompt]`**——把**整個目前的 session**都分離出去變成背景 agent,釋放終端機,用 `claude agents` 監控。適合「長任務,想直接放著不管」的情況。
 
 ## 選用判準
@@ -27,7 +27,7 @@ Vault 既有的 `slash-cmd/cmd.md` 已經列出三個委派相關指令,本篇�
 
 ## Context 成本
 
-- `/subtask` 產生的 subagent 探索過程不進主對話 context,只有最終摘要回來——延續 `subagents/context-isolation.md` 的核心機制。
+- `/subtask` 產生的 subagent 探索過程不進主對話 context,只有最終摘要回來——延續 `subagents/0_context-isolation.md` 的核心機制。
 - `/fork` 因為複製了整個對話與 system prompt,新 session 一開始的 context 用量等同於原對話的完整份量,不是從零開始——這跟 `/subtask`/一般 subagent 的零繼承是相反的成本結構。
 - `/background` 分離的是「目前這個 session 本身」,不是新開一個子任務,對主對話這邊來說是把整個工作階段轉移出去,原終端機不再持續佔用。
 
@@ -51,4 +51,4 @@ Vault 既有的 `slash-cmd/cmd.md` 已經列出三個委派相關指令,本篇�
 ## References
 - `slash-cmd/cmd.md`(三個指令的原始描述與範例)
 - `claude-md/05-auto-memory.md:183`(fork 繼承 parent conversation 的例外記載)
-- `subagents/context-isolation.md`
+- `subagents/0_context-isolation.md`

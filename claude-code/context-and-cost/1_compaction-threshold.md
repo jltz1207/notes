@@ -1,7 +1,7 @@
 ---
 type: system-behavior
 status: draft
-prerequisites: [claude-md/06b-compaction, context-and-cost/prompt-cache-invalidation]
+prerequisites: [claude-md/06b-compaction, context-and-cost/0_prompt-cache-invalidation]
 related: []
 last_reviewed: 2026-08-10
 checked_against_version: "code.claude.com/docs/en/context-window (fetched 2026-08-10)"
@@ -48,12 +48,12 @@ gap-analysis 11.2 原本的提問是「compaction 觸發點的確切百分比數
 | **Skill description 索引**(啟動時列出所有可呼叫 skill 的清單) | **不會**重新注入——這是之前 vault 裡完全沒記載的一點:只有「這個 session 實際呼叫過的」skill body 會回來,沒被呼叫過的 skill 連 description 都要等重啟才會再出現 |
 | Hooks | 不適用——hook 是程式碼、不是 context 的一部分,不存在「存不存活」的問題 |
 
-**Skill description 索引不回來**這一點,對 ACTIVE_DELIVERABLE(要寫至少 2 個 skill)有直接影響:如果一次長 session 中途 compact 過,而某個 skill 從未被呼叫過,之後 Claude 對它的「可呼叫性」認知會消失,直到下次重啟 session——這是既有 `decisions/skill-vs-claude-md.md`、`skills/auto-invocation.md` 都沒觸及的一個 compaction 特例。
+**Skill description 索引不回來**這一點,對 ACTIVE_DELIVERABLE(要寫至少 2 個 skill)有直接影響:如果一次長 session 中途 compact 過,而某個 skill 從未被呼叫過,之後 Claude 對它的「可呼叫性」認知會消失,直到下次重啟 session——這是既有 `decisions/2_skill-vs-claude-md.md`、`skills/2_auto-invocation.md` 都沒觸及的一個 compaction 特例。
 
 ## 如何觀察/驗證
 
 - `/context` 查看目前 session 實際的 token 分佈與是否接近觸發點。
-- 依 `context-and-cost/prompt-cache-invalidation.md` 已知的 [VERIFY] 缺口,本篇同樣未能給出「如何直接觀測某次請求是否命中 auto-compact 前的閾值」的具體指令,只能透過 `/context` 的用量百分比間接推算。
+- 依 `context-and-cost/0_prompt-cache-invalidation.md` 已知的 [VERIFY] 缺口,本篇同樣未能給出「如何直接觀測某次請求是否命中 auto-compact 前的閾值」的具體指令,只能透過 `/context` 的用量百分比間接推算。
 
 ## 我什麼時候會用它,什麼時候不會
 > TODO: 填寫後才可將 status 改為 solid
@@ -66,4 +66,4 @@ gap-analysis 11.2 原本的提問是「compaction 觸發點的確切百分比數
 
 ## References
 - 官方文件:`code.claude.com/docs/en/context-window`(fetched 2026-08-10,「What survives compaction」表格與 auto-compact window 設定章節出處)
-- `claude-md/06b-compaction.md`(既有的簡化版三行表)、`context-and-cost/prompt-cache-invalidation.md`
+- `claude-md/06b-compaction.md`(既有的簡化版三行表)、`context-and-cost/0_prompt-cache-invalidation.md`
