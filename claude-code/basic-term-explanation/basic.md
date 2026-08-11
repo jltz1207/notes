@@ -29,4 +29,30 @@ Model 本身只做一件事：吃 tokens、吐 tokens。它不會讀檔、不會
 | **stdout** | 1 | 正常結果**流出** | 螢幕 |
 | **stderr** | 2 | 錯誤訊息**流出** | 螢幕 |
 
+### stdin 這條管道接到三種不同來源
+```
+              ┌─────────────────┐
+鍵盤    ──────┤                 │
+檔案 (<) ─────┤   stdin (fd 0)  ├──→ 你的程式
+程式 (|) ─────┤                 │
+網路等  ──────┤                 │
+              └─────────────────┘
+```
+程式那一端永遠只看到「stdin」，它分不出也不在乎來源是哪個。
+
+```
+# 1. 從鍵盤打字
+python script.py
+
+import sys
+for line in sys.stdin:      # 逐行迭代，這是第三種讀法
+    print(line.strip())
+---
+# 2. 用 pipe 把上一個程式的 stdout 接過來
+cat data.json | python script.py
+---
+# 3. 用 < 把檔案內容灌進去
+python script.py < data.json
+```
+
 ---

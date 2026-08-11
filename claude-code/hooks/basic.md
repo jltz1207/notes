@@ -148,3 +148,38 @@ Hooks 讓專案管理變得更加專業且安全：
 ## 4. 管理與檢查
 
 你可以隨時使用斜槓指令 **`/hooks`** 來檢查當前會話中生效的鉤子配置。
+
+---
+
+# 例子解析
+
+```
+"PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uv run python .claude/hooks/format_file.py"
+          },
+          {
+            "type": "command",
+            "command": "uv run python .claude/hooks/lint_file.py",
+            "timeout": 30
+          },
+          {
+            "type": "command",
+            "command": "uv run python .claude/hooks/audit_log.py"
+          }
+        ] 
+      }
+    ]
+```
+- 每當 Claude 用完 Write 或 Edit 工具之後，幫我跑這三支 script。
+
+- 同時跑這3個script
+```
+├─ format_file.py   ┐
+├─ lint_file.py     ├─ 三支「同時」發車，不等彼此
+└─ audit_log.py     ┘
+```
