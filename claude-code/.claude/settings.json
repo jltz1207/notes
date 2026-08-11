@@ -1,0 +1,20 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"C:/Users/jthlee/Documents/Jason-storage/notes/claude-code/.claude/hooks/session_start_progress.py\"",
+            "statusMessage": "Loading claude-code/progress.md..."
+          },
+          {
+            "type": "command",
+            "command": "python \"C:/Users/jthlee/Documents/Jason-storage/notes/claude-code/.claude/hooks/session_start_log.py\"",
+            "statusMessage": "Logging session start..."
+          }
+        ]
+      }
+    ]
+  }
+}
