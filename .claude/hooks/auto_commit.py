@@ -1,11 +1,21 @@
 #!/usr/bin/env python3
-"""Stop hook: commit the work of the current turn with a semantic message.
+"""Stop hook: get Claude to commit its own work first, fall back to a direct commit.
+
+Strategy (方案 B 為主, 方案 A 當 fallback):
+  - B (primary): if uncommitted, non-blocked changes exist, print instructions to
+    stderr and exit 2. Exit code 2 on a Stop hook blocks the stop and re-prompts
+    Claude with the stderr text, so the running session writes its own
+    Conventional Commit and commits it. A per-session attempt counter is kept in
+    .git/claude-autocommit-state.json (reset once the tree is clean).
+  - A (fallback): once B has been asked MAX_B_ATTEMPTS times in a row and changes
+    are STILL uncommitted, commit directly here with a haiku-generated message
+    and exit 0, so the turn can actually end.
 
 Contract:
   - reads the Stop hook payload from stdin (session_id, transcript_path, cwd,
-    stop_hook_active)
-  - ALWAYS exits 0. Exit code 2 on a Stop hook means "do not stop, keep going",
-    which would put the agent in a loop. Failures are reported on stdout only.
+    stop_hook_active).
+  - exits 2 only for the deliberate "please commit yourself" request above;
+    every other path exits 0 so the session is never stuck looping.
 """
 
 from __future__ import annotations
@@ -26,6 +36,8 @@ RECURSION_GUARD = "CLAUDE_AUTOCOMMIT_RUNNING"
 MODEL = os.environ.get("CLAUDE_AUTOCOMMIT_MODEL", "haiku")
 MAX_DIFF_CHARS = 12_000
 LOCK_STALE_SECONDS = 300
+MAX_B_ATTEMPTS = 2
+STATE_STALE_SECONDS = 3600
 
 # Files that must never reach the index, even if git-tracked by mistake.
 BLOCKED_GLOBS = [
@@ -36,6 +48,7 @@ BLOCKED_GLOBS = [
     "secrets.*", "*.secrets.*",
     ".claude/settings.local.json",
     "*.sqlite3", "*.db",
+    "__pycache__", "__pycache__/*", "*.pyc", "*.pyo",
 ]
 
 SECRET_PATTERNS = [
@@ -51,6 +64,13 @@ SECRET_PATTERNS = [
 ]
 
 CWD = Path(os.environ.get("CLAUDE_PROJECT_DIR", ".")).resolve()
+STATE_FILE = CWD / ".git" / "claude-autocommit-state.json"
+
+# Windows consoles often default stdout/stderr to a non-UTF-8 codepage, which
+# mangles any non-ASCII character in text fed back to Claude via the Stop hook.
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8")
 
 
 # --- helpers -----------------------------------------------------------------
@@ -197,6 +217,109 @@ Diff (may be truncated):
     return msg
 
 
+# --- attempt-count state (drives the B -> A handoff) -------------------------
+
+
+def load_state() -> dict:
+    try:
+        return json.loads(STATE_FILE.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def save_state(state: dict) -> None:
+    try:
+        STATE_FILE.write_text(json.dumps(state), encoding="utf-8")
+    except Exception:
+        pass
+
+
+def get_attempt_count(session_id: str, stop_hook_active: bool) -> int:
+    """Attempts already spent asking Claude to self-commit this stop sequence.
+
+    A non-continuation Stop event (stop_hook_active is False) always starts a
+    fresh sequence, regardless of what's left over from an earlier turn.
+    """
+    if not stop_hook_active:
+        return 0
+    return int(load_state().get(session_id, {}).get("count", 0))
+
+
+def set_attempt_count(session_id: str, count: int) -> None:
+    state = load_state()
+    now = time.time()
+    state = {
+        k: v for k, v in state.items()
+        if now - v.get("ts", 0) < STATE_STALE_SECONDS
+    }
+    if count <= 0:
+        state.pop(session_id, None)
+    else:
+        state[session_id] = {"count": count, "ts": now}
+    save_state(state)
+
+
+def request_self_commit(keep: list[str], blocked: list[str], attempt: int) -> None:
+    lines = [
+        "Uncommitted changes detected at end of turn. Before finishing, commit "
+        "them yourself with a Conventional Commits message that reflects what "
+        "actually changed:",
+        "",
+        "  git add -- <files>",
+        '  git commit -m "<type>(<scope>): <summary>"',
+        "",
+        "Changed files to commit:",
+    ]
+    lines += [f"  - {p}" for p in keep]
+    if blocked:
+        lines.append("")
+        lines.append("Excluded -- do NOT stage or commit these:")
+        lines += [f"  - {p}" for p in blocked]
+    lines.append("")
+    lines.append(
+        f"(auto-commit self-commit request {attempt}/{MAX_B_ATTEMPTS}; if changes "
+        "are still uncommitted after this, the hook will commit them "
+        "automatically with a generated message)"
+    )
+    print("\n".join(lines), file=sys.stderr)
+
+
+# --- direct commit (方案 A fallback) ------------------------------------------
+
+
+def direct_commit(payload: dict, keep: list[str]) -> bool:
+    """Commit `keep` directly. Returns True on a successful commit."""
+    git("reset")  # start from a clean index; we own the staging area
+    add = git("add", "--", *keep)
+    if add.returncode != 0:
+        log(f"git add failed: {add.stderr.strip()}")
+        return False
+
+    if not git("diff", "--cached", "--quiet").returncode:
+        return False  # nothing actually changed
+
+    hits = staged_secret_hits()
+    if hits:
+        git("reset")
+        log(f"ABORTED: possible secret in diff ({len(hits)} pattern match). "
+            "Review manually, then commit yourself.")
+        return False
+
+    message = generate_message(last_user_prompt(payload.get("transcript_path")))
+    sid = str(payload.get("session_id", ""))[:8]
+    full = f"{message}\n\nClaude-Session: {sid}\n"
+
+    commit = git("commit", "-m", full)
+    if commit.returncode != 0:
+        git("reset")
+        log(f"commit failed (pre-commit hook?): {commit.stderr.strip()[:300]}")
+        return False
+
+    sha = git("rev-parse", "--short", "HEAD").stdout.strip()
+    log(f"{sha} {message.splitlines()[0]}")
+    return True
+
+
 # --- main --------------------------------------------------------------------
 
 
@@ -209,8 +332,8 @@ def main() -> int:
     except Exception:
         payload = {}
 
-    if payload.get("stop_hook_active"):
-        return 0
+    session_id = str(payload.get("session_id", ""))
+    stop_hook_active = bool(payload.get("stop_hook_active", False))
 
     if not in_git_repo():
         return 0
@@ -233,42 +356,27 @@ def main() -> int:
         if blocked:
             log("EXCLUDED sensitive path(s): " + ", ".join(blocked))
         if not keep:
+            set_attempt_count(session_id, 0)
             return 0
 
-        git("reset")  # start from a clean index; we own the staging area
-        add = git("add", "--", *keep)
-        if add.returncode != 0:
-            log(f"git add failed: {add.stderr.strip()}")
+        attempts = get_attempt_count(session_id, stop_hook_active)
+
+        if attempts >= MAX_B_ATTEMPTS:
+            log(f"self-commit request unmet after {attempts} attempt(s); "
+                "falling back to direct commit")
+            direct_commit(payload, keep)
+            set_attempt_count(session_id, 0)
             return 0
 
-        if not git("diff", "--cached", "--quiet").returncode:
-            return 0  # nothing actually changed
-
-        hits = staged_secret_hits()
-        if hits:
-            git("reset")
-            log(f"ABORTED: possible secret in diff ({len(hits)} pattern match). "
-                "Review manually, then commit yourself.")
-            return 0
-
-        message = generate_message(last_user_prompt(payload.get("transcript_path")))
-        sid = str(payload.get("session_id", ""))[:8]
-        full = f"{message}\n\nClaude-Session: {sid}\n"
-
-        commit = git("commit", "-m", full)
-        if commit.returncode != 0:
-            git("reset")
-            log(f"commit failed (pre-commit hook?): {commit.stderr.strip()[:300]}")
-            return 0
-
-        sha = git("rev-parse", "--short", "HEAD").stdout.strip()
-        log(f"{sha} {message.splitlines()[0]}")
+        attempts += 1
+        set_attempt_count(session_id, attempts)
+        request_self_commit(keep, blocked, attempts)
+        return 2
     except Exception as exc:  # never break the session
         log(f"internal error: {exc}")
+        return 0
     finally:
         lock.unlink(missing_ok=True)
-
-    return 0
 
 
 if __name__ == "__main__":
