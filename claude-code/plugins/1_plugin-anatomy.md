@@ -48,15 +48,6 @@ checked_against_version: null
 
 **Debug 路徑**:用 `/plugin list`(見 `plugins/2_marketplace-lifecycle.md`)確認 plugin 是否真的被識別為已安裝,再檢查它打包的個別組件(用各自機制的 debug 路徑,例如 `/hooks` 檢查 hook 是否生效)。
 
-## 我什麼時候會用它,什麼時候不會
-> TODO: 填寫後才可將 status 改為 solid
-
-## 我實際跑出來的觀察
-> TODO: 填寫後才可將 status 改為 solid
-
-## 未解問題
-> TODO: 填寫後才可將 status 改為 solid
-
 ## References
 - 既有筆記:`plugins/0_concept.md`(六組件清單、user-level 路徑,project-level 截斷)
 - `skills/1_skill-md-frontmatter.md`、`subagents/1_custom-agent-frontmatter.md`、`hooks/1_hook-config-schema.md`、`mcp/0_transport-and-config-location.md`

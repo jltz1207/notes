@@ -69,15 +69,6 @@ checked_against_version: "code.claude.com/docs/en/plugins-reference (fetched 202
 
 **Debug 路徑**:回到 repo root 重啟,或執行 `/reload-plugins`(注意:換目錄本身不會自動觸發重新掃描,需要手動 reload 或重啟)。
 
-## 我什麼時候會用它,什麼時候不會
-> TODO: 填寫後才可將 status 改為 solid
-
-## 我實際跑出來的觀察
-> TODO: 填寫後才可將 status 改為 solid
-
-## 未解問題
-> TODO: 填寫後才可將 status 改為 solid
-
 ## References
 - 官方文件:`code.claude.com/docs/en/plugins-reference`(fetched 2026-08-10,manifest schema 與安裝 scope 章節出處)
 - `plugins/1_plugin-anatomy.md`(P1 既有筆記,[VERIFY] 已被本篇的官方文件查證結果解決,但 P1 檔案本身未回頭修改)
