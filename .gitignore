@@ -1,3 +1,5 @@
 claude-code/.claude/logs/
 __pycache__/
 *.pyc
+
+.claude/*.local.json
