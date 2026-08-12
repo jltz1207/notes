@@ -14,6 +14,7 @@ import fnmatch
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -171,9 +172,10 @@ Diff (may be truncated):
 {diff}
 """
     env = dict(os.environ, **{RECURSION_GUARD: "1"})
+    claude_bin = shutil.which("claude") or "claude"
     try:
         res = subprocess.run(
-            ["claude", "-p", "--model", MODEL],
+            [claude_bin, "-p", "--model", MODEL],
             input=prompt,
             cwd=CWD,
             capture_output=True,
