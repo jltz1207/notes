@@ -3,7 +3,7 @@ concept: TradingView Pine Script 指標開發與 backtesting 方法論
 goal: 能設計出可驗證的進出場訊號系統，並用 backtest 客觀判斷它是否具有 statistical edge，而非靠主觀感覺。特別關注 sell signal 與 trend strength 的量化定義。
 created: 2026-08-13
 style: ../../.study/STYLE.md
-pilot_reviewed: false
+pilot_reviewed: true
 ---
 
 ## 1. Pine Script Strategy 語法基礎
