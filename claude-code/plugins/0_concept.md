@@ -28,7 +28,19 @@
 ---
 
 ## 2. 安裝與加載範圍
+### 📌 Plugin 檔案
+無論怎麼設定，plugin 檔案都在各人的 `~/.claude/plugins/cache/`。這點沒有選項可以改，也不該想改——那等於把外部程式碼 commit 進你的 repo。
 
+## 三種分享方式
+
+| 方式 | 對方要做什麼 | 適合 |
+| --- | --- | --- |
+| **A. 只給 repo 名** | `add` + `install` 兩步 | 個人分享、公開發佈 |
+| **B. 專案宣告** | `install` 一步（marketplace 自動註冊） | 團隊固定 repo |
+| **C. Managed settings** | 什麼都不用做 | 組織部署 |
+
+---
+### 📌settings.json
 安裝 plugin 時 Claude Code 會要求選擇一個 **installation scope（安裝範圍）**，
 - 決定該 plugin 的啟用狀態被寫進哪一份 `settings.json`：
 
@@ -72,6 +84,8 @@ Plugin defaults → User → Project → Local → Managed
 }}
 ```
 
+
+
 ---
 ## 4. 生效時機
 
@@ -91,38 +105,4 @@ Plugin defaults → User → Project → Local → Managed
 claude plugin install formatter@your-org --scope project
 ```
 
----
-## 5. 設定格式
-### ⭐settings.json内 => key的對照
 
-| | `extraKnownMarketplaces` | `enabledPlugins` |
-| --- | --- | --- |
-| Key | marketplace 名稱 | `plugin-name@marketplace-name` |
-| Value | object（描述來源） | boolean |
-| 回答什麼 | catalog 在哪 | 這個 plugin 開/關 |
-| 依賴關係 | 被 `enabledPlugins` 依賴 | key 裡的 `@marketplace` 必須是已知 marketplace |
----
-### ⭐例子
-
-- `enabledPlugins` 的 key 中 `@` 後面那段，就是 `extraKnownMarketplaces` 的 key，兩者必須對得上。
-- 官方 marketplace（`claude-plugins-official`）因為會自動加入
-    - 所以不需要在 `extraKnownMarketplaces` 宣告就能直接寫在 `enabledPlugins` 裡。
-- 加入 marketplace **不等於安裝 plugin**——它只是註冊 catalog，讓你能瀏覽有什麼可用。
-    - 所以 `extraKnownMarketplaces` 單獨存在時什麼都不會發生。
-
-```jsonc
-{
-  // 1. 先讓 Claude Code 知道有這個 catalog 存在
-  "extraKnownMarketplaces": {
-    "my-team-tools": {
-      "source": { "source": "github", "repo": "your-org/claude-plugins" }
-    }
-  },
-
-  // 2. 再從 catalog 裡指名開啟哪些 plugin
-  "enabledPlugins": {
-    "formatter@my-team-tools": true,
-    "experimental@my-team-tools": false
-  }
-}
-```

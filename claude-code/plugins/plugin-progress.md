@@ -16,12 +16,12 @@
 | --- | --- |
 | Installation scope | User / Project / Local / Managed 各寫入哪份檔案 ✅ |
 | Settings 合併語意 | 逐 key 合併、scalar 覆寫、array 串接；`permissions.*` 的合併例外 ✅ |
-| `enabledPlugins` | key 格式 `plugin@marketplace`；與 plugin.json 內 name 不一致時的行為 |
-| `extraKnownMarketplaces` | 四種 source type：`github` / `git` / `directory` / `hostPattern`；`autoUpdate` |
-| Marketplace 名稱來源 | 名稱來自 catalog 自身的 `marketplace.json`，**不等於** repo 路徑 |
-| 生效時機 | `Plugin is now active.` vs `Run /reload-plugins`；`--force` 與 prompt cache 失效 |
+| `enabledPlugins` | key 格式 `plugin@marketplace`；與 plugin.json 內 name 不一致時的行為 ✅|
+| `extraKnownMarketplaces` | 四種 source type：`github` / `git` / `directory` / `hostPattern`；`autoUpdate` ✅|
+| Marketplace 名稱來源 | 名稱來自 catalog 自身的 `marketplace.json`，**不等於** repo 路徑 ✅|
+| 生效時機 | `Plugin is now active.` vs `Run /reload-plugins`；`--force` 與 prompt cache 失效 ✅|
 | Cache 機制 | Claude Code 會把 plugin **複製**到 cache 而非原地使用 → 引用外部檔案時的雷 |
-| 管理指令 | `/plugin` 四個分頁、`claude plugin list / details / disable / uninstall --scope` |
+| 管理指令 | `/plugin` 四個分頁、`claude plugin list / details / disable / uninstall --scope`✅ |
 
 ### Layer 3｜自己寫一個 plugin
 | 子題 | 要能回答的問題 |

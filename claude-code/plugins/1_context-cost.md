@@ -1,4 +1,4 @@
-# Context cost 與 `Not used recently`
+# (A) Context cost
 
 ## 1. 兩種計價模型
 
@@ -46,7 +46,9 @@ my-eval-plugin/
 ---
 ### 為什麼 MCP always-on 佔比最大? 
 
-一個 skill 只有一份 description，但一個 MCP server 可能有 50 個 tool，每個 tool 都要有名字讓 Claude 知道它存在。單一 MCP tool definition 可能就要 200–800 tokens；三個各 50 tool 的 server 疊起來，光 tool definitions 就是 60,000 tokens，而且是每一輪都付，在模型讀到任何訊息之前。
+- 一個 MCP server 可能有 50 個 tool，每個 tool 都要有名字讓 Claude 知道它存在。
+- 單一 MCP tool definition 可能就要 200–800 tokens
+- 三個各 50 tool 的 server 疊起來，光 tool definitions 就是 60,000 tokens，而且是每一輪都付，在模型讀到任何訊息之前。
 
 這正是 tool search 存在的原因——它把「schema」從 always-on 推到 on-invoke，只留下名字。
 
@@ -63,8 +65,19 @@ my-eval-plugin/
 > `Components will be discovered at installation`。
 
 ---
-## 4. `Not used recently` 
+# (B) Not used recently
 - Claude Code 會主動幫你找出「還在付 always-on 成本、但你已經不用了」的 plugin。
+
+### 📌在哪裏看到
+在 `/plugin` 的 **Installed** 分頁裡，作為一個分組標題出現在清單中。
+
+```
+/plugin
+  ├─ Discover      ← 瀏覽可安裝的 plugin
+  ├─ Installed     ← Not used recently 在這裡
+  ├─ Marketplaces
+  └─ Errors
+```
 
 ### 📌觸發條件（需同時滿足）
 
@@ -83,7 +96,7 @@ my-eval-plugin/
 - 但有些 plugin **從來不會被「呼叫」**，它們一啟用就持續生效。
     - 如果照 invocation 統計，這類 plugin 會永遠是零紀錄，兩週後必定被誤標成「你沒在用」——但其實你每一秒都在用。
 
-
+---
 #### `例子`: 官方 marketplace 的其中兩個：
 
 | Plugin | 效果 |
@@ -96,6 +109,7 @@ my-eval-plugin/
 
 ---
 ### 📌豁免規則
+- 不當`Not used recently`的豁免條件
 
 | 豁免依據 | 涵蓋範圍 | 為什麼豁免 |
 | --- | --- | --- |
@@ -108,13 +122,12 @@ my-eval-plugin/
 | LSP server | ✅ 會列入（v2.1.203+） | 回報 diagnostics 或回應 code navigation 即算「使用」 |
 | 一般 skill / agent / command plugin | ✅ 會列入 | 依 invocation 紀錄判定 |
 
-**版本沿革**：v2.1.203 之前無法統計 LSP 活動，該類 plugin 整體豁免（theme 與 output style 至今仍是）。首次升級到會統計的版本時，Claude Code 會重置尚無使用紀錄的 LSP plugin，避免以舊資料誤判。
-
-### 六、處置決策
+---
+### 📌處置決策
 
 | 情境 | 建議動作 | 理由 |
 | --- | --- | --- |
-| 偶爾會用、只是最近沒碰 | `/plugin disable` | 保留安裝，隨時 `enable` 回來 |
-| 確定不再需要 | `/plugin uninstall` | 徹底移除 |
+| 偶爾會用、只是最近沒碰 | disable | 保留安裝，隨時 `enable` 回來 |
+| 確定不再需要 | uninstall | 徹底移除 |
 | 含 MCP server 且閒置 | 優先處理 | always-on 成本最高 |
 | 只貢獻 theme / output style | 不必處理 | 成本低且持續生效 |
