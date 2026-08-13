@@ -8,7 +8,7 @@ pilot_reviewed: true
 
 ## 1. Pine Script Strategy 語法基礎
 - [x] 1.1 strategy() 宣告與核心參數（initial_capital、default_qty_type、commission、slippage）
-- [ ] 1.2 strategy.entry / strategy.close / strategy.exit 的語意差異與適用場景
+- [x] 1.2 strategy.entry / strategy.close / strategy.exit 的語意差異與適用場景
 - [ ] 1.3 市價、限價、停損單在 strategy.order 系列函式中的表達方式
 - [ ] 1.4 Pyramiding 與同方向多次進場的部位管理參數
 - [ ] 1.5 strategy.risk.* 系列函式：用程式化規則限制單筆風險
