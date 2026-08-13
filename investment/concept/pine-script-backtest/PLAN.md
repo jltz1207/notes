@@ -18,7 +18,7 @@ pilot_reviewed: true
 - [x] 2.2 process_orders_on_close 與訂單成交時機的差異
 - [x] 2.3 Look-ahead bias 的成因與 request.security 的 lookahead 參數
 - [x] 2.4 Repainting：定義、常見成因、如何在自建指標中檢測與避免
-- [ ] 2.5 Bar Magnifier：盤中精度回測與它解決/不解決的問題
+- [x] 2.5 Bar Magnifier：盤中精度回測與它解決/不解決的問題
 
 ## 3. 量化 Sell Signal 與 Trend Strength
 - [ ] 3.1 從主觀判斷轉為可程式化條件：sell signal 的形式化定義
