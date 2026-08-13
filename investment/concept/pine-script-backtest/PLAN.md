@@ -11,7 +11,7 @@ pilot_reviewed: true
 - [x] 1.2 strategy.entry / strategy.close / strategy.exit 的語意差異與適用場景
 - [x] 1.3 市價、限價、停損單在 strategy.order 系列函式中的表達方式
 - [x] 1.4 Pyramiding 與同方向多次進場的部位管理參數
-- [ ] 1.5 strategy.risk.* 系列函式：用程式化規則限制單筆風險
+- [x] 1.5 strategy.risk.* 系列函式：用程式化規則限制單筆風險
 
 ## 2. Backtest 引擎執行機制
 - [ ] 2.1 Bar-by-bar 執行模型與 confirmed bar（barstate.isconfirmed）
