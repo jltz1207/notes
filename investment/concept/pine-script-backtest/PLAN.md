@@ -15,7 +15,7 @@ pilot_reviewed: true
 
 ## 2. Backtest 引擎執行機制
 - [ ] 2.1 Bar-by-bar 執行模型與 confirmed bar（barstate.isconfirmed）
-- [ ] 2.2 process_orders_on_close 與訂單成交時機的差異
+- [x] 2.2 process_orders_on_close 與訂單成交時機的差異
 - [ ] 2.3 Look-ahead bias 的成因與 request.security 的 lookahead 參數
 - [ ] 2.4 Repainting：定義、常見成因、如何在自建指標中檢測與避免
 - [ ] 2.5 Bar Magnifier：盤中精度回測與它解決/不解決的問題
