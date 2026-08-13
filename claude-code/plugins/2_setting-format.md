@@ -133,6 +133,7 @@
 
 ---
 ### `autoUpdate`
+- version no. 的不同， 才會trigger`autoUpdate`
 
 | 來源 | 預設值 |
 | --- | --- |

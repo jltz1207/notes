@@ -30,6 +30,32 @@
 2. 帶子指令直接執行
 
 ---
+## 零、Debug
+```
+1. 
+claude plugin details study-notes@jason-plugins
+
+2.
+# 驗你的原始碼
+claude plugin validate ./study-notes --strict
+
+# 驗 cache 裡實際安裝的那份
+claude plugin validate ~/.claude/plugins/cache/jason-plugins/study-notes --strict
+```
+
+| 面向 | `claude plugin details` | `claude plugin validate` |
+| --- | --- | --- |
+| 參數 | `<plugin>@<marketplace>` 識別碼 | 檔案系統路徑（`./my-plugin`） |
+| 對象 | cache 裡已安裝的副本 | 磁碟上任意目錄，未安裝也可 |
+| 前提 | 必須已 install | 不需要 install |
+| 回答的問題 | 「Claude Code **實際載入**了什麼？」 | 「這份 manifest **寫得對不對**？」 |
+| 輸出 | 元件 inventory + token 成本估算 | error / warning 清單 |
+| 檢查 schema 正確性 | ❌ | ✅ |
+| 顯示 context 成本 | ✅ | ❌ |
+| 典型使用時機 | 安裝後確認、排查「東西沒出現」 | 開發中、push 前、CI |
+| `--strict` | 無此選項 | 把 warning 視為 error |
+
+---
 ## 一、互動面板
 
 ```
