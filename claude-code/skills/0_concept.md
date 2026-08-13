@@ -101,6 +101,52 @@ Run analyze_form.py to extract fields」→ Claude 判斷該執行時就執行
 ```
 
 ---
+
+## ⭐ slash command approach
+### ➡️ Skill 呼叫名稱的組成
+
+| | **① Plugin 內的 skill** | **② 獨立 skill** |
+| --- | --- | --- |
+| 檔案位置 | `<plugin-root>/skills/<任意資料夾>/SKILL.md` | `~/.claude/skills/<任意資料夾>/SKILL.md`<br>或 `.claude/skills/<任意資料夾>/SKILL.md` |
+| 是否有 manifest | ✅ `.claude-plugin/plugin.json` | ❌ 無 |
+| 呼叫語法 | `/<plugin name>:<skill name>` | `/<skill name>` |
+| 前綴來源 | `plugin.json` 的 `name` 欄位 | 無前綴 |
+| 名稱來源 | `SKILL.md` frontmatter 的 `name` | `SKILL.md` frontmatter 的 `name` |
+| 資料夾名是否參與 | ❌ 完全不參與 | ❌ 完全不參與 |
+| 範例 | `/study-notes:study-plan` | `/note-format` |
+| 撞名處理 | namespace 隔離，可共存 | 後載入者覆蓋先載入者 |
+
+**通則**：
+
+```
+呼叫名 = [plugin 的 name + ":"] + skill 的 name
+```
+
+---
+### ➡️ 加上parameter與否
+
+```
+加上的例子:
+/study-notes:study-plan 我想學 LangGraph 的 state management，目標是能在 AsistAi 裡重構現有的 graph
+```
+Skill 的 body 是文字指示，Claude 讀完會發現 concept 和 goal 都有了，就不再追問。
+
+## 兩種方式的取捨
+
+| | 一次講完 | 等它問 |
+| --- | --- | --- |
+| 來回次數 | 1 | 2–3 |
+| 你需要先想清楚 | ✅ 全部 | ❌ 邊答邊想 |
+| 遺漏欄位 | 它仍會追問缺的 | 它逐項確保 |
+| 適合 | 你已經知道要學什麼、到什麼程度 | 主題還模糊 |
+
+**建議一次講完**。你的使用習慣是主題已經很明確才開始（從你這幾個月的模式看得出來），追問只是多一輪。
+
+真正該讓它問的是 `goal` 模糊的時候 —— 「我想學 plugin」跟「我想學到能發佈」產生的 plan 深度差很多，說不清楚就讓它幫你逼問。
+
+
+
+---
 ## Remark
 
 - ### 只要 SKILL.md 沒有用文字連結去指向它,同資料夾裡的任何檔案或子資料夾都不會被載入。
