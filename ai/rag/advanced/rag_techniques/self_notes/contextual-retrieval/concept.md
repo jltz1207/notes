@@ -119,8 +119,9 @@ Do not explain the prompt, respond only with the concise context.
 
 #### 2. Prepend Generated Context
 
-**Generated Context:** *"This chunk is from ACME Corp's Q3 FY2025 financial update, specifically discussing the performance and profitability drivers of the Cloud Software division."*
+`**Generated Context:**` <br>
+*"This chunk is from ACME Corp's Q3 FY2025 financial update, specifically discussing the performance and profitability drivers of the Cloud Software division."*
 
-**Final Indexed Text:**
+`**Final Indexed Text:**`<br>
 **[Context: This chunk is from ACME Corp's Q3 FY2025 financial update, specifically discussing the performance and profitability drivers of the Cloud Software division.]**
 Operating margins improved to 24.3%, up 150 basis points year-over-year. Driver included strong adoption of the Enterprise SaaS tier.

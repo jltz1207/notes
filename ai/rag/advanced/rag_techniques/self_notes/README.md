@@ -5,6 +5,7 @@
 ## Overview
 
 - [overview.md](overview.md) — Concept map: which techniques are chunking/ingestion-time vs retrieval-time
+- [summary.md](summary.md) — Cross-technique comparison table, full pipeline combination diagram, good-practice picks, and production patterns
 
 ## Prompt Caching
 
