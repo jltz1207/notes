@@ -1,4 +1,4 @@
-# \[CJK\] Basic Concept
+# [CJK] Basic Concept
 
 ## CJK
 

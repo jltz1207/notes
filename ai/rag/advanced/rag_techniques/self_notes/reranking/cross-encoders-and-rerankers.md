@@ -1,10 +1,8 @@
-# Retrieve-Then-Rerank \[Good Practice\]
+# Retrieve-Then-Rerank [Good Practice]
 
-# Rerankers and cross-encoders
+## Difference (Cross-Encoder, Reranker)
 
-## Difference (cross-encoder, reranker)
-
-**Cross-Encoder is the *Architecture* (How it works):** It’s a specific neural network design where two inputs (Query \+ Document) are fed into a Transformer model together so every token can interact via full self-attention.
+**Cross-Encoder is the *Architecture* (How it works):** It's a specific neural network design where two inputs (Query + Document) are fed into a Transformer model together so every token can interact via full self-attention.
 
 **Reranker:** It’s a functional step in a search pipeline that takes an existing list of items and re-orders them by relevance score.
 
@@ -16,7 +14,7 @@ In modern search and RAG systems, **95% of the time, yes.** Models like *Cohere 
 
 However, technically you *can* build a reranker using other approaches:
 
-* **LLM-as-a-Reranker:** You pass the query and candidates to a decoder-only LLM (like GPT-4o or Llama 3\) and ask it to rank or select the best chunks.  
+* **LLM-as-a-Reranker:** You pass the query and candidates to a decoder-only LLM (like GPT-4o or Llama 3) and ask it to rank or select the best chunks.  
 * **Late-Interaction Models (like ColBERT):** These use multi-vector representations to perform lightweight token-level matching during a reranking phase (a middle ground between bi-encoders and cross-encoders).  
 * **Rule-based/Heuristic Rerankers:** Using metadata filters, recency scores, or BM25 keyword matching to adjust initial vector search scores.
 
@@ -84,18 +82,18 @@ A **Cross-Encoder** does not produce standalone vectors for database storage. In
 
 ### **Step 2: Cross-Encoder Joint Processing**
 
-* **Input:** The query string and the 3 candidate document strings from Step 1\.  
-* **Process:** The reranker concatenates the query string with each candidate document string using separator tokens (e.g., \[CLS\] Query \[SEP\] Document A \[SEP\]) and feeds each pair into a transformer model to calculate token-to-token cross-attention matrix scores across all layers.  
+* **Input:** The query string and the 3 candidate document strings from Step 1.  
+* **Process:** The reranker concatenates the query string with each candidate document string using separator tokens (e.g., [CLS] Query [SEP] Document A [SEP]) and feeds each pair into a transformer model to calculate token-to-token cross-attention matrix scores across all layers.  
 * **Output:** Unnormalized logit output scores representing joint contextual relevance for each query-document pair.
 
 ### **Step 3: Score Assignment and Re-ordering**
 
-* **Input:** The transformer logit scores calculated in Step 2\.  
+* **Input:** The transformer logit scores calculated in Step 2.  
 * **Process:** The system applies a softmax function to normalize the logits into probability scores between 0 and 1, then sorts the documents in descending order of these newly calculated scores.  
 * **Output:**  
-  * Document B: Relevance score \= 0.94 (Rank 1\)  
-  * Document A: Relevance score \= 0.31 (Rank 2\)  
-  * Document C: Relevance score \= 0.28 (Rank 3\)
+  * Document B: Relevance score = 0.94 (Rank 1)  
+  * Document A: Relevance score = 0.31 (Rank 2)  
+  * Document C: Relevance score = 0.28 (Rank 3)
 
 ### **Step 4: Top-N Context Selection for Generation**
 
@@ -105,5 +103,5 @@ A **Cross-Encoder** does not produce standalone vectors for database storage. In
 
 | Term | What It Refers To | Analogy |
 | :---- | :---- | :---- |
-| **Retrieve-Then-Rerank** | The **complete 2-step architecture**: 1\. Fetch top \~30 (Retrieval) 2\. Re-order them down to top 3 (Reranking) | The **entire hiring pipeline** (HR resume scan \+ technical interviews). |
+| **Retrieve-Then-Rerank** | The **complete 2-step architecture**: 1. Fetch top ~30 (Retrieval) 2. Re-order them down to top 3 (Reranking) | The **entire hiring pipeline** (HR resume scan + technical interviews). |
 | **Reranking** | **Step 2 only**: Taking that candidate list of 30 text chunks and re-scoring them with a Cross-Encoder. | Just the **technical interview phase** where you evaluate the shortlisted applicants. |

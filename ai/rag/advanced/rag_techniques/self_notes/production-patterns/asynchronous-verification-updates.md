@@ -3,7 +3,7 @@
 ## Asynchronous Verification Updates 
 
 - is a user-interface (UI) design strategy used in RAG systems to eliminate user wait time while ensuring factual accuracy.  
-- Instead of making the user wait for the *entire* pipeline (Search \-\> Rerank \-\>  Generate \-\> Fact-Check) before showing anything, the system splits the process into two phases: Fast Stream and Background Check.
+- Instead of making the user wait for the *entire* pipeline (Search -> Rerank -> Generate -> Fact-Check) before showing anything, the system splits the process into two phases: Fast Stream and Background Check.
 
 ```
 [ User Request ]

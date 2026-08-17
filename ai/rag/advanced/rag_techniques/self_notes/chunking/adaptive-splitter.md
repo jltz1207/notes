@@ -1,4 +1,4 @@
-# adaptive splitter \[Good Practice\]
+# Adaptive Splitter [Good Practice]
 
 ## Problems (One splitter can’t do it)
 
@@ -12,25 +12,27 @@ The standard tool, `RecursiveCharacterTextSplitter`, tries separators in order: 
 
 ## Solution
 
-an adaptive splitter is essentially a **router**: inspect the content, pick the strategy that respects that content's actual boundaries. 
+An adaptive splitter is essentially a **router**: inspect the content, pick the strategy that respects that content's actual boundaries.
 
 ![][image100]
 
-| Recursive The routing is also recursive, which is the part people miss. A Markdown file with Chinese prose and Python code blocks doesn't get one label — the Markdown strategy splits it structurally first, then each leaf section is re-detected and handed to the Chinese or Python strategy. Format wins at the document level, language wins at the segment level.  |
-| :---- |
+> **Recursive.** The routing is also recursive, which is the part people miss. A Markdown file with Chinese prose and Python code blocks doesn't get one label — the Markdown strategy splits it structurally first, then each leaf section is re-detected and handed to the Chinese or Python strategy. Format wins at the document level, language wins at the segment level.
 
 ---
 
-## Keys Takeaway
+## Key Takeaways
 
-1\. **Diminishing returns.**   
-Retrieving 30 mediocre chunks and reranking them often performs comparably to retrieving 5 perfectly-cut ones, at far less engineering cost. Clever chunking helps most when your retrieval budget is tight or your documents are genuinely hostile to naive splitting — which Chinese and code both are, so your case is a reasonable one. 
+**1. Diminishing returns.**
+Retrieving 30 mediocre chunks and reranking them often performs comparably to retrieving 5 perfectly-cut ones, at far less engineering cost. Clever chunking helps most when your retrieval budget is tight or your documents are genuinely hostile to naive splitting — which Chinese and code both are, so your case is a reasonable one.
 
-\- \- \- \- \- \- \- \- \-  
-**2\. Semantic chunking is oversold.**   
-Using embeddings to detect topic shifts sounds smarter than structural splitting, but published comparisons have generally found the gains modest relative to the cost. That's why the spec treats it as an optional layer *on top of* structural splitting rather than a replacement. Build the syntactic strategies first, measure, then decide whether semantic mode earns its keep.   
-\- \- \- \- \- \- \- \- \-  
-**3\. When Comparing with chatgpt**
+---
+
+**2. Semantic chunking is oversold.**
+Using embeddings to detect topic shifts sounds smarter than structural splitting, but published comparisons have generally found the gains modest relative to the cost. That's why the spec treats it as an optional layer *on top of* structural splitting rather than a replacement. Build the syntactic strategies first, measure, then decide whether semantic mode earns its keep.
+
+---
+
+**3. When comparing with ChatGPT**
 
 Partly, but the comparison sits at the wrong layer.
 

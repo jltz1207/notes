@@ -1,18 +1,14 @@
-# Good Metadata Extraction \[Good Practice\]
+# Hybrid Search [Good Practice]
 
-# Hybrid Search  \[Good Practice\]
+**Hybrid Search**
 
-**Hybrid Search** 
+- A technique that combines two distinct paradigms of information retrieval:
+  1. **Dense Vector Search (Semantic)**
+  2. **Sparse Search (Keyword/Lexical)**
 
-- technique that combines two distinct paradigms of information retrieval:  
-1. **Dense Vector Search** **(Semantic)**  
-2. **Sparse Search** **(Keyword/Lexical)**
-
-- While standard vector search is great at understanding conceptual meaning, it frequently fails at exact token matching, proper nouns, and alphanumerics (like serial numbers or API endpoint names). Hybrid search bridges this gap to ensure both contextual depth and exact precision. 
+- While standard vector search is great at understanding conceptual meaning, it frequently fails at exact token matching, proper nouns, and alphanumerics (like serial numbers or API endpoint names). Hybrid search bridges this gap to ensure both contextual depth and exact precision.
 
 ---
-
-### 
 
 ### **A. Dense Retrieval (Semantic Search)**
 
@@ -20,7 +16,7 @@
 * **Strengths:** Captures synonyms, implicit intent, domain context, and multilingual concepts.  
 * **Weaknesses:** Struggles with rare terms, out-of-vocabulary acronyms, part numbers, exact code snippets, and fine-grained metadata filtering.
 
-\- \- \- \- \- \- \- \- \- \-
+---
 
 ### **B. Sparse Retrieval (Lexical / Keyword Search)**
 

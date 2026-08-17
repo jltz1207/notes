@@ -2,32 +2,34 @@
 
 ## Explanation (Prompt Caching)
 
-When you send a large document to an LLM (like Claude or Gemini) along with a question, the model has to process every single word of that document before it can start generating an answer.  
+When you send a large document to an LLM (like Claude or Gemini) along with a question, the model has to process every single word of that document before it can start generating an answer.
 **Prompt Caching** allows the LLM provider to store (cache) those document tokens in their memory for a short period. Instead of re-reading the entire document every time you ask a new question, the model reads it **once**, saves the state, and reuses it.
 
-| Who? The LLM Server performs the prompt caching.  What it holds? The model's intermediate attention states—specifically, the Key-Value (KV) tensors calculated during transformer attention processing.  Where it is stored? RAM inside the LLM Server How it operates: When an incoming token sequence reaches the LLM execution node, the engine hashes the token prefix, matches it against its block pool/radix tree, loads the matching KV tensors directly into the attention layers, and only computes attention for the new suffix tokens.   |
-| :---- |
+> **Who?** The LLM Server performs the prompt caching.
+> **What it holds?** The model's intermediate attention states — specifically, the Key-Value (KV) tensors calculated during transformer attention processing.
+> **Where it is stored?** RAM inside the LLM Server.
+> **How it operates?** When an incoming token sequence reaches the LLM execution node, the engine hashes the token prefix, matches it against its block pool/radix tree, loads the matching KV tensors directly into the attention layers, and only computes attention for the new suffix tokens.
 
 ---
 
 ## Explanation (Radix Tries)
 
-- is a space-optimized tree data structure used to store and search sequences of elements—such as strings, numbers, or token IDs.   
-- It is a variation of a standard **Trie** (Prefix Tree), but with one key difference: **nodes with only one child are merged (compressed) into a single edge.** 
+- Is a space-optimized tree data structure used to store and search sequences of elements — such as strings, numbers, or token IDs.
+- It is a variation of a standard **Trie** (Prefix Tree), but with one key difference: **nodes with only one child are merged (compressed) into a single edge.**
 
-### Example 1\) Simple
+### Example 1) Simple
 
-To understand a Radix Trie, compare it directly to a standard Trie using the words **`"cat"`, `"car"`, and `"cart"`**: 
+To understand a Radix Trie, compare it directly to a standard Trie using the words **`"cat"`, `"car"`, and `"cart"`**:
 
-| Standard Trie (Uncompressed)  | Radix Trie (Compressed)  |
-| ----- | ----- |
-| In a basic Trie, every single character gets its own node, creating long single-child chains.  | A Radix Trie compresses contiguous nodes that do not branch into a **single edge label**:  |
+| Standard Trie (Uncompressed) | Radix Trie (Compressed) |
+| ---- | ---- |
+| In a basic Trie, every single character gets its own node, creating long single-child chains. | A Radix Trie compresses contiguous nodes that do not branch into a **single edge label**: |
 | `[ROOT] → 'c' → 'a' → 't' / 'r' → 't'` (each letter is its own node) | `[ROOT] → "ca" (merged 'c'+'a') → "t" / "r" → "t"` (or merged as "rt") |
 
-### Example 2\) With Token ID
+### Example 2) With Token ID
 
-**Prompt 1:** `"System: You are an AI assistant. User: Explain AI."`  
-**Prompt 2:** `"System: You are an AI assistant. User: Explain ML."`  
+**Prompt 1:** `"System: You are an AI assistant. User: Explain AI."`
+**Prompt 2:** `"System: You are an AI assistant. User: Explain ML."`
 **Prompt 3:** `"System: You are an AI agent. User: Write code."`
 
 | Prompt | Token ID Sequence | Shared Prefix |
@@ -36,7 +38,7 @@ To understand a Radix Trie, compare it directly to a standard Trie using the wor
 | **Prompt 2** | `[101, 400, 500, 200, 999]` | Shares `[101, 400, 500]` with P1; shares `[101, 400]` with P3 |
 | **Prompt 3** | `[101, 400, 600, 300, 777]` | Shares `[101, 400]` with P1 and P2 |
 
-```
+```text
                             [ ROOT ]
                               |
                 Edge: [101, 400]  ("System: You are an AI")
@@ -59,12 +61,12 @@ Edge: [200, 888]        Edge: [200, 999]
 
 ## Demo
 
-### 1\. System Architecture Setup 
+### 1. System Architecture Setup
 
-- the server divides GPU memory into **fixed-size blocks** (e.g., 16 tokens per block).   
-- Instead of hashing raw text strings, it builds a **Radix Trie** of actual numerical **Token IDs** pointing directly to physical GPU memory addresses. 
+- The server divides GPU memory into **fixed-size blocks** (e.g., 16 tokens per block).
+- Instead of hashing raw text strings, it builds a **Radix Trie** of actual numerical **Token IDs** pointing directly to physical GPU memory addresses.
 
-```
+```text
 [ GPU VRAM ]
 +-------------------------------------------------------------+
 | 1. Paged KV Memory Pool (Physical CUDA Tensors)              |
@@ -77,32 +79,37 @@ Edge: [200, 888]        Edge: [200, 999]
 
 ---
 
-### 2\. Request 1 Execution 
+### 2. Request 1 Execution
 
-- An API call arrives with a 32-token System Prompt and a User Query. 
+- An API call arrives with a 32-token System Prompt and a User Query.
 
-| \# 1\. API Request arrives at LLM Server raw\_text \= "System Instruction: You are an expert assistant. ... \\nUser: What is AI?" \# 2\. Tokenizer converts text to Token IDs tokens \= \[101, 453, 9821, ..., 2004, 9921\]  \# Total 34 tokens \# Token 0..31  \= 32-token System Prompt \# Token 32..33 \= 2-token User Query ("What is AI?")  |
-| :---- |
+```text
+# 1. API Request arrives at LLM Server
+raw_text = "System Instruction: You are an expert assistant. ... \nUser: What is AI?"
 
-### **Execution Flow inside the LLM Server:**
-
-**1\. Prefix Match Lookup:**  
-The server checks its Radix Tree against the id of tokens\[0..31\]. The tree is empty \-\> **Cache Miss**.  
-	
-
-| The id will be generated by hash function for a token prefix (such as tokens\[0..31\]  ) |
-| :---- |
-
-\- \- \- \- \- \- \- \- \-
-
-**2\. Block Allocation:**  
-The memory manager allocates 3 physical GPU memory blocks: (store 16 bits only)
-
-* **Block 0:** Reserved for Tokens 0 to 15  
-  * **Block 1:** Reserved for Tokens 16 to 31  
-  * **Block 2:** Reserved for Tokens 32 to 33 (User Query)
-
+# 2. Tokenizer converts text to Token IDs
+tokens = [101, 453, 9821, ..., 2004, 9921]  # Total 34 tokens
+# Token 0..31  = 32-token System Prompt
+# Token 32..33 = 2-token User Query ("What is AI?")
 ```
+
+### Execution Flow inside the LLM Server
+
+**1. Prefix Match Lookup:**
+The server checks its Radix Tree against the id of `tokens[0..31]`. The tree is empty -> **Cache Miss**.
+
+> The id will be generated by a hash function for a token prefix (such as `tokens[0..31]`).
+
+---
+
+**2. Block Allocation:**
+The memory manager allocates 3 physical GPU memory blocks (stores 16 tokens each):
+
+- **Block 0:** Reserved for Tokens 0 to 15
+- **Block 1:** Reserved for Tokens 16 to 31
+- **Block 2:** Reserved for Tokens 32 to 33 (User Query)
+
+```text
 [ ROOT ]
    |
 Edge Label: [101, 453, ..., 1012] (Tokens 0..15)
@@ -119,13 +126,13 @@ Text: " User: What is AI?"                Text: " User: Explain ML."
 GPU Block #1                              GPU Block #2
 ```
 
-\- \- \- \- \- \- \- \- \-
+---
 
-3\. **Cache Registration:**
+**3. Cache Registration:**
 
 Because Block 0 and Block 1 are completely full (16 tokens each), the scheduler registers their hashes and Token IDs into the Radix Tree Index.
 
-```
+```text
 Radix Tree State after Request 1:
 Root
 └── [Token IDs 0..15]   --> Points to GPU Block 0 (Ref Count: 0)
@@ -134,7 +141,7 @@ Root
 
 ---
 
-## **3\. Request 2 Execution (Subsequent Call / Cache Hit)**
+### 3. Request 2 Execution (Subsequent Call / Cache Hit)
 
 A second API call arrives containing the **exact same 32-token System Prompt**, but with a **new 2-token User Query** ("What is ML?").
 
@@ -144,87 +151,91 @@ tokens = [101, 453, 9821, ..., 3105, 8812]
 # Token 32..33 = 2-token User Query ("What is ML?")
 ```
 
-### **Execution Flow inside the LLM Server:**
+### Execution Flow inside the LLM Server
 
-1. **Prefix Match Lookup:**  
-   The server walks the Radix Tree starting from tokens\[0\].  
-   * Matches tokens\[0..15\] $\\rightarrow$ **Hit** on Block 0  
-   * Matches tokens\[16..31\] $\\rightarrow$ **Hit** on Block 1  
-   * Result: **32 tokens matched** (Cache Hit).  
-2. **Zero-Compute Bypass:**  
-   The server allocates only **one** new GPU memory block (**Block 3**) for the remaining 2 uncached query tokens.  
-   * It skips computing the Query (Q), Key (K), and Value (V) projections for the first 32 tokens.
-
-# notes
-
-Blocks Required for System Messages 
-
-Because each physical GPU VRAM block holds **16 tokens,** you can calculate the required blocks using integer division:
-
-Blocks Required = ⌈System Prompt Tokens / 16⌉
-
-- the blocks store sequentially based on the context
-
-\- \- \- \- \- \- \- \- \- \- \- \- \-
-
-- Everyone shared the same Radis tree
-
-\- \- \- \- \- \- \- \- \- \- \- \- \-
-
-The duration that a prompt cache lasts in GPU memory depends on the **eviction policy** and **traffic load** of the LLM inference server. 
-
-- LRU (Least Recent Used)  
-- TTL (Time-To-Live)
-
-\- \- \- \- \- \- \- \- \- \- \- \- \-
-
-Prompt caching saves three primary types of operational and computational overhead on the **LLM Inference Server** 
-
-### **1\. Compute Overhead (GPU FLOPs)**
-
-* **What is saved:** Transformer self-attention matrix multiplications for pre-existing tokens.  
-* **Mechanism:** In a standard Transformer forward pass, computing attention for $N$ prompt tokens requires O(N^2) floating-point operations (FLOPs). By loading the pre-computed Key-Value ($KV$) tensors directly from memory, the GPU skips calculating $Q, K, V$ projections and matrix multiplications for those cached tokens, executing only $\\mathcal{O}(1)$ memory reads instead.
-
-### **2\. Time-To-First-Token (TTFT) Latency**
-
-* **What is saved:** Execution delay before the model outputs its first generated token.  
-* **Mechanism:** Prefill latency scales heavily with prompt length. Skipping the compute-heavy prefill phase for long system prompts, tool schemas, or retrieved documents reduces TTFT from seconds down to milliseconds.
-
-### **3\. Energy and Power Consumption**
-
-* **What is saved:** GPU thermal design power (TDP) draw and energy usage per request.  
-* **Mechanism:** Matrix multiplication on Tensor Cores is extremely power-intensive. Reading cached tensors from high-bandwidth memory (HBM) consumes significantly less energy per token than recalculating self-attention layers on GPU compute cores.
-
-# Why Cache Hits Happen Frequently
-
-## **1\. Long, Static System Prompts & Tool Definitions**
-
-Modern AI applications (like coding agents, customer support bots, or document analyzers) append massive system instructions, formatting rules, and API tool schemas (JSON function definitions) to every single request.
-
-**Example**  
-System Prompt: 2,500 tokens of rules, tools, and persona\] \+ \[User Message: 15 tokens\] 
-
-Every single user interacting with that application shares the **exact same 2,500-token prefix**. Even if 10,000 different users ask completely different questions, the server gets a **99% cache hit** on the first 2,500 tokens for every request. 
+1. **Prefix Match Lookup:**
+   The server walks the Radix Tree starting from `tokens[0]`.
+   - Matches `tokens[0..15]` → **Hit** on Block 0
+   - Matches `tokens[16..31]` → **Hit** on Block 1
+   - Result: **32 tokens matched** (Cache Hit).
+2. **Zero-Compute Bypass:**
+   The server allocates only **one** new GPU memory block (**Block 3**) for the remaining 2 uncached query tokens.
+   - It skips computing the Query (Q), Key (K), and Value (V) projections for the first 32 tokens.
 
 ---
 
-## 2\. Multi-Turn Chat & Conversation History
+## Notes
+
+**Blocks Required for System Messages**
+
+Because each physical GPU VRAM block holds **16 tokens**, you can calculate the required blocks using integer division:
+
+```
+Blocks Required = ⌈System Prompt Tokens / 16⌉
+```
+
+- The blocks are stored sequentially based on the context.
+
+---
+
+- Everyone shares the same Radix Tree.
+
+---
+
+The duration that a prompt cache lasts in GPU memory depends on the **eviction policy** and **traffic load** of the LLM inference server.
+
+- LRU (Least Recently Used)
+- TTL (Time-To-Live)
+
+---
+
+Prompt caching saves three primary types of operational and computational overhead on the **LLM Inference Server**:
+
+### 1. Compute Overhead (GPU FLOPs)
+
+- **What is saved:** Transformer self-attention matrix multiplications for pre-existing tokens.
+- **Mechanism:** In a standard Transformer forward pass, computing attention for *N* prompt tokens requires O(N²) floating-point operations (FLOPs). By loading the pre-computed Key-Value (KV) tensors directly from memory, the GPU skips calculating Q, K, V projections and matrix multiplications for those cached tokens, executing only O(1) memory reads instead.
+
+### 2. Time-To-First-Token (TTFT) Latency
+
+- **What is saved:** Execution delay before the model outputs its first generated token.
+- **Mechanism:** Prefill latency scales heavily with prompt length. Skipping the compute-heavy prefill phase for long system prompts, tool schemas, or retrieved documents reduces TTFT from seconds down to milliseconds.
+
+### 3. Energy and Power Consumption
+
+- **What is saved:** GPU thermal design power (TDP) draw and energy usage per request.
+- **Mechanism:** Matrix multiplication on Tensor Cores is extremely power-intensive. Reading cached tensors from high-bandwidth memory (HBM) consumes significantly less energy per token than recalculating self-attention layers on GPU compute cores.
+
+## Why Cache Hits Happen Frequently
+
+### 1. Long, Static System Prompts & Tool Definitions
+
+Modern AI applications (like coding agents, customer support bots, or document analyzers) append massive system instructions, formatting rules, and API tool schemas (JSON function definitions) to every single request.
+
+**Example**
+System Prompt: [2,500 tokens of rules, tools, and persona] + [User Message: 15 tokens]
+
+Every single user interacting with that application shares the **exact same 2,500-token prefix**. Even if 10,000 different users ask completely different questions, the server gets a **99% cache hit** on the first 2,500 tokens for every request.
+
+---
+
+### 2. Multi-Turn Chat & Conversation History
 
 In a chat session, every new turn re-sends the entire preceding conversation history:
 
-* **Turn 1:** \[System Prompt\] \+ \[User Q1\] \+ \[Assistant A1\] $\\rightarrow$ *Computed & Cached*  
-* **Turn 2:** \[System Prompt\] \+ \[User Q1\] \+ \[Assistant A1\] \+ \[User Q2\] $\\rightarrow$ **Cache Hit** on Turn 1 history\!  
-* **Turn 3:** \[System Prompt\] \+ \[User Q1\] \+ \[Assistant A1\] \+ \[User Q2\] \+ \[Assistant A2\] \+ \[User Q3\] $\\rightarrow$ **Cache Hit** on Turns 1 & 2 history\!
+- **Turn 1:** [System Prompt] + [User Q1] + [Assistant A1] → *Computed & Cached*
+- **Turn 2:** [System Prompt] + [User Q1] + [Assistant A1] + [User Q2] → **Cache Hit** on Turn 1 history!
+- **Turn 3:** [System Prompt] + [User Q1] + [Assistant A1] + [User Q2] + [Assistant A2] + [User Q3] → **Cache Hit** on Turns 1 & 2 history!
 
 The Radix Tree matches the entire conversation prefix up to the latest message, so only the newest user query requires GPU computation.
 
 ---
 
-## 3\. RAG (Retrieval-Augmented Generation) & Large Document QA
+### 3. RAG (Retrieval-Augmented Generation) & Large Document QA
 
 When users query large static documents (e.g., a 50-page PDF manual, a legal contract, or a codebase repository), applications pin the document context at the start of the prompt:
 
-* **User A:** `[PDF Context: 10,000 tokens] + [Question: "What is the policy?"]`  
-* **User B:** `[PDF Context: 10,000 tokens] + [Question: "Summarize Section 4."]`
+- **User A:** `[PDF Context: 10,000 tokens] + [Question: "What is the policy?"]`
+- **User B:** `[PDF Context: 10,000 tokens] + [Question: "Summarize Section 4."]`
 
 Because the 10,000-token document prefix is identical, User B gets an immediate cache hit on the entire document.

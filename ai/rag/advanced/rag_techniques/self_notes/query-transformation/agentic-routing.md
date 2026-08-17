@@ -14,11 +14,11 @@ It works well for complex systems, but offloading this decision to an LLM introd
 
 If you choose this route, follow these design patterns to minimize latency and keep execution reliable:
 
-#### **1\. Use Lightweight, Fast Models**
+#### **1. Use Lightweight, Fast Models**
 
 Do **not** use your primary high-capability model (e.g., GPT-4o, Claude Sonnet) just for routing. Use a smaller, ultra-fast model (e.g., GPT-4o-mini, Claude Haiku, or a small local model like Llama-3-8B / Qwen-2.5-7B) dedicated solely to classification.
 
-#### **2\. Enforce Structured Outputs**
+#### **2. Enforce Structured Outputs**
 
 Force the routing LLM to return strict JSON or structured schema (e.g., via Pydantic or Function/Tool Calling). This prevents parsing errors in your code.
 
@@ -31,7 +31,7 @@ class RAGStrategyDecision(BaseModel):
     reasoning: str
 ```
 
-#### **3\. Keep the Prompt Specialized**
+#### **3. Keep the Prompt Specialized**
 
 Keep the system prompt tightly focused on classification rules:
 
@@ -44,7 +44,7 @@ Keep the system prompt tightly focused on classification rules:
 > * `HYBRID_SEARCH`: General semantic queries asking for explanations or concept searches.  
 > * `FULL_PIPELINE`: Complex, multi-part analytical queries where top-tier precision is required.
 
-#### **4\. Hybrid Approach: Guardrail Rules FIRST, LLM Second**
+#### **4. Hybrid Approach: Guardrail Rules FIRST, LLM Second**
 
 Don't send *every* query to the routing LLM. Put deterministic, zero-latency code checks first:
 
