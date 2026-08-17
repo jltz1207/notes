@@ -12,15 +12,34 @@
 
 #### Model A - OpenAI
 
-- High intelligence, paid.
+High intelligence, paid.
 
-![][image26]
+```python
+from chromadb.utils import embedding_functions
+
+# Define the function
+openai_ef = embedding_functions.OpenAIEmbeddingFunction(
+                api_key="YOUR_OPENAI_API_KEY",
+                model_name="text-embedding-3-small"
+            )
+
+# Pass it to the collection
+collection = client.get_or_create_collection(
+    name="pro_docs",
+    embedding_function=openai_ef
+)
+```
 
 #### Model B - Local Models
 
-- Privacy, free.
+Privacy, free.
 
-![][image27]
+```python
+huggingface_ef = embedding_functions.HuggingFaceEmbeddingFunction(
+    api_key="YOUR_HF_TOKEN",
+    model_name="sentence-transformers/all-mpnet-base-v2"
+)
+```
 
 ---
 
@@ -41,7 +60,14 @@ One of the most powerful features of a professional pipeline is **Multimodal** s
 
 - The "No-Label" workflow — AI can recognise the data (image).
 
-![][image28]
+```python
+# Conceptualizing a Multimodal Collection
+clip_ef = embedding_functions.OpenCLIPEmbeddingFunction()
+image_collection = client.get_or_create_collection(
+    name="product_photos",
+    embedding_function=clip_ef
+)
+```
 
 ### Example - CLIP (Contrastive Language-Image Pre-training)
 
@@ -61,14 +87,38 @@ To find the best match (image to the text):
 
 ### The "Pipeline"
 
-![][image29]
+In a professional setting, your pipeline looks like this:
+
+1. **Ingestion:** You feed a folder of images into the **Image Encoder**.
+2. **Storage:** You store those vectors in ChromaDB.
+3. **Querying:** When a user types "red sports car," you feed that text into the **Text Encoder**.
+4. **Retrieval:** Chroma finds the image vectors that are mathematically closest to the "red sports car" text vector.
 
 ### Implementation
 
-![][image30]
+```python
+from chromadb.utils.embedding_functions import OpenCLIPEmbeddingFunction
+from chromadb.utils.data_loaders import ImageLoader
 
-[image26]: ../images/image26.png
-[image27]: ../images/image27.png
-[image28]: ../images/image28.png
-[image29]: ../images/image29.png
-[image30]: ../images/image30.png
+# 1. Setup the 'Multimodal' brain
+embedding_function = OpenCLIPEmbeddingFunction()
+data_loader = ImageLoader()  # Helps Chroma read image files
+
+# 2. Create the collection
+collection = client.create_collection(
+    name="multimodal_gallery",
+    embedding_function=embedding_function,
+    data_loader=data_loader
+)
+
+# 3. Add an image (via its file path)
+collection.add(
+    ids=["img_001"],
+    uris=["./photos/sunrise.jpg"]
+)
+
+# 4. Search using TEXT
+results = collection.query(
+    query_texts=["a bright morning"]
+)
+```

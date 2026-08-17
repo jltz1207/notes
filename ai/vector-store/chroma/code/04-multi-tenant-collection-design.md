@@ -12,14 +12,59 @@ If Google created a brand-new Collection inside a vector database every time a u
 
 The system runs **one massive Collection** (or a few giant ones sharded by region) called something generic like `notebook_documents`. Every time you upload a document to a specific notebook, the system assigns a unique ID to that notebook.
 
-![][image60]
+```json
+{
+  "vector": [0.12, -0.43, "...", 0.89],
+  "text": "The deployment target for HRM1S2 is devapptunn1...",
+  "metadata": {
+    "user_id": "user_jason_99",
+    "notebook_id": "notebook_rag_learning_001",
+    "source_doc": "lecture_notes.pdf",
+    "page": 4
+  }
+}
+```
 
 ---
 
 ## Structure Example
 
-![][image68]
-![][image69]
+```
+ingestion_service                    retriever (LCEL pipeline)
+  writes chunks                        reads chunks
+        |                                   |
+        `------------------.  .------------'
+                            v  v
+                    ChromaIndexer (indexer.py)
+                     upsert - delete - search
+                            |
+              .-------------'-------------.
+              v                             v
+    CollectionManager                  schema.py
+    maps user_id -> collection         ChunkMetadata, VectorRecord,
+              |                        build_chunk_id, SearchResult
+              v
+          client.py
+      get_chroma_client() singleton
+              |
+              v
+        ChromaDB instance
+      (HTTP server or local disk)
+```
+
+```
+ChromaDB instance (single-node)
+|
+|-- collection: org_acme123                     <- one org, one collection
+|     |-- chunks where knowledge_base_id = kb_001  "Product docs"   (~842 chunks)
+|     |-- chunks where knowledge_base_id = kb_002  "Meeting notes"  (~311 chunks)
+|     |-- chunks where knowledge_base_id = kb_003  "Contracts"      (~1,204 chunks)
+|     |-- chunks where knowledge_base_id = kb_004  ...
+|     `-- chunks where knowledge_base_id = kb_005  ...
+|
+`-- collection: org_other456                     <- a different org, fully isolated
+      `-- chunks where knowledge_base_id = kb_xyz  ...
+```
 
 ```
 vectorstore/
@@ -443,7 +488,3 @@ class ChromaIndexer:
             for chunk_id, doc, meta, distance in zip(ids, documents, metadatas, distances)
         ]
 ```
-
-[image60]: ../images/image60.png
-[image68]: ../images/image68.png
-[image69]: ../images/image69.png
