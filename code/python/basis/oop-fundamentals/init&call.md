@@ -47,8 +47,6 @@ class ChromaService:
 
 - the self will be passed automatically
 
-# \_\_call\_\_
-
 ## \_\_call\_\_
 
 - if a class implements the **\_\_call\_\_** method, instances of that class behave like functions. You can "call" them using parentheses ().
@@ -69,5 +67,3 @@ e = Gfg()
 e()
 ```
 
-| Called Timing \[calling \_\_init\_\_\] e \= gfg()  \[calling \_\_call\_\_\] e() |
-| :---- |
