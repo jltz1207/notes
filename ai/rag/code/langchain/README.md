@@ -75,11 +75,14 @@ See [core-runnables/README.md](core-runnables/README.md) for the folder index, t
 
 ## Tokens & Context
 
-- [tokens-and-context/token-basics.md](tokens-and-context/token-basics.md) — What a token is, tokenization examples
-- [tokens-and-context/usage-metadata.md](tokens-and-context/usage-metadata.md) — Input/output/total token metrics
-- [tokens-and-context/advanced-token-architectures.md](tokens-and-context/advanced-token-architectures.md) — Prompt caching, reasoning tokens
-- [tokens-and-context/context-window.md](tokens-and-context/context-window.md) — Context window limits, LLM vs application scope
-- [tokens-and-context/misc-concepts.md](tokens-and-context/misc-concepts.md) — Tokenizer ID discrepancies, context trimming, caching triggers, TTFT
+Files are numbered in ascending learning order (`01-` first).
+
+- [tokens-and-context/01-token-basics.md](tokens-and-context/01-token-basics.md) — What a token is, tokenization examples
+- [tokens-and-context/02-usage-metadata.md](tokens-and-context/02-usage-metadata.md) — Input/output/total token metrics
+- [tokens-and-context/03-advanced-token-architectures.md](tokens-and-context/03-advanced-token-architectures.md) — Prompt caching, reasoning tokens
+- [tokens-and-context/04-context-window.md](tokens-and-context/04-context-window.md) — Context window limits, LLM vs application scope
+- [tokens-and-context/05-misc-concepts.md](tokens-and-context/05-misc-concepts.md) — Tokenizer ID discrepancies, context trimming, caching triggers, TTFT
+- [tokens-and-context/code/06-budget-class.md](tokens-and-context/code/06-budget-class.md) — Budget limits/counters in LangGraph state, `operator.add` counters, wall-clock guard
 
 ## Production Practice
 
