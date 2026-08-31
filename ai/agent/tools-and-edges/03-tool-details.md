@@ -17,18 +17,12 @@
 4. AIMessage     --> "I've added 'Buy milk' for you!"
 ```
 
-## 
-
-## ---
-
-## 
-
 ## Three Ways to Pass Tools
 
 - both python class, function can be passed to .bind\_tools()   
 - @tool decorator is not a must
 
-class:
+### A) Class
 
 ```python
 from pydantic import BaseModel, Field
@@ -45,7 +39,7 @@ class UpdateMemory(BaseModel):
 model_with_tools = model.bind_tools([UpdateMemory])
 ```
 
-function:
+### B) Function
 
 ```python
 # 1. Define the tool using a standard Python function
@@ -65,8 +59,7 @@ def calculate_delivery_fee(distance_miles: int, express: bool = False) -> float:
 # 2. Bind the function directly
 model_with_tools = model.bind_tools([calculate_delivery_fee])
 ```
-
-@tool Decorator:
+### C) @tool Decorator
 
 ```python
 from langchain_core.tools import tool
