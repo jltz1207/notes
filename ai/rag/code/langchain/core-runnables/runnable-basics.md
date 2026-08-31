@@ -96,13 +96,92 @@ for resp in responses:
 
 ---
 
-# RunnableSerializable
+## 完整介面一覽
 
-- 直接繼承 `Runnable` 和 Pydantic 的 `BaseModel`
-- 加上 **Pydantic 驗證與序列化能力**：輸入會被驗證，元件的設定也能轉成 dict／JSON 並還原
-- LangChain 大多數核心元件都是 `RunnableSerializable`：`ChatOpenAI`、`ChatPromptTemplate`、`StrOutputParser` 等
+上面三組只是最常用的。所有 Runnable 共有的介面：
 
-輸入型態不符時會直接丟 `ValidationError`：
+| 群組 | 方法 |
+|---|---|
+| 執行 | `invoke` / `ainvoke` / `batch` / `abatch` / `stream` / `astream` / `astream_events` |
+| 組合 | `\|`（`__or__`）、`.pipe()`、`.map()` |
+| 修飾 | `.bind()` / `.with_config()` / `.with_retry()` / `.with_fallbacks()` / `.with_types()` / `.with_listeners()` |
+| 內省 | `.get_graph()` / `.input_schema` / `.output_schema` |
+
+「修飾」那一列全部回傳**新的 Runnable**（原物件不變），所以可以無限串下去 —— 詳見 [runnable-binding.md](runnable-binding.md)。
+
+---
+
+## `Runnable[In, Out]` 的型別參數
+
+`Runnable` 是 **generic（泛型）class**，兩個型別參數描述這個 Runnable 的資料契約：
+
+```python
+Runnable[In, Out]
+#         │   └── invoke() 的回傳型別
+#         └────── invoke() 的參數型別
+```
+
+| 寫法 | 意思 |
+|---|---|
+| `Runnable[str, str]` | 吃 `str`，回 `str` |
+| `Runnable[dict, GradeSource]` | 吃 `dict`，回 Pydantic model `GradeSource` |
+| `Runnable[str, list[Document]]` | 吃 query string，回 documents（= `BaseRetriever`） |
+| `Runnable`（不帶參數） | 等同 `Runnable[Any, Any]` — **型別資訊全丟失** |
+
+```python
+r: Runnable[str, int] = RunnableLambda(len)
+n = r.invoke("hello")     # mypy 知道 n: int
+r.invoke(123)             # mypy 報錯：期望 str
+```
+
+### 對回傳型別標註的影響
+
+```python
+# ❌ 太寬：呼叫端拿到 Any，GradeSource 的欄位沒有補全
+def create_chain(llm) -> RunnableSerializable: ...
+
+# ✅ 窄且資訊完整
+def create_chain(llm) -> Runnable[dict, GradeSource]: ...
+```
+
+**原則：取「呼叫端真正用到的最窄介面」**。呼叫端只 `invoke`，就寫 `Runnable[In, Out]`，不要寫 `RunnableSequence`、`RunnableSerializable` 這類實作類別 —— 過寬的標註會綁死實作，哪天想改成 `RunnableLambda` 包一層後處理，簽名就得跟著改。
+
+> 串接時 In/Out 如何對齊、以及為什麼靜態檢查其實抓不到，見 [runnable-sequence.md](runnable-sequence.md)。
+
+---
+
+## 自訂 Runnable — 只需實作 `invoke`
+
+```python
+from langchain_core.runnables import Runnable, RunnableConfig
+
+class Truncate(Runnable[str, str]):          # [IN=str, OUT=str]
+    def __init__(self, n: int):
+        self.n = n
+
+    def invoke(self, input: str, config: RunnableConfig | None = None) -> str:
+        return input[: self.n]
+
+t = Truncate(5)
+t.invoke("hello world")        # 'hello'
+t.batch(["abcdefg", "xy"])     # ['abcde', 'xy']   ← 免費繼承
+(t | t).invoke("hello world")  # 'hello'           ← | 免費繼承
+```
+
+`batch` / `stream` / `|` / `.with_retry()` 全部由基底類別依 `invoke` 推導出來，不用自己寫。
+
+> 大多數情況根本不需要自訂類別 —— 一個普通 function 用 `RunnableLambda` lift 起來就夠了，見 [runnable-lambda-and-tools.md](runnable-lambda-and-tools.md)。
+
+---
+
+## 兩個基底類別
+
+| 類別 | 定位 | 是 Pydantic model? | 可序列化 |
+|---|---|---|---|
+| `Runnable[In, Out]` | 純 ABC，定義介面 | ❌ | ❌ |
+| `RunnableSerializable[In, Out]` | `Serializable + Runnable` | ✅ | ✅（需覆寫 `is_lc_serializable()`） |
+
+LangChain 大多數核心元件（`ChatOpenAI`、`ChatPromptTemplate`、`StrOutputParser`）都是 `RunnableSerializable`，所以輸入型態不符時會直接丟 `ValidationError`：
 
 ```python
 step.invoke({"question": 12345, "chat_history": "Not a list!"})
@@ -115,3 +194,5 @@ question
 chat_history
   Input should be a valid list [type=list_type, input_value='Not a list!', input_type=str]
 ```
+
+> `RunnableSerializable` 的繼承鏈、Pydantic 帶來的限制、序列化 API 與「該不該繼承」的判準，見 [runnable-serializable.md](runnable-serializable.md)。

@@ -97,3 +97,34 @@ rag_chain = (
 **方式 2：LangChain 隱式轉換（不推薦）**
 
 `ChatPromptTemplate` 若發現 `{context}` 收到的不是字串而是 `List[Document]`，會自動用類似 `str(doc)` 的方式硬轉成字串。可以動，但轉出來的字串會夾雜 `Document(page_content='...', metadata={...})` 這類雜訊 —— 浪費 token，也可能干擾模型理解。
+
+---
+
+## 型別與執行模型
+
+| 建構語法 | IN → OUT | 執行方式 |
+|---|---|---|
+| `RunnableParallel(x=a, y=b)`、`{"x": a, "y": b}` | `In` → `dict` | **並行** |
+
+- **IN 是共用的**：同一份輸入原封不動地送給每個分支，所以每個分支的 IN 型別都要能吃這份輸入
+- **OUT 恆為 dict**：key 是你取的名字，value 是各分支的 OUT
+- **真的並行**：sync 走 thread pool、async 走 asyncio，總延遲 ≈ 最慢那個分支，不是加總
+
+```python
+# Runnable[str, dict]
+setup = {
+    "context": retriever,               # str -> list[Document]
+    "question": RunnablePassthrough(),  # str -> str
+}
+chain = setup | prompt | llm
+# setup 產出 {"context": [...docs], "question": "..."} 再餵給 prompt
+```
+
+> 併發上限可用 `.with_config(max_concurrency=N)` 控制，見 [runnable-binding.md](runnable-binding.md)。
+
+---
+
+## 相關
+
+- 要保留原輸入、只追加欄位（不用手動複製舊 key）→ [runnable-passthrough.md](runnable-passthrough.md)
+- 同一條 chain 套用到 list 的每個元素（不是多個不同分支）→ [runnable-each.md](runnable-each.md)

@@ -75,3 +75,37 @@ orchestrator_chain = (
 
 print(orchestrator_chain.invoke("2026世界盃在哪舉辦？"))
 ```
+
+---
+
+## 鏈式 `.assign()`：逐步累積欄位
+
+`.assign()` 可以一路串下去，每一步都在原 dict 上加東西；最後用 `RunnablePick` 把中間產物丟掉：
+
+```python
+from langchain_core.runnables import RunnablePassthrough, RunnablePick
+
+chain = (
+    RunnablePassthrough.assign(docs=lambda x: retriever.invoke(x["question"]))
+    | RunnablePassthrough.assign(answer=prompt | llm | StrOutputParser())
+    | RunnablePick(["answer", "docs"])      # 丟掉 question 等中間欄位
+)
+
+chain.invoke({"question": "什麼是 reranker？"})
+# {'answer': '...', 'docs': [...]}
+```
+
+`.assign()` 的值可以是普通函數（自動升級成 `RunnableLambda`），也可以是**一整條 chain**（上面的 `prompt | llm | StrOutputParser()`）—— 那條 chain 收到的就是當下完整的 dict。
+
+> `.assign()` 解決「後面步驟還要用到原始 query」的問題 —— 不必手動用 `RunnableParallel` 把 query 複製一份。
+
+---
+
+## 三個一起看
+
+| 需求 | 用什麼 |
+|---|---|
+| 原樣傳遞 | `RunnablePassthrough()` |
+| 保留原 dict、**新增** key | `RunnablePassthrough.assign(k=r)` |
+| 從 dict **抽出** key、丟掉其餘 | `RunnablePick("k")` → [runnable-pick.md](runnable-pick.md) |
+| 產生**全新** dict（舊欄位不保留） | `RunnableParallel` → [runnable-parallel.md](runnable-parallel.md) |

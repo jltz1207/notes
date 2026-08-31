@@ -120,6 +120,51 @@ ans = rag_chain.invoke("LangChain是什麼？")
 
 ---
 
+## 限制 1：只吃一個位置參數
+
+`RunnableLambda` 包的函式**只能收一個位置參數**（就是上游傳下來的那個值）。需要多個輸入時，用 dict 當載體：
+
+```python
+from langchain_core.runnables import RunnableLambda, RunnableParallel, RunnablePassthrough
+
+# ❌ reranker.compress_documents(docs, query) 要兩個參數，不能直接 retriever | reranker
+
+# ✅ 先用 RunnableParallel 把兩個值湊成一個 dict，再由 lambda 拆開
+def rerank_step(x: dict) -> list[Document]:
+    return reranker.compress_documents(x["docs"], x["query"])
+
+chain = (
+    RunnableParallel(query=RunnablePassthrough(), docs=retriever)
+    | RunnableLambda(rerank_step)
+)
+```
+
+這就是為什麼 LCEL 裡到處都是 dict —— 它是唯一能同時攜帶多個值往下傳的載體。代價是 **stringly-typed**：`x["docs"]` 打錯字要跑到那一步才發現。
+
+## 限制 2：會阻斷 streaming
+
+```python
+# ❌ 等 LLM 全部輸出完才動作，打字機效果消失
+llm | StrOutputParser() | RunnableLambda(lambda s: s.upper())
+
+# ✅ 逐 chunk 流出
+llm | StrOutputParser() | RunnableGenerator(to_upper)
+```
+
+原因與寫法見 [runnable-generator.md](runnable-generator.md)。
+
+## 附帶好處：免費得到 tracing
+
+包成 `RunnableLambda` 之後，這一步在 LangSmith 上就是一個獨立 span。配 `.with_config(run_name=...)` 給它一個看得懂的名字：
+
+```python
+r = RunnableLambda(retriever.retrieve).with_config(run_name="hybrid_rerank")
+```
+
+> 只是想要一個 tracing span，這樣就夠了 —— 不需要自訂 `Runnable` 子類，也不需要繼承 `RunnableSerializable`。
+
+---
+
 # bind_tools()
 
 ## 完整範例

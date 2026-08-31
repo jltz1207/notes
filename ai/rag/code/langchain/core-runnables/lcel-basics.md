@@ -41,4 +41,18 @@ result = poem_chain.invoke({"topic": "秋天的楓葉"})
 print(result)
 ```
 
+## LCEL 提供的元件一覽
+
+`|` 只是最基本的一種組合。整個 Runnable 家族按用途分成五類：
+
+| 類別 | 代表 | 筆記 |
+|---|---|---|
+| 組合 | `RunnableSequence`、`RunnableParallel`、`RunnableEach` | [runnable-sequence.md](runnable-sequence.md)、[runnable-parallel.md](runnable-parallel.md)、[runnable-each.md](runnable-each.md) |
+| 包裝 | `RunnableLambda`、`RunnableGenerator` | [runnable-lambda-and-tools.md](runnable-lambda-and-tools.md)、[runnable-generator.md](runnable-generator.md) |
+| 資料流 | `RunnablePassthrough`、`RunnablePick` | [runnable-passthrough.md](runnable-passthrough.md)、[runnable-pick.md](runnable-pick.md) |
+| 分支與容錯 | `RunnableBranch`、`with_fallbacks`、`with_retry` | [runnable-branch.md](runnable-branch.md)、[../resilience-and-routing/](../resilience-and-routing/) |
+| 設定 | `.bind()`、`.with_config()`、`configurable_*` | [runnable-binding.md](runnable-binding.md)、[runnable-configurable.md](runnable-configurable.md) |
+
+選用判準與共通陷阱見 [README.md](README.md)。
+
 [image39]: ../images/image39.png
