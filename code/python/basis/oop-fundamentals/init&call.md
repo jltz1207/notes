@@ -47,8 +47,6 @@ class ChromaService:
 
 - the self will be passed automatically
 
-# \_\_call\_\_
-
 ## \_\_call\_\_
 
 - if a class implements the **\_\_call\_\_** method, instances of that class behave like functions. You can "call" them using parentheses ().
@@ -64,4 +62,11 @@ class Multiplier:
 double = Multiplier(2)
 print(double(5))   # 10  → 等同於 double.__call__(5)
 
+<<<<<<< HEAD
 ```
+=======
+# __call__ method will be called
+e()
+```
+
+>>>>>>> origin/main

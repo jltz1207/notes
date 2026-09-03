@@ -1,149 +1,97 @@
-# RunnableLambda
+# RunnableLambda 與 bind_tools()
 
-## RunnableLambda
+## 是什麼、為什麼需要
 
-- 把一個 Python Function / Lambda Function 包裝成符合 LangChain 規範的 `Runnable` 物件   
-- 可以輕鬆打包進 LCEL pipe 當中
+`RunnableLambda` 把一般的 Python function／lambda 包裝成符合 LangChain 規範的 `Runnable`。一般 function 不是 `Runnable`，無法 `.invoke()`、`.stream()`，也不能直接放進 LCEL pipe（`|`）。
 
-| 爲什麽需要 RunnableLambda 一般Function 不能裝進 LCEL pipe 不是 runnable, 不能invoke, stream 等操作 |
-| :---- |
+## 隱式轉換
 
----
-
-## \[特性\] 隱式觸發
-
-把 Python Function / Lambda Function 裝進LCEL時，LangChain 會在背後自動幫你加上 `RunnableLambda`  
+把 function／lambda 放進 LCEL 時，LangChain 會在背後自動幫你包一層 `RunnableLambda`，不需要手動包裝：
 
 ```python
-# 你寫的程式碼：
+# 你寫的：
 chain = prompt | model | parser | (lambda x: x.upper())
 
 # LangChain 幕後自動轉換成：
 chain = prompt | model | parser | RunnableLambda(lambda x: x.upper())
 ```
+
+這對一般 `def` function 和 `lambda` 都成立。
+
 ---
 
-## 不同例子
+## 使用情境
 
-### A) Function
+### 1. 放在 dict 裡（作為某個 key 的值）
 
-**1）Dictionary 裏面**
+dict 裡每個 function／lambda 都會**各自**收到同一份上游輸入：
 
 ```python
-from langchain_core.prompts import ChatPromptTemplate
-from langchain_core.output_parsers import StrOutputParser
-from langchain_openai import ChatOpenAI
-
-# 1. 兩個普通的 Python 函數（換言之皆主要參數，通常是上遊留下來的資料）
 def clean_and_upper_topic(user_input: str) -> str:
-    """普通函數：都要空字串強制轉大寫"""
-    cleaned = user_input.strip()
-    return cleaned.upper()
+    return user_input.strip().upper()
 
 def get_word_count(user_input: str) -> int:
-    """普通函數：計算乾淨文字的字數"""
     return len(user_input.strip())
 
-# 2. 建立 Prompt
 prompt = ChatPromptTemplate.from_template(
     "請為主題「{topic}」（字數：{count}）寫一個專欄行銷標題。"
 )
 model = ChatOpenAI(model="gpt-4o-mini")
 
-# 3. 鏈裡混雜函數轉幾字典函數
-# 鏈裡的 clean_and_upper_topic 和 get_word_count 會自動升級為 RunnableLambda
+# clean_and_upper_topic、get_word_count 都會自動升級為 RunnableLambda
 chain = {
     "topic": clean_and_upper_topic,
     "count": get_word_count
 } | prompt | model | StrOutputParser()
 
-# 4. 執行
-# 輸入是一個帶有大空白的字串
 result = chain.invoke("  artificial intelligence  ")
-print(result)
 ```
 
-**2）單獨在外面**
+等價的 lambda 寫法：
 
 ```python
-from langchain_core.prompts import ChatPromptTemplate
-from langchain_core.output_parsers import StrOutputParser
-from langchain_openai import ChatOpenAI
+chain_a = {
+    "topic": lambda x: x.strip().upper(),
+    "max_chars": lambda x: len(x.strip()) * 2
+} | prompt | ChatOpenAI()
+```
 
-# 1. 定義一個普通的後處理函數
+### 2. 放在管線最後（單獨一個 callable，做後處理）
+
+```python
 def save_to_database_and_format(ai_response: str) -> str:
-    """普通函數：模擬把 AI 的回答存進資料庫，並加上漂亮的排版"""
-    print(f"\n [系統訊息] 成功將 AI 回答存入資料庫，字數共 {len(ai_response)} 字。")
-
-    # 做最後的格式加工
+    """模擬存進資料庫，並加上排版"""
+    print(f"[系統訊息] 已存入資料庫，字數共 {len(ai_response)} 字。")
     return f"=== AI 專家的建議 ===\n{ai_response}\n===================="
 
 prompt = ChatPromptTemplate.from_template("請給一個給新手程式設計師的建議。")
 model = ChatOpenAI(model="gpt-4o-mini")
 
-# 2. 普通函數單獨在管線的最後面
 final_chain = prompt | model | StrOutputParser() | save_to_database_and_format
-
-# 3. 執行
-print(final_chain.invoke({}))
-```
-
-\- \- \- \- \- \- \-
-
-### B) lambda
-
-**1） Dictionary 裏面**
-
-```python
-prompt = ChatPromptTemplate.from_template("主題是 {topic}，長度限制為 {max_chars} 字。")
-
-# lambda 在字典裡
-# 兩個 lambda 都會同時收到外面的輸入字串 "  Generative AI  "
-chain_a = {
-    "topic": lambda x: x.strip().upper(),        # 處理後變成 "GENERATIVE AI"
-    "max_chars": lambda x: len(x.strip()) * 2    # 處理後變成 26
-} | prompt | ChatOpenAI()
-
-print(chain_a.invoke("  Generative AI  "))
-```
-
-**2）單獨在外面**
-
-```python
-# 你寫的程式碼：
-chain = prompt | model | parser | (lambda x: x.upper())
-
-# LangChain 幕後自動轉換成：
-chain = prompt | model | parser | RunnableLambda(lambda x: x.upper())
 ```
 
 ---
 
-## 困難例子
+## 進階範例：RAG 管線
+
+搭配 `RunnablePassthrough.assign()`，在管線中途插入純函數做檢索、格式化、log：
 
 ```python
-# 模擬一個縮寫器回傳的 Document 物件
 class MockDocument:
     def __init__(self, content): self.page_content = content
 
-def mock_retriever(query: str):
-    return [MockDocument("LangChain 是一個抹建構 LLM 應用的強大框架。"), MockDocument("...")]
+def mock_retriever(query: str) -> list:
+    return [MockDocument("LangChain 是一個用來建構 LLM 應用的強大框架。"), MockDocument("...")]
 
-# 1. 定義普通函數：處理 List[Document] 變成純字串
 def format_my_documents(docs: list) -> str:
-    """將 Document 列表包裝、編號並黏合"""
-    formatted_list = []
-    for i, doc in enumerate(docs, 1):
-        formatted_list.append(f"[文件 {i}] : {doc.page_content}")
-    return "\n".join(formatted_list)
+    """將 Document 列表編號並黏合成字串"""
+    return "\n".join(f"[文件 {i}] : {doc.page_content}" for i, doc in enumerate(docs, 1))
 
-# 2. 定義普通函數：純粹用來在後台印出 log 的工具
 def log_user_question(info: dict) -> str:
-    """從上遊字典中拿出 question，印出 log，再原封不動傳回去"""
+    """印出 log，並把 question 原封不動傳回去"""
     print(f"【系統日誌】正在處理用戶問題：{info['question']}")
     return info["question"]
 
-# 3. 建立鏈
 prompt = ChatPromptTemplate.from_template("""請根據參考資料回答問題。
 參考資料：
 {context}
@@ -152,17 +100,12 @@ prompt = ChatPromptTemplate.from_template("""請根據參考資料回答問題�
 """)
 model = ChatOpenAI(model="gpt-4o-mini")
 
-# 4. 複雜管線中的普通函數式轉換
 rag_chain = (
-    # 步驟 A：先把純字串輸入，變成一個包含 question 的大字典
-    {
-        "question": RunnablePassthrough()
-    }
-    # 步驟 B：使用 .assign() 追加。內部的普通函數會自動變身 RunnableLambda
+    # A：把純字串輸入，變成含 question 的 dict
+    {"question": RunnablePassthrough()}
+    # B：.assign() 追加欄位，內部的普通函數自動升級為 RunnableLambda
     | RunnablePassthrough.assign(
-        # 這裡會先把 question 丟給 retriever，再把結果 List 丟給普通函數 format_my_documents
-        context=lambda x: mock_retriever(x["question"]) | format_my_documents,
-        # 這裡把整個字典丟給 log_user_question 去印 log，重置回 question
+        context=lambda x: format_my_documents(mock_retriever(x["question"])),
         question=log_user_question
     )
     | prompt
@@ -170,18 +113,64 @@ rag_chain = (
     | StrOutputParser()
 )
 
-# 5. 執行
 ans = rag_chain.invoke("LangChain是什麼？")
-print("\n--- AI 回答 ---")
-print(ans)
 ```
 
-# bind\_tools()
+> 原筆記中 `context=lambda x: mock_retriever(x["question"]) | format_my_documents` 語法有誤（`mock_retriever` 回傳 `list`，不能直接 `|` 一個 function），上面已修正為 `format_my_documents(mock_retriever(x["question"]))`。
 
-## Complete Code
+---
+
+## 限制 1：只吃一個位置參數
+
+`RunnableLambda` 包的函式**只能收一個位置參數**（就是上游傳下來的那個值）。需要多個輸入時，用 dict 當載體：
 
 ```python
-# 1. 使用 @tool 裝飾器，並寫下極其重要的 Docstring 與型態提示！
+from langchain_core.runnables import RunnableLambda, RunnableParallel, RunnablePassthrough
+
+# ❌ reranker.compress_documents(docs, query) 要兩個參數，不能直接 retriever | reranker
+
+# ✅ 先用 RunnableParallel 把兩個值湊成一個 dict，再由 lambda 拆開
+def rerank_step(x: dict) -> list[Document]:
+    return reranker.compress_documents(x["docs"], x["query"])
+
+chain = (
+    RunnableParallel(query=RunnablePassthrough(), docs=retriever)
+    | RunnableLambda(rerank_step)
+)
+```
+
+這就是為什麼 LCEL 裡到處都是 dict —— 它是唯一能同時攜帶多個值往下傳的載體。代價是 **stringly-typed**：`x["docs"]` 打錯字要跑到那一步才發現。
+
+## 限制 2：會阻斷 streaming
+
+```python
+# ❌ 等 LLM 全部輸出完才動作，打字機效果消失
+llm | StrOutputParser() | RunnableLambda(lambda s: s.upper())
+
+# ✅ 逐 chunk 流出
+llm | StrOutputParser() | RunnableGenerator(to_upper)
+```
+
+原因與寫法見 [runnable-generator.md](runnable-generator.md)。
+
+## 附帶好處：免費得到 tracing
+
+包成 `RunnableLambda` 之後，這一步在 LangSmith 上就是一個獨立 span。配 `.with_config(run_name=...)` 給它一個看得懂的名字：
+
+```python
+r = RunnableLambda(retriever.retrieve).with_config(run_name="hybrid_rerank")
+```
+
+> 只是想要一個 tracing span，這樣就夠了 —— 不需要自訂 `Runnable` 子類，也不需要繼承 `RunnableSerializable`。
+
+---
+
+# bind_tools()
+
+## 完整範例
+
+```python
+# 1. 用 @tool 裝飾器，Docstring 與型態提示是模型判斷參數的依據
 @tool
 def multiply(a: int, b: int) -> int:
     """將兩個整數相乘，並回傳計算結果。
@@ -192,21 +181,17 @@ def multiply(a: int, b: int) -> int:
     """
     return a * b
 
-# 2. 初始化一個支援工具調用的模型
+# 2. 初始化支援 tool calling 的模型
 model = ChatOpenAI(model="gpt-4o-mini", temperature=0)
 
-# 3. 使用 .bind_tools() 施展魔法！
+# 3. 綁定工具
 model_with_tools = model.bind_tools([multiply])
 ```
 
 ```python
-# 丟給模型一個需要計算的問題
 response = model_with_tools.invoke("請問 256 乘以 12 是多少？")
 
-print("--- 模型回傳的訊息型態 ---")
-print(type(response))  # <class 'langchain_core.messages.ai.AIMessage'>
-
-print("\n--- 檢查是否觸發工具調用 ---")
+print(type(response))       # <class 'langchain_core.messages.ai.AIMessage'>
 print(response.tool_calls)
 ```
 
@@ -219,12 +204,9 @@ print(response.tool_calls)
 }]
 ```
 
----
-
-## Working in LCEL
+## 用在 LCEL 裡
 
 ```python
-# 完美的 Agent 預處理管線
-# model_with_tools
+# Agent 預處理管線
 agent_chain = prompt | model.bind_tools([multiply, google_search])
 ```

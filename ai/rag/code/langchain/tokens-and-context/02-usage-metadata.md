@@ -13,6 +13,27 @@ When you make a call to an LLM node in LangGraph, the `usage_metadata` object tr
 ```
 
 ---
+## Accessing
+
+### a) Direct Attribute Access 
+```python
+# 2. Access the usage_metadata attribute directly
+usage = ai_message.usage_metadata
+
+print("Input Tokens:", usage["input_tokens"])
+print("Output Tokens:", usage["output_tokens"])
+print("Total Tokens:", usage["total_tokens"])
+```
+### b) OpenAI format in response_metadata
+
+```python
+token_usage = ai_message.response_metadata.get("token_usage", {})
+
+input_tokens = token_usage.get("prompt_tokens")
+output_tokens = token_usage.get("completion_tokens")
+total_tokens = token_usage.get("total_tokens")
+```
+---
 
 ## Explanation
 

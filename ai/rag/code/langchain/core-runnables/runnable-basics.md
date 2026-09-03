@@ -1,161 +1,94 @@
 # Runnable
 
-## Runnable Object
+## 什麼是 Runnable
 
-- Inherit **Runnable**   
-* Prompt, LLM, Output Parser, Retriever等  
-* 解決現代 LLM 應用開發中的四大痛點
-
-LangGraph Module: Graph 也是 Runnable
+- Prompt、LLM、Output Parser、Retriever 等元件都繼承自 `Runnable`
+- LangGraph 的 `StateGraph` compile 後的 graph 也是 `Runnable`
 
 ```python
-# 步驟 1：建立藍圖（這時候它還不是 Runnable，只是個 Builder）
 builder = StateGraph(MyStateClass)
+# builder.add_node(...) / builder.add_edge(...) — 這階段還只是 Builder，不是 Runnable
 
-# ... 在這裡定義節點 (Nodes) 和邊 (Edges)
-# builder.add_node("agent", agent_node)
-# builder.add_edge(START, "agent")
-
-# 步驟 2：🔥 編譯 (Compile)
-# 這一步會把所有的節點和邊鎖定，並正式打包成一個標準的 Runnable 物件！
-graph = builder.compile()  # <-- 這是 Runnable
+graph = builder.compile()  # compile 後才是 Runnable，node function 也會被自動轉成 RunnableLambda
 ```
 
-Graph 能裝進LCEL
+因為 graph 是 Runnable，可以直接放進 LCEL：
 
 ```python
-# 打造一條包含 LangGraph 的複合管線
 mega_chain = (
-    preprocess_user_input  # 1. 普通函數 (自動變 RunnableLambda)
-    | graph                # 2. 🔥 你的 LangGraph 元件！
-    | post_process_output  # 3. 另一個處理函數
+    preprocess_user_input  # 普通函數，自動變 RunnableLambda
+    | graph                # LangGraph 元件
+    | post_process_output
 )
 ```
 
-\- \- \- \- \- \- \-  
-Node 是 Runnable `builder.add_node("my_node", function node)`  在 graph \= builder.compile() 裏，背後會把function\_node，轉成 `RunnableLambda`  
-\- \- \- \- \- \- \-  
-StateGraph的角色 `StateGraph` 的角色非常純粹，它在被compile 之前就是一個 單純的配置器（Configurator）。你要怎麼增刪查改節點都可以，直到按下 `.compile()` 的按鈕，它才正式化身為一個不可變的（Immutable）高效率執行引擎。  `在 .compile() 時`：真正把那些register的function\_node全部打包、轉換成 `RunnableLambda`，並黏合成最終的 `CompiledStateGraph`。
+`StateGraph` 在 `.compile()` 之前只是配置器（Configurator），可以任意增刪節點；`.compile()` 之後變成不可變的 `CompiledStateGraph`，此時才把 registered 的 node function 打包轉成 `RunnableLambda`。
 
 ---
 
-## 全面 Runnable 化  的 三個原因
+## 為什麼要全面 Runnable 化
 
-### 1\. 統一的輸入與輸出契約 
+### 1. 統一的輸入輸出契約
 
-在沒有 Runnable 之前，每個元件、每個模型的呼叫方式都長得不一樣。有的叫 `.generate()`，有的叫 `.predict()`，得入的參數有些是字串（String），有些是字典（Dictionary）。
+以前每個元件呼叫方式都不同（`.generate()`、`.predict()`...），傳入的參數型態也不一致。繼承 `Runnable` 後全部統一支援 `.invoke()` / `.stream()` / `.batch()` —— 就像插座的國家標準，只要符合規格就能插進同一個介面。
 
-當所有元件都繼承了 Runnable，它們就必須遵守一套統一的契約：
-
-- 它們都接受一個輸入 (Input)，並產生一個輸出 (Output)。
-- 它們都一定支援 `.invoke()`、`.stream()`、`.batch()`。
-
-這就像是插座的國家標準。不論你是吹風機、筆電充電器還是電視機，只要你的插頭符合標準，就能插進同一個插座。
-
-\- \- \- \- \- \- \-
-
-### 2\. Clean Syntax with LCEL
-
-- 每個都是 `Runnable`，LangChain 重新定義了 Python 的 chain
+### 2. LCEL 的簡潔語法
 
 ```python
 chain = prompt | model | output_parser
 ```
 
-背後的運作邏輯是：
-
-1. `prompt` 是一個 `Runnable`，它接收用戶輸入（Dict），輸出一個 PromptValue。  
-2. `model` 也是一個 `Runnable`，它發現前面的輸出剛好符合它的輸入需求（PromptValue），於是接收它，並輸出一個 ChatMessage。  
-3. `output_parser` 同樣是 `Runnable`，它接收 ChatMessage，並將其解析成乾淨的字串。
-
-如果元件們沒有統一繼承 `Runnable`，你就必須寫成極其臃腫的巢狀程式碼：
+背後：`prompt`（Runnable）接收 dict 輸出 `PromptValue` → `model` 接收 `PromptValue` 輸出 `ChatMessage` → `output_parser` 接收 `ChatMessage` 輸出字串。沒有 Runnable 的話得寫成：
 
 ```python
-# 沒有 Runnable 的痛苦寫法
 formatted_prompt = prompt.format_prompt(topic="AI")
 model_output = model.generate_chat_completion(formatted_prompt)
 final_result = output_parser.parse_model_response(model_output)
 ```
 
-\- \- \- \- \- \- \-
+### 3. 「一處宣告，全隨從」
 
-### 3\. 「一處宣告，全隨從」的自動化能力
+整條 chain 本身也是一個 Runnable，因此：
 
-當你把多個 `Runnable` 串成一條 `chain` 時，**這條 `chain` 本身也會自動變成一個巨大的 `Runnable`** 
-
-- 自動非同步轉換： 如果你對 chain 呼叫 .ainvoke()，LangChain 會在幕後自動把 prompt、model、parser 全都切換成它們各自的非同步版本（.ainvoke()），完全不用你手動去改底層。
-
-- Streaming： 當你呼叫 chain.stream() 時，LangChain 會建立一個內部管道。只要最下游的 model 開始吐出第一個 Token，這個 Token 就會立刻流經 output\_parser 並直接外曝給用戶，實現「端到端（End-to-End）的即時流式傳輸」。  
-    
-- 自動批次優化： 呼叫 `chain.batch()` 時，它會自動開啟多執行緒或非同步併發，同時把多個請求送給 Prompt 和 LLM，而不需要你寫複雜的 `threading` 或 `asyncio.gather`。
+- **Async**：呼叫 `chain.ainvoke()`，內部元件自動切換成各自的 async 版本
+- **Streaming**：`chain.stream()` 建立內部管道，model 吐出第一個 token 就立刻流經 parser 傳給用戶（端到端串流）
+- **Batch**：`chain.batch()` 自動用多執行緒／async 併發處理，不用手寫 `threading` / `asyncio.gather`
 
 ---
 
-## Core methods
+## 核心方法
 
-### 1\. 基本 .invoke() & .ainvoke()
+| 方法 | 用途 | 使用場景 |
+|---|---|---|
+| `.invoke()` / `.ainvoke()` | 等待完整結果一次回傳 | 簡單問答、後台腳本 |
+| `.stream()` / `.astream()` | 邊生成邊吐出 token | Chat UI，降低等待焦慮 |
+| `.batch()` / `.abatch()` | 自動平行處理多個獨立輸入 | 批次翻譯、評測多組 prompt |
 
-- 你給它一個輸入，它乖乖等模型處理完後，一次性回傳完整的輸出  
-- **使用場景：** 簡單的問答、背後執行的自動化腳本、不需要即時回應給使用者的後台任務。
-
-\- \- \- \- \- 
-
-### 2\. 流式傳輸：`.stream()` & `.astream()`
-
-LLM 生成文本是一個字一個字跳出來的。`.stream()` 允許你**在模型生成的同時，即時獲取這些 Token（字詞碎片）**，而不用傻傻地等整句話生完。
-
-* **使用場景：** 聊天機器人介面（Chat UI）。這能大幅提升使用者體驗，讓使用者覺得系統「正在即時回應」，消除等待的焦慮感。
-
-\- \- \- \- \- 
-
-### **3\. 批量處理：`.batch()` & `.abatch()`**
-
-當你有好幾個獨立的輸入（例如：同時要翻譯 5 篇不同的文章），你不需要用 `for` 迴圈慢慢跑。`.batch()` 會**自動在幕後幫你開啟平行處理（Parallelism）**，大幅縮短總執行時間。
-
-* **使用場景：** 資料批次處理、評測多組提示詞的效果。
-
-\- \- \- \- \- 
-
-為什麼 Async 方法這麼重要？ 因為 LLM 的 API 呼叫屬於 I/O 密集型任務（你的伺服器大部分時間都在「等」OpenAI 或其他提供商回傳資料）。使用非同步方法可以讓你的伺服器在等待的過程中，先去處理其他使用者的請求，這對提升系統的併發高負載能力（Concurrency）至關重要。
+Async 之所以重要：LLM API 呼叫是 I/O-bound（大部分時間在等待回應），用 async 讓伺服器能在等待期間處理其他請求，提升併發能力。
 
 ```python
-# 情況 A：使用 ainvoke（一次性獲取）
-# 必須手寫 await，因為要等整句話生完
+# ainvoke：一次性拿到完整回應（要手寫 await）
 response = await model.ainvoke("講個冷笑話")
 print(response.content)
 
-# 情況 B：使用 astream（串流逐字獲取）
-# 不用手寫 await，因為 await 的功能被內建在 async for 裡面了
+# astream：逐字拿到 chunk（await 已內建在 async for 裡）
 async for chunk in model.astream("講個冷笑話"):
     print(chunk.content, end="", flush=True)
 ```
 
 ```python
-import asyncio
-from langchain_openai import ChatOpenAI
-
-# 初始化模型
 model = ChatOpenAI(model="gpt-4o-mini")
 
-# 1. Invoke 範例：一次性獲取答案
+# invoke
 response = model.invoke("請用一句話形容什麼是寫程式。")
-print("--- Invoke 結果 ---")
 print(response.content)
 
-# 2. Stream 範例：像打字機一樣逐字輸出
-print("\n--- Stream 結果 ---")
+# stream（像打字機一樣逐字輸出）
 for chunk in model.stream("請寫一首關於貓咪的短詩。"):
-    # chunk.content 包含每次吐出來的新字詞
     print(chunk.content, end="", flush=True)
-print()
 
-# 3. Batch 範例：平行處理多個任務
-inputs = [
-    "將 'Hello' 翻譯成中文",
-    "將 'Thank you' 翻譯成中文",
-    "將 'Goodbye' 翻譯成中文"
-]
-print("\n--- Batch 結果 ---")
+# batch（平行處理多個任務）
+inputs = ["將 'Hello' 翻譯成中文", "將 'Thank you' 翻譯成中文", "將 'Goodbye' 翻譯成中文"]
 responses = model.batch(inputs)
 for resp in responses:
     print(resp.content)
@@ -163,32 +96,103 @@ for resp in responses:
 
 ---
 
-# RunnableSerializable
+## 完整介面一覽
 
-## `RunnableSerializable (Type)` 
+上面三組只是最常用的。所有 Runnable 共有的介面：
 
-- inherits directly from `Runnable and` Pydantic’s `BaseModel`  
-- adds **Pydantic validation and serializability**. It guarantees that the component behaves like a clean, data-validated blueprint  
-- knows exactly how to convert its internal configurations into a dictionary (`.dict()`) or a JSON string, and can re-hydrate itself from that JSON later on.
+| 群組 | 方法 |
+|---|---|
+| 執行 | `invoke` / `ainvoke` / `batch` / `abatch` / `stream` / `astream` / `astream_events` |
+| 組合 | `\|`（`__or__`）、`.pipe()`、`.map()` |
+| 修飾 | `.bind()` / `.with_config()` / `.with_retry()` / `.with_fallbacks()` / `.with_types()` / `.with_listeners()` |
+| 內省 | `.get_graph()` / `.input_schema` / `.output_schema` |
 
-
-Most of LangChain's built-in core components are `RunnableSerializable`:
-
-* `ChatOpenAI` (The model wrapper)  
-* `ChatPromptTemplate` (The prompt configuration)  
-* `StrOutputParser` (The text parser)
+「修飾」那一列全部回傳**新的 Runnable**（原物件不變），所以可以無限串下去 —— 詳見 [runnable-binding.md](runnable-binding.md)。
 
 ---
 
-## Showing Pydantic Error
+## `Runnable[In, Out]` 的型別參數
 
-\# CRASH: 'question' is an integer, and 'chat\_history' is a single string instead of a List step.invoke({"question": 12345, "chat\_history": "Not a list\!"}) 
+`Runnable` 是 **generic（泛型）class**，兩個型別參數描述這個 Runnable 的資料契約：
 
-ValidationError: 2 validation errors for ConversationInput  
-question  
-  Input should be a valid string \[type=string\_type, input\_value=12345, input\_type=int\]  
-    For further information visit https://errors.pydantic.dev/2.6/v/string\_type  
-chat\_history  
-  Input should be a valid list \[type=list\_type, input\_value='Not a list\!', input\_type=str\]  
-    For further information visit https://errors.pydantic.dev/2.6/v/list\_type
+```python
+Runnable[In, Out]
+#         │   └── invoke() 的回傳型別
+#         └────── invoke() 的參數型別
+```
 
+| 寫法 | 意思 |
+|---|---|
+| `Runnable[str, str]` | 吃 `str`，回 `str` |
+| `Runnable[dict, GradeSource]` | 吃 `dict`，回 Pydantic model `GradeSource` |
+| `Runnable[str, list[Document]]` | 吃 query string，回 documents（= `BaseRetriever`） |
+| `Runnable`（不帶參數） | 等同 `Runnable[Any, Any]` — **型別資訊全丟失** |
+
+```python
+r: Runnable[str, int] = RunnableLambda(len)
+n = r.invoke("hello")     # mypy 知道 n: int
+r.invoke(123)             # mypy 報錯：期望 str
+```
+
+### 對回傳型別標註的影響
+
+```python
+# ❌ 太寬：呼叫端拿到 Any，GradeSource 的欄位沒有補全
+def create_chain(llm) -> RunnableSerializable: ...
+
+# ✅ 窄且資訊完整
+def create_chain(llm) -> Runnable[dict, GradeSource]: ...
+```
+
+**原則：取「呼叫端真正用到的最窄介面」**。呼叫端只 `invoke`，就寫 `Runnable[In, Out]`，不要寫 `RunnableSequence`、`RunnableSerializable` 這類實作類別 —— 過寬的標註會綁死實作，哪天想改成 `RunnableLambda` 包一層後處理，簽名就得跟著改。
+
+> 串接時 In/Out 如何對齊、以及為什麼靜態檢查其實抓不到，見 [runnable-sequence.md](runnable-sequence.md)。
+
+---
+
+## 自訂 Runnable — 只需實作 `invoke`
+
+```python
+from langchain_core.runnables import Runnable, RunnableConfig
+
+class Truncate(Runnable[str, str]):          # [IN=str, OUT=str]
+    def __init__(self, n: int):
+        self.n = n
+
+    def invoke(self, input: str, config: RunnableConfig | None = None) -> str:
+        return input[: self.n]
+
+t = Truncate(5)
+t.invoke("hello world")        # 'hello'
+t.batch(["abcdefg", "xy"])     # ['abcde', 'xy']   ← 免費繼承
+(t | t).invoke("hello world")  # 'hello'           ← | 免費繼承
+```
+
+`batch` / `stream` / `|` / `.with_retry()` 全部由基底類別依 `invoke` 推導出來，不用自己寫。
+
+> 大多數情況根本不需要自訂類別 —— 一個普通 function 用 `RunnableLambda` lift 起來就夠了，見 [runnable-lambda-and-tools.md](runnable-lambda-and-tools.md)。
+
+---
+
+## 兩個基底類別
+
+| 類別 | 定位 | 是 Pydantic model? | 可序列化 |
+|---|---|---|---|
+| `Runnable[In, Out]` | 純 ABC，定義介面 | ❌ | ❌ |
+| `RunnableSerializable[In, Out]` | `Serializable + Runnable` | ✅ | ✅（需覆寫 `is_lc_serializable()`） |
+
+LangChain 大多數核心元件（`ChatOpenAI`、`ChatPromptTemplate`、`StrOutputParser`）都是 `RunnableSerializable`，所以輸入型態不符時會直接丟 `ValidationError`：
+
+```python
+step.invoke({"question": 12345, "chat_history": "Not a list!"})
+```
+
+```
+ValidationError: 2 validation errors for ConversationInput
+question
+  Input should be a valid string [type=string_type, input_value=12345, input_type=int]
+chat_history
+  Input should be a valid list [type=list_type, input_value='Not a list!', input_type=str]
+```
+
+> `RunnableSerializable` 的繼承鏈、Pydantic 帶來的限制、序列化 API 與「該不該繼承」的判準，見 [runnable-serializable.md](runnable-serializable.md)。

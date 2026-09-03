@@ -8,11 +8,21 @@
 
 ## Core Runnables & LCEL
 
-- [core-runnables/runnable-basics.md](core-runnables/runnable-basics.md) — The `Runnable` interface, `.invoke()`/`.stream()`/`.batch()`, `RunnableSerializable`
+See [core-runnables/README.md](core-runnables/README.md) for the folder index, the selection guide, and the shared pitfalls table.
+
+- [core-runnables/runnable-basics.md](core-runnables/runnable-basics.md) — The `Runnable` interface, `.invoke()`/`.stream()`/`.batch()`, `Runnable[In, Out]` type parameters, custom Runnables
+- [core-runnables/runnable-serializable.md](core-runnables/runnable-serializable.md) — `RunnableSerializable`, Pydantic constraints, serialization API, whether to subclass
 - [core-runnables/lcel-basics.md](core-runnables/lcel-basics.md) — LCEL syntax and composition
-- [core-runnables/runnable-parallel.md](core-runnables/runnable-parallel.md) — `RunnableParallel`, implicit dict conversion
-- [core-runnables/runnable-passthrough.md](core-runnables/runnable-passthrough.md) — `RunnablePassthrough`
-- [core-runnables/runnable-lambda-and-tools.md](core-runnables/runnable-lambda-and-tools.md) — `RunnableLambda`, `bind_tools()`
+- [core-runnables/runnable-sequence.md](core-runnables/runnable-sequence.md) — `RunnableSequence`, In/Out alignment, type erasure
+- [core-runnables/runnable-parallel.md](core-runnables/runnable-parallel.md) — `RunnableParallel`, implicit dict conversion, concurrency
+- [core-runnables/runnable-each.md](core-runnables/runnable-each.md) — `RunnableEach` / `.map()` vs `.batch()`
+- [core-runnables/runnable-lambda-and-tools.md](core-runnables/runnable-lambda-and-tools.md) — `RunnableLambda`, single-positional-arg limit, `bind_tools()`
+- [core-runnables/runnable-generator.md](core-runnables/runnable-generator.md) — `RunnableGenerator`, transforming a stream without blocking it
+- [core-runnables/runnable-passthrough.md](core-runnables/runnable-passthrough.md) — `RunnablePassthrough`, `.assign()`
+- [core-runnables/runnable-pick.md](core-runnables/runnable-pick.md) — `RunnablePick`
+- [core-runnables/runnable-branch.md](core-runnables/runnable-branch.md) — `RunnableBranch`, when to switch to LangGraph
+- [core-runnables/runnable-binding.md](core-runnables/runnable-binding.md) — `.bind()`, `.with_config()`, `.with_types()`, `.with_listeners()`
+- [core-runnables/runnable-configurable.md](core-runnables/runnable-configurable.md) — `configurable_fields`, `configurable_alternatives`
 
 ## Retrieval
 
@@ -65,11 +75,14 @@
 
 ## Tokens & Context
 
-- [tokens-and-context/token-basics.md](tokens-and-context/token-basics.md) — What a token is, tokenization examples
-- [tokens-and-context/usage-metadata.md](tokens-and-context/usage-metadata.md) — Input/output/total token metrics
-- [tokens-and-context/advanced-token-architectures.md](tokens-and-context/advanced-token-architectures.md) — Prompt caching, reasoning tokens
-- [tokens-and-context/context-window.md](tokens-and-context/context-window.md) — Context window limits, LLM vs application scope
-- [tokens-and-context/misc-concepts.md](tokens-and-context/misc-concepts.md) — Tokenizer ID discrepancies, context trimming, caching triggers, TTFT
+Files are numbered in ascending learning order (`01-` first).
+
+- [tokens-and-context/01-token-basics.md](tokens-and-context/01-token-basics.md) — What a token is, tokenization examples
+- [tokens-and-context/02-usage-metadata.md](tokens-and-context/02-usage-metadata.md) — Input/output/total token metrics
+- [tokens-and-context/03-advanced-token-architectures.md](tokens-and-context/03-advanced-token-architectures.md) — Prompt caching, reasoning tokens
+- [tokens-and-context/04-context-window.md](tokens-and-context/04-context-window.md) — Context window limits, LLM vs application scope
+- [tokens-and-context/05-misc-concepts.md](tokens-and-context/05-misc-concepts.md) — Tokenizer ID discrepancies, context trimming, caching triggers, TTFT
+- [tokens-and-context/code/06-budget-class.md](tokens-and-context/code/06-budget-class.md) — Budget limits/counters in LangGraph state, `operator.add` counters, wall-clock guard
 
 ## Production Practice
 

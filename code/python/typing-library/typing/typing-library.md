@@ -1,7 +1,5 @@
 # Typing Library
 
-# Typing library
-
 - from typing import …
 
 ## Literal Types
@@ -15,8 +13,6 @@ from typing import Literal
 class Server(BaseModel):
     status: Literal["up", "down", "maintenance"]
 ```
-
-\- \- \- \- \- \- \- \- \-
 
 ## Annotated
 
@@ -35,8 +31,6 @@ class User(BaseModel):
     nickname: Username  # Both fields now share the same validation logic
 ```
 
-\- \- \- \- \- \- \- \- \-
-
 ## Any
 
 - could be anything  
@@ -50,18 +44,18 @@ class Webhook(BaseModel):
     event_type: str
     raw_data: Any  # Could be anything
 ```
-\- \- \- \- \- \- \- \- \-
 
-Optional
+
+## Optional
 
 - can be null
 
-\- \- \- \- \- \- \- \- \-
 
-Final 
+## Final 
 
 - constant
 
 ```python
 _ATX_HEADING_RE: Final[re.Pattern[str]] = re.compile(r"^ {0,3}#{1,6}\s+\S")
 ```
+

@@ -58,3 +58,24 @@ production_llm = primary_model.with_fallbacks([backup_model])
 
 response = production_llm.invoke("Summarize this document...")
 ```
+
+### (C) `with_retry` 與 `with_fallbacks` 的**順序有語意差異**
+
+兩者都是 `RunnableBinding`，套用順序決定誰包住誰：
+
+```python
+robust = (
+    reranker_chain
+    .with_retry(stop_after_attempt=3, wait_exponential_jitter=True)
+    .with_fallbacks([passthrough_ranking])     # 重試耗盡才 fallback
+)
+```
+
+| 寫法 | 語意 |
+|---|---|
+| `a.with_retry().with_fallbacks([b])` | a 重試 3 次全失敗 → 才跑 b ✅ 通常是想要的 |
+| `a.with_fallbacks([b]).with_retry()` | `(a + b)` 當成一組整體重試 ⚠️ b 也會被重複呼叫 |
+
+記法：**後套用的在外層**。想讓 fallback 是「最後手段」，就把 `with_fallbacks()` 寫在最後。
+
+> `.with_retry()` 產生的型別是 `RunnableRetry`，`.with_fallbacks()` 是 `RunnableWithFallbacks`；兩者都屬於 Runnable 家族的修飾方法，總覽見 [core-runnables/runnable-binding.md](../core-runnables/runnable-binding.md)。
