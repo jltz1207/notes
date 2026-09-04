@@ -52,18 +52,21 @@ class ChromaService:
 - if a class implements the **\_\_call\_\_** method, instances of that class behave like functions. You can "call" them using parentheses ().
 
 ```python
-class Gfg:
-    def __init__(self):
-        print("Instance Created")
+class Multiplier:
+    def __init__(self, factor):
+        self.factor = factor
 
-    # Defining __call__ method
-    def __call__(self):
-        print("Instance is called via special method")
+    def __call__(self, x):
+        return x * self.factor
 
-# Instance created
-e = Gfg()
+double = Multiplier(2)
+print(double(5))   # 10  → 等同於 double.__call__(5)
 
+<<<<<<< HEAD
+```
+=======
 # __call__ method will be called
 e()
 ```
 
+>>>>>>> origin/main

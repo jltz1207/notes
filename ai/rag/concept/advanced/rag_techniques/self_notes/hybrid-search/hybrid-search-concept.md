@@ -104,3 +104,13 @@ Instead of simple word counts, a language model (like BERT) processes the docume
 3. **Inverted Index Storage:** The output is still stored as a sparse inverted index, preserving the rapid lookup speeds of classic lexical search while gaining semantic awareness.
 
 ---
+## Demo
+```
+query
+  ├─→ BM25Retriever    → 5 docs (依 keyword 相關度排序)
+  └─→ dense_retriever  → 5 docs (依 cosine similarity 排序)
+              ↓
+      RRF 融合 + 去重
+              ↓
+      5 ~ 10 docs (視兩邊重疊程度)
+```

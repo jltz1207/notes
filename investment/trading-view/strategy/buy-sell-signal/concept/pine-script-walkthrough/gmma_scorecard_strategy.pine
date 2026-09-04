@@ -1,0 +1,241 @@
+//@version=6
+// =============================================================================
+// GMMA Ribbon + Entry Scorecard  ->  full strategy() framework
+//
+// Design notes:
+//   - Signal layer and execution layer are deliberately separated. The scorecard
+//     block below is the ONLY place that decides "is this a setup". Everything
+//     after it is risk management and does not know why the signal fired.
+//   - Costs are ON by default. A backtest with zero commission and zero slippage
+//     is not a backtest.
+//   - Walk-forward windows are built in. Optimize on IS, look at OOS once.
+//   - No request.security(), no offset plots, no future-referencing. Every value
+//     used for an entry decision is available at the close of the signal bar.
+// =============================================================================
+
+strategy(
+     title                 = "GMMA Ribbon + Entry Scorecard",
+     shorttitle            = "GMMA-SC",
+     overlay               = true,
+     initial_capital       = 100000,
+     currency              = currency.USD,
+     default_qty_type      = strategy.fixed,
+     default_qty_value     = 0,
+     commission_type       = strategy.commission.percent,
+     commission_value      = 0.05,
+     slippage              = 2,
+     calc_on_every_tick    = false,
+     process_orders_on_close = true,
+     margin_long           = 100,
+     margin_short          = 100,
+     pyramiding            = 0,
+     max_labels_count      = 500)
+
+// =============================================================================
+// 0. WALK-FORWARD WINDOW
+// =============================================================================
+grpWF = "① Walk-Forward Window"
+wfMode = input.string("All", "Segment", options = ["All", "In-Sample", "Out-of-Sample"], group = grpWF,
+     tooltip = "Tune parameters on In-Sample only. Switch to Out-of-Sample at the very end, and only once.")
+isStart  = input.time(timestamp("01 Jan 2015 00:00 +0000"), "IS  start", group = grpWF)
+isEnd    = input.time(timestamp("01 Jan 2022 00:00 +0000"), "IS  end / OOS start", group = grpWF)
+oosEnd   = input.time(timestamp("01 Jan 2030 00:00 +0000"), "OOS end", group = grpWF)
+
+inWindow = switch wfMode
+    "In-Sample"     => time >= isStart and time < isEnd
+    "Out-of-Sample" => time >= isEnd   and time < oosEnd
+    =>                 true
+
+// =============================================================================
+// 1. GMMA RIBBON
+// =============================================================================
+grpGMMA = "② GMMA Ribbon"
+srcMA = input.source(close, "Source", group = grpGMMA)
+
+s1 = ta.ema(srcMA, input.int(3,  "Short 1", group = grpGMMA, inline = "s1"))
+s2 = ta.ema(srcMA, input.int(5,  "2",       group = grpGMMA, inline = "s1"))
+s3 = ta.ema(srcMA, input.int(8,  "3",       group = grpGMMA, inline = "s1"))
+s4 = ta.ema(srcMA, input.int(10, "Short 4", group = grpGMMA, inline = "s2"))
+s5 = ta.ema(srcMA, input.int(12, "5",       group = grpGMMA, inline = "s2"))
+s6 = ta.ema(srcMA, input.int(15, "6",       group = grpGMMA, inline = "s2"))
+
+l1 = ta.ema(srcMA, input.int(30, "Long 1",  group = grpGMMA, inline = "l1"))
+l2 = ta.ema(srcMA, input.int(35, "2",       group = grpGMMA, inline = "l1"))
+l3 = ta.ema(srcMA, input.int(40, "3",       group = grpGMMA, inline = "l1"))
+l4 = ta.ema(srcMA, input.int(45, "Long 4",  group = grpGMMA, inline = "l2"))
+l5 = ta.ema(srcMA, input.int(50, "5",       group = grpGMMA, inline = "l2"))
+l6 = ta.ema(srcMA, input.int(60, "6",       group = grpGMMA, inline = "l2"))
+
+shortMax = math.max(s1, s2, s3, s4, s5, s6)
+shortMin = math.min(s1, s2, s3, s4, s5, s6)
+longMax  = math.max(l1, l2, l3, l4, l5, l6)
+longMin  = math.min(l1, l2, l3, l4, l5, l6)
+
+// Ribbon width, normalized by price so it is comparable across instruments.
+longWidth  = (longMax - longMin)  / longMin  * 100
+shortWidth = (shortMax - shortMin) / shortMin * 100
+
+atrLen = input.int(14, "ATR length", minval = 1, group = grpGMMA)
+atr    = ta.atr(atrLen)
+
+// =============================================================================
+// 2. ENTRY SCORECARD  <-- replace these five criteria with your own
+//
+// Each criterion is a plain bool. Weights are inputs so you can see which
+// component is actually carrying the edge (set a weight to 0 to ablate it).
+// Score is normalized to 0..100 regardless of the weights you pick.
+// =============================================================================
+grpSC = "③ Entry Scorecard"
+
+// C1 - trend alignment: short ribbon entirely above long ribbon
+c1 = shortMin > longMax
+
+// C2 - long ribbon expanding: institutional side is not rolling over
+lwLen = input.int(20, "C2 long-width lookback", group = grpSC)
+c2 = longWidth > ta.sma(longWidth, lwLen) and longWidth > longWidth[3]
+
+// C3 - pullback and resume: price dipped into the short ribbon recently,
+//      and this bar closes back above it
+pbLook = input.int(6, "C3 pullback lookback", group = grpSC)
+touched = ta.barssince(low <= shortMax) <= pbLook
+c3 = touched and close > shortMax and close > open
+
+// C4 - volume confirmation
+volLen  = input.int(20,  "C4 volume MA length", group = grpSC)
+volMult = input.float(1.3, "C4 volume multiple", step = 0.1, group = grpSC)
+// ta.sma must be called unconditionally on every bar to keep its internal
+// state consistent, so it is hoisted out of the guard (CW10004).
+volMA = ta.sma(volume, volLen)
+c4 = not na(volume) and not na(volMA) and volume > volMA * volMult
+
+// C5 - structure break: close above the most recent confirmed pivot high.
+//      pivothigh(L, R) is only known R bars later, so we read it with the
+//      lag already baked in. This is the single most common repaint trap.
+pvL = input.int(5, "C5 pivot left",  group = grpSC)
+pvR = input.int(5, "C5 pivot right", group = grpSC)
+var float lastPH = na
+ph = ta.pivothigh(high, pvL, pvR)
+if not na(ph)
+    lastPH := ph
+c5 = not na(lastPH) and close > lastPH
+
+w1 = input.float(30, "W1 alignment", minval = 0, group = grpSC, inline = "w1")
+w2 = input.float(20, "W2 expansion", minval = 0, group = grpSC, inline = "w1")
+w3 = input.float(20, "W3 pullback",  minval = 0, group = grpSC, inline = "w2")
+w4 = input.float(15, "W4 volume",    minval = 0, group = grpSC, inline = "w2")
+w5 = input.float(15, "W5 structure", minval = 0, group = grpSC, inline = "w3")
+
+wSum  = w1 + w2 + w3 + w4 + w5
+rawSc = (c1 ? w1 : 0) + (c2 ? w2 : 0) + (c3 ? w3 : 0) + (c4 ? w4 : 0) + (c5 ? w5 : 0)
+score = wSum == 0 ? 0 : rawSc / wSum * 100
+
+scoreThreshold = input.float(70, "Entry threshold", minval = 0, maxval = 100, step = 5, group = grpSC)
+hardFilter     = input.bool(true, "Require C1 regardless of score", group = grpSC)
+
+longSignal = score >= scoreThreshold and (not hardFilter or c1)
+
+// =============================================================================
+// 3. POSITION SIZING (R-multiple)
+// =============================================================================
+grpRisk = "④ Risk"
+riskPct   = input.float(1.0, "Risk per trade (% equity)", minval = 0.05, step = 0.05, group = grpRisk)
+stopMult  = input.float(2.0, "Initial stop (x ATR)",      minval = 0.5,  step = 0.1,  group = grpRisk)
+maxPosPct = input.float(25,  "Max position (% equity)",   minval = 1,    step = 1,    group = grpRisk,
+     tooltip = "Caps size when ATR is tiny, which is where R-multiple sizing blows up.")
+
+stopDist  = atr * stopMult
+riskCash  = strategy.equity * riskPct / 100
+rawQty    = stopDist > 0 ? riskCash / stopDist : 0
+capQty    = strategy.equity * maxPosPct / 100 / close
+qty       = math.floor(math.min(rawQty, capQty))
+
+// =============================================================================
+// 4. EXITS (scaled)
+// =============================================================================
+grpExit = "⑤ Exits"
+r1        = input.float(1.0, "Target 1 (R)", step = 0.25, group = grpExit, inline = "t1")
+exit1Pct  = input.float(40,  "% out",        step = 5,    group = grpExit, inline = "t1")
+r2        = input.float(2.0, "Target 2 (R)", step = 0.25, group = grpExit, inline = "t2")
+exit2Pct  = input.float(50,  "% out",        step = 5,    group = grpExit, inline = "t2",
+     tooltip = "Percent of the REMAINING position, not the original. 40% then 50% leaves 30% running.")
+useBE     = input.bool(true,  "Move stop to breakeven after Target 1", group = grpExit)
+trailLen  = input.int(22,     "Chandelier lookback", group = grpExit)
+trailMult = input.float(3.0,  "Chandelier (x ATR)", step = 0.1, group = grpExit)
+
+// Same reason as volMA: ta.highest needs a value every bar, including while
+// flat. Computing it inside the position block would corrupt its window.
+chandelier = ta.highest(high, trailLen) - atr * trailMult
+
+var float riskUnit = na   // 1R in price terms, locked at entry
+var float hardStop = na
+var float trailSt  = na
+var bool  t1Hit    = false
+
+// =============================================================================
+// 5. EXECUTION
+// =============================================================================
+flat = strategy.position_size == 0
+
+if flat and longSignal and inWindow and qty > 0 and barstate.isconfirmed
+    riskUnit := stopDist
+    hardStop := close - stopDist
+    trailSt  := na
+    t1Hit    := false
+    strategy.entry("LONG", strategy.long, qty = qty, comment = "SC " + str.tostring(score, "#"))
+
+if strategy.position_size > 0
+    avg = strategy.position_avg_price
+    tp1 = avg + riskUnit * r1
+    tp2 = avg + riskUnit * r2
+
+    if not t1Hit and high >= tp1
+        t1Hit := true
+
+    stopNow = useBE and t1Hit ? math.max(hardStop, avg) : hardStop
+
+    // Chandelier only arms after Target 1, and only ratchets upward.
+    if t1Hit
+        trailSt := na(trailSt) ? chandelier : math.max(trailSt, chandelier)
+        stopNow := math.max(stopNow, trailSt)
+
+    strategy.exit("X1", from_entry = "LONG", qty_percent = exit1Pct, limit = tp1, stop = stopNow)
+    strategy.exit("X2", from_entry = "LONG", qty_percent = exit2Pct, limit = tp2, stop = stopNow)
+    strategy.exit("X3", from_entry = "LONG",                                      stop = stopNow)
+
+// Force-close anything still open when the walk-forward window ends, so
+// segment results are not contaminated by a trade that never resolves.
+if strategy.position_size > 0 and not inWindow
+    strategy.close_all(comment = "WF window end")
+
+// =============================================================================
+// 6. PLOTS
+// =============================================================================
+cShort = color.new(color.blue, 30)
+cLong  = color.new(color.red,  30)
+plot(s1, "S1", cShort), plot(s2, "S2", cShort), plot(s3, "S3", cShort)
+plot(s4, "S4", cShort), plot(s5, "S5", cShort), plot(s6, "S6", cShort)
+plot(l1, "L1", cLong),  plot(l2, "L2", cLong),  plot(l3, "L3", cLong)
+plot(l4, "L4", cLong),  plot(l5, "L5", cLong),  plot(l6, "L6", cLong)
+
+pShortMin = plot(shortMin, "shortMin", display = display.none)
+pLongMax  = plot(longMax,  "longMax",  display = display.none)
+fill(pShortMin, pLongMax, color = c1 ? color.new(color.green, 88) : color.new(color.red, 92))
+
+plotshape(longSignal and flat and inWindow, "Entry", shape.triangleup, location.belowbar,
+     color.new(color.green, 0), size = size.tiny, text = "B")
+
+plot(strategy.position_size > 0 ? hardStop : na, "Init stop", color.new(color.red, 0), style = plot.style_linebr)
+plot(strategy.position_size > 0 ? trailSt  : na, "Trail",     color.new(color.orange, 0), style = plot.style_linebr)
+
+// Score readout, so you can eyeball which criteria are firing.
+var table tbl = table.new(position.top_right, 2, 7, border_width = 1)
+if barstate.islast
+    table.cell(tbl, 0, 0, "Score", bgcolor = color.new(color.gray, 70), text_color = color.white)
+    table.cell(tbl, 1, 0, str.tostring(score, "#"), bgcolor = color.new(color.gray, 70), text_color = color.white)
+    ok = color.new(color.green, 40), no = color.new(color.red, 60)
+    table.cell(tbl, 0, 1, "C1 align"),     table.cell(tbl, 1, 1, c1 ? "Y" : "N", bgcolor = c1 ? ok : no)
+    table.cell(tbl, 0, 2, "C2 expand"),    table.cell(tbl, 1, 2, c2 ? "Y" : "N", bgcolor = c2 ? ok : no)
+    table.cell(tbl, 0, 3, "C3 pullback"),  table.cell(tbl, 1, 3, c3 ? "Y" : "N", bgcolor = c3 ? ok : no)
+    table.cell(tbl, 0, 4, "C4 volume"),    table.cell(tbl, 1, 4, c4 ? "Y" : "N", bgcolor = c4 ? ok : no)
+    table.cell(tbl, 0, 5, "C5 structure"), table.cell(tbl, 1, 5, c5 ? "Y" : "N", bgcolor = c5 ? ok : no)
+    table.cell(tbl, 0, 6, "Segment"),      table.cell(tbl, 1, 6, wfMode)
