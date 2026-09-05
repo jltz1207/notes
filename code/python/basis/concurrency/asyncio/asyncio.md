@@ -70,36 +70,6 @@ Layer 4: OS Kernel(Linux epoll / macOS kqueue)
 
 **Event Loop = 低階層**:貼近底層的實際執行機制,直接跟 OS kernel 打交道,監控 binary file descriptor、追蹤 socket 狀態,並在 CPU thread 上逐行執行程式碼。
 
-# gather
-
-## `asyncio.gather(*tasks, return_exceptions=False)`
-
-- 讓多個 task 同時執行(concurrently):
-
-```
-[Event Loop Started]
-        |
-   -----+-----
-   |    |    |
-   v    v    v
- Task1 Task2 Task3   <-- 同時被排程!
-(DB讀取)(DB讀取)(DB讀取)
-   |    |    |
-[同時等待 I/O ...]
-   |    |    |
-   v    v    v
- Result1 Result2 Result3
-
-回傳: [Res1, Res2, Res3](保留原本傳入順序)
-```
-
-- 保證回傳的 list 順序與傳入的 task 順序一致,**不管哪個 task 先完成**。
-  - `gather` 會等到所有 task 都結束。
-  - 輸出:`[Result_Task1, Result_Task2, Result_Task3]`。
-
-- `return_exceptions`:
-  - `False`(預設):任一 task 拋出的第一個 exception 會立刻往外傳給呼叫者;其他 task 仍在背景繼續跑,但不會被處理。
-  - `True`:exception 會被當成正常結果放進回傳的 list 裡。
 
 ---
 
@@ -126,23 +96,7 @@ async def fixed_search(query):
     return await asyncio.to_thread(sync_vector_db.search, query)
 ```
 
-### Bug #2:在丟給 `gather` 前先 `await`
 
-不小心在建立 list 時就加了 `await`:
-
-```python
-# BUG: 每個 task 會被逐一 await,gather 根本看不到 concurrent 執行的機會!
-results = await asyncio.gather(
-    await search("Q1"),  # 先在這裡等...
-    await search("Q2")   # 再等這裡...
-)
-
-# 修法:直接把 coroutine / Task 物件丟進去,不要加 'await'
-results = await asyncio.gather(
-    search("Q1"),
-    search("Q2")
-)
-```
 
 # to_thread
 
