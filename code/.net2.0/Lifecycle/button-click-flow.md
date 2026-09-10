@@ -1,0 +1,41 @@
+```mermaid
+sequenceDiagram
+    autonumber
+    participant U as 使用者瀏覽器
+    participant S as Server
+    participant DB as 資料庫
+
+    rect rgb(230, 245, 255)
+    note over U,DB: Request 1 — 首次載入 GET
+    U->>S: GET Leave.aspx
+    S->>S: new Page 物件
+    S->>S: IsPostBack = false
+    S->>S: Page_Load → initializeVariables
+    S->>DB: 查詢假期餘額
+    DB-->>S: 12.5
+    S->>S: initializeControls<br/>lblBalance.Text = "12.5"
+    note right of S: 寫入 StateBag<br/>isDirty = true
+    S->>S: SaveViewState<br/>序列化 → Base64
+    S-->>U: HTML + __VIEWSTATE
+    S->>S: ❌ Page 銷毀，記憶體清空
+    end
+
+    rect rgb(255, 250, 230)
+    note over U: 使用者在 TextBox 輸入「發燒」
+    note over U: 值只存在瀏覽器<br/>Server 完全不知情
+    end
+
+    rect rgb(255, 235, 235)
+    note over U,DB: Request 2 — Postback POST
+    U->>S: POST<br/>__VIEWSTATE + txtReason + btnSubmit
+    S->>S: new Page 物件（全新、空白）
+    S->>S: IsPostBack = true
+    S->>S: LoadViewState<br/>→ lblBalance.Text = "12.5" ✅
+    S->>S: LoadPostData<br/>→ txtReason.Text = "發燒" ✅
+    S->>S: Page_Load（跳過 if 區塊）
+    S->>S: btnSubmit_Click<br/>兩個值都讀得到
+    S->>DB: INSERT 請假紀錄
+    S->>S: SaveViewState（打包給下一次）
+    S-->>U: 新的 HTML
+    end
+```
