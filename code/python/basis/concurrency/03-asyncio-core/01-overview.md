@@ -59,6 +59,8 @@ asyncio.run(main())
 
 ## 2. asyncio vs threading vs multiprocessing
 
+> 三者的底層差異（preemptive vs cooperative、memory 模型）見 [03-process-thread-coroutine.md](../01-foundations/03-process-thread-coroutine.md)。
+
 | | asyncio | threading | multiprocessing |
 |---|---|---|---|
 | 適合 | 大量 I/O-bound | 少量 I/O-bound、blocking library | CPU-bound |

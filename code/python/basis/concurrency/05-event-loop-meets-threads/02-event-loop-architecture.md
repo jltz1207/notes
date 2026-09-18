@@ -154,7 +154,7 @@ sequenceDiagram
 ### 內部 Thread Pool（多條 threads）
 
 - **適用對象：** 用一般 `def` 定義的 endpoint（blocking / 同步程式碼），或明確呼叫 `anyio.to_thread.run_sync()` 時
-- **機制：** 由 AnyIO / Starlette 管理的 thread pool，預設約 40+ 條 worker threads
+- **機制：** 由 AnyIO / Starlette 管理的 thread pool，預設上限 **40** 條 worker threads（實測 `anyio.to_thread.current_default_thread_limiter().total_tokens == 40`）
 - **行為：** Blocking。當 request 打到同步 endpoint，FastAPI 把整個 function 的執行丟到 pool 裡的獨立 worker thread。這樣就把 blocking call 隔離起來，**不會凍住 main async event loop thread**
 
 ```python
@@ -186,6 +186,70 @@ def handle_sync():
 ```
 
 一句話總結：寫 `async def`，FastAPI 就把它註冊並執行在 event loop 的 main thread 上；寫 `def`，就丟去 thread pool。
+
+---
+
+---
+
+## 其實有兩個 thread pool：asyncio default executor vs AnyIO
+
+上面兩節提到的 thread pool **不是同一個**。在 FastAPI / uvicorn 的一個 worker process 裡，實際上有兩個互相獨立的 pool：
+
+| | asyncio default executor | AnyIO thread pool |
+|---|---|---|
+| 誰會用 | `asyncio.to_thread()`、`loop.run_in_executor(None, ...)` | `def` endpoint、`def` dependency、`starlette.concurrency.run_in_threadpool`、`anyio.to_thread.run_sync()` |
+| 由誰管理 | event loop（`concurrent.futures.ThreadPoolExecutor`） | AnyIO（capacity limiter 控制同時數量） |
+| 上限 | `min(32, cpu_count + 4)` | 40 |
+| thread 名稱（實測） | uvloop 下是 `ThreadPoolExecutor-0_N`；純 asyncio loop 下是 `asyncio_N` | `AnyIO worker thread` |
+| 建立時機 | 第一次呼叫 `to_thread` 時 | 第一次需要時 |
+
+```mermaid
+flowchart TB
+    subgraph W["一個 uvicorn worker process"]
+        L["MainThread：event loop<br/>跑所有 async def"]
+        subgraph A["asyncio default executor（≤ min(32, cpu+4)）"]
+            A1["ThreadPoolExecutor-0_0"]
+            A2["ThreadPoolExecutor-0_1"]
+        end
+        subgraph B["AnyIO thread pool（≤ 40）"]
+            B1["AnyIO worker thread"]
+            B2["AnyIO worker thread"]
+        end
+        L -->|"await asyncio.to_thread(fn)"| A
+        L -->|"def endpoint / run_in_threadpool"| B
+    end
+```
+
+**兩個 pool 的名額互不共用：**
+- `to_thread` 用的是 asyncio 的 pool，不會吃掉 AnyIO 的 40 個名額。
+- `def` endpoint 把 AnyIO pool 塞滿時，`to_thread` 仍然有自己的 thread 可用，反過來也一樣。
+
+### 不會跨 worker 借 thread
+
+開 `--workers N` 時，**每個 worker 都有自己的一套 event loop 和這兩個 pool**。worker 的 event loop 呼叫 `to_thread` 時，**只會用自己 process 裡的 thread**。
+
+實測（FastAPI 0.141.1、uvicorn 0.53.0、uvloop、`--workers 2`；同時打 100 次呼叫 `to_thread` 的 `async def` endpoint，以及 20 次 `def` endpoint）：
+
+```
+50 × to_thread：loop 在 pid 38608 的 MainThread → fn 跑在 ThreadPoolExecutor-0_N，同一個 pid
+50 × to_thread：loop 在 pid 38609 的 MainThread → fn 跑在 ThreadPoolExecutor-0_N，同一個 pid
+10 × def：pid 38608 的 AnyIO worker thread
+10 × def：pid 38609 的 AnyIO worker thread
+```
+
+100 次裡，**跨 pid 的次數是 0**。原因是 thread 屬於 process，而 worker 之間的 memory 互相隔離，worker 1 看不到也用不到 worker 2 的 thread。
+
+### 總量估算
+
+```
+blocking 用的 thread 上限 ≈ worker 數 × (40 + min(32, cpu_count + 4))
+```
+
+| 注意 | 原因 |
+|---|---|
+| thread 總數隨 worker 數成倍增加 | 每個 worker 各有一套 pool |
+| 對 CPU 密集工作沒幫助 | GIL 是每個 process 一把，同一個 worker 內的 thread 共用它 |
+| DB connection 可能被用爆 | 同步 DB driver 在 `def` endpoint 裡，每條 thread 可能各拿一條連線；連線上限要按「worker 數 × 同時在跑的 thread 數」估算 |
 
 ---
 

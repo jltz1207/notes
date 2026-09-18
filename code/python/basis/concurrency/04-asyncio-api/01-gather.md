@@ -124,6 +124,8 @@ C end
 
 ### 2.5 concurrency vs parallelism
 
+> 完整說明見 [01-concurrency-vs-parallelism.md](../01-foundations/01-concurrency-vs-parallelism.md)。
+
 | | concurrency（asyncio） | parallelism（multiprocessing） |
 |---|---|---|
 | 意思 | 多個任務在同一段時間內**交錯推進** | 多個任務在同一瞬間**真的一起執行** |

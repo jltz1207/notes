@@ -186,6 +186,6 @@ async def transactional_context(session_factory):
 
 ![][image91]
 
-[image85]: ../images/image85.png
-[image90]: ../images/image90.png
-[image91]: ../images/image91.png
+[image85]: ../../images/image85.png
+[image90]: ../../images/image90.png
+[image91]: ../../images/image91.png

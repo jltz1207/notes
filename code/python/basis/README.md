@@ -37,10 +37,11 @@
 
 ## Concurrency
 
-- [concurrency/async-context-managers.md](concurrency/async-context-managers.md) — `async with`, `@asynccontextmanager`
-- [concurrency/event-loop-architecture.md](concurrency/event-loop-architecture.md) — Event loop, hidden thread pools, scaling FastAPI to mass users
-- [concurrency/asyncio/asyncio.md](concurrency/asyncio/asyncio.md) — `asyncio`, event loop vs asyncio, `gather`, `to_thread`
-- [concurrency/aiohttp.md](concurrency/aiohttp.md) — `aiohttp`
+- [concurrency/README.md](concurrency/README.md) — Learning path and full index (asyncio, event loop, worker threads)
+- [concurrency/03-asyncio-core/](concurrency/03-asyncio-core/) — asyncio overview, coroutine objects, event loop vs asyncio, `async with`
+- [concurrency/04-asyncio-api/](concurrency/04-asyncio-api/) — `gather`, `Semaphore`
+- [concurrency/05-event-loop-meets-threads/](concurrency/05-event-loop-meets-threads/) — `to_thread`, event loop architecture and hidden thread pools
+- [concurrency/06-scaling-and-ecosystem/](concurrency/06-scaling-and-ecosystem/) — `aiohttp`
 
 ## Design Patterns
 

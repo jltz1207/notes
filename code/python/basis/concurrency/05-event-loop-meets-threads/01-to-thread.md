@@ -168,6 +168,8 @@ sequenceDiagram
 
 ### 3.3 為什麼有 GIL 還能加速 I/O？
 
+> GIL 的完整說明見 [04-gil.md](../01-foundations/04-gil.md)。
+
 - GIL 限制同一時間**只有一條 thread 執行 Python bytecode**。
 - 但 blocking I/O（`time.sleep`、socket、檔案讀寫）**等待時會釋放 GIL**。
 - 所以多條 thread 的**等待時間可以重疊**，道理和 [[asyncio.gather]] 的 concurrency 一樣。
@@ -180,6 +182,11 @@ sequenceDiagram
 | `max_workers` | `min(32, cpu_count + 4)`；3.13 起 `cpu_count` 改用 `os.process_cpu_count()` |
 | 生命週期 | `asyncio.run()` 結束時會關閉 default executor |
 | 共用 | 同一個 loop 內所有 `to_thread` 共用同一個 pool |
+| thread 名稱 | 純 asyncio loop：`asyncio_N`；uvloop（uvicorn）：`ThreadPoolExecutor-0_N` |
+
+> [!note] 在 FastAPI 裡，這不是唯一的 thread pool
+> `def` endpoint 走的是另一個 **AnyIO thread pool**（上限 40），和 `to_thread` 的 pool 互不共用；開多個 uvicorn worker 時，每個 worker 各有一套，也不會跨 worker 借用 thread。
+> 詳見 [02-event-loop-architecture.md](02-event-loop-architecture.md) 的「其實有兩個 thread pool」一節。
 
 ### 3.5 `contextvars` 會被帶進 thread
 

@@ -43,6 +43,12 @@
 - [database/sqlalchemy-orm-setup.md](database/sqlalchemy-orm-setup.md) — Models, `db/session.py`, `get_db()`, Pydantic enums
 - [database/sqlite-notes.md](database/sqlite-notes.md) — `Base.metadata.create_all`, SQLite Viewer
 
+## Server (uvicorn)
+
+- [server/01-uvicorn-and-asgi.md](server/01-uvicorn-and-asgi.md) — What uvicorn is, server vs framework, the ASGI interface, WSGI vs ASGI, uvloop/httptools
+- [server/02-running-uvicorn.md](server/02-running-uvicorn.md) — `uvicorn` / `fastapi dev|run` / `uvicorn.run()`, `--reload` vs `--workers`, proxy & shutdown options, deployment
+- [server/03-process-and-event-loop-model.md](server/03-process-and-event-loop-model.md) — One event loop per worker, AnyIO thread pool (40), "bound to a different event loop" pitfalls
+
 ## Debugging
 
 - [debugging/run-and-debug.md](debugging/run-and-debug.md) — VS Code `launch.json`, `main:app` pointer
