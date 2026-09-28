@@ -8,6 +8,9 @@
       "Read(./**/*credentials*.json)"
     ]
   },
+  "worktree": {
+    "bgIsolation": "none"
+  },
   "hooks": {
     "PreToolUse": [
       {
