@@ -39,15 +39,6 @@ Vault 既有的 `slash-cmd/cmd.md` 已經列出三個委派相關指令,本篇�
 
 **Debug 路徑**:委派前先問自己「我要的是延續現有脈絡的另一條路,還是完全獨立、不受目前對話污染的探索?」——前者才是 `/fork` 的正確使用情境。
 
-## 我什麼時候會用它,什麼時候不會
-> TODO: 填寫後才可將 status 改為 solid
-
-## 我實際跑出來的觀察
-> TODO: 填寫後才可將 status 改為 solid
-
-## 未解問題
-> TODO: 填寫後才可將 status 改為 solid
-
 ## References
 - `slash-cmd/cmd.md`(三個指令的原始描述與範例)
 - `claude-md/05-auto-memory.md:183`(fork 繼承 parent conversation 的例外記載)

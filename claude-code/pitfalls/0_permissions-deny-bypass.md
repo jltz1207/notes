@@ -34,15 +34,6 @@ checked_against_version: null
 
 寫完一條自認為能防住某類危險操作的 deny 規則後,主動想幾種「達到同樣效果但字面不同」的寫法去測試它是否真的被擋下——不要假設規則寫出來就等於防護到位。
 
-## 我什麼時候會用它,什麼時候不會
-> TODO: 填寫後才可將 status 改為 solid
-
-## 我實際跑出來的觀察
-> TODO: 填寫後才可將 status 改為 solid
-
-## 未解問題
-> TODO: 填寫後才可將 status 改為 solid
-
 ## References
 - `permissions/0_concept.md:83`(字面首碼匹配的原始記載)
 - `claude-code-progress.md`(Q&A 第 2 題,此陷阱的原始出處)

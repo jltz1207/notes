@@ -39,15 +39,6 @@ MCP(Model Context Protocol)是 Claude Code 動態擴充工具集的機制——�
 
 > [VERIFY]: 斷線的常見成因與更完整的診斷路徑待查證。
 
-## 我什麼時候會用它,什麼時候不會
-> TODO: 填寫後才可將 status 改為 solid
-
-## 我實際跑出來的觀察
-> TODO: 填寫後才可將 status 改為 solid
-
-## 未解問題
-> TODO: 填寫後才可將 status 改為 solid
-
 ## References
 - MCP 官方文件(URL 待查證)
 - 既有筆記:`tools/0_concept.md:47`、`workflows/3_study-plan.md:65`、`slash-cmd/cmd.md`(`/mcp reconnect`)

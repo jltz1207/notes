@@ -27,15 +27,6 @@ checked_against_version: null
 
 凡是 vault 裡對同一個詞(worktree、hooks schema 等)出現兩種以上說法時,先查 `claude-md/` 系列與 `claude-code-progress.md` 的審計紀錄是否已經對其中一種下過判斷——這兩處是目前 vault 裡「已知正確」與「已知錯誤」內容的主要對照來源。
 
-## 我什麼時候會用它,什麼時候不會
-> TODO: 填寫後才可將 status 改為 solid
-
-## 我實際跑出來的觀察
-> TODO: 填寫後才可將 status 改為 solid
-
-## 未解問題
-> TODO: 填寫後才可將 status 改為 solid
-
 ## References
 - `claude-md/02-scopes-and-locations.md`(正確定義)
 - `workflows/0_long-session-best-practices.md:8`(錯誤定義,尚未修正)

@@ -38,17 +38,3 @@ evidence_status: pending
 ## 觀察到的誤判案例(至少 1 則)
 
 > TODO: 記錄拐點附近的邊界誤判——即相似度分數剛好卡在 threshold 上下的案例。這類案例最能說明問題出在「範例集涵蓋不足」還是「threshold 設定不當」,兩者的修法不同(前者要補範例,後者只需調數字)。
-
----
-
-## 為什麼要路由,而不是全部檢索後交給 reranker
-
-> TODO: 填寫後才可將 status 改為 solid
-
-## 我實際觀察到的誤判
-
-> TODO: 填寫後才可將 status 改為 solid
-
-## 未解問題
-
-> TODO: 填寫後才可將 status 改為 solid

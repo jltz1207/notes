@@ -40,15 +40,6 @@ checked_against_version: null
 
 **Debug 路徑**:刻意 spawn 一個 subagent、故意不給它任何背景,只問一件只在主對話裡討論過的事,觀察它是否答不出來或編造答案——這是驗證「零繼承」最直接的方法。
 
-## 我什麼時候會用它,什麼時候不會
-> TODO: 填寫後才可將 status 改為 solid
-
-## 我實際跑出來的觀察
-> TODO: 填寫後才可將 status 改為 solid
-
-## 未解問題
-> TODO: 填寫後才可將 status 改為 solid
-
 ## References
 - Subagents / Task tool 官方文件(URL 待查證,見下方 VERIFY)
 - 對照:`claude-md/05-auto-memory.md`(Subagents 小節,提到 fork 繼承 parent conversation 的例外,以及 subagent 可透過 `memory` 欄位擁有獨立 auto memory)

@@ -39,14 +39,5 @@ checked_against_version: null
 
 > [VERIFY]: 上述「server 更新後工具改名導致舊 deny 規則失效」的具體案例未在本 session 實測,是根據字面匹配特性的合理推論。
 
-## 我什麼時候會用它,什麼時候不會
-> TODO: 填寫後才可將 status 改為 solid
-
-## 我實際跑出來的觀察
-> TODO: 填寫後才可將 status 改為 solid
-
-## 未解問題
-> TODO: 填寫後才可將 status 改為 solid
-
 ## References
 - 既有筆記:`permissions/0_concept.md:85`(命名空間格式的原始記載)、`mcp/0_transport-and-config-location.md`

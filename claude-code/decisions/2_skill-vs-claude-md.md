@@ -34,15 +34,6 @@ Skill 解決的是「偶爾才用得到的多步驟流程或專門知識」—�
 
 **都不夠的情況**:規則短、每次都用得到,但你想要「絕對不能被忽略」——這已經不是 CLAUDE.md/skill 的範圍,是 `claude-md/07-enforcement.md` 討論的 guidance vs enforcement 邊界,該考慮 hook 或 `permissions.deny`。
 
-## 我什麼時候會用它,什麼時候不會
-> TODO: 填寫後才可將 status 改為 solid
-
-## 我實際跑出來的觀察
-> TODO: 填寫後才可將 status 改為 solid
-
-## 未解問題
-> TODO: 填寫後才可將 status 改為 solid
-
 ## References
 - 既有筆記:`claude-md/01-loading-mode.md`、`claude-md/04-rules.md`、`claude-md/06-when-to-load.md`、`claude-md/07-enforcement.md`
 - `skills/1_skill-md-frontmatter.md`、`skills/2_auto-invocation.md`

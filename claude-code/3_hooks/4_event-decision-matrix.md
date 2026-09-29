@@ -94,15 +94,6 @@ checked_against_version: "code.claude.com/docs/en/hooks (fetched 2026-08-10)"
 
 **Debug 路徑**:對照上面「各 Event 專屬的 `hookSpecificOutput` 決策欄位」表,確認你寫的欄位名稱與值域是否對應正確的 event;用 `/hooks` 或官方文件列出的 debug log(`claude --debug`)檢查 hook 實際被記錄的 exit code 與輸出。
 
-## 我什麼時候會用它,什麼時候不會
-> TODO: 填寫後才可將 status 改為 solid
-
-## 我實際跑出來的觀察
-> TODO: 填寫後才可將 status 改為 solid
-
-## 未解問題
-> TODO: 填寫後才可將 status 改為 solid
-
 ## References
 - 官方文件:`code.claude.com/docs/en/hooks`(fetched 2026-08-10,完整 exit code / JSON schema 表格出處)
 - `hooks/1_hook-config-schema.md`、`hooks/2_exit-code-vs-json-decision-channel.md`(P0 既有筆記,部分 [VERIFY] 已被本篇的官方文件查證結果解決,但 P0 檔案本身未回頭修改)

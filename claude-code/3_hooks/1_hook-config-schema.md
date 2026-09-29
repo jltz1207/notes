@@ -65,15 +65,6 @@ Hook 本身不佔用 LLM context——它是 client 端執行的 shell 指令,�
 
 > [VERIFY]:「寫錯 schema 時具體會靜默不觸發、還是報錯、還是對所有工具都觸發」——這三種可能性未在本 session 實測,僅為根據結構差異的推論。
 
-## 我什麼時候會用它,什麼時候不會
-> TODO: 填寫後才可將 status 改為 solid
-
-## 我實際跑出來的觀察
-> TODO: 填寫後才可將 status 改為 solid
-
-## 未解問題
-> TODO: 填寫後才可將 status 改為 solid
-
 ## References
 - Hooks guide:`/docs/en/hooks-guide`(版本敏感,連結不抄表)
 - `/hooks` 指令(session 內即時檢查目前生效的 hook 設定)

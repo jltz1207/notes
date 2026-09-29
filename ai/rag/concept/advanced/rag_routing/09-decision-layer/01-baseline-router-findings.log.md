@@ -31,17 +31,3 @@ evidence_status: pending
 > - 預期應該撈到的內容(或應該走的路徑)
 > - baseline 實際撈到什麼 / 實際行為
 > - 為什麼不足,以及這個失敗對應 `00-foundations/01-first-principles.md` 哪一種崩潰形態
-
----
-
-## 為什麼要路由,而不是全部檢索後交給 reranker
-
-> TODO: 填寫後才可將 status 改為 solid
-
-## 我實際觀察到的誤判
-
-> TODO: 填寫後才可將 status 改為 solid
-
-## 未解問題
-
-> TODO: 填寫後才可將 status 改為 solid

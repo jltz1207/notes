@@ -37,9 +37,3 @@ EVIDENCE_TYPE:
   必須附可運行的 Python(LangGraph conditional edge、LCEL RunnableBranch、
   或 structured output router),以及至少一組真實 query 跑出的路由結果 ——
   當中**必須包含至少一個誤判案例**。全部命中的例子不算證據。
-
-# ── 由我來寫的部分 ────────────────────────────────
-REFLECTION_SECTIONS:
-  - "## 為什麼要路由,而不是全部檢索後交給 reranker"
-  - "## 我實際觀察到的誤判"
-  - "## 未解問題"

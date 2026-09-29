@@ -33,15 +33,6 @@ checked_against_version: null
 
 **都不夠的情況**:如果某條規則「絕對不能被忽略」(例如禁止 commit 特定檔案),既不該指望 Plan Mode(它只審一次性的整體計畫,不逐條檢查)也不該只依賴緊的 CLAUDE.md(機率性)——這才是 `claude-md/07-enforcement.md` 討論的 hook/`permissions.deny` 該出場的場合。
 
-## 我什麼時候會用它,什麼時候不會
-> TODO: 填寫後才可將 status 改為 solid
-
-## 我實際跑出來的觀察
-> TODO: 填寫後才可將 status 改為 solid
-
-## 未解問題
-> TODO: 填寫後才可將 status 改為 solid
-
 ## References
 - `claude-md/07-enforcement.md`(Guidance vs Enforcement 框架)
 - `permissions/0_concept.md`(Plan Mode 工具白名單)

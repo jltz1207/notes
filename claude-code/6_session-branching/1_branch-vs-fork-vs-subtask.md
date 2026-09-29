@@ -54,19 +54,12 @@ flowchart TD
 ### 1.1 CLI：`--fork-session`
 
 ```bash
-# Fork the most recent session
-claude --continue --fork-session
-
-# Pick a session to fork (opens picker)
-claude --resume --fork-session
-
-# Fork by session ID
+claude --resume --fork-session      # 從清單挑一個舊 session fork
+claude --continue --fork-session    # fork 最近一次的 session
 claude --resume <session-id> --fork-session
 ```
 
-- 建立一個擁有新 session ID 的 session，完整複製原有歷史，原 session 不受影響。
-- `--fork-session` 只能搭配 `--resume` 或 `--continue`（`claude --help`，2.1.284）。
-- **目錄查找（v2.1.223 起放寬）：** `claude --resume <session-id>` 現在可以在任何目錄執行——先在當前專案目錄及其 git worktree 找，再找這台機器上其他專案。只有完全找不到時才會出現 `No conversation found with session ID`。v2.1.223 之前查找只停在當前專案目錄及其 git worktree，所以在另一個目錄（例如另一個 git worktree）執行會找不到。
+>新 session 會`帶著舊對話的全部歷史`，但之後的對話寫入新的 session，`原本的 session 不受影響`。適合想在同一個基礎上嘗試不同方向時使用。
 
 ---
 ### 1.2 Session 內：`/branch` vs `/fork` vs `/subtask`

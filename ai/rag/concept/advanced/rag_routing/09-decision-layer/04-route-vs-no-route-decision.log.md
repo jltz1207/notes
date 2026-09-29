@@ -33,17 +33,3 @@ evidence_status: pending
 > - query 原文
 > - 真實類別 / 預測類別
 > - 這個案例在成本矩陣中的權重,以及它對最終 E[cost] 的貢獻比例
-
----
-
-## 為什麼要路由,而不是全部檢索後交給 reranker
-
-> TODO: 填寫後才可將 status 改為 solid
-
-## 我實際觀察到的誤判
-
-> TODO: 填寫後才可將 status 改為 solid
-
-## 未解問題
-
-> TODO: 填寫後才可將 status 改為 solid

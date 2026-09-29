@@ -34,15 +34,6 @@ checked_against_version: "code.claude.com/docs/en/sandboxing (fetched 2026-08-10
 
 **Escape hatch**:即使開了 sandbox,某些指令(例如 `docker`、`jest` 搭配 `watchman`)天生跟 sandbox 不相容;Claude Code 會嘗試用 `dangerouslyDisableSandbox` 參數重跑,但這次重跑會回到一般權限流程(仍會問你或走 permission rule),除非同時設了 `allowUnsandboxedCommands: false` 完全關掉這個逃生口。
 
-## 我什麼時候會用它,什麼時候不會
-> TODO: 填寫後才可將 status 改為 solid
-
-## 我實際跑出來的觀察
-> TODO: 填寫後才可將 status 改為 solid
-
-## 未解問題
-> TODO: 填寫後才可將 status 改為 solid
-
 ## References
 - 官方文件:`code.claude.com/docs/en/sandboxing`(fetched 2026-08-10)
 - `permissions/0_concept.md`(既有:三種權限模式、`--dangerously-skip-permissions` 一句帶過的既有記載)

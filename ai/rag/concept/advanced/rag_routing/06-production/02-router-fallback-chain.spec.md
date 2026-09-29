@@ -61,17 +61,3 @@ class RouterFallbackChain:
 
 - 本篇只處理 router 本身的故障降級,不處理下游(retrieval/generation)的故障,那是另一個獨立的容錯層
 - 若規則 router 也失敗(理論上不太可能,因為是本地計算),鏈路直接跳到 default,沒有更下層的 fallback——這代表規則 router 的穩定性要求最高,不能加入任何可能拋例外的外部依賴
-
----
-
-## 為什麼要路由,而不是全部檢索後交給 reranker
-
-> TODO: 填寫後才可將 status 改為 solid
-
-## 我實際觀察到的誤判
-
-> TODO: 填寫後才可將 status 改為 solid
-
-## 未解問題
-
-> TODO: 填寫後才可將 status 改為 solid

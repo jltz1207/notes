@@ -120,15 +120,6 @@ sys.exit(0)                                 # ⚠️ 注意：這裡要 exit 0
 
 > [VERIFY]: 兩通道同時出現時的實際優先順序,本 session 未實測。
 
-## 我什麼時候會用它,什麼時候不會
-> TODO: 填寫後才可將 status 改為 solid
-
-## 我實際跑出來的觀察
-> TODO: 填寫後才可將 status 改為 solid
-
-## 未解問題
-> TODO: 填寫後才可將 status 改為 solid
-
 ## References
 - Hooks guide:`/docs/en/hooks-guide`(版本敏感,連結不抄表)
 - `/hooks`(即時檢查生效設定)

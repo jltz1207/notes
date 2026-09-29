@@ -31,15 +31,6 @@ checked_against_version: null
 
 > [VERIFY]: 是否有官方建議的「先在隔離環境試裝 MCP server」流程,本 session 未查證。
 
-## 我什麼時候會用它,什麼時候不會
-> TODO: 填寫後才可將 status 改為 solid
-
-## 我實際跑出來的觀察
-> TODO: 填寫後才可將 status 改為 solid
-
-## 未解問題
-> TODO: 填寫後才可將 status 改為 solid
-
 ## References
 - `claude-code-progress.md`(信任邊界論述的原始出處)
 - `mcp/0_transport-and-config-location.md`、`mcp/1_permission-namespacing.md`

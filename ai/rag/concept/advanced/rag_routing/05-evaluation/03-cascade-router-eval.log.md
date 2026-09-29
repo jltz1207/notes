@@ -33,17 +33,3 @@ evidence_status: pending
 > - 實際被判成的 route,以及被哪一層(規則/embedding/LLM)攔下
 > - 若是 embedding 層誤判:附上該 query 與各類別範例的相似度分數,判斷是 threshold 設太低還是範例集本身沒涵蓋這種問法
 > - 這個誤判在 [[02-misclassification-cost-matrix.model]] 中的代價評估
-
----
-
-## 為什麼要路由,而不是全部檢索後交給 reranker
-
-> TODO: 填寫後才可將 status 改為 solid
-
-## 我實際觀察到的誤判
-
-> TODO: 填寫後才可將 status 改為 solid
-
-## 未解問題
-
-> TODO: 填寫後才可將 status 改為 solid

@@ -30,15 +30,6 @@ checked_against_version: null
 
 **只是想要版本控制、但分發對象仍是同一個 repo 的人**:同樣傾向直接 commit,而非包成 plugin——版本控制可以用 git 本身的 commit history 達成,不需要 plugin 的版本 pin 機制。
 
-## 我什麼時候會用它,什麼時候不會
-> TODO: 填寫後才可將 status 改為 solid
-
-## 我實際跑出來的觀察
-> TODO: 填寫後才可將 status 改為 solid
-
-## 未解問題
-> TODO: 填寫後才可將 status 改為 solid
-
 ## References
 - `plugins/1_plugin-anatomy.md`、`plugins/2_marketplace-lifecycle.md`
 - `decisions/2_skill-vs-claude-md.md`(同一系列的「這個機制解決什麼問題」比較邏輯)

@@ -40,15 +40,6 @@ Cache 失效不影響功能正確性,只影響**成本與延遲**——沒有 ca
 
 > [VERIFY]: 本篇未附具體驗證指令——vault 目前沒有任何筆記示範過如何直接觀測「這次請求有沒有命中 prompt cache」。`/context` 顯示的是 token 用量分佈,不確定是否包含 cache hit/miss 資訊,需要實測確認。
 
-## 我什麼時候會用它,什麼時候不會
-> TODO: 填寫後才可將 status 改為 solid
-
-## 我實際跑出來的觀察
-> TODO: 填寫後才可將 status 改為 solid
-
-## 未解問題
-> TODO: 填寫後才可將 status 改為 solid
-
 ## References
 - Prompt caching 官方文件(URL 待查證)
 - 既有筆記:`slash-cmd/cmd.md`(`/cd` 保留 cache 的機制)、`claude-md/06-when-to-load.md`、`claude-md/06b-compaction.md`

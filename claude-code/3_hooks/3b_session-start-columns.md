@@ -100,15 +100,6 @@ sys.exit(0)
 
 **Debug 路徑**:確認是否有任何 `SessionStart` hook 在這次 session 生命週期內以 `reloadSkills: true` 觸發過(多半是 `resume`/`fork` 時);若沒有,唯一可靠的手段是重啟或 resume session,而不是原地等待。
 
-## 我什麼時候會用它,什麼時候不會
-> TODO: 填寫後才可將 status 改為 solid
-
-## 我實際跑出來的觀察
-> TODO: 填寫後才可將 status 改為 solid
-
-## 未解問題
-> TODO: 填寫後才可將 status 改為 solid
-
 ## References
 - 官方文件:`code.claude.com/docs/en/hooks`(fetched 2026-08-10,`SessionStart` 章節)
 - `hooks/1_hook-config-schema.md`、`hooks/4_event-decision-matrix.md`

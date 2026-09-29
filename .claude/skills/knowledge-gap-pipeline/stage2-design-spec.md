@@ -28,12 +28,6 @@
 - 每篇的:檔名、note type、一句話 scope、section 大綱、前置筆記、預估長度
 - 明確列出該篇的**範圍外**內容(防止重疊)
 
-## 關鍵約束
-每個筆記模板都必須包含以下 sections,**留空**,由使用者自己填寫:
-`{{REFLECTION_SECTIONS}}`
-
-Claude 負責寫結構、定義與 references。判斷與推理由使用者來寫。不可為了「完整性」而刪除或代填這些 sections。
-
 ## 輸出邊界(硬性約束)
 - 一份 markdown 規格,**在對話中呈現,不要建立任何檔案**。
 - 這是一個 checkpoint:規格交給使用者確認、由使用者自行決定是否存檔(例如存成 `{{VAULT_PATH}}/note-design-spec.md`),確認之後才進入 Stage 3。不可自行把規格寫入檔案。

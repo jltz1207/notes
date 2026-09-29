@@ -51,15 +51,6 @@ model: sonnet
 
 **Debug 路徑**:先確認 agent 檔案位置正確(專案層 vs 個人層)、frontmatter 語法無誤,再拿一個明確落在它 `description` 描述範圍內的任務手動指名呼叫,觀察行為是否符合預期,再測試不指名、單靠 description 是否會被自動選中。
 
-## 我什麼時候會用它,什麼時候不會
-> TODO: 填寫後才可將 status 改為 solid
-
-## 我實際跑出來的觀察
-> TODO: 填寫後才可將 status 改為 solid
-
-## 未解問題
-> TODO: 填寫後才可將 status 改為 solid
-
 ## References
 - Subagents 官方文件(URL 待查證,見下方 VERIFY)
 - 對照:`subagents/0_context-isolation.md`、`claude-md/05-auto-memory.md`(Subagents 小節)

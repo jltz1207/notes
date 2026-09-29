@@ -59,17 +59,3 @@ async def test_leaf_node_ignores_injected_cross_tenant_filter(leaf_node, app):
 
 - 本協定測的是「filter 有沒有被正確強制注入」,不測「router 本身會不會判斷錯類別」(那是 accuracy 問題,見 [[02-misclassification-cost-matrix.model]])
 - 若系統之後導入 web search fallback(見 `03-advanced-techniques/01-crag.md` 的提醒),web search 結果不受 `knowledge_base_id` 限制,需要另外設計對應的隔離測試,不在本協定範圍內
-
----
-
-## 為什麼要路由,而不是全部檢索後交給 reranker
-
-> TODO: 填寫後才可將 status 改為 solid
-
-## 我實際觀察到的誤判
-
-> TODO: 填寫後才可將 status 改為 solid
-
-## 未解問題
-
-> TODO: 填寫後才可將 status 改為 solid

@@ -52,17 +52,3 @@ def min_refusal_threshold(cost_false_refuse: float, cost_false_serve: float) -> 
 
 - 是 [[02-misclassification-cost-matrix.model]] 在拒答這個特例上的規則萃取,不重複一般成本矩陣的建構方法
 - 校準後的門檻數字應該回饋到 `02-implementation/routing-methods.md` §4.3 `EmbeddingRouter` 的 `threshold` 參數,以及 [[03-route-vs-no-route-expected-cost.model]] 計算 `E[cost|router]` 時的 confusion rate 假設
-
----
-
-## 為什麼要路由,而不是全部檢索後交給 reranker
-
-> TODO: 填寫後才可將 status 改為 solid
-
-## 我實際觀察到的誤判
-
-> TODO: 填寫後才可將 status 改為 solid
-
-## 未解問題
-
-> TODO: 填寫後才可將 status 改為 solid

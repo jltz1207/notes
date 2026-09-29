@@ -39,7 +39,7 @@ description: Runs a three-stage, human-in-the-loop pipeline (gap analysis → de
    - `config-example/`——兩份填好的真實範例(`learn-claude.yaml`、`learn-rag-routes.yaml`),示範「填得夠具體」長什麼樣。
 3. **`DEPTH_SOLID_CRITERIA` 與 `EVIDENCE_TYPE` 這兩欄對輸出品質影響最大**,是唯二用來擋掉空泛內容的判準(分別用在 Stage 1 判定 SOLID、Stage 3 判定內容是否夠具體)。如果使用者填得籠統(例如「有深度」「講清楚」這種循環定義),追問到位再往下走,不要將就。
 
-拿到 CONFIG 後,{{DOMAIN}}、{{GOAL}}、{{ACTIVE_DELIVERABLE}}、{{CURRENT_CONTEXT}}、{{VAULT_PATH}}、{{NOTE_FORMAT}}、{{BATCH_SIZE}}、{{DEPTH_SOLID_CRITERIA}}、{{EVIDENCE_TYPE}}、{{REFLECTION_SECTIONS}} 這些變數在三個 stage 檔裡都會用到。
+拿到 CONFIG 後,{{DOMAIN}}、{{GOAL}}、{{ACTIVE_DELIVERABLE}}、{{CURRENT_CONTEXT}}、{{VAULT_PATH}}、{{NOTE_FORMAT}}、{{BATCH_SIZE}}、{{DEPTH_SOLID_CRITERIA}}、{{EVIDENCE_TYPE}} 這些變數在三個 stage 檔裡都會用到。
 
 ## 退役的 Stage(不在現行流程內)
 
@@ -55,7 +55,7 @@ Claude 只寫 structure、definitions、references。以下這類內容永遠是
 - 實際踩過的坑、觀察到的反例
 - 未解問題
 
-這些對應 CONFIG 裡的 `{{REFLECTION_SECTIONS}}`。Stage 2 的每個筆記模板都要包含這些 sections 並留空;Stage 3 生成筆記時,這些 sections 只能放一行 `> TODO:` 提示,不可填入任何實質內容。
+Claude 不寫這類內容,也不在筆記裡預留空白 section 或 `> TODO:` 佔位。
 
 ### Placeholder 慣例
 - `{{UPPER_SNAKE_CASE}}`——由 CONFIG 代入的值。

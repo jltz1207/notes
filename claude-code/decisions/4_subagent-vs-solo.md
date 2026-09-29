@@ -34,15 +34,6 @@ checked_against_version: null
 
 > [VERIFY]: Subagent 是否有機制可以在執行過程中主動回頭問你問題(而非只能在最後一次性回報),本 session 未查證,若存在,上述邊界案例的適用範圍需要縮小。
 
-## 我什麼時候會用它,什麼時候不會
-> TODO: 填寫後才可將 status 改為 solid
-
-## 我實際跑出來的觀察
-> TODO: 填寫後才可將 status 改為 solid
-
-## 未解問題
-> TODO: 填寫後才可將 status 改為 solid
-
 ## References
 - `subagents/0_context-isolation.md`(零記憶前提,本篇決策測試的基礎)
 - `pitfalls/1_subagent-correction-loop.md`(委派後仍要辨識何時該停損)

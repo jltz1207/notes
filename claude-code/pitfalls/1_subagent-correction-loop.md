@@ -35,15 +35,6 @@ checked_against_version: null
 
 不要等到燒了 10 個 turn 才意識到自己在迴圈裡——`decisions/4_subagent-vs-solo.md` 的成本估算是委派前的判斷,這篇是委派後的即時監控:每一輪 subagent 回報後,先問「這輪修正的東西,跟上一輪糾正的是同一類問題嗎?」,是的話立刻停損,而不是繼續給第三次機會。
 
-## 我什麼時候會用它,什麼時候不會
-> TODO: 填寫後才可將 status 改為 solid
-
-## 我實際跑出來的觀察
-> TODO: 填寫後才可將 status 改為 solid
-
-## 未解問題
-> TODO: 填寫後才可將 status 改為 solid
-
 ## References
 - `subagents/0_context-isolation.md`
 - `decisions/4_subagent-vs-solo.md`

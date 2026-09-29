@@ -16,7 +16,7 @@
 | 5.3 progressive disclosure | `decisions/skill-vs-claude-md.md` | ✅ draft |
 | 11.4 prompt cache 失效條件 | `context-and-cost/prompt-cache-invalidation.md` | ✅ draft |
 
-**P0 已全數生成完畢。** 全部 8 篇 `status: draft`——結構、定義、判準、References 已寫完,3 個 reflection sections(我什麼時候會用它/我實際跑出來的觀察/未解問題)留空待你填寫,填完後才可手動改 `status: verified`。
+**P0 已全數生成完畢。** 全部 8 篇 `status: draft`——結構、定義、判準、References 已寫完,對照真實 session 驗證後才可手動改 `status: verified`。
 
 ## P1(共 11 個概念、11 篇筆記)—— **11/11 完成**
 
@@ -59,10 +59,10 @@
 ## 總計
 
 - 已生成:**25 / 25 篇(P0、P1、P2 全數完成)**——`note-design-spec.md` Part B 規劃的完整清單,加上 gap-analysis 的 P2 清單,均已生成完畢
-- 所有筆記 `status` 均為 `draft`,尚無任何一篇進到 `verified`——需要你逐篇填完 3 個 reflection sections 並對照真實 session 驗證後才能升級狀態(P2 的事實查證已經做了,但 reflection sections 一樣是空的,`status` 判準不看事實查證程度)
+- 所有筆記 `status` 均為 `draft`,尚無任何一篇進到 `verified`——需要逐篇對照真實 session 驗證後才能升級狀態
 - 累積 `[VERIFY]` 標記最密集的主題(依密度排序,P2 加入後重新盤點):`mcp/` 系列(P2 未觸及,vault 原本幾乎空白,推論成分最高,含 vault 內部本身 `/plugin marketplace add` 記載不一致的問題)、`subagents/custom-agent-frontmatter.md`(frontmatter 確切欄位名未查證,P2 也未觸及)
 - 資料夾產出總覽:`hooks/` +4(P0 2 + P2 2)、`subagents/` +4、`skills/` +2、`mcp/` +2、`plugins/` +3(P1 2 + P2 1)、`decisions/` +6(P1 5 + P2 1)、`pitfalls/` +3、`context-and-cost/` +2(P0 1 + P2 1)、`permissions/` +1(新資料夾,P2)
 
 ## 下一步
 
-25 篇 draft 已就緒。優先工作轉為:逐篇填寫 reflection sections、對照 `/hooks`、`/context`、`/plugin list`、`/sandbox` 等指令實測驗證各篇的 [VERIFY] 標記(`mcp/` 系列密度最高,P2 完全沒碰;`subagents/custom-agent-frontmatter.md` 次之),並視驗證結果把 `status` 從 `draft` 推進到 `verified`。此外,`pitfalls/worktree-definition-corrected.md` 指出的 `workflows/long-session-best-practices.md:8` 錯誤定義,以及 `hooks/concept.md`(現為 `hooks/basic.md`)/`skills/concept.md`/`plugins/concept.md` 三份已知過時的舊筆記,仍未實際修正或淘汰,可視為這批新筆記完成後的下一輪維護項目。`README.md` 也仍未索引 `hooks/`、`subagents/`、`skills/`、`mcp/`、`plugins/`、`decisions/`、`pitfalls/`、`context-and-cost/`、`permissions/` 這些新資料夾,是另一項待辦。
+25 篇 draft 已就緒。優先工作轉為:對照 `/hooks`、`/context`、`/plugin list`、`/sandbox` 等指令實測驗證各篇的 [VERIFY] 標記(`mcp/` 系列密度最高,P2 完全沒碰;`subagents/custom-agent-frontmatter.md` 次之),並視驗證結果把 `status` 從 `draft` 推進到 `verified`。此外,`pitfalls/worktree-definition-corrected.md` 指出的 `workflows/long-session-best-practices.md:8` 錯誤定義,以及 `hooks/concept.md`(現為 `hooks/basic.md`)/`skills/concept.md`/`plugins/concept.md` 三份已知過時的舊筆記,仍未實際修正或淘汰,可視為這批新筆記完成後的下一輪維護項目。`README.md` 也仍未索引 `hooks/`、`subagents/`、`skills/`、`mcp/`、`plugins/`、`decisions/`、`pitfalls/`、`context-and-cost/`、`permissions/` 這些新資料夾,是另一項待辦。

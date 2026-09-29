@@ -55,15 +55,6 @@ gap-analysis 11.2 原本的提問是「compaction 觸發點的確切百分比數
 - `/context` 查看目前 session 實際的 token 分佈與是否接近觸發點。
 - 依 `context-and-cost/0_prompt-cache-invalidation.md` 已知的 [VERIFY] 缺口,本篇同樣未能給出「如何直接觀測某次請求是否命中 auto-compact 前的閾值」的具體指令,只能透過 `/context` 的用量百分比間接推算。
 
-## 我什麼時候會用它,什麼時候不會
-> TODO: 填寫後才可將 status 改為 solid
-
-## 我實際跑出來的觀察
-> TODO: 填寫後才可將 status 改為 solid
-
-## 未解問題
-> TODO: 填寫後才可將 status 改為 solid
-
 ## References
 - 官方文件:`code.claude.com/docs/en/context-window`(fetched 2026-08-10,「What survives compaction」表格與 auto-compact window 設定章節出處)
 - `claude-md/06b-compaction.md`(既有的簡化版三行表)、`context-and-cost/0_prompt-cache-invalidation.md`
