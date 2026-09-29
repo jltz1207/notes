@@ -29,6 +29,31 @@ Top-level folders are subject areas: `ai/`, `claude-code/`, `code/python/`, `dat
 
 - Prefer diagrams and tables over prose. Whenever the content is a process, a filtering/narrowing funnel, a classification, a comparison, or a cause-effect chain, reach for mermaid or a markdown table first. Funnels with real numbers are especially worth a flowchart. Wrap CJK node labels in double quotes — A["第一階段<br>做底"] — or mermaid fails to parse.
 
+- Horizontal rule before every heading. The line directly above any `#`, `##` or `###` heading must be `---`, and `---` itself must have a blank line above it — otherwise Markdown reads the preceding text line as a setext `##` heading. Pattern: `text` → blank line → `---` → `## Heading`. Exceptions: headings inside code blocks, and the first heading right after the frontmatter's closing `---` (that `---` already counts).
+
+## Writing technical notes (tools, CLI, config)
+
+These apply to notes about a tool's behavior (e.g. `claude-code/7_worktree-with-claude/`), on top of the conventions above. The goal is that a reader understands *why* before *what*, and can tell measured facts from claims.
+
+- **Break every `##` section into `###` subsections that follow a question order**, picking only the ones that apply:
+  1. 為什麼要注意 / 這個設定在決定什麼 — the problem it solves, or what goes wrong without it
+  2. 圖解 — a mermaid diagram built from a concrete example (real commit SHAs, real paths), not abstract boxes
+  3. 實測 — the measured result, as a table or verbatim output
+  4. 該選哪一個 / 判斷流程 — a decision flowchart framed as the question the reader actually asks
+  5. 怎麼設定 / 被擋了怎麼辦 — the exact config or command, both the persistent and one-off form
+  6. 限制 / 細節 / 適用範圍 — edge cases, version requirements, exceptions
+  A section that is one flat table plus a few bullets is not finished.
+- **Explain every flag and command the first time it appears.** For a one-liner that hides several steps (e.g. `claude -w name`), show the equivalent plain commands it replaces. When output has a non-obvious marker (`locked`, a `+` in `git branch`), say what it means.
+- **Measure, don't paraphrase the docs.** Run the demo in a throwaway repo (never in this vault), paste real output, and normalize absolute paths to placeholders declared in the 查證 callout (`<lab>`, `<main>`). Every claim is one of three kinds, and must be labelled when it isn't the first:
+  - **實測** — ran it, output shown
+  - 引自官方文件，未實測 — mark per section or per bullet
+  - **推論** — reasoning from measured facts; say what it's inferred from
+- **When measurement contradicts or narrows the docs, say so explicitly** in a `> [!note] 和官方文件的差異` callout: quote the doc line, state which case it holds for, and which case it doesn't.
+- **Include negative results.** What was *not* blocked / *not* released / *not* loaded is as useful as what was. If a test was inconclusive because something else interfered, say that instead of drawing a conclusion.
+- **Use callouts for consequences, not decoration**: `> [!warning]` for anything that loses work or silently removes a safety net (e.g. "remove deletes the branch too", "after resume the session is no longer isolated"); `> [!note]` for doc differences.
+- **Keep the TL;DR in sync with the body.** After rewriting a section, re-read the TL;DR bullet that summarizes it; if a measurement changed the conclusion, the TL;DR changes too.
+- **Section cross-references must stay correct** (`[2_lifecycle.md](2_lifecycle.md) §3`). After renumbering a file, grep sibling notes for `§` references to it.
+
 ## Working style expected in this repo
 
 - When asked to audit or explain notes rather than edit them, stay read-only and cite claims as `file.md:line`. Don't soften gaps to be encouraging, and don't claim something is covered if you can't point to where.

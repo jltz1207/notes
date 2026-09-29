@@ -2,19 +2,18 @@
 ## 1. **載入位置（掃哪些位置？）**
 session 啟動時,Claude Code 掃三類固定位置:
 
-**① 專案級——會從 cwd 往上走。**
+>**① 專案級——會從 cwd 往上走。**
 - 它在當前目錄找 `.claude/skills/`,並往上走目錄樹。
 - 如果你從 project-root/src/ 啟動,它會往上找到 project-root/.claude/skills/
 - 但如果你從整個專案樹之外啟動,就會失敗。
 
 這一點回答了你的問題:**是的,它會往上找 `.claude/skills/`。** Claude Code 從當前工作目錄向上掃描,尋找 `.claude/skills` 資料夾。
 
----
-**② 使用者級——固定在 home 目錄。**
+
+>**② 使用者級——固定在 home 目錄。**
 - 個人 skill 則檢查 `~/.claude/skills/`。這個不受 cwd 影響,永遠在你家目錄,跨所有專案生效。
 
----
-**③ Sub-directories——往下也會找,但要「用到」才載。**
+>**③ Sub-directories——往下也會找,但要「用到」才載。**
 - Sub-directories 裡的 skill 會依你當前的檔案 context 被發現。編輯 backend/src/api.js 時,Claude 會同時從 project/.claude/skills/ 和 project/backend/.claude/skills/ 發現 skill。
 
 ---

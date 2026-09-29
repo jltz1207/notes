@@ -42,6 +42,13 @@ A more developed, numbered series that supersedes the old `claude-md-as-system-p
 - [6_session-branching/1a_isolation-guards.md](6_session-branching/1a_isolation-guards.md) — Background-session isolation guard, official exceptions, `worktree.bgIsolation` and its risks
 - [6_session-branching/2_session-switch.md](6_session-branching/2_session-switch.md) — Agent view peek panel / attach keys, `/resume`, `claude agents`, common mis-operations
 
+## 7_worktree-with-claude/ — `claude --worktree`
+
+- [7_worktree-with-claude/1_concept.md](7_worktree-with-claude/1_concept.md) — What `-w` creates, `worktree.baseRef` fresh vs head, the four isolation checks, what's shared with the main checkout
+- [7_worktree-with-claude/2_lifecycle.md](7_worktree-with-claude/2_lifecycle.md) — Exit cleanup decision, `-p` leftovers and manual cleanup, resume, name reuse/reset, sweep
+- [7_worktree-with-claude/3_practical-usage.md](7_worktree-with-claude/3_practical-usage.md) — One-time setup, parallel sessions, PR review, `--tmux`, subagent `isolation: worktree`, merging back
+- [7_worktree-with-claude/4_pitfalls.md](7_worktree-with-claude/4_pitfalls.md) — Symptom → cause table: missing commits, untracked `CLAUDE.md`, LFS, `Refusing to use`, blocked Bash
+
 ## Workflows
 
 - [workflows/0_long-session-best-practices.md](workflows/0_long-session-best-practices.md) — Branch isolation, checkpoint commits, PreCompact auto-backup hook, and using TodoWrite as short-term memory

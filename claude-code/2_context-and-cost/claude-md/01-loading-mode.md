@@ -39,7 +39,7 @@ cwd 就會是： /Users/alex/projects/my-app
 
 ### Eager Loading（急切載入 / 啟動時就載入）
 
-#### (A) Walk-up —— 方向：往上走（祖先資料夾），包含 cwd 本身
+> #### `(A) Walk-up` —— 方向：往上走（祖先資料夾），包含 cwd 本身
 
 * Session 啟動時，Claude Code 從 `cwd` 出發，逐層往上找。
 * 每一層檢查 `CLAUDE.md` 與 `CLAUDE.local.md`，找到就在**啟動的瞬間完整讀取**進 context。
@@ -65,7 +65,7 @@ cwd 就會是： /Users/alex/projects/my-app
 * 爬到 `/Users` 時不會「平行橫移」去掃描旁邊的 `bob/`。
 * 註：一般行為是往上爬到（但不含）filesystem root `/` 本身。
 
-#### (B) Fixed location —— 不靠 walk-up，位置寫死
+> #### `(B) Fixed location` —— 不靠 walk-up，位置寫死
 
 無論 cwd 在哪，這些都會在啟動時載入：
 

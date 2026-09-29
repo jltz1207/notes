@@ -8,7 +8,7 @@
 - Q: 當一個skills 在運行階段，他問了user 問題，答完后，是會繼續skill的運作嗎？
 - A: 會，但不是靠機制保證的，而是靠 context 還在。
 
-Skill 不是一個「執行中的程式」，它是被載入 context 的一段指示文字。所以流程是
+Skill 不是一個「執行中的程式」，它是`被載入 context 的一段指示文字`。所以流程是
 ```
 Claude 判斷要用 study-plan
   → SKILL.md 內容進入 context
