@@ -35,6 +35,13 @@ A more developed, numbered series that supersedes the old `claude-md-as-system-p
 - [claude-md/08-debugging-playbook.md](claude-md/08-debugging-playbook.md) — Ordered debugging checklist, symptom → cause table
 - [claude-md/summary/summary.md](claude-md/summary/summary.md) — Two-layer precedence quick reference
 
+## 6_session-branching/ — /branch, /fork and switching sessions
+
+- [6_session-branching/0_branch-vs-fork.md](6_session-branching/0_branch-vs-fork.md) — `/branch` vs `/fork` vs `/subtask` vs `--fork-session` comparison, `/fork` version history, forked subagent details, naming and `/rewind` pitfalls
+- [6_session-branching/1_fork-in-practice.md](6_session-branching/1_fork-in-practice.md) — Case study: parallel transcription forks in `video-to-notes`, directive template, CPU contention, troubleshooting
+- [6_session-branching/1a_isolation-guards.md](6_session-branching/1a_isolation-guards.md) — Background-session isolation guard, official exceptions, `worktree.bgIsolation` and its risks
+- [6_session-branching/2_session-switch.md](6_session-branching/2_session-switch.md) — Agent view peek panel / attach keys, `/resume`, `claude agents`, common mis-operations
+
 ## Workflows
 
 - [workflows/0_long-session-best-practices.md](workflows/0_long-session-best-practices.md) — Branch isolation, checkpoint commits, PreCompact auto-backup hook, and using TodoWrite as short-term memory
