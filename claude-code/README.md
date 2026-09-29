@@ -35,6 +35,12 @@ A more developed, numbered series that supersedes the old `claude-md-as-system-p
 - [claude-md/08-debugging-playbook.md](claude-md/08-debugging-playbook.md) — Ordered debugging checklist, symptom → cause table
 - [claude-md/summary/summary.md](claude-md/summary/summary.md) — Two-layer precedence quick reference
 
+## 8_plan-mode/ — Plan mode
+
+- [8_plan-mode/0_concept.md](8_plan-mode/0_concept.md) — Where `plan` sits among permission modes, entering/leaving (`Shift+Tab` cycle, `/plan`, `--permission-mode plan`), the approval options, `Ctrl+G`, when to use it
+- [8_plan-mode/1_bash-and-enforcement.md](8_plan-mode/1_bash-and-enforcement.md) — How shell commands are handled during planning (classifier vs prompt vs bypass), where plan mode's blocks are and aren't enforced, protected/critical paths
+- [8_plan-mode/2_settings-and-model.md](8_plan-mode/2_settings-and-model.md) — `defaultMode`, `plansDirectory`, `showClearContextOnPlanAccept`, `useAutoModeDuringPlan`, per-interface defaults, the `opusplan` alias, removed `/ultraplan`
+
 ## Workflows
 
 - [workflows/0_long-session-best-practices.md](workflows/0_long-session-best-practices.md) — Branch isolation, checkpoint commits, PreCompact auto-backup hook, and using TodoWrite as short-term memory
