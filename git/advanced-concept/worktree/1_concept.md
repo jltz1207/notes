@@ -7,15 +7,20 @@ tags:
   - git
   - workflow
 created: 2026-09-29
-related: []
+related:
+  - "[worktree 比喻](2_metaphor-to-learn.md)"
+  - "[worktree 踩坑紀錄](3_remark.md)"
+  - "[worktree merge demo](4_demo-merge.md)"
+  - "[git stash](../stash/1_stash-vs-commit.md)"
+  - "[Claude Code worktree](../../../claude-code/7_worktree-with-claude/README.md)"
 ---
-
 # git worktree
 
 > 查證日期：2026-09-29
 > 測試環境：git 2.43.0、Linux x86_64
 > 以下輸出皆為實際執行結果；路徑已從 `/tmp/.../demo/` 縮寫為 `demo/`。
 
+---
 ## TL;DR
 
 - `git worktree` 讓**同一個 repo 擁有多個工作目錄**，每個目錄 checkout 不同 branch。
@@ -24,6 +29,7 @@ related: []
 - 限制：**同一 branch 同時只能被一個 worktree checkout**。
 - 用 `git worktree remove` 刪除；直接 `rm -rf` 的話要跑 `git worktree prune`。
 
+---
 ## 1. 要解決的問題
 
 一般 repo 只有一個工作目錄，同時只能 checkout 一個 branch。
@@ -36,6 +42,7 @@ related: []
 
 `git worktree` 的解法：一個 `.git`，多個工作目錄。
 
+---
 ## 2. 核心概念
 
 ```mermaid
@@ -54,6 +61,7 @@ graph TD
 - 共用：commits/objects、branches/tags、remote、hooks、stash、config（預設）
 - 獨立：`HEAD`、index（staging area）、工作目錄檔案、進行中的 merge/rebase 狀態
 
+---
 ## 3. 基本指令
 
 ```bash
@@ -73,6 +81,7 @@ git worktree move ../a ../b            # 搬移
 git worktree lock ../proj-usb          # 防止被 prune（例如外接硬碟）
 ```
 
+---
 ### 3.1 實測：建立與列出
 
 main worktree 裡有未 commit 的變更（`app.txt` 多了一行 `wip`），直接開 hotfix worktree：
@@ -95,6 +104,7 @@ $ git status --short            # 原本的工作目錄完全沒被動到
 
 不需要 stash，手上的變更原封不動。
 
+---
 ### 3.2 實測：commit 即時互通
 
 ```bash
@@ -105,6 +115,7 @@ $ git log --oneline hotfix      # 在 main worktree 直接看得到
 a722c47 init
 ```
 
+---
 ### 3.3 實測：移除
 
 ```bash
@@ -120,6 +131,7 @@ $ git branch --list hotfix      # 移除 worktree 不會刪 branch
 
 branch 要另外 `git branch -d hotfix`。
 
+---
 ### 3.4 實測：直接 rm -rf 的後果
 
 ```bash
@@ -135,6 +147,7 @@ demo/proj  a722c47 [main]
 
 Git 會標記為 `prunable`，但在 `prune` 之前 metadata 仍留在 `.git/worktrees/`。若該 worktree 當時 checkout 某個 branch，那個 branch 會一直被視為「使用中」。
 
+---
 ## 4. 內部結構
 
 linked worktree 的 `.git` 是**檔案**，不是資料夾：
@@ -160,6 +173,7 @@ graph LR
 
 因此 linked worktree 很輕量：只多了工作目錄檔案，objects 不重複。
 
+---
 ## 5. 限制：同一 branch 不能同時 checkout 兩次
 
 ```bash
@@ -190,8 +204,10 @@ $ git branch -D main
 error: cannot delete branch 'main' used by worktree at 'demo/y'
 ```
 
+---
 ## 6. 注意事項
 
+---
 ### 6.1 untracked / ignored 檔案不會跟過去
 
 ```bash
@@ -204,6 +220,9 @@ app.txt
 
 新 worktree 只有 commit 裡的檔案。`.env`、`node_modules`、`.venv`、build 產物都要各自準備。
 
+（實測的 `.env` 是 untracked，repo 沒有 `.gitignore`。ignored 檔案同樣不會出現是**推論**：`worktree add` 只 checkout commit 內容，ignored 檔案本來就不在 commit 裡。）
+
+---
 ### 6.2 config 預設共用；per-worktree config 要先開 extension
 
 ```bash
@@ -219,12 +238,14 @@ $ cd ../proj && git config user.name   # 在 proj 裡，不受影響
 Claude
 ```
 
+---
 ### 6.3 其他
 
 - hooks 共用（放在共用的 `.git/hooks`）。
 - worktree 建議放在 repo 外（如 `../proj-xxx`）；放 repo 內要加進 `.gitignore`。（推論：否則主 worktree 的 `git status` 會把它當 untracked 目錄。未查證）
 - submodule 與 worktree 搭配的支援不完整，官方文件標為實驗性。（未查證）
 
+---
 ## 7. 常見用途
 
 - **Hotfix 插隊**：不 stash、不打斷目前工作
@@ -245,6 +266,7 @@ git worktree remove ../proj-fix
 git branch -d fix-login                     # branch 要另外刪
 ```
 
+---
 ## 8. 與替代方案比較
 
 | | `git stash` | 再 `git clone` | `git worktree` |
@@ -254,6 +276,7 @@ git branch -d fix-login                     # branch 要另外刪
 | commit 是否即時互通 | — | 需 push/fetch | 即時 |
 | 適合情境 | 短暫切換 | 完全隔離 | 平行開發 |
 
+---
 ## Self-Test
 
 **Q1.** linked worktree 目錄裡的 `.git` 是什麼？
@@ -296,7 +319,7 @@ git branch -d fix-login                     # branch 要另外刪
 `.git/worktrees/<name>` 的 metadata 仍在，`git worktree list` 顯示 `prunable`，該 branch 也仍被視為使用中（無法在別處 checkout 或刪除）。執行 `git worktree prune` 清除。
 </details>
 
-**Q6.** 主 worktree 有 `.env`（gitignored），新建的 worktree 會有嗎？
+**Q6.** 主 worktree 有 `.env`（untracked），新建的 worktree 會有嗎？
 
 <details>
 <summary>答案</summary>

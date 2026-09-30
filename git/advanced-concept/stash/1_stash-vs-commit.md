@@ -8,9 +8,8 @@ tags:
   - workflow
 created: 2026-09-29
 related:
-  - "[git worktree](git-worktree.md)"
+  - "[git worktree](../worktree/1_concept.md)"
 ---
-
 # git stash
 
 > 查證日期：2026-09-29
@@ -20,6 +19,7 @@ related:
 
 > 還沒 git add 過的檔案是 untracked，`預設的 git stash 不會收它`
 
+---
 ## TL;DR
 
 - `git stash` 把**尚未 commit 的變更**暫存起來，讓工作目錄回到與 `HEAD` 一致的乾淨狀態，之後再取回。
@@ -28,6 +28,7 @@ related:
 - 預設 `pop` **不會還原 staged 狀態**，要加 `--index`。
 - stash 在底層也是 commit，但不屬於任何 branch、不會被 push，只適合短暫切換。
 
+---
 ## 1. 要解決的問題
 
 在 `feature-a` 改到一半，需要切到 `main` 修 bug。若未 commit 的變更會被目標 branch 覆蓋，Git 會拒絕切換。stash 讓你先把變更收起來：
@@ -51,8 +52,10 @@ git switch feature-a
 git stash pop
 ```
 
+---
 ## 2. 基本用法
 
+---
 ### 2.1 stash：收起變更
 
 初始狀態：`app.txt` 未 staged 的修改、`lib.txt` 已 staged、`new.txt` 是 untracked。
@@ -72,6 +75,7 @@ $ git status --short
 
 `new.txt` 還留在工作目錄，因為**預設不收 untracked 檔案**。
 
+---
 ### 2.2 `-u` 與 `-m`
 
 ```bash
@@ -89,6 +93,7 @@ stash@{1}: WIP on main: b6a0e3d init
 
 補充：工作目錄沒有任何變更時執行 `git stash push -m ...`，不會建立新的 stash（實測 `stash list` 沒有多出那一筆）。
 
+---
 ### 2.3 list / show：查看
 
 stash 是一個 **stack**，`stash@{0}` 永遠是最新的一筆。
@@ -106,6 +111,7 @@ diff --git a/app.txt b/app.txt
 +v3
 ```
 
+---
 ### 2.4 pop vs apply：取回
 
 ```bash
@@ -125,6 +131,7 @@ stash@{0}: WIP on main: b6a0e3d init
 | 成功後從清單刪除 | ✓ | ✗ |
 | 適合情境 | 一般取回 | 同一份變更要套到多個 branch |
 
+---
 ### 2.5 drop / clear：刪除
 
 ```bash
@@ -134,8 +141,10 @@ Dropped stash@{1} (883294c4...)
 $ git stash clear            # 清空全部，無法用一般方式復原
 ```
 
+---
 ## 3. 容易踩的坑
 
+---
 ### 3.1 預設 pop 不會還原 staged 狀態
 
 stash 時 `lib.txt` 是 staged（`M `）。直接 `pop`：
@@ -160,6 +169,7 @@ M  lib.txt      # 維持 staged
 
 > 常見說法是「stash 會記住 staged / unstaged，pop 時還原原樣」。實測結果：stash **有記錄** index（見第 4 節），但預設 `pop` / `apply` **不還原** staged 狀態，需要 `--index`。
 
+---
 ### 3.2 工作目錄有衝突的變更時，pop 會直接中止
 
 ```bash
@@ -174,6 +184,7 @@ The stash entry is kept in case you need it again.
 
 什麼都沒套用，stash 保留。先處理掉手上的變更再 pop。
 
+---
 ### 3.3 內容衝突：pop 失敗，stash 不會被刪
 
 stash 之後，同一檔案在 branch 上又被 commit 修改：
@@ -192,6 +203,7 @@ UU app.txt
 - exit code 為 1
 - 需要手動解衝突，完成後**自己 `git stash drop`**，否則那筆 stash 會一直留著
 
+---
 ### 3.4 用 `stash branch` 避開衝突
 
 ```bash
@@ -203,6 +215,7 @@ Dropped refs/stash@{0} (2a91d66f...)
 
 它會從**當初 stash 時的 commit** 開一條新 branch，再把 stash 套上去，因此不會與後來的 commit 衝突。成功後自動 drop。
 
+---
 ### 3.5 stash 不綁定 branch
 
 在 `main` stash，切到 `other` 再 `pop`，可以正常套用：
@@ -217,6 +230,7 @@ Dropped refs/stash@{0} (42709370...)
 
 stash 清單是整個 repo 共用的（包含所有 worktree）。好處是能搬移變更，壞處是容易忘記哪筆屬於哪個工作。
 
+---
 ## 4. 底層：stash 其實是 commit
 
 ```bash
@@ -259,6 +273,7 @@ graph BT
 - `refs/stash` 指向最新一筆；舊的幾筆存在 `refs/stash` 的 reflog 中（這就是 `stash@{n}` 的由來）
 - 因為記錄了 index commit，`--index` 才能還原 staged 狀態
 
+---
 ## 5. stash 與 commit 的差別
 
 兩者都會把變更存進 Git，但**目的不同**：
@@ -278,12 +293,13 @@ graph BT
 
 底層格式很像（stash 也是 commit 物件，見第 4 節），差別主要在**用法與可見性**。
 
+---
 ## 6. 該用哪一個？
 
 - 變更有意義、會保留下來 → **commit**
 - 只是要暫時切去別的 branch，幾分鐘後就回來 → **stash**
 - 要離開比較久、或擔心忘記 → **WIP commit**
-- 需要同時在兩個 branch 上工作 → [git worktree](git-worktree.md)
+- 需要同時在兩個 branch 上工作 → [git worktree](../worktree/1_concept.md)
 
 WIP commit 的做法：
 
@@ -301,9 +317,10 @@ M  lib.txt
 ```
 
 - 好處：綁在 branch 上，不會散落在共用清單裡被遺忘；必要時可以 push 到 remote 備份
-- 注意：`commit -a` 會把所有已追蹤的變更都 stage，`reset --soft` 之後**全部都是 staged**，原本的 staged / unstaged 區分不會保留（實測 `lib.txt` 原本是 unstaged，還原後變成 staged）
+- 注意：`commit -a` 會把所有已追蹤的變更都 stage，`reset --soft` 之後**全部都是 staged**，原本的 staged / unstaged 區分不會保留（實測 `app.txt` 原本是 unstaged，還原後變成 staged）
 - 注意：`commit -a` 不包含 untracked 檔案，需要的話先 `git add`
 
+---
 ## 7. 指令速查
 
 ```bash
@@ -319,6 +336,7 @@ git stash clear                    # 全部清空
 git stash branch <name>            # 從 stash 開新 branch 並套用
 ```
 
+---
 ## Self-Test
 
 **Q1.** 工作目錄有一個新建、未 `git add` 的檔案，執行 `git stash` 後它會怎樣？

@@ -1,3 +1,23 @@
+---
+title: Git 檔案狀態
+aliases:
+  - untracked
+  - unstaged
+  - staged
+tags:
+  - git
+created: 2026-09-29
+related:
+  - "[git add 的範圍](../basic-cmd/stage.md)"
+  - "[stop tracking](stop-tracking.md)"
+---
+## TL;DR
+
+- 三種狀態：untracked（Git 沒記錄過）、unstaged（已追蹤但改了還沒 add）、staged（下次 commit 會包含）。
+- untracked 檔案不會被 `commit -a`、`git diff`、預設的 `git stash` 處理，也不能 `git restore`。
+- `git restore --staged` 把檔案移出 staging area：已追蹤的變回 unstaged，新檔案變回 untracked。
+
+---
 ## Git 裡檔案的幾種狀態
 
 ```
@@ -5,7 +25,7 @@ Untracked ──git add──▶ Staged ──git commit──▶ Committed（Tr
                          ▲                         │
                          └──git add── Unstaged ◀───┘ 修改檔案
 ```
-- untracked 只有第一次 （未stage的階段）
+- 新檔案在第一次 `git add` 之前是 untracked；已追蹤的檔案用 `git rm --cached` 移出 index 後，也會變回 untracked（見 [stop-tracking.md](stop-tracking.md)）
 
 | 狀態 | 意思 | `git status` 顯示在 |
 |---|---|---|
@@ -13,6 +33,7 @@ Untracked ──git add──▶ Staged ──git commit──▶ Committed（Tr
 | **Unstaged** | 已追蹤的檔案有修改，但還沒 `git add` | `Changes not staged for commit` |
 | **Staged** | 已 `git add`，下次 commit 會包含 | `Changes to be committed` |
 
+---
 ## 實際差別
 
 | 操作 | Untracked | Unstaged |
@@ -22,6 +43,7 @@ Untracked ──git add──▶ Staged ──git commit──▶ Committed（Tr
 | `git stash` | ❌ 預設不收（要加 `-u`） | ✅ 會收 |
 | `git restore <file>` | ❌ 無效（Git 沒有舊版本可還原） | ✅ 捨棄修改，回到上次 commit |
 
+---
 ## 「Unstage」這個動作
 
 `unstage` 當動詞用時，是把檔案從 staging area 移出：
