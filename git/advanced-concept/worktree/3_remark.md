@@ -1,22 +1,43 @@
+---
+title: worktree 踩坑紀錄
+aliases:
+  - worktree remark
+tags:
+  - git
+  - sourcetree
+  - troubleshooting
+created: 2026-09-29
+related:
+  - "[git worktree](1_concept.md)"
+  - "[worktree 比喻](2_metaphor-to-learn.md)"
+---
+## TL;DR
+
+- 被某個 worktree 佔用的 branch，不能在另一個 worktree checkout（main checkout 也算一個）；要改它就到那個資料夾去。
+- 手動搬移 main worktree 會讓路徑記錄失效；先 `git worktree repair` 再 `move`，修復前不要 `prune`。
+- branch 清單是整個 repo 共用的；未 commit 的改動只屬於所在的 worktree 資料夾。
+- 繞過「同一 branch 只能 checkout 一次」：`--detach` 或開新 branch；`-f` 不建議。
+
+---
 ## 錯誤 #1
 
 > checkout `main-branch`
 >
->![Alternative Text][1790653022396]
+>![SourceTree 錯誤視窗：checkout main-branch 失敗，fatal: 'main-branch' is already used by worktree at demo-web/proj-main][1790653022396]
 
 `main-branch` 已經攤在「桌子 2」（`proj-main`）上。你在 SourceTree 裡對「桌子 1」（`demo-web`）按 checkout `main-branch`，等於要把同一份文件同時攤在兩張桌子上。Git 不允許這樣做，因為兩邊各自修改會互相打架。
 
 正確做法是：**想改 main-branch，就直接走到桌子 2**，也就是打開 `proj-main` 資料夾（在 SourceTree 裡把它加成另一個分頁）。
 
 ---
-## 錯誤 2：手動搬移 main worktree 後，`worktree move` 失敗
+## 錯誤 #2：手動搬移 main worktree 後，`worktree move` 失敗
 
 ```
 fatal: validation failed, cannot move working tree:
 '.../Jason-storage/demo-web/proj-main/.git' does not exist
 ```
 
-Git 用**絕對路徑**連結 main worktree 與 linked worktree。用檔案總管把 `demo-web` 搬進 `demo-worktree` 之後，兩邊的記錄仍指向舊位置，所以 Git 找不到 worktree（`git worktree list` 會顯示 `prunable`）。
+Git 預設用**絕對路徑**連結 main worktree 與 linked worktree（git 2.48 起可設定 `worktree.useRelativePaths` 改用相對路徑；引自官方 release notes，未實測）。用檔案總管把 `demo-web` 搬進 `demo-worktree` 之後，兩邊的記錄仍指向舊位置，所以 Git 找不到 worktree（`git worktree list` 會顯示 `prunable`）。
 
 修復方式：先 `repair`，再 `move`：
 
@@ -26,6 +47,8 @@ git worktree move proj-main ../proj-main
 ```
 
 修復之前不要執行 `git worktree prune`，否則 Git 會把這個 worktree 的記錄清掉。
+
+> 上面的錯誤訊息是原本操作時記下的；`repair` → `move` 的修復流程未在 throwaway repo 重現驗證。
 
 ---
 ## 誤會 #1

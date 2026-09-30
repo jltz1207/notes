@@ -1,3 +1,22 @@
+---
+title: worktree 比喻：檔案庫與辦公桌
+aliases:
+  - worktree metaphor
+tags:
+  - git
+  - workflow
+created: 2026-09-29
+related:
+  - "[git worktree](1_concept.md)"
+  - "[worktree 踩坑紀錄](3_remark.md)"
+---
+## TL;DR
+
+- `.git` 是檔案庫（所有 branch 與歷史），工作目錄是辦公桌（一次只攤開一條 branch）。
+- `git worktree add` = 多開一張桌子，共用同一座檔案庫；任何一邊 commit，另一邊立刻看得到。
+- 本系列的 demo repo 是 `demo-web`（`master`），worktree 是 `proj-main`（`main-branch`）；[3_remark.md](3_remark.md)、[4_demo-merge.md](4_demo-merge.md) 延續同一個 repo。
+
+---
 ## ✨`demo-web` 其實包含兩部分：
 ```
 demo-web/
@@ -28,6 +47,7 @@ git worktree add  -b main-branch  ../proj-main  master
 | `../proj-main` | worktree 資料夾放在哪裡。`..` 是**目前所在目錄的上一層** |
 | `master` | 新 branch 從哪個 commit 開始，這裡是 `master` 目前指向的 commit |
 
+---
 #### 整句的意思
 
 > 從 `master` 目前的位置開一條新 branch `main-branch`，並在上一層目錄建立 `proj-main` 資料夾，把這條新 branch 攤開在裡面。
