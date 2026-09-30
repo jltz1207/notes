@@ -5,8 +5,8 @@ tags: [claude-code, session, fork, branch, dev-tools]
 created: 2026-09-22
 related:
   - "[[1_fork-in-practice]]"
-  - "[[1a_isolation-guards]]"
-  - "[[2_session-switch]]"
+  - "[[2_isolation-guards]]"
+  - "[[2_operation]]"
 ---
 
 # Claude Code — Branch、Fork 與 Subtask
@@ -34,7 +34,7 @@ related:
 >
 > **新版 `/fork` 的細節**
 > - 可以帶 prompt：帶了，副本會立刻開始處理；沒帶，副本會在 agent view 等你給第一個 prompt。
-> - Worktree 隔離：副本改檔前會先搬進自己的 git worktree，除非隔離被關掉或屬於官方列的例外（見 [1a_isolation-guards.md](1a_isolation-guards.md)）。
+> - Worktree 隔離：副本改檔前會先搬進自己的 git worktree，除非隔離被關掉或屬於官方列的例外（見 [2_isolation-guards.md](2_isolation-guards.md)）。
 >
 > 舊行為現在由 `/subtask` 負責——但 **agent view 關閉時 `/subtask` 不能用**，`/fork` 也維持 forked subagent 的行為。網路上有些 guide 把 `/fork` 講成「複製到新 session，再用 `/resume` 切回主 session」——這不是官方文件現在的描述，也無法確認那是哪一版的行為，建議別照它操作。
 
@@ -99,11 +99,11 @@ flowchart LR
 | Permission prompt | 在當前 session | 在該 background session（peek panel 會顯示它在等你） | 在你的 terminal 跳出，不經主 session |
 | 並行 | 一次只身處一條分支 | 可同時開多個 fork | 可同時開多個（**推論**：官方描述 panel 有多列，未明寫上限） |
 | 巢狀 | 不適用 | 可以再 `/fork`（2.1.246 修過「從已 fork / 已背景化的 session 再 fork」） | **不能**再開 fork；到達 `maxTurns` 或 subagent spawn depth 上限時，`Agent` tool call 會失敗 |
-| 隔離 | 無 | 改檔前搬進自己的 git worktree（見 [1a_isolation-guards.md](1a_isolation-guards.md)） | 由 Claude 經 Agent tool 開時，可帶 `isolation: "worktree"`；用 `/subtask` 手動開時是否隔離**未查證** |
+| 隔離 | 無 | 改檔前搬進自己的 git worktree（見 [2_isolation-guards.md](2_isolation-guards.md)） | 由 Claude 經 Agent tool 開時，可帶 `isolation: "worktree"`；用 `/subtask` 手動開時是否隔離**未查證** |
 | 成本 | 一般 session 成本 | prefix 相同，首個 request 可重用 parent 的 cache（**未查證**：Agent view 文件沒寫） | 與主 session 共用 prompt cache，首個 request 重用 parent 的 cache，比開全新 subagent 便宜 |
 | 版本／可用性 | — | v2.1.212+ 才是 background session | v2.1.212+；agent view 關閉時不能用（改由 `/fork` 開 forked subagent） |
 
-`/fork` 的操作細節（peek panel、各按鍵）見 [2_session-switch.md](2_session-switch.md)。
+`/fork` 的操作細節（peek panel、各按鍵）見 [fork/2_operation.md](fork/2_operation.md)。
 
 > [!warning] 兩套 panel、兩套按鍵
 > `/fork` 在 **agent view** 用 `Ctrl+X` 停止（兩秒內再按一次刪除）；`/subtask` 在 **prompt 下方的 panel** 用 plain `x` 停止或移除。別混用。

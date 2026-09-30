@@ -38,6 +38,9 @@ Claude Code 在執行任何工具（如 `Bash`、`Write`、`Edit`）前，會根
 
 你可以透過 `Shift+Tab` 快捷鍵在三種模式間動態切換：
 
+> [!note] 本節已過時
+> 目前的 permission mode 不只三種：`default`、`acceptEdits`、`plan`、`auto`、`dontAsk`、`bypassPermissions`，而且 v2.1.283 起 interactive terminal 的起始 mode 是 `auto`，不是 Default。`Shift+Tab` 的實際循環順序與各 mode 能做什麼，以 [8_plan-mode/0_concept.md](../8_plan-mode/0_concept.md) §1、§2.2 的實測為準（2026-09-29，Claude Code 2.1.284）。下面 2.1–2.3 保留原 export 內容。
+
 ### 2.1 預設模式 (Default / Ask Before Edits)
 
 這是會話啟動時的標準狀態，遵循「先問再做」的原則。
@@ -60,8 +63,9 @@ Claude Code 在執行任何工具（如 `Bash`、`Write`、`Edit`）前，會根
 這是一個**唯讀（Read-only）**的推理模式，用於處理複雜任務前的構思。
 
 - **行為細節**：
-  - **允許的工具**：僅限於讀取類工具，如 `Read`、`Glob`、`Grep`、`WebFetch`、`WebSearch` 以及唯讀性質的 `Task`。
+  - **允許的工具**：僅限於讀取類工具，如 `Read`、`Glob`、`Grep`、`WebFetch`、`WebSearch` 以及唯讀性質的 `Agent`（舊名 `Task`）。
   - **禁止的工具**：所有具備修改能力的工具都會被封鎖，包括 `Edit`、`Write`、`NotebookEdit` 以及任何會改動系統狀態的 `Bash` 指令。
+    - **更正**：`Bash` 不是一律封鎖。預設由 auto mode classifier 審查，核准就會執行；在 `bypassPermissions` 位於 mode cycle 的 interactive terminal 中，plan mode 的封鎖完全不強制執行。見 [8_plan-mode/1_bash-and-enforcement.md](../8_plan-mode/1_bash-and-enforcement.md)。
   - **產出結果**：Claude 會提出一份結構化的計畫，說明它打算修改哪些檔案、順序為何、以及具體的邏輯流程，並由你決定是否採納。
 - **適用場景**：
   - 進行大型重構或架構決策時。

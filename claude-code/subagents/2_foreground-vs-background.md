@@ -11,10 +11,10 @@ checked_against_version: null
 
 ## 是什麼
 
-Vault 既有的 `slash-cmd/cmd.md` 已經列出三個委派相關指令,本篇把它們放進一個「執行模式」的框架裡比較,而非重複解釋各指令語法:
+Vault 既有的 `0_summary/slash-cmd.md` 已經列出三個委派相關指令,本篇把它們放進一個「執行模式」的框架裡比較,而非重複解釋各指令語法:
 
-- **`/subtask`**——把一個側支任務交給 subagent,結果**匯報回目前這個對話**。適合「想要摘要結果、不想把探索過程灌進 context」的情況(`slash-cmd/cmd.md`)。
-- **`/fork [prompt]`**——把整個對話**複製**成一個獨立的背景 session,你自己則繼續留在原本的對話工作。是目前已知**唯一會繼承 parent conversation 與 system prompt** 的委派模式(見 `claude-md/05-auto-memory.md:183`),與 `subagents/0_context-isolation.md` 講的零記憶原則相反。
+- **`/subtask`**——把一個側支任務交給 subagent,結果**匯報回目前這個對話**。適合「想要摘要結果、不想把探索過程灌進 context」的情況(`0_summary/slash-cmd.md`)。
+- **`/fork [prompt]`**——把整個對話**複製**成一個獨立的背景 session,你自己則繼續留在原本的對話工作。是目前已知**唯一會繼承 parent conversation 與 system prompt** 的委派模式(見 `2_context-and-cost/claude-md/05-auto-memory.md:183`),與 `subagents/0_context-isolation.md` 講的零記憶原則相反。
 - **`/background [prompt]`**——把**整個目前的 session**都分離出去變成背景 agent,釋放終端機,用 `claude agents` 監控。適合「長任務,想直接放著不管」的情況。
 
 ## 選用判準
@@ -23,7 +23,7 @@ Vault 既有的 `slash-cmd/cmd.md` 已經列出三個委派相關指令,本篇�
 - 需要**同時**嘗試兩個方向、且新方向需要用到目前對話已經建立的完整脈絡 → `/fork`(唯一能繼承脈絡的選項)。
 - 任務跟目前對話已經沒什麼關係、純粹想丟著讓它自己跑完 → `/background`。
 
-> [VERIFY]: `/subtask` 是否為阻塞式(你必須等它跑完才能繼續打字)、還是可以在它執行期間繼續跟主對話互動——`slash-cmd/cmd.md` 的描述沒有明確講這點,本 session 未實測。這直接影響它跟 `/fork`/`/background` 在「是否讓你能繼續做別的事」這個維度上的實際差異。
+> [VERIFY]: `/subtask` 是否為阻塞式(你必須等它跑完才能繼續打字)、還是可以在它執行期間繼續跟主對話互動——`0_summary/slash-cmd.md` 的描述沒有明確講這點,本 session 未實測。這直接影響它跟 `/fork`/`/background` 在「是否讓你能繼續做別的事」這個維度上的實際差異。
 
 ## Context 成本
 
@@ -40,6 +40,6 @@ Vault 既有的 `slash-cmd/cmd.md` 已經列出三個委派相關指令,本篇�
 **Debug 路徑**:委派前先問自己「我要的是延續現有脈絡的另一條路,還是完全獨立、不受目前對話污染的探索?」——前者才是 `/fork` 的正確使用情境。
 
 ## References
-- `slash-cmd/cmd.md`(三個指令的原始描述與範例)
-- `claude-md/05-auto-memory.md:183`(fork 繼承 parent conversation 的例外記載)
+- `0_summary/slash-cmd.md`(三個指令的原始描述與範例)
+- `2_context-and-cost/claude-md/05-auto-memory.md:183`(fork 繼承 parent conversation 的例外記載)
 - `subagents/0_context-isolation.md`

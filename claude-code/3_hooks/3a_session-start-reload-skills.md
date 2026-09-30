@@ -1,8 +1,8 @@
 ---
 type: mechanism
 status: draft
-prerequisites: [hooks/1_hook-config-schema]
-related: [hooks/4_event-decision-matrix, skills/1_skill-md-frontmatter]
+prerequisites: [3_hooks/1_hook-config-schema]
+related: [3_hooks/4_event-decision-matrix, 4_skills/1_skill-md-frontmatter]
 last_reviewed: 2026-08-10
 checked_against_version: "code.claude.com/docs/en/hooks (fetched 2026-08-10)"
 ---

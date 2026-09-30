@@ -4,7 +4,7 @@ aliases: [isolation guard, bgIsolation]
 tags: [claude-code, fork, background-session, git-worktree]
 created: 2026-09-22
 related:
-  - "[[0_branch-vs-fork]]"
+  - "[[1_branch-vs-fork-vs-subtask]]"
   - "[[1_fork-in-practice]]"
 ---
 
@@ -18,7 +18,7 @@ related:
 > [!info] 查證
 > - 查證日期：2026-09-29；Claude Code 2.1.284。
 > - 機制、設定 key 與例外條件都對照了官方 Agent view 文件。
-> - 「只對新 session 生效」來自 2.1.283 實測（見 [1_fork-in-practice.md](1_fork-in-practice.md) §5.3）。
+> - 「只對新 session 生效」來自 2.1.283 實測（見 [fork/1_fork-in-practice.md](fork/1_fork-in-practice.md) §5.3）。
 
 ---
 ## 0. 遇到的問題
@@ -65,7 +65,7 @@ flowchart LR
 - **checkout**：專案實際展開在磁碟上的 working directory（working copy）。`.git` 存歷史，checkout 是取出來可編輯的那份檔案。
 - **共用 checkout**：多個 session（主 session、background session／fork）指向同一份 working directory。
 - **git worktree**：從同一個 repository 額外建立的獨立 working directory，可 checkout 不同 branch，彼此不影響。
-- **Isolation guard**：background session 用 **Edit/Write** 寫入前，檢查目標是否在共用 checkout；若是就擋下，要求先搬進 git worktree。經 shell（例如 Python script）寫檔不在這個範圍內（見 [1_fork-in-practice.md](1_fork-in-practice.md) §5.3）。
+- **Isolation guard**：background session 用 **Edit/Write** 寫入前，檢查目標是否在共用 checkout；若是就擋下，要求先搬進 git worktree。經 shell（例如 Python script）寫檔不在這個範圍內（見 [fork/1_fork-in-practice.md](fork/1_fork-in-practice.md) §5.3）。
 
 ```mermaid
 flowchart TD

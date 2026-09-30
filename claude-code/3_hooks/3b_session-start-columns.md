@@ -70,7 +70,7 @@ Claude Code ──(輸入端: 灌一包 JSON)──→ 你的 hook ──(輸出
 ## `reloadSkills: true`
 
 `reloadSkills: true` 解決的問題很具體:
-- **skill 的 description 索引預設只在 `session 啟動時建立一次`**(見既有 `claude-md/06-when-to-load.md` 的 eager loading 論述)。
+- **skill 的 description 索引預設只在 `session 啟動時建立一次`**(見既有 `2_context-and-cost/claude-md/06-when-to-load.md` 的 eager loading 論述)。
 - 如果有其他機制(例如另一個 hook、或外部腳本)在 session 進行中新增/修改了 `SKILL.md` 檔案,Claude 不會自動注意到——除非:
     - 重啟 session(成本最高,會打斷當前對話),或
     - 觸發一次帶 `reloadSkills: true` 的 `SessionStart`(但 `SessionStart` 本身通常只在開始/恢復時觸發,不是任意時間點都能手動叫用——這意味著 `reloadSkills` 實務上主要在 `resume`/`fork` 這類「session 重新進場」的時間點有意義,而不是「session 進行中臨時刷新」的通用手段)。
@@ -86,11 +86,11 @@ output = {
 print(json.dumps(output))         # ← 印到 stdout，Claude Code 讀到後就重掃 skill
 sys.exit(0)
 ```
-> [VERIFY]:是否存在其他方式(例如 `/reload-plugins` 之於 plugin,見 `plugins/1_plugin-anatomy.md`)可以在**不重啟、不 resume** 的情況下單獨觸發 skill 重新索引——官方文件在本篇查證範圍內沒有提到 skill 專屬的等價指令,`reloadSkills` 目前看起來綁定在 `SessionStart` 的生命週期上,未實測確認是否有其他觸發路徑。
+> [VERIFY]:是否存在其他方式(例如 `/reload-plugins` 之於 plugin,見 `5_plugins/0_concept.md`)可以在**不重啟、不 resume** 的情況下單獨觸發 skill 重新索引——官方文件在本篇查證範圍內沒有提到 skill 專屬的等價指令,`reloadSkills` 目前看起來綁定在 `SessionStart` 的生命週期上,未實測確認是否有其他觸發路徑。
 
 ## Context 成本
 
-`reloadSkills: true` 本身不直接佔 token——它觸發的是「重新建立 skill description 索引」這個動作,而 skill description 索引本身的 context 成本已經在 `decisions/2_skill-vs-claude-md.md` 與既有 `claude-md/06-when-to-load.md` 討論過(輕量、常駐)。真正的成本增量只有:重新索引後,若新增了 skill,description 清單會變長一點。
+`reloadSkills: true` 本身不直接佔 token——它觸發的是「重新建立 skill description 索引」這個動作,而 skill description 索引本身的 context 成本已經在 `decisions/2_skill-vs-claude-md.md` 與既有 `2_context-and-cost/claude-md/06-when-to-load.md` 討論過(輕量、常駐)。真正的成本增量只有:重新索引後,若新增了 skill,description 清單會變長一點。
 
 ## 失效模式
 
@@ -102,5 +102,5 @@ sys.exit(0)
 
 ## References
 - 官方文件:`code.claude.com/docs/en/hooks`(fetched 2026-08-10,`SessionStart` 章節)
-- `hooks/1_hook-config-schema.md`、`hooks/4_event-decision-matrix.md`
-- `claude-md/06-when-to-load.md`(skill 索引屬於 eager loading 的既有論述)
+- `3_hooks/1_hook-config-schema.md`、`3_hooks/4_event-decision-matrix.md`
+- `2_context-and-cost/claude-md/06-when-to-load.md`(skill 索引屬於 eager loading 的既有論述)

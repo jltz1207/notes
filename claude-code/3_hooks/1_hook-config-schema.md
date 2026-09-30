@@ -2,7 +2,7 @@
 type: mechanism
 status: draft
 prerequisites: []
-related: [hooks/2_exit-code-vs-json-decision-channel]
+related: [3_hooks/2_exit-code-vs-json-decision-channel]
 last_reviewed: 2026-08-06
 checked_against_version: null
 ---
@@ -41,18 +41,20 @@ Hook 定義在 `settings.json` 的 `hooks` 區塊,結構是「event 名稱 → �
 
 ## 選用判準
 
-這篇談的是「怎麼寫」,不是「該不該用 hook」——後者是 `claude-md/07-enforcement.md` 已覆蓋的決策(hook vs CLAUDE.md vs `permissions.deny`)。本篇的判準僅限同一個 hook 內部:
+這篇談的是「怎麼寫」,不是「該不該用 hook」——後者是 `2_context-and-cost/claude-md/07-enforcement.md` 已覆蓋的決策(hook vs CLAUDE.md vs `permissions.deny`)。本篇的判準僅限同一個 hook 內部:
 
 - 需要精準攔一種工具(例如只擋 `Bash`)→ 寫明確的 `matcher`。
 - 需要對「這個時間點無論什麼工具都要跑」(例如 `PreCompact` 存檔)→ 通常不需要 `matcher`,或該欄位在此 event 下語意不適用。
 
 > [VERIFY]: 非 tool-bound events(`SessionStart`/`SessionEnd`/`PreCompact`/`Stop` 等)的 config 物件是否仍要求 `matcher` 欄位存在但填空字串,還是這些 event 下該欄位完全不出現。
+>
+> **部分實測(2026-09-29,Claude Code 2.1.285)**:`PreCompact` 的 matcher group **完全省略 `matcher`**(`[{"hooks": [{"type": "command", ...}]}]`)時,`/compact` 會正常觸發 hook。其他 non-tool events 未測。
 
 ## Context 成本
 
-Hook 本身不佔用 LLM context——它是 client 端執行的 shell 指令,不是灌進 prompt 的文字(對照 `claude-md/07-enforcement.md` 的「Client 強制執行 vs Context」二層架構)。真正的成本是:
+Hook 本身不佔用 LLM context——它是 client 端執行的 shell 指令,不是灌進 prompt 的文字(對照 `2_context-and-cost/claude-md/07-enforcement.md` 的「Client 強制執行 vs Context」二層架構)。真正的成本是:
 
-- Hook 的 stdout/stderr 若被送回 Claude(見 `hooks/2_exit-code-vs-json-decision-channel.md`),那段輸出才會真的佔 token。
+- Hook 的 stdout/stderr 若被送回 Claude(見 `3_hooks/2_exit-code-vs-json-decision-channel.md`),那段輸出才會真的佔 token。
 - Hook 指令本身的執行時間會拖慢對應事件的 round-trip,這是時間成本而非 context 成本,規格未另立欄位,在此一併註記。
 
 ## 失效模式
@@ -64,6 +66,8 @@ Hook 本身不佔用 LLM context——它是 client 端執行的 shell 指令,�
 **Debug 路徑**:跑 `/hooks` 檢查目前 session 實際生效的 hook 設定是否如預期只對 `matcher` 指定的工具生效;或建一個會印出可辨識字串的 command,實際觸發一次對應工具呼叫,觀察是否印出。
 
 > [VERIFY]:「寫錯 schema 時具體會靜默不觸發、還是報錯、還是對所有工具都觸發」——這三種可能性未在本 session 實測,僅為根據結構差異的推論。
+>
+> **部分實測(2026-09-29,Claude Code 2.1.285)**:`PreCompact` 用扁平寫法(`[{"type": "command", "command": ...}]`,少了內層 `hooks`),在 `claude -p --continue "/compact"` 下**靜默不觸發,沒有任何錯誤訊息**。實驗細節見 [workflows/0_long-session-best-practices.md](../workflows/0_long-session-best-practices.md) §2。interactive session 下 `/hooks` 或啟動時會不會顯示警告,未測。
 
 ## References
 - Hooks guide:`/docs/en/hooks-guide`(版本敏感,連結不抄表)

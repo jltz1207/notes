@@ -14,7 +14,7 @@ CLAUDE.md 系列、tools、hooks、skills、plugins、permissions / sandbox、su
 2. **CI / PR 整合**：GitHub Actions（`/install-github-app`）、`/code-review --comment`、ultra review、`/security-review`。目前只出現在 `0_summary/slash-cmd.md:59-63` 表格。
 3. **驗證驅動的工作流程**：TDD（先寫測試 → 確認失敗 → 實作）、explore → plan → code → commit、讓 Claude 能自我驗證（test、lint）、用 Claude debug。`workflows/` 只有 prompt 與 plan mode 兩篇。
 4. **Checkpoint 與 `/rewind`**：能回溯什麼、不能回溯什麼（Bash 的副作用）。目前只有 `6_session-branching/1_branch-vs-fork-vs-subtask.md:200` 一個陷阱。
-5. **Worktree 平行開發**：`7_worktree-with-claude/` 仍是空資料夾（官方文件 `code.claude.com/docs/en/worktrees` 已查證）。
+5. **Worktree 平行開發**：已完成，見 `7_worktree-with-claude/`（4 篇 + README）。
 6. **Model、effort 與成本**：`/model`、effort level、fast mode、`/usage`，以及任務與 model 的搭配。
 
 ## P1 — 團隊協作與進階
@@ -33,12 +33,12 @@ CLAUDE.md 系列、tools、hooks、skills、plugins、permissions / sandbox、su
 
 ## 既有內容的問題
 
-- `README.md` index 過時：連到不存在的 `6_session-branching/0_branch-vs-fork.md`、`1a_isolation-guards.md`；hooks、skills、subagents、mcp、decisions、pitfalls 未收錄。
-- `workflows/0_long-session-best-practices.md:8` 的 worktree 定義錯誤，仍未修正（見 `pitfalls/2_worktree-definition-corrected.md`）。
+- ~~`README.md` index 過時~~：2026-09-29 已重寫，收錄全部資料夾。
+- ~~`workflows/0_long-session-best-practices.md:8` 的 worktree 定義錯誤~~：已修正（見 `pitfalls/2_worktree-definition-corrected.md`）。
 
 ## 建議順序
 
-1. 先完成第 5 項（worktree）。
+1. ~~先完成第 5 項（worktree）~~ 已完成。
 2. 依序補 P0：1 → 2 → 3 → 4 → 6。
 3. 每個主題開編號資料夾（例如 `8_headless-and-ci/`），附 README index；demo 以實測輸出為準並標查證日期與版本。
 4. 批量處理可用 `knowledge-gap-pipeline` skill：gap analysis → design spec → 分批生成。
@@ -47,5 +47,5 @@ CLAUDE.md 系列、tools、hooks、skills、plugins、permissions / sandbox、su
 
 | # | 主題 | 狀態 |
 |---|---|---|
-| 5 | Worktree | 規劃中 |
+| 5 | Worktree | 完成 |
 | 1–4, 6–14 | 其他 | 未開始 |

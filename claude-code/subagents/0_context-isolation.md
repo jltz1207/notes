@@ -42,6 +42,6 @@ checked_against_version: null
 
 ## References
 - Subagents / Task tool 官方文件(URL 待查證,見下方 VERIFY)
-- 對照:`claude-md/05-auto-memory.md`(Subagents 小節,提到 fork 繼承 parent conversation 的例外,以及 subagent 可透過 `memory` 欄位擁有獨立 auto memory)
+- 對照:`2_context-and-cost/claude-md/05-auto-memory.md`(Subagents 小節,提到 fork 繼承 parent conversation 的例外,以及 subagent 可透過 `memory` 欄位擁有獨立 auto memory)
 
 > [VERIFY]: References 裡的官方文件確切 URL 本 session 未查證,不可捏造連結,補上前請先核對。

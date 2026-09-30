@@ -1,6 +1,8 @@
 # Claude Code 知識缺口分析
 
 > 分析日期:2026-08-06
+>
+> **歷史快照**:本篇路徑是資料夾重新編號前的舊路徑(例如 `hooks/`、`claude-md/`、`slash-cmd/cmd.md`),不再更新。現行路徑見 [README.md](README.md),後續缺口見 [plan.md](plan.md)。
 > VAULT_PATH: `/claude-code`
 > GOAL:能在任何新任務前正確選出該用哪個機制(subagent / agent team / workflow / skill / hook / plugin / CLAUDE.md / MCP),講得出為什麼,並預估 context 成本與失效模式。
 > ACTIVE_DELIVERABLE:用 Claude Code 完成 AsistAi 的下一個實質改動(retrieval pipeline 重構),過程中把設定收斂成:CLAUDE.md + 至少 2 個 skill + 1 個 hook + 1 個自訂 subagent。

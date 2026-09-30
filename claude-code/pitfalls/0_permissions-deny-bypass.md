@@ -1,7 +1,7 @@
 ---
 type: pitfall
 status: draft
-prerequisites: [permissions/0_concept, hooks/1_hook-config-schema]
+prerequisites: [permissions/0_concept, 3_hooks/1_hook-config-schema]
 related: []
 last_reviewed: 2026-08-06
 checked_against_version: null
@@ -27,7 +27,7 @@ checked_against_version: null
 
 ## 修法
 
-- 不要把 `permissions.deny` 當成唯一防線——對真正不可回復的操作(見 `claude-md/07-enforcement.md` 的代價分級表),搭配 `hooks/1_hook-config-schema.md` 的 `PreToolUse` hook,用程式邏輯而非純字串規則做更完整的判斷(例如解析指令語意,而非只比對開頭字串)。
+- 不要把 `permissions.deny` 當成唯一防線——對真正不可回復的操作(見 `2_context-and-cost/claude-md/07-enforcement.md` 的代價分級表),搭配 `3_hooks/1_hook-config-schema.md` 的 `PreToolUse` hook,用程式邏輯而非純字串規則做更完整的判斷(例如解析指令語意,而非只比對開頭字串)。
 - 寫 deny 規則時,設想「這個規則要防的是行為,不是字面」,盡量把規則寫得涵蓋常見繞過管道(例如同時 deny 常見的間接執行方式),但要接受字面匹配永遠有窮舉不完的風險。
 
 ## 如何提早發現
@@ -37,4 +37,4 @@ checked_against_version: null
 ## References
 - `permissions/0_concept.md:83`(字面首碼匹配的原始記載)
 - `claude-code-progress.md`(Q&A 第 2 題,此陷阱的原始出處)
-- `hooks/1_hook-config-schema.md`、`claude-md/07-enforcement.md`
+- `3_hooks/1_hook-config-schema.md`、`2_context-and-cost/claude-md/07-enforcement.md`

@@ -73,11 +73,11 @@ flowchart TD
 
 ---
 
-## 4. 和既有筆記的差異（待修正，這次沒有改）
+## 4. 和既有筆記的差異（2026-09-29 已修正）
 
-- `permissions/0_concept.md:64` 寫著「任何會改動系統狀態的 `Bash` 指令」都會被封鎖。現在的行為是：預設交給 classifier 審查（核准就會執行），而且在有 bypass permissions 的 terminal 中完全不強制執行。
-- `permissions/0_concept.md:63` 列出的允許工具（「唯讀性質的 `Task`」）是舊的 tool 名稱，現在是 `Agent`。
-- `decisions/1_plan-mode-vs-tight-claude-md.md:18` 說 client 端會把「會改動狀態的 `Bash` 整批鎖死」，也有同樣的問題。
+- **已修正**：`permissions/0_concept.md`（plan mode「禁止的工具」）寫著「任何會改動系統狀態的 `Bash` 指令」都會被封鎖。現在的行為是：預設交給 classifier 審查（核准就會執行），而且在有 bypass permissions 的 terminal 中完全不強制執行。
+- **已修正**：`permissions/0_concept.md`（plan mode「允許的工具」）列出的允許工具（「唯讀性質的 `Task`」）是舊的 tool 名稱，現在是 `Agent`。
+- **已修正**：`decisions/1_plan-mode-vs-tight-claude-md.md:18` 說 client 端會把「會改動狀態的 `Bash` 整批鎖死」，也有同樣的問題。
 
 ## References
 
