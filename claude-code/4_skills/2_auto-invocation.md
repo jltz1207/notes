@@ -1,7 +1,7 @@
 ---
 type: mechanism
 status: draft
-prerequisites: [skills/1_skill-md-frontmatter]
+prerequisites: [4_skills/1_skill-md-frontmatter]
 related: []
 last_reviewed: 2026-08-06
 checked_against_version: null
@@ -75,7 +75,7 @@ description 提供足夠細節讓 Claude 判斷何時選它,SKILL.md 其餘部�
 ---
 ## Context 成本
 
-本篇與 `skills/1_skill-md-frontmatter.md` 共用同一個未解的 VERIFY:description 欄位是否常駐啟動 context(供比對用),還是每次判斷才動態讀取。兩篇都留了這個問題,不在此重複展開,只互相參照。
+本篇與 `4_skills/1_skill-md-frontmatter.md` 共用同一個未解的 VERIFY:description 欄位是否常駐啟動 context(供比對用),還是每次判斷才動態讀取。兩篇都留了這個問題,不在此重複展開,只互相參照。
 
 ---
 
@@ -91,6 +91,6 @@ description 提供足夠細節讓 Claude 判斷何時選它,SKILL.md 其餘部�
 
 ## References
 - Skills 官方文件(URL 待查證)
-- 對照:`skills/1_skill-md-frontmatter.md`、`subagents/1_custom-agent-frontmatter.md`(同一套 description 判準邏輯)
+- 對照:`4_skills/1_skill-md-frontmatter.md`、`subagents/1_custom-agent-frontmatter.md`(同一套 description 判準邏輯)
 
 > [VERIFY]: References 裡官方文件確切 URL 未查證。

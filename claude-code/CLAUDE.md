@@ -17,33 +17,30 @@ whatever language the file you're editing already uses; don't switch it wholesal
 
 ## Structure
 
-- `README.md` — top-level index. The old dead links (`slash-cmd/concept.md`,
-  `claude-md-as-system-prompt/concept.md`) and the missing `claude-md/` listing were fixed
-  2026-08-06. **Still stale**: it doesn't yet index `gap-analysis.md`, `progress.md`, or the
-  `hooks/`, `subagents/`, `skills/`, `mcp/`, `plugins/`, `decisions/`, `pitfalls/`,
-  `context-and-cost/`, `permissions/` notes generated since (see `progress.md` for the full list).
-- `<topic>/concept.md` (`hooks/`, `permissions/`, `plugins/`, `skills/`, `tools/`,
-  `session-and-context-storage/`) — one concept per folder, each a
-  single `concept.md`. Several of these are truncated/incomplete stubs, not finished notes.
-  (`hooks/` has since outgrown this pattern — see below.)
-- `claude-md/` — a more developed, numbered series (`00-basic.md` through `08-debugging-playbook.md`)
-  that supersedes the old, now-deleted `claude-md-as-system-prompt/` stub. Its reading order is
-  listed in the top-level `README.md` — there is no `claude-md/README.md` file. Each numbered file
-  ends with a **Verify** section: a hands-on exercise (often built on a shared `/tmp/walk-lab`
-  directory tree from `01`) meant to be actually run, not just read. When adding to this series,
-  keep that read-then-verify pattern rather than writing prose-only notes.
-- `slash-cmd/cmd.md` — reference table of built-in slash commands by category.
-- `workflows/` — practical guides (prompt engineering fundamentals, plan-mode prompting, long-session
-  best practices, a multi-module study plan), distinct from the `<topic>/concept.md` mechanics notes.
-- `claude-code-progress.md` — a saved transcript/log of a past session, not a doc to maintain by hand.
+- `README.md` — top-level index of every note, grouped by folder. Add a line there for every new file.
+- Numbered topic folders, read roughly in order: `0_summary/` (cross-topic quick refs, incl.
+  `slash-cmd.md`), `1_basic-term-explanation/`, `2_context-and-cost/` (prompt cache, compaction,
+  and the `claude-md/` series), `3_hooks/`, `4_skills/`, `5_plugins/`, `6_session-branching/`,
+  `7_worktree-with-claude/` (has its own `README.md`), `8_plan-mode/`.
+- Un-numbered folders: `permissions/`, `subagents/`, `mcp/`, `tools/`, `decisions/`, `pitfalls/`,
+  `session-and-context-storage/`, `workflows/`. Files inside use an `N_` prefix for reading order.
+- `2_context-and-cost/claude-md/` — numbered series (`01-loading-mode.md` through
+  `08-debugging-playbook.md`). Each file ends with a **Verify** section: a hands-on exercise (often
+  built on a shared `/tmp/walk-lab` directory tree from `01`) meant to be actually run. When adding
+  to this series, keep that read-then-verify pattern.
+- Two frontmatter schemas coexist: the P0–P2 generated notes (`subagents/`, `mcp/`, `decisions/`,
+  `pitfalls/`, parts of `3_hooks/`) use `type` / `status` / `prerequisites` / `last_reviewed`;
+  `6_`–`8_` use `title` / `aliases` / `tags` / `created` / `related`. Older notes have none.
+- `progress.md` (P0–P2 generation status), `plan.md` (current gap list), `gap-analysis.md`
+  (historical snapshot with pre-renumbering paths — don't update its paths).
+- `videoplayback.md`, `parallel-claude-code.md` — notes from a video / audio source.
 
 ## Working in this repo
 
-- Treat the notes as a draft, not ground truth. A prior self-audit (captured in
-  `claude-code-progress.md`) found concrete fabrications in the old `hooks/concept.md` — an invented
+- Treat the notes as a draft, not ground truth. A prior self-audit found concrete fabrications in the old `hooks/concept.md` — an invented
   flat `if`/`match` hook schema and an invented `$CLAUDE_TOOL_FILE_PATH` env var, versus the real
   nested `matcher`/`hooks` schema and JSON-on-stdin (`tool_input.file_path`) mechanism. That file has
-  since been corrected and renamed to `hooks/basic.md`, but new notes keep getting added (see
+  since been corrected and renamed to `3_hooks/0_basic.md`, but new notes keep getting added (see
   `progress.md`) — when asked to verify or extend a note, check claims against current product
   behavior (e.g. `/hooks`, `/context`) rather than assuming the existing text is correct.
 - Cite `file:line` when discussing or correcting claims in the notes, and prefer quoting the exact

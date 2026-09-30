@@ -1,7 +1,7 @@
 ---
 type: mechanism
 status: draft
-prerequisites: [hooks/1_hook-config-schema]
+prerequisites: [3_hooks/1_hook-config-schema]
 related: []
 last_reviewed: 2026-08-06
 checked_against_version: null

@@ -1,7 +1,7 @@
 ---
 type: system-behavior
 status: draft
-prerequisites: [claude-md/06-when-to-load]
+prerequisites: [2_context-and-cost/claude-md/06-when-to-load]
 related: []
 last_reviewed: 2026-08-06
 checked_against_version: null
@@ -15,7 +15,7 @@ Prompt cache 快取的是對話 prefix(system prompt + 前面的訊息),只要�
 
 **已知會保留 cache 的操作**:
 
-- `/cd`(切換 working directory):透過**附加**新的 `CLAUDE.md` 到既有 system prompt 後面,而非整個重建,藉此保留 prompt cache(`slash-cmd/cmd.md:24`)。
+- `/cd`(切換 working directory):透過**附加**新的 `CLAUDE.md` 到既有 system prompt 後面,而非整個重建,藉此保留 prompt cache(`0_summary/slash-cmd.md:24`)。
 
 **已知的 cache 存活時間(TTL)**:本 session 實際運作環境裡,一般情況下 prompt cache TTL 是 1 小時——只要在 1 小時內有新的請求進來,cache 就持續有效,沒有所謂「用量正常時的中途失效點」;但若帳號進入 usage overage 狀態,TTL 會降到 5 分鐘。這是本 session 系統設定裡可直接確認的實際數字,不是推論。
 
@@ -34,7 +34,7 @@ Cache 失效不影響功能正確性,只影響**成本與延遲**——沒有 ca
 受影響的機制清單(理論上,凡是會改變固定前綴內容的機制都有嫌疑,均待驗證):
 
 - `subagents/1_custom-agent-frontmatter.md`——每次 spawn 一個新 agent,它自己的 context 是全新的,是否也吃同一份帳號級 cache TTL 邏輯待確認。
-- `hooks/1_hook-config-schema.md`——hook 本身不進 context,理論上不影響 cache,但若 hook 修改了 settings.json 進而改變可用工具清單,間接可能影響。
+- `3_hooks/1_hook-config-schema.md`——hook 本身不進 context,理論上不影響 cache,但若 hook 修改了 settings.json 進而改變可用工具清單,間接可能影響。
 
 ## 如何觀察/驗證
 
@@ -42,6 +42,6 @@ Cache 失效不影響功能正確性,只影響**成本與延遲**——沒有 ca
 
 ## References
 - Prompt caching 官方文件(URL 待查證)
-- 既有筆記:`slash-cmd/cmd.md`(`/cd` 保留 cache 的機制)、`claude-md/06-when-to-load.md`、`claude-md/06b-compaction.md`
+- 既有筆記:`0_summary/slash-cmd.md`(`/cd` 保留 cache 的機制)、`2_context-and-cost/claude-md/06-when-to-load.md`、`2_context-and-cost/claude-md/06b-compaction.md`
 
 > [VERIFY]: References 裡官方文件確切 URL 未查證。

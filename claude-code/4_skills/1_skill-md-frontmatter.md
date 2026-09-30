@@ -2,7 +2,7 @@
 type: mechanism
 status: draft
 prerequisites: []
-related: [skills/2_auto-invocation, decisions/2_skill-vs-claude-md]
+related: [4_skills/2_auto-invocation, decisions/2_skill-vs-claude-md]
 last_reviewed: 2026-08-06
 checked_against_version: null
 ---
@@ -23,10 +23,10 @@ argument-hint: [issue-number]
 Fix GitHub issue $ARGUMENTS following our coding standards.
 ```
 
-- `description`:不只是文件用途說明——這段文字是 Claude 判斷「現在這個任務該不該自動叫用這個 skill」的依據(見 `skills/2_auto-invocation.md`)。
+- `description`:不只是文件用途說明——這段文字是 Claude 判斷「現在這個任務該不該自動叫用這個 skill」的依據(見 `4_skills/2_auto-invocation.md`)。
 - `disable-model-invocation`:設為 `true` 時強制這個 skill 只能被明確用 `/name` 呼叫,Claude 不會自動判斷相關性去叫用它。
 - `argument-hint`:在 CLI 打 `/name` 時 autocomplete 顯示的參數提示,純 UX,不影響實際傳參邏輯。
-- `arguments`:具名參數清單,讓 `$ARGUMENTS[N]`/`$N` 的位置參數改用有意義的名字(`$component`、`$from`、`$to`)——已在 `slash-cmd/cmd.md`「Your own skills」表格覆蓋,本篇不重複解釋傳參語法本身。
+- `arguments`:具名參數清單,讓 `$ARGUMENTS[N]`/`$N` 的位置參數改用有意義的名字(`$component`、`$from`、`$to`)——已在 `0_summary/slash-cmd.md`「Your own skills」表格覆蓋,本篇不重複解釋傳參語法本身。
 - `allowed-tools`:限制這個 skill 執行期間能用哪些工具——`claude-code-progress.md` 的審計提到這個欄位存在,但未附實際語法範例。
 
 > [VERIFY]: `allowed-tools` 的確切語法(工具名稱陣列?還是類似 permissions 的字串比對語法?)未在本 session 查證。Skill 是否有獨立的 `name` frontmatter 欄位、還是完全依賴檔案/資料夾名稱作為識別——本 session 也未實測確認。
@@ -55,6 +55,6 @@ Skill 的 body(system prompt 內容)不會在 session 啟動時載入——只�
 
 ## References
 - Skills 官方文件(URL 待查證)
-- 既有筆記:`slash-cmd/cmd.md`(「Your own skills」表格,傳參語法)、`skills/0_concept.md`(已知截斷的舊筆記)
+- 既有筆記:`0_summary/slash-cmd.md`(「Your own skills」表格,傳參語法)、`4_skills/0_concept.md`(已知截斷的舊筆記)
 
 > [VERIFY]: References 裡官方文件確切 URL 未查證,不可捏造連結。

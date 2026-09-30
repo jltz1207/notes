@@ -4,9 +4,9 @@ aliases: [claude-code-fork-in-practice, fork 實戰]
 tags: [claude-code, fork, troubleshooting, video-to-notes]
 created: 2026-09-22
 related:
-  - "[[0_branch-vs-fork]]"
-  - "[[1a_isolation-guards]]"
-  - "[[2_session-switch]]"
+  - "[[1_branch-vs-fork-vs-subtask]]"
+  - "[[2_isolation-guards]]"
+  - "[[2_operation]]"
 ---
 
 # Claude Code — Fork 實戰（video-to-notes）
@@ -99,7 +99,7 @@ flowchart TD
     S --> D["檢查 transcripts/ 資料夾<br/>（最可靠）"]
 ```
 
-peek panel 與 attach 的完整按鍵見 [2_session-switch.md](2_session-switch.md) §2。
+peek panel 與 attach 的完整按鍵見 [2_operation.md](2_operation.md)。
 
 ### 4.1 fork 內部的 background shell
 
