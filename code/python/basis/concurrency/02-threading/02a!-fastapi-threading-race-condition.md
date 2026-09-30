@@ -33,7 +33,7 @@ Client → kernel 分配連線 → 某個 worker process → 該 process 的唯�
 
 **兩個推論**
 
-- **`async def` 不會產生新的 thread**：100 個並發 request 仍然只有一條 main thread，不會有 100 條。
+- **`async def` 不會產生新的 thread**：`100 個並發 request 仍然只有一條 main thread`，不會有 100 條。
 - **一個慢的同步操作會拖累全部**：如果某個 Task 在 loop 上做 blocking 的事，其他 99 個 Task 都要等它做完。這就是 `to_thread` 存在的理由。
 
 多開 worker process 的話，就是這張圖複製 N 份，每份各有自己的 loop 和 task 集合，互不相干。

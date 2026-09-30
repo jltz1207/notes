@@ -114,7 +114,7 @@ print("main still alive")
 
 ---
 ## 4. main thread
-- main thread 就是執行你 script 的那條 thread，它從第一行開始跑，跑到沒東西可跑就結束。這和「function return」是同一個概念，只是層級在整個程式。
+- main thread 就是`執行你 script 的那條 thread`，它從第一行開始跑，跑到沒東西可跑就結束。這和「function return」是同一個概念，只是層級在整個程式。
 
 #### **結束後發生什麼**
 

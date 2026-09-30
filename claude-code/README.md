@@ -48,6 +48,11 @@ A more developed, numbered series that supersedes the old `claude-md-as-system-p
 - [7_worktree-with-claude/2_lifecycle.md](7_worktree-with-claude/2_lifecycle.md) — Exit cleanup decision, `-p` leftovers and manual cleanup, resume, name reuse/reset, sweep
 - [7_worktree-with-claude/3_practical-usage.md](7_worktree-with-claude/3_practical-usage.md) — One-time setup, parallel sessions, PR review, `--tmux`, subagent `isolation: worktree`, merging back
 - [7_worktree-with-claude/4_pitfalls.md](7_worktree-with-claude/4_pitfalls.md) — Symptom → cause table: missing commits, untracked `CLAUDE.md`, LFS, `Refusing to use`, blocked Bash
+## 8_plan-mode/ — Plan mode
+
+- [8_plan-mode/0_concept.md](8_plan-mode/0_concept.md) — Where `plan` sits among permission modes, entering/leaving (`Shift+Tab` cycle, `/plan`, `--permission-mode plan`), the approval options, `Ctrl+G`, when to use it
+- [8_plan-mode/1_bash-and-enforcement.md](8_plan-mode/1_bash-and-enforcement.md) — How shell commands are handled during planning (classifier vs prompt vs bypass), where plan mode's blocks are and aren't enforced, protected/critical paths
+- [8_plan-mode/2_settings-and-model.md](8_plan-mode/2_settings-and-model.md) — `defaultMode`, `plansDirectory`, `showClearContextOnPlanAccept`, `useAutoModeDuringPlan`, per-interface defaults, the `opusplan` alias, removed `/ultraplan`
 
 ## Workflows
 
