@@ -1,5 +1,4 @@
-claude-code/.claude/logs/
-__pycache__/
-*.pyc
-
-.claude/*.local.json
+/.claude/worktrees/
+/.claude/logs/
+/*/.claude/worktrees/
+/*/.claude/logs/

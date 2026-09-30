@@ -74,7 +74,12 @@ $ git worktree list # 查看 worktree status
 - **實測**：Claude 會在 `.git/worktrees/<name>/` 多寫一個 `CLAUDE_BASE` 檔，內容是建立時的 base commit SHA。官方文件說 Claude 會在自己建的 worktree 的 git metadata 裡「寫一個 marker」，sweep 靠它辨認哪些是 Claude 建的。**推論**：`CLAUDE_BASE` 就是這個 marker，未查證。
 
 ---
-## 1c. Claude 的自動綁定
+## 1c. Session 自動綁定 worktree 的目錄
+ ```mermaid
+flowchart LR
+    A["claude -w review-claude-code"] --> B["工作目錄 = .claude/worktrees/review-claude-code"]
+    B --> C["session 紀錄存在該目錄對應的資料夾"]
+```
 > 綁定是在 session 啟動時就建立的，不需要做任何設定。Session 的工作目錄一開始就在 worktree 裡，Claude Code 會記住這個 session 屬於哪個 worktree。
 
 ### 綁定的效果
