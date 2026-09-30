@@ -74,6 +74,48 @@ $ git worktree list # 查看 worktree status
 - **實測**：Claude 會在 `.git/worktrees/<name>/` 多寫一個 `CLAUDE_BASE` 檔，內容是建立時的 base commit SHA。官方文件說 Claude 會在自己建的 worktree 的 git metadata 裡「寫一個 marker」，sweep 靠它辨認哪些是 Claude 建的。**推論**：`CLAUDE_BASE` 就是這個 marker，未查證。
 
 ---
+## 1c. Claude 的自動綁定
+> 綁定是在 session 啟動時就建立的，不需要做任何設定。Session 的工作目錄一開始就在 worktree 裡，Claude Code 會記住這個 session 屬於哪個 worktree。
+
+### 綁定的效果
+
+1. **隔離立即生效**：四道 check（檔案編輯、cwd、git redirect、command shape）從第一個 tool call 就開始套用，subagent 也一樣受限。
+2. **Resume 會自動回到 worktree**：你筆記裡的實測就是證據，從 main 執行 `claude -p --resume <id>` 後，`pwd` 落在 `.claude/worktrees/demo-r`。
+3. **Transcript 記錄在 worktree 底下**：`/desktop` 和 `--resume` 都能找到（v2.1.198+）。
+
+### 綁定什麼時候會解除
+
+| 情況 | 綁定 |
+|---|---|
+| Session 結束時還在 worktree 裡（keep，或 `-p` 結束） | 保留，resume 會回來 |
+| Claude 在 session 中呼叫 `ExitWorktree` | 解除，回到原本的目錄 |
+| 離開時選 remove，或 worktree 被自動刪除 | worktree 已經不存在 |
+| Worktree 被刪除後再 resume | 印出 Notice 並**清除綁定**，之後在 main 繼續，不再隔離 |
+| Resume 時驗證失敗（例如 worktree 的 git metadata 指回 main） | 依錯誤類型保留或清除綁定，本次不進入 worktree |
+| `--fork-session` | 新 session 沒有綁定，原 session 的綁定不受影響 |
+
+
+### 不只 `-w` 會綁定
+Session 中途用 `EnterWorktree` 進入的 worktree 也會綁定，行為相同。差別只在 `CLAUDE_PROJECT_DIR`：用 `-w` 啟動時它指向 worktree，中途進入時則仍指向 main（你筆記 §5.2 的實測）。
+
+---
+## 1.d 找出 worktree session 的方式
+
+| 方式 | 效果 |
+|---|---|
+| picker 裡按 `Ctrl+W` | 放寬到這個 repo 的所有 worktree，再按一次恢復原狀（repo 有多個 worktree 時才會出現這個選項） |
+| picker 裡按 `Ctrl+A` | 放寬到這台電腦上的所有專案 |
+| `claude --resume <name>` / `/resume <name>` | 會在目前的 repo 和它所有的 worktree 中搜尋，名稱完全符合就直接 resume |
+| `claude --resume <session-id>` | 從任何目錄都能找到，先搜尋目前的專案和它的 worktree，再搜尋其他專案 |
+
+在 picker 選中 worktree 的 session 後，會**原地 resume**，也就是回到那個 worktree，綁定和隔離都跟著恢復。如果那個 worktree 已經被刪除，就會在目前的目錄繼續，而且不再隔離。
+
+### 注意：`-p` session 永遠不會出現在 picker
+
+不論是否放寬範圍，用 `claude -p` 建立的 session 都不會列在 picker 裡，`claude --continue` 也會跳過它們。你筆記裡的 `demo-*` 都是用 `-p` 跑的，所以用 `Ctrl+W` 也找不到，只能用 `claude --resume <session-id>` 回去。
+
+如果這個 `-p` session 從未命名，`--resume <name>` 也行不通：直接用 `claude -p` 執行的 session 不會自動產生標題。
+---
 ## 2. Base branch：`fresh` vs `head`
 
 ### 2.1 這個設定在決定什麼
