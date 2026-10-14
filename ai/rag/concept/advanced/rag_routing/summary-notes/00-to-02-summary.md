@@ -13,7 +13,7 @@ flowchart LR
         A["標準 RAG 的 4 個隱含假設"] --> B["5 種 Crash<br/>(假設被違反)"]
         B --> C["每種 Crash 需要<br/>不同子系統"]
     end
-    subgraph F01["01 taxonomy · WHAT"]
+    subgraph F01["01 taxonomy 分類 · WHAT"]
         D["5 正交維度<br/>定位任何 routing 系統"] --> E["Query Taxonomy<br/>LOOKUP/GLOBAL/METADATA/<br/>MULTI_HOP/OUT_OF_SCOPE"]
     end
     subgraph F02["02 implementation · HOW"]
