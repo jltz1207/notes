@@ -1,46 +1,87 @@
-# RAG Techniques — Self Notes Index
+# RAG Techniques — Self Notes
 
-> Split from a single `concept.md` export into per-topic files. Images that were inline base64 now live as real files in [images/](images/).
+進階 RAG 技巧的個人筆記：從 chunking、ingestion 時的 context injection，到 hybrid search、rerank、query transformation，以及讓 pipeline 在正式環境跑起來的 production pattern。原本是一份 `concept.md` export，已拆成每個主題一個資料夾。整理進度與架構決策見 [progress.md](progress.md)。
 
-## Overview
+全部筆記在 2026-10-16 重新查證過：code demo 實際執行（LangChain 1.x、rank-bm25、FlashRank、tiktoken），和原筆記不同的地方都在各篇的 `和原筆記的差異` callout 標出來。
 
-- [overview.md](overview.md) — Concept map: which techniques are chunking/ingestion-time vs retrieval-time
-- [summary.md](summary.md) — Cross-technique comparison table, full pipeline combination diagram, good-practice picks, and production patterns
+建議依 pipeline 順序閱讀：
 
-## Prompt Caching
+```mermaid
+flowchart LR
+    O["overview / summary"] --> C["chunking"]
+    C --> CR["contextual-retrieval"]
+    CR --> H["hybrid-search"]
+    H --> R["reranking"]
+    R --> Q["query-transformation"]
+    Q --> P["production-patterns"]
+    P --> PC["prompt-caching"]
+```
 
-- [prompt-caching/radix-tries-and-caching.md](prompt-caching/radix-tries-and-caching.md) — Prompt caching mechanics, Radix Tries, why cache hits happen frequently
-- [prompt-caching/langchain-example.md](prompt-caching/langchain-example.md) — LangChain/Claude `cache_control` code example
+---
+## 總覽
 
-## Hybrid Search
+- [overview.md](overview.md) — Concept map：每個技巧屬於 chunking / ingestion 時期、retrieval 時期，還是兩者都有；哪些已有筆記
+- [summary.md](summary.md) — 橫向對照表、完整 pipeline 組合圖、`[Good Practice]` 清單、決策矩陣、production pattern，以及實測推翻原說法的重點整理
 
-- [hybrid-search/hybrid-search-concept.md](hybrid-search/hybrid-search-concept.md) — Dense vs sparse retrieval, BM25, inverted index, WAND, learned sparse models
-- [hybrid-search/bm25-code-example.md](hybrid-search/bm25-code-example.md) — `EnsembleRetriever` code (BM25 + FAISS)
-- [hybrid-search/ensemble-retriever.md](hybrid-search/ensemble-retriever.md) — `EnsembleRetriever` and Reciprocal Rank Fusion
-
-## Contextual Retrieval
-
-- [contextual-retrieval/concept.md](contextual-retrieval/concept.md) — Context injection at ingestion, why BM25 and embeddings both need the combined string
-- [contextual-retrieval/code-example.md](contextual-retrieval/code-example.md) — LangChain contextual ingestion pipeline code
-- [contextual-retrieval/when-to-use.md](contextual-retrieval/when-to-use.md) — Decision matrix: contextual retrieval vs hybrid search, and dynamic runtime gating logic
-
-## Reranking
-
-- [reranking/cross-encoders-and-rerankers.md](reranking/cross-encoders-and-rerankers.md) — Cross-encoders vs bi-encoders, retrieve-then-rerank walkthrough
-- [reranking/full-pipeline-example.md](reranking/full-pipeline-example.md) — Context retrieval + hybrid search + rerank pipeline, FlashrankRerank code
-
+---
 ## Chunking
 
-- [chunking/adaptive-splitter.md](chunking/adaptive-splitter.md) — Adaptive/routed splitting for CJK, Markdown, and Python content
-- [chunking/cjk-basics.md](chunking/cjk-basics.md) — CJK text processing basics: Unicode, UTF-8, script detection
+- [chunking/01-cjk-basics.md](chunking/01-cjk-basics.md) — Unicode vs UTF-8、CJK 的 UTF-8 bytes、中英文 tokens/字實測（cl100k vs o200k）、script 偵測區段
+- [chunking/02-adaptive-splitter.md](chunking/02-adaptive-splitter.md) — 為什麼 `RecursiveCharacterTextSplitter` 會切斷中文詞、遞迴路由的 adaptive splitter 可跑 demo、`MarkdownHeaderTextSplitter` 吃掉縮排的陷阱
 
-## Production Patterns
+---
+## Contextual Retrieval
 
-- [production-patterns/asynchronous-verification-updates.md](production-patterns/asynchronous-verification-updates.md) — Streaming answers with background fact-checking
-- [production-patterns/context-window-management.md](production-patterns/context-window-management.md) — Upstream/midstream/downstream strategies for handling context window limits
+- [contextual-retrieval/01-concept.md](contextual-retrieval/01-concept.md) — Ingestion 時注入 context、為什麼 BM25 和 embedding 都要吃合併字串、BM25 前後對照實測、Anthropic 公布的 35% / 49% / 67%
+- [contextual-retrieval/02-code-example.md](contextual-retrieval/02-code-example.md) — LangChain contextual ingestion pipeline（fake LLM 實測）、`raw_chunk` 的用途、`langchain_classic` import
+- [contextual-retrieval/03-when-to-use.md](contextual-retrieval/03-when-to-use.md) — 決策矩陣、各自適用 / 跳過的情境、runtime gating code 與 stub 跑出的決策表
 
+---
+## Hybrid Search
+
+- [hybrid-search/01-dense-vs-sparse-bm25.md](hybrid-search/01-dense-vs-sparse-bm25.md) — Dense vs sparse、BM25 公式、inverted index、WAND、SPLADE；LangChain `BM25Retriever` 的 tokenizer / IDF / 中文陷阱實測
+- [hybrid-search/02-ensemble-retriever-rrf.md](hybrid-search/02-ensemble-retriever-rrf.md) — `EnsembleRetriever` 的 weighted RRF（`c=60`）、手算與實測對照、為什麼要接 `[:top_k]`
+- [hybrid-search/03-hybrid-code-example.md](hybrid-search/03-hybrid-code-example.md) — BM25 + dense 完整範例與輸出、合併結果裡的雜訊、BM25 零分仍回傳的巧合
+
+---
+## Reranking
+
+- [reranking/01-cross-encoders-and-rerankers.md](reranking/01-cross-encoders-and-rerankers.md) — Cross-encoder vs bi-encoder、retrieve-then-rerank 流程、sigmoid 而非 softmax、三個 FlashRank 模型的實測排名
+- [reranking/02-retrieve-then-rerank-code.md](reranking/02-retrieve-then-rerank-code.md) — 完整 pipeline 圖、`ContextualCompressionRetriever` + `FlashrankRerank` 實測、預設模型更正
+
+---
 ## Query Transformation
 
-- [query-transformation/hyde.md](query-transformation/hyde.md) — HyDE (Hypothetical Document Embeddings)
-- [query-transformation/sub-query-decomposition.md](query-transformation/sub-query-decomposition.md) — Sub-query decomposition, concurrent retrieval, merging/reranking, bucket allocation
-- [query-transformation/agentic-routing.md](query-transformation/agentic-routing.md) — LLM-based RAG strategy routing
+- [query-transformation/01-hyde.md](query-transformation/01-hyde.md) — HyDE 流程、query vs 假設答案的 embedding 排名實測、適用時機與私有知識的風險
+- [query-transformation/02-sub-query-decomposition.md](query-transformation/02-sub-query-decomposition.md) — 拆解、平行檢索計時、去重、global vs bucket allocation 的 topic skew 實測、MMR 實測、dynamic thresholding
+- [query-transformation/03-agentic-routing.md](query-transformation/03-agentic-routing.md) — LLM 路由的取捨、structured output、先規則後 LLM、詞數規則在中文的誤判
+
+---
+## Production Patterns
+
+- [production-patterns/01-context-window-management.md](production-patterns/01-context-window-management.md) — Upstream / midstream / downstream 策略、token 分配預算、原 token counter 的 bug 與修正版實測
+- [production-patterns/02-asynchronous-verification-updates.md](production-patterns/02-asynchronous-verification-updates.md) — 先串流、背景查核、SSE 更新徽章；blocking vs async 時間軸模擬
+
+---
+## Prompt Caching
+
+- [prompt-caching/01-radix-tries-and-caching.md](prompt-caching/01-radix-tries-and-caching.md) — KV cache、radix trie、block 重用模擬、prefix 只差一個 token 就全部 miss、cache 的隔離範圍與 TTL
+- [prompt-caching/02-langchain-example.md](prompt-caching/02-langchain-example.md) — LangChain + Claude 的 `cache_control`、usage 欄位、Sonnet 5.5 不能傳 `temperature`
+
+---
+## 圖片
+
+- [images/](images/) — legacy 圖檔（`image100.png`，adaptive splitter 流程圖），由 [chunking/02-adaptive-splitter.md](chunking/02-adaptive-splitter.md) 引用
+
+---
+## 尚未撰寫
+
+[overview.md](overview.md) concept map 裡有列、但還沒有筆記的主題：
+
+- Hierarchical / summary indexing（parent-child、摘要節點）
+- Active-source vector filtering（依 UI 選取的文件做 metadata pre-filter）
+- State-aware context allocation
+- Attribution metadata pipeline（行號 / 頁碼 offset 寫進 metadata）
+- Citation constraints & post-verification（prompt 約束與事後驗證）
+- Studio / artifact generation
+- RAG evaluation framework（RAGAS / TruLens）

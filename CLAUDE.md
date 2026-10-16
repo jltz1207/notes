@@ -29,6 +29,16 @@ Top-level folders are subject areas: `ai/`, `claude-code/`, `code/python/`, `dat
 
 - Prefer diagrams and tables over prose. Whenever the content is a process, a filtering/narrowing funnel, a classification, a comparison, or a cause-effect chain, reach for mermaid or a markdown table first. Funnels with real numbers are especially worth a flowchart. Wrap CJK node labels in double quotes — A["第一階段<br>做底"] — or mermaid fails to parse.
 
+- Diagrams show the note's own concrete example, not abstract boxes. A node labelled `Query` → `Retriever` → `Document` teaches nothing; `Query：ACME operating margins` → `BM25 2.21（同分）` does. See `ai/rag/concept/advanced/rag_techniques/self_notes/contextual-retrieval/01-concept.md` for the reference style.
+  - **Real data in the labels**: actual strings, file names, token ranges, timestamps and measured scores. Every number in a diagram must match the 實測 output in the same note; anything illustrative is labelled 示意 or 未實測.
+  - **One running example per note**, reused across diagram, code and prose, so the reader never has to map between two examples.
+  - **Problem before fix, before/after on the same input**: draw what goes wrong first (e.g. two chunks tie at 2.21), then the fix with the same input, and put the delta on the edge (`+1.125（多了 acme）`).
+  - **One diagram per phase or question**: split ingestion vs query time, request 1 vs request 2; number steps ①②③ when the prose refers to them.
+  - **Decision flowcharts put example inputs on the edges** (`是：JIRA-4802 status?`), including the cases that go wrong (`⚠️ 如何重設密碼？也被分到這裡`).
+  - **Pick the type by what the reader asks**: flowchart for pipelines and decisions; sequenceDiagram for timing or repeated calls, with timestamps in the messages; pie for how a budget is split; subgraphs for side-by-side comparison; `==>` to highlight the path that matters; `classDef` for status colours.
+  - **Under every diagram, 1–3 bullets saying what to look at** — the conclusion, not a restatement of the boxes.
+  - **Syntax pitfalls**: quote every label containing CJK, punctuation or brackets (edge labels too: `-->|"是"|`); no HTML entities or raw `<` / `>` inside labels — write 低於 / 大於. When possible, run every block through `mermaid.parse()` (npm `mermaid` + `jsdom`) before finishing.
+
 - Horizontal rule before every heading. The line directly above any `#`, `##` or `###` heading must be `---`, and `---` itself must have a blank line above it — otherwise Markdown reads the preceding text line as a setext `##` heading. Pattern: `text` → blank line → `---` → `## Heading`. Exceptions: headings inside code blocks, and the first heading right after the frontmatter's closing `---` (that `---` already counts).
 
 ## Writing technical notes (tools, CLI, config)
