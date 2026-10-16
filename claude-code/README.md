@@ -103,6 +103,17 @@ See [7_worktree-with-claude/README.md](7_worktree-with-claude/README.md) for its
 
 ---
 
+## 9_background-session/ — Background sessions, agent view and /resume
+
+Status and open items: [9_background-session/progress.md](9_background-session/progress.md). Agent view basics live in `6_session-branching/3_agent-view.md`.
+
+- [9_background-session/0_resume-vs-agent-view.md](9_background-session/0_resume-vs-agent-view.md) — `/resume` vs `←` / `claude attach`, which sessions the list shows, finding sessions again after `stop` / `rm`
+- [9_background-session/1_session-states.md](9_background-session/1_session-states.md) — State values (`done` / `blocked` / `failed`), why an idle session lands in Completed, `~/.claude/jobs/<id>/` contents
+- [9_background-session/2_bg-vs-normal-session.md](9_background-session/2_bg-vs-normal-session.md) — Terminal-bound vs daemon-managed sessions, who decides to background, in-session background work vs `/tasks`
+- [9_background-session/3_when-and-how.md](9_background-session/3_when-and-how.md) — When backgrounding pays off, plus the attach / detach / logs / stop / rm commands
+
+---
+
 ## Un-numbered topic folders
 
 ### permissions/
