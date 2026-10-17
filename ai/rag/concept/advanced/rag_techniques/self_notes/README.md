@@ -48,6 +48,8 @@ flowchart LR
 
 - [reranking/01-cross-encoders-and-rerankers.md](reranking/01-cross-encoders-and-rerankers.md) — Cross-encoder vs bi-encoder、retrieve-then-rerank 流程、sigmoid 而非 softmax、三個 FlashRank 模型的實測排名
 - [reranking/02-retrieve-then-rerank-code.md](reranking/02-retrieve-then-rerank-code.md) — 完整 pipeline 圖、`ContextualCompressionRetriever` + `FlashrankRerank` 實測、預設模型更正
+- [reranking/dive-in/walkthrough.md](reranking/dive-in/walkthrough.md) — 白話拆解 cross-encoder 怎麼從「query + doc」算出一個相關度分數：拼接、attention、`[CLS]` → linear head → logit → sigmoid
+- [reranking/dive-in/cls-sep.md](reranking/dive-in/cls-sep.md) — `[CLS]` / `[SEP]` special token 是什麼、token type ids 怎麼區分 query 與 doc
 
 ---
 ## Query Transformation
