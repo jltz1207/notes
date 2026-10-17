@@ -20,10 +20,21 @@ related:
 ---
 ## Git 裡檔案的幾種狀態
 
-```
-Untracked ──git add──▶ Staged ──git commit──▶ Committed（Tracked）
-                         ▲                         │
-                         └──git add── Unstaged ◀───┘ 修改檔案
+```mermaid
+flowchart LR
+    U["Untracked<br>新檔案，Git 未記錄"]
+    S["Staged<br>已 add，等待 commit"]
+    C["Committed<br>已追蹤、無修改"]
+    M["Unstaged<br>已追蹤、有修改未 add"]
+
+    U -- "git add" --> S
+    S -- "git commit" --> C
+    C -- "修改檔案" --> M
+    M -- "git add" --> S
+    M -- "git restore 捨棄修改" --> C
+    S -- "git restore --staged<br>（已追蹤的檔案）" --> M
+    S -- "git restore --staged<br>（新檔案）" --> U
+    C -- "git rm --cached" --> U
 ```
 - 新檔案在第一次 `git add` 之前是 untracked；已追蹤的檔案用 `git rm --cached` 移出 index 後，也會變回 untracked（見 [stop-tracking.md](stop-tracking.md)）
 
