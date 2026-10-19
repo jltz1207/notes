@@ -82,11 +82,6 @@ flowchart LR
 - [prompt-caching/02-langchain-example.md](prompt-caching/02-langchain-example.md) — LangChain + Claude 的 `cache_control`、usage 欄位、Sonnet 5.5 不能傳 `temperature`
 
 ---
-## 圖片
-
-- [images/](images/) — legacy 圖檔（`image100.png`，adaptive splitter 流程圖），由 [chunking/02-adaptive-splitter.md](chunking/02-adaptive-splitter.md) 引用
-
----
 ## 尚未撰寫
 
 [overview.md](overview.md) concept map 裡有列、但還沒有筆記的主題：

@@ -11,7 +11,7 @@ related:
 # Prompt Caching 機制
 
 > [!summary] TL;DR
-> - Prompt caching 由 **LLM inference server** 執行，存的是 transformer attention 算出來的 **KV（Key-Value）tensor**，放在 GPU 記憶體（VRAM / HBM）。prefix 命中時，那些 token 的 Q/K/V 投影和 attention 都不必重算，只算新的 suffix。
+> - Prompt caching 由 **LLM server** 執行，存的是 transformer attention 算出來的 **KV（Key-Value）tensor**，放在 GPU 記憶體（VRAM / HBM）。prefix 命中時，那些 token 的 Q/K/V 投影和 attention 都不必重算，只算新的 suffix。
 > - **Radix trie** 是壓縮過的 prefix tree：只有一個 child 的節點會被合併成一條邊。Inference engine 用它（或 block hash）把「token ID 序列」對應到 GPU 上的 KV block。
 > - 只有**完全一樣的 prefix** 才會命中：模擬實測中只改第 1 個 token，後面 31 個相同的 token 也全部 miss。
 > - 以 16 tokens / block 為例：34 tokens 的 request 用 3 個 block，只有填滿的 2 個會被登記重用；第二個 request 重用 32 tokens、只配置 1 個新 block（**模擬實測**）。

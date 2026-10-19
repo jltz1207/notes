@@ -13,7 +13,7 @@ related:
 
 > [!summary] TL;DR
 > - Context window = system prompt + 對話歷史 + 檢索 context + user query + **輸出保留（`max_tokens`）**。輸入 + 輸出超過上限，請求會失敗或被截斷。
-> - 三層策略（依 pipeline 位置）：**upstream** 控制進來多少（token 預算檢索、chunk 大小、壓縮）；**midstream** 在組 prompt 時給每個元件分配預算、截斷歷史；**downstream** 靠架構減量（rerank 縮到 top-K、parent-child、送出前用 tokenizer 檢查）。
+> - 三層策略（依 pipeline 位置）：**upstream** 控制進來多少（token 預算檢索、chunk 大小、壓縮、rerank 縮到 top-K、parent-child）；**midstream** 在組 prompt 時給每個元件分配預算、截斷歷史；**downstream** 只做送出前的最後把關（用目標模型的 tokenizer 算組好的 prompt + `max_tokens`）。
 > - 原筆記的 token counter 有 bug：函式收了 `chat_history` 卻**完全沒算、也沒放進 prompt**（**實測**：20 輪歷史被靜默忽略）。本篇附上修正版並實測。
 > - 原筆記用 `cl100k_base`；GPT-4o 系列用的是 `o200k_base`，中文 token 數差很多（見 [chunking/01](../chunking/01-cjk-basics.md) §3）。**要用目標模型自己的 tokenizer**。
 
@@ -21,6 +21,7 @@ related:
 > - 查證日期：2026-10-16；Python 3.14.4、tiktoken 0.14.0。
 > - §4 的 code 是實測。§1–§3 的數字（250–500 tokens 的 chunk、8k window 的分配比例）是原筆記的經驗值，**未實測**。
 > - 原筆記開頭用「產業的最前端 / 末端」解釋 upstream / downstream，那是供應鏈的定義；這裡改成 pipeline 的意思。
+> - 原筆記把 rerank、parent-child 放在 downstream（「系統架構」）；它們發生在組 prompt **之前**，依 pipeline 位置應該屬於 upstream，2026-10-19 搬到 §2.2。Downstream 只留送出前的檢查。
 
 ---
 ## 1. 三層策略總覽
@@ -43,14 +44,18 @@ flowchart LR
     UP --> MID --> DOWN --> API["LLM API"]
 ```
 
-- Downstream 的 rerank、parent-child（§5）不在這個實測裡，沒有數字。
+>Upstream 的 rerank、parent-child（§2.2）不在這個實測裡，沒有數字；實測的 30 個 chunk 是直接當成已排序的檢索結果。
 
-- **Upstream**：資料流的上游，檢索與 chunking，決定「有多少東西被撈進來」。
-- **Midstream**：中段，把撈到的東西和歷史、system prompt 組成最終 prompt。
-- **Downstream**：靠近送出 API 的一端，用架構和最後檢查確保不超限。
+| 層 | 在 pipeline 的哪裡 | 回答的問題 | 筆記裡的手段 |
+| :-- | :-- | :-- | :-- |
+| **Upstream**（上游） | chunking、檢索、rerank | 要撈多少東西、哪些東西進來？ | 資料流的上游，從 chunking、檢索到 rerank，決定「有多少東西、哪些東西被撈進來」。<br/> 不固定 `k`，改用 token 預算挑 chunk；chunk 控制在 250–500 tokens；先壓縮或摘要（§2.1）；rerank 縮到 top 3–5、parent-child（§2.2） |
+| **Midstream**（中段） | 組 prompt | 撈進來的東西、歷史、system prompt 怎麼分預算？ | 中段，把撈到的東西和歷史、system prompt 組成最終 prompt。<br/> 每個元件分配固定預算；對話歷史用 sliding window 截斷；一定要幫 `max_tokens` 留位置（§3） |
+| **Downstream**（下游） | 靠近送出 API 的一端 | 送出前怎麼確保不超限？ | 用目標模型的 tokenizer 算組好的整段 prompt + `max_tokens`（§5.1） |
+
+判斷一個手段屬於哪一層，看它**在組 prompt 之前、之中、還是之後**作用，而不是看它是不是「架構層面」的做法。
 
 ---
-## 2. Upstream：chunking 與檢索
+## 2. Upstream：chunking、檢索與 rerank
 
 ### 2.1 做法
 
@@ -61,6 +66,14 @@ flowchart LR
 - **語意壓縮 / 摘要**：
   - **Contextual compression**：用較小較快的模型（或 LLMLingua 這類工具）先刪掉檢索 chunk 裡多餘的字和不相關的句子，再放進 prompt。
   - **Map-reduce / refine**：一定要摘要長文件時，分批平行或迭代彙整，不要把原文一次塞進同一個 prompt。
+
+---
+### 2.2 檢索後、組 prompt 前：縮小候選
+
+這兩個做法以前被歸在 downstream，但它們決定的是「哪些 chunk 進得了 midstream」，所以屬於 upstream：
+
+- **Rerank（cross-encoder）**：初步 vector search 會撈回低相關的 chunk 浪費空間。把 top K（例如 k=20）交給 reranker（Cohere Rerank、BGE-Rerank），只留最高分的 3–5 個。見 [reranking/01](../reranking/01-cross-encoders-and-rerankers.md)。
+- **Parent-child / 階層式檢索**：用小 chunk（例如 100–200 tokens）做細粒度的向量搜尋，但存著指向 parent chunk（或摘要）的參照，只在高度相關時才把 parent 放進 prompt。
 
 ---
 ## 3. Midstream：動態組 prompt
@@ -186,13 +199,13 @@ pie showData
 - `"\n\n".join` 的分隔字元也算 token，所以最後一定要用組好的 `prompt` 再算一次，不能只加總各段。
 
 ---
-## 5. Downstream：系統架構
+## 5. Downstream：送出前的檢查
 
 ### 5.1 做法
 
-- **Rerank（cross-encoder）**：初步 vector search 會撈回低相關的 chunk 浪費空間。把 top K（例如 k=20）交給 reranker（Cohere Rerank、BGE-Rerank），只留最高分的 3–5 個。見 [reranking/01](../reranking/01-cross-encoders-and-rerankers.md)。
-- **Parent-child / 階層式檢索**：用小 chunk（例如 100–200 tokens）做細粒度的向量搜尋，但存著指向 parent chunk（或摘要）的參照，只在高度相關時才把 parent 放進 prompt。
-- **送出前的 guardrail token 計數**：在呼叫 API 之前，用模型專屬的 tokenizer（OpenAI 用 tiktoken、HuggingFace / Llama 用 transformers 的 tokenizer）程式化檢查 prompt 長度。
+- **送出前的 guardrail token 計數**：在呼叫 API 之前，用模型專屬的 tokenizer（OpenAI 用 tiktoken、HuggingFace / Llama 用 transformers 的 tokenizer、Claude 用 Anthropic 的 `count_tokens`）程式化檢查 `prompt + max_tokens` 有沒有超過 context 上限。
+- 要算的是**組好的整段 prompt**，不是各段加總：分隔字元也佔 token（§4.3）。§4.2 修正版最後那行 `prompt=6902 + max_output=1000 <= 8192: True` 就是這個檢查。
+- 這一層不再調整內容；檢查沒過代表 upstream 或 midstream 的預算算錯了，要回去修預算，而不是在這裡臨時截斷（**推論**）。
 
 ---
 ## Self-Test
@@ -207,7 +220,7 @@ pie showData
 <summary>答案</summary>
 
 1. System prompt、對話歷史、檢索 context、user query、輸出保留（`max_tokens`）。最常忘的是輸出保留。
-2. Upstream：檢索與 chunking（控制撈進來多少）；midstream：組 prompt（分配預算、截斷歷史）；downstream：系統架構與送出前檢查（rerank、parent-child、tokenizer guardrail）。
+2. Upstream：chunking、檢索、rerank、parent-child（控制撈進來多少、哪些）；midstream：組 prompt（分配預算、截斷歷史）；downstream：送出前用 tokenizer 檢查組好的 prompt + `max_tokens`。
 3. `chat_history` 沒有被計入預算，也沒有被放進 prompt。函式回傳的 prompt 本身不超限，所以不會報錯，歷史只是靜默消失。
 4. 段落之間的分隔字元也會產生 token，各段加總會低估。
 5. 不同模型的 tokenizer 不同。GPT-4o 用 `o200k_base`，中文實測 718 vs 1127 tokens / 1000 字；Claude 要用 Anthropic 的 `count_tokens`。
