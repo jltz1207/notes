@@ -26,7 +26,6 @@ related:
 ---
 ## 1. 決策矩陣
 
----
 ### 1.1 判斷流程
 
 ```mermaid
@@ -54,7 +53,6 @@ flowchart TD
 ---
 ## 2. 什麼時候用 Contextual Retrieval
 
----
 ### 2.1 這個技術在解決什麼
 
 當 chunk 有 **semantic isolation（語意孤立）**：人或 AI 單獨讀一個 chunk，看不出它屬於哪份文件、哪個實體、哪個日期或主題。
@@ -75,7 +73,6 @@ flowchart TD
 ---
 ## 3. 什麼時候用 Hybrid Search
 
----
 ### 3.1 這個技術在解決什麼
 
 使用者的 query 是**混合意圖**：有人用概念搜，有人用精確詞彙搜。Dense vector 擅長前者，BM25 擅長後者（機制見 [hybrid-search/01](../hybrid-search/01-dense-vs-sparse-bm25.md)）。
@@ -96,7 +93,6 @@ flowchart TD
 ---
 ## 4. Runtime gating：每個 request 決定跑哪些步驟
 
----
 ### 4.1 為什麼要動態決定
 
 整條 pipeline（hybrid search → RRF → rerank）不是每次都划算。使用者只選了一份 2,000 tokens 的 PDF 時，跑檢索只是多花延遲；候選只剩 2–3 個時，rerank 沒有東西可以重排。

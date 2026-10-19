@@ -22,7 +22,6 @@ related:
 ---
 ## 1. 運作方式
 
----
 ### 1.1 為什麼用名次而不用分數
 
 BM25 分數沒有上限（實測可以是 3.5），cosine similarity 落在 −1 到 1。直接把兩種分數加權相加，等於讓尺度大的那邊主導。RRF 改用**名次**，不同 retriever 的結果自然在同一個尺度上。
@@ -65,7 +64,6 @@ for rank, doc in enumerate(doc_list, start=1):
 ---
 ## 2. 實測：`ensemble_retriever | RunnableLambda(lambda docs: docs[:top_k])`
 
----
 ### 2.1 範例設定
 
 假設同一個 query，兩邊各回傳 4 筆（依 rank 1→4）：
@@ -134,7 +132,6 @@ top_k: ['A', 'C', 'B', 'E']
 ---
 ## 3. 為什麼要接 `[:top_k]`，而且很便宜
 
----
 ### 3.1 理由
 
 - `docs[:top_k]` 是純記憶體切片，不會多打一次向量庫或重算 BM25：`ensemble_retriever` 已經把檢索做完，這一步只是決定留幾筆。

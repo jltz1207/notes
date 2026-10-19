@@ -61,7 +61,9 @@ flowchart LR
 ---
 ## Routing
 
-依 cascade 順序：便宜的層先跑，沒把握才往下傳。
+依 cascade 順序：便宜的層先跑，沒把握才往下傳。先讀 00 理解整體設計，再看每一層。
+
+- [routing/00-cascade-routing.md](routing/00-cascade-routing.md) — Cascade routing 是什麼、每層要能棄權 / 依成本排序 / 出口接 default、17 個 query 實測（① 11 / ② 3 / ③ 3）、cascade vs 只用 semantic（LLM 呼叫 3 vs 8）、對調順序結果相同、前層誤判救不回來
 
 - [routing/01-rule-based-routing.md](routing/01-rule-based-routing.md) — Regex / 問候語 allowlist / 比較關鍵字的規則層、三種 router 延遲對照（實測約 0.85 µs）、詞數規則 vs allowlist 前後對照、`COVID-19` 與「比較」的誤判
 - [routing/02-semantic-routing.md](routing/02-semantic-routing.md) — 範例句 embedding + cosine + threshold、bge-small vs multilingual MiniLM 實測（約 3.2 ms）、英文模型不懂中文、threshold 不能跨模型沿用、三層 cascade 圖

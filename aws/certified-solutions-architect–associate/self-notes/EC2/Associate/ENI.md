@@ -54,7 +54,6 @@ Subnet 限制在單一 AZ，ENI 又限制在單一 Subnet，所以 ENI 一建立
 ---
 ## 用途 3：用 ENI 做 Failover
 
----
 ### 為什麼不用 DNS 切換
 
 傳統機房的 failover，通常要更新 **DNS 紀錄**把流量導到備用 server。但 DNS 有 **TTL（Time to Live，快取存活時間）**：即使改了 DNS，客戶端、瀏覽器、下游微服務在快取過期前，依然會連到已經死機的舊 IP，造成服務中斷。

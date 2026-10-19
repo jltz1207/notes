@@ -55,7 +55,6 @@ git stash pop
 ---
 ## 2. 基本用法
 
----
 ### 2.1 stash：收起變更
 
 初始狀態：`app.txt` 未 staged 的修改、`lib.txt` 已 staged、`new.txt` 是 untracked。
@@ -144,7 +143,6 @@ $ git stash clear            # 清空全部，無法用一般方式復原
 ---
 ## 3. 容易踩的坑
 
----
 ### 3.1 預設 pop 不會還原 staged 狀態
 
 stash 時 `lib.txt` 是 staged（`M `）。直接 `pop`：

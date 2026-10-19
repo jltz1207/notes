@@ -20,7 +20,6 @@ related:
 ---
 ## 1. 分類圖
 
----
 ### 1.1 圖解
 
 每個技巧放在它作用的時期；顏色代表本資料夾的筆記狀態：
@@ -61,7 +60,6 @@ flowchart LR
 ---
 ## 2. 對照表
 
----
 ### 2.1 每個概念的類別與重點
 
 | 概念 | 類別 | 重點與理由 | 筆記 |
@@ -74,7 +72,7 @@ flowchart LR
 | **Prompt efficiency & memory management**（prompt caching、isolation） | Retrieval | 在模型執行期間管理 context window、prompt 結構與 provider 的 token cache | [prompt-caching/](prompt-caching/01-radix-tries-and-caching.md)、[production-patterns/01](production-patterns/01-context-window-management.md) |
 | **Attribution metadata pipeline** | Chunking → vector store | 純 ingestion 工作：把文字切成結構化 chunk、綁定精確的行號 / 頁碼 offset、把 JSON metadata 寫進 DB payload | 尚未撰寫 |
 | **Citation constraints & post-verification** | Retrieval | 生成時的 prompt 約束，以及生成中 / 生成後的後處理步驟 | 部分見 [production-patterns/02](production-patterns/02-asynchronous-verification-updates.md) |
-| **Query routing / agentic RAG** | Retrieval | 在檢索之前或之上的 orchestration 層，決定 query 的路徑（跳過搜尋 / 多步 agent / 標準 RAG） | [routing/](routing/01-rule-based-routing.md)（rule-based / semantic / agentic） |
+| **Query routing / agentic RAG** | Retrieval | 在檢索之前或之上的 orchestration 層，決定 query 的路徑（跳過搜尋 / 多步 agent / 標準 RAG） | [routing/](routing/00-cascade-routing.md)（cascade：rule-based → semantic → agentic） |
 | **Studio / artifact generation** | Retrieval | 下游的應用功能，用檢索到的 chunk 產生特定格式的輸出 | 尚未撰寫 |
 | **RAG evaluation framework**（RAGAS / TruLens） | 兩者 | 評估 **retrieval**（context recall、context precision）以及 **generation / chunking**（faithfulness、answer relevance） | 尚未撰寫 |
 | Contextual retrieval | Ingestion | embedding / 建索引前，把全文 context prepend 到每個 chunk | [contextual-retrieval/](contextual-retrieval/01-concept.md) |

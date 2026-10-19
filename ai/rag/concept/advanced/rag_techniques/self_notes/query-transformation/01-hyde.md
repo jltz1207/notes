@@ -10,7 +10,7 @@ related:
 # HyDE（Hypothetical Document Embeddings）
 
 > [!summary] TL;DR
-> - HyDE 把問題從 **question-to-answer 比對** 換成 **answer-to-answer 比對**：先讓 LLM「幻想」出一段理想答案，embed 這段答案，再拿它去 vector DB 搜尋，取代原始問題。
+> - HyDE 把問題從 **question-to-answer 比對** 換成 **answer-to-answer 比對**：先讓 LLM 生成出一段理想答案，embed 這段答案，再拿它去 vector DB 搜尋，取代原始問題。
 > - 用途是檢索（找 chunk），不是拿假答案回答使用者。
 > - 實測（bge-small，用手寫的假設答案代替 LLM 輸出）：原始 query 把 **MySQL** 的 duplicate key 文件排第一（0.847），正確的 PostgreSQL 文件第二（0.809）；改用假設答案後 PostgreSQL 文件升到第一（0.875）。
 > - 代價：檢索前多一次 LLM 呼叫（原筆記估 300–800 ms，未實測）。最大風險：query 需要 LLM 沒學過的私有知識時，假答案是「盲目幻覺」，會把搜尋帶偏。
@@ -24,10 +24,9 @@ related:
 ---
 ## 1. 流程
 
----
 ### 1.1 為什麼需要
 
-使用者的問題通常短又模糊；document chunk 則是長篇、細節豐富的「答案形狀」文字。兩者在 embedding 空間裡分屬不同區域（question-space ≠ answer-space），直接比對常常不夠準。
+使用者的問題通常`短`又`模糊`；document chunk 則是長篇、細節豐富的「答案形狀」文字。兩者在 embedding 空間裡分屬不同區域（question-space ≠ answer-space），直接比對常常不夠準。
 
 ---
 ### 1.2 圖解
@@ -42,7 +41,8 @@ flowchart TD
     H -->|"embed 假設答案，拿去搜"| R2["排名<br>1. target 0.875 ✅<br>2. mysql 0.825"]
 ```
 
-- 左邊：短問題和 MySQL 那段字面最像。右邊：假設答案帶進 `violates unique constraint`、`ON CONFLICT` 這些「答案才會出現的詞」，向量就靠近正確文件。
+- 左邊：短問題和 MySQL 那段字面最像。
+- 右邊：假設答案帶進 `violates unique constraint`、`ON CONFLICT` 這些「答案才會出現的詞」，向量就靠近正確文件。
 - 實測的假設答案是手寫的，不是 LLM 產生的（見查證 callout）。
 
 1. **使用者輸入 query**：例如「Why does PostgreSQL throw duplicate key errors on insert?」
@@ -77,7 +77,6 @@ def execute_hyde_retrieval(user_query: str, vector_store):
 ---
 ## 3. 實測：query vs 假設答案的 embedding 排名
 
----
 ### 3.1 code
 
 ```python
@@ -125,7 +124,6 @@ hyde : [('target', 0.875), ('mysql', 0.825), ('sequence', 0.737), ('deadlock', 0
 ---
 ## 4. 什麼時候用
 
----
 ### 4.1 判斷表
 
 | 條件 | 用 HyDE | 跳過 HyDE |

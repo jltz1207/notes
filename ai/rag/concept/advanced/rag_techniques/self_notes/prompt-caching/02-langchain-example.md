@@ -23,7 +23,6 @@ related:
 ---
 ## 1. Code
 
----
 ### 1.1 範例
 
 ```python
@@ -113,7 +112,6 @@ print({k: v for k, v in p.items() if k != "messages"})
 ---
 ## 2. 細節
 
----
 ### 2.1 Claude prompt caching 的規則（引自官方文件，未實測）
 
 - **TTL**：`{"type": "ephemeral"}` 預設 5 分鐘；`{"type": "ephemeral", "ttl": "1h"}` 是 1 小時。每次 cache read 會把計時重設。

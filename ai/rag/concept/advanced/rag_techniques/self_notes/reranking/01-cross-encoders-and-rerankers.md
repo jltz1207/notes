@@ -25,7 +25,6 @@ related:
 ---
 ## 1. Cross-encoder vs reranker
 
----
 ### 1.1 兩個詞在講不同層次
 
 - **Cross-encoder 是架構（怎麼運作）**：兩個輸入（query + document）一起送進 transformer，每個 token 都能透過 full self-attention 互相作用。
@@ -48,7 +47,6 @@ Cohere Rerank、bge-reranker-v2、mxbai-rerank 這些模型底層都是 cross-en
 ---
 ## 2. Bi-encoder vs Cross-encoder
 
----
 ### 2.1 圖解
 
 用 §3 的 query 和文件 B 對照兩種架構：
@@ -95,7 +93,6 @@ flowchart LR
 ---
 ## 3. 實測：Retrieve-then-rerank 走一遍
 
----
 ### 3.1 Step 1：初步 dense retrieval
 
 - **輸入**：query「What are the core side effects of medication X?」，vector DB 有 10,000 個 chunk。

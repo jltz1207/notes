@@ -22,7 +22,6 @@ related:
 ---
 ## 1. Unicode vs UTF-8
 
----
 ### 1.1 為什麼要分清楚
 
 切 chunk、算長度、做語言偵測時，會同時碰到「字元」「code point」「byte」「token」四種單位。把它們混在一起，就會出現「chunk_size=1000 但實際 token 數差很多」這類問題（見 §3）。
@@ -88,7 +87,6 @@ for ch in ["A", "中", "一", "水", "é", "あ", "ア", "한", "😀", "𠀀"]:
 ---
 ## 2. 英文和 CJK 的結構差異
 
----
 ### 2.1 這些差異會在哪裡出事
 
 | 特性 | 英文 | CJK | 對 RAG 的影響 |
@@ -101,7 +99,6 @@ for ch in ["A", "中", "一", "水", "é", "あ", "ア", "한", "😀", "𠀀"]:
 ---
 ## 3. 實測：tokens per character
 
----
 ### 3.1 為什麼要注意
 
 `RecursiveCharacterTextSplitter` 預設用 `len()` 算長度，也就是**字元數**。但 LLM 的 context 上限和計價都是用 **token**。英文一個 token 約等於好幾個字元，CJK 卻接近一字一 token，所以同一個 `chunk_size` 在兩種語言下代表的 token 數差很多。
@@ -158,7 +155,6 @@ flowchart LR
 ---
 ## 4. 語言與 script 偵測
 
----
 ### 4.1 偵測的是 script，不只是語言
 
 「這段是不是 CJK」其實是在問「字元落在哪些 Unicode 區段」：

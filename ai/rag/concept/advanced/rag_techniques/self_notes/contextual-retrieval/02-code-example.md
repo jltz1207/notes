@@ -24,7 +24,6 @@ related:
 ---
 ## 1. 完整 code
 
----
 ### 1.1 圖解：資料怎麼流過 code 的 A–E 五步
 
 ```mermaid
@@ -139,7 +138,6 @@ raw_chunk of #1: Operating margins for this segment improved to 28.4%, up 150 ba
 ---
 ## 2. 細節與限制
 
----
 ### 2.1 這個玩具範例看不出 BM25 的貢獻
 
 只有 2 個 chunk、而且都來自同一份文件時，`ACME` 出現在每個 chunk 裡，`rank_bm25` 會給它**負的** IDF（實測 `get_scores(["ACME"])` 為 `[-0.106, -0.104]`）。要看 context 對 BM25 的效果，請看 [01-concept.md](01-concept.md) §3.2 那個多文件的實驗。
@@ -155,7 +153,6 @@ raw_chunk of #1: Operating margins for this segment improved to 28.4%, up 150 ba
 ---
 ## 3. 為什麼要把 `raw_chunk` 存進 metadata
 
----
 ### 3.1 兩種生成方式
 
 `raw_chunk` 是一個 pass-through payload，讓你決定最後餵給 LLM 的是什麼：

@@ -20,7 +20,6 @@ related:
 ---
 ## 1. 流程
 
----
 ### 1.1 為什麼要注意
 
 Fact-check（用小型 NLI 模型或第二次 LLM 呼叫比對答案和來源）很慢。如果它卡在顯示之前，即使生成本身很快，整個系統也感覺很慢。
@@ -58,7 +57,6 @@ sequenceDiagram
 ---
 ## 2. 優點與代價
 
----
 ### 2.1 優點
 
 - **降低感知延遲（perceived latency）**：查核可能多花幾秒，但文字立刻串流，系統感覺是即時的。
@@ -74,7 +72,6 @@ sequenceDiagram
 ---
 ## 3. 實測：blocking vs async 時間軸
 
----
 ### 3.1 code
 
 ```python

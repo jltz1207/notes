@@ -21,7 +21,6 @@ related:
 ---
 ## 1. 技巧比較表
 
----
 ### 1.1 對照
 
 | 技巧 | 階段 | 解決的問題 | 核心機制 | 成本 / 延遲取捨 |
@@ -40,7 +39,6 @@ related:
 ---
 ## 2. 組合使用：完整 pipeline
 
----
 ### 2.1 圖解
 
 一個 request 的完整生命週期：
@@ -53,7 +51,7 @@ flowchart TD
         CRT --> DIW["Dual index write<br>dense vector store + BM25 index"]
     end
     subgraph QT["QUERY TIME（線上，每個 request）"]
-        UQ["User query"] --> AR["Routing<br>規則 → semantic → LLM classifier"]
+        UQ["User query"] --> AR["Cascade routing<br>規則 → semantic → LLM classifier"]
         AR -->|DIRECT_LLM| GEN
         AR -->|"需要檢索"| QTR["Query transformation（視情況）<br>HyDE 或 sub-query decomposition"]
         QTR --> HS["Hybrid search（recall）<br>dense + BM25，RRF 合併"]
@@ -75,7 +73,6 @@ flowchart TD
 ---
 ## 3. `[Good Practice]` 與決策
 
----
 ### 3.1 原筆記標記的 Good Practice
 
 除非有特定限制，否則預設就該優先考慮的做法：
@@ -111,7 +108,6 @@ flowchart TD
 ---
 ## 4. Production pattern
 
----
 ### 4.1 讓 pipeline 在正式產品跑得動
 
 著重成本、延遲和使用者感知的即時性，而不是檢索準確度本身：
@@ -125,7 +121,6 @@ flowchart TD
 ---
 ## 5. 重新查證後的修正重點
 
----
 ### 5.1 實測推翻或收窄的說法
 
 | 原說法 | 實測結果 | 筆記 |

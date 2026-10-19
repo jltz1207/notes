@@ -25,7 +25,6 @@ related:
 ---
 ## 1. 問題：chunk 失去全文 context
 
----
 ### 1.1 為什麼要注意
 
 標準 RAG 把多頁文件切成獨立 chunk（例如 500 tokens 一塊）。Chunk #47 寫「The company's revenue grew by 18% in Q2」，但公司名稱只出現在第一頁。結果：
@@ -71,7 +70,6 @@ flowchart LR
 ---
 ## 2. 架構
 
----
 ### 2.1 圖解：Ingestion（每個 chunk 只做一次）
 
 用 ACME 的 margin chunk 走一遍：
@@ -111,7 +109,6 @@ flowchart LR
 ---
 ## 3. 為什麼兩種索引都要吃「合併後的字串」
 
----
 ### 3.1 BM25 需要合併字串
 
 - 需要 **prepended context** 提供 chunk 本身缺少的專有名詞和 keyword（`ACME Corp`、`2025`、`Q3`）。
@@ -215,7 +212,6 @@ Embedding model 用 self-attention 理解字詞之間的關係：
 ---
 ## 4. 範例：prompt 與輸出
 
----
 ### 4.1 Prompt template
 
 Anthropic 原文使用的 prompt（搭配 Claude 3 Haiku）：

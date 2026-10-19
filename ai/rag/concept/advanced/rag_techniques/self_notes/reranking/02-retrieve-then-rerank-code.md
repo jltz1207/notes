@@ -25,7 +25,6 @@ related:
 ---
 ## 1. 完整 pipeline
 
----
 ### 1.1 圖解
 
 用 §2 的 deadlock 範例走一遍；括號裡是完整版該換成什麼：
@@ -46,7 +45,6 @@ flowchart TD
 ---
 ## 2. Code：dense retrieval + FlashRank rerank
 
----
 ### 2.1 完整範例
 
 ```python
@@ -111,7 +109,6 @@ flashrank model: ms-marco-MultiBERT-L-12
 ---
 ## 3. 細節
 
----
 ### 3.1 和原筆記的差異
 
 > [!note] 預設模型與格式化

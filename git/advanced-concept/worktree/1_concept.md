@@ -207,7 +207,6 @@ error: cannot delete branch 'main' used by worktree at 'demo/y'
 ---
 ## 6. 注意事項
 
----
 ### 6.1 untracked / ignored 檔案不會跟過去
 
 ```bash

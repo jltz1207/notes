@@ -28,7 +28,6 @@ related:
 ---
 ## 1. 概念
 
----
 ### 1.1 為什麼需要
 
 [Rule-based routing](01-rule-based-routing.md) 只看字面：allowlist 裡有 `hi` 不代表抓得到 `hello there`，keyword 寫了 `password` 也抓不到 `credentials`。另一頭的 [LLM router](03-agentic-routing.md) 什麼都懂，但每個 request 都要多等一次 LLM。
@@ -71,7 +70,6 @@ flowchart TD
 ---
 ## 2. 實測
 
----
 ### 2.1 code
 
 ```python
@@ -167,7 +165,6 @@ avg 3.2 ms / query (CPU)
 ---
 ## 3. 中文：embedding model 決定一切
 
----
 ### 3.1 為什麼要注意
 
 Router 的範例句是英文，query 是中文時，embedding model 必須把兩種語言放進同一個語意空間，「如何重設密碼？」才會靠近 `how do I reset my password?`。英文模型做不到這件事，而且**不會報錯**，只會給出一組看起來正常的分數。
@@ -194,7 +191,6 @@ flowchart LR
 ---
 ## 4. Threshold 不能跨模型沿用
 
----
 ### 4.1 為什麼要注意
 
 Threshold 決定「多像才算命中」。但不同 embedding model 的 cosine 分佈不同，同一個 0.75 在兩個模型上意思完全不一樣。
@@ -223,12 +219,11 @@ Threshold 決定「多像才算命中」。但不同 embedding model 的 cosine 
 ---
 ## 5. 限制
 
----
 ### 5.1 精確 ID 分不出來
 
 `INC-7731 root cause` 兩個模型都沒對到 `SPARSE_ONLY`（bge-small 0.611、multilingual 0.431），最高分反而是 `FULL_PIPELINE`，因為 `root cause` 和範例句 `summarize the root causes` 字面接近。Embedding 看的是語意，`INC-7731` 和 `JIRA-4802` 在它眼裡沒有「同樣是 ticket ID」的關係。
 
-這句在 [01-rule-based-routing.md](01-rule-based-routing.md) §3.2 被 `ID_PATTERN` 以 0.85 µs 直接送去 `SPARSE_ONLY`。所以 cascade 的順序是規則在前、semantic 在後。
+這句在 [01-rule-based-routing.md](01-rule-based-routing.md) §3.2 被 `ID_PATTERN` 以 0.85 µs 直接送去 `SPARSE_ONLY`。規則放前面主要是省下這一次 embedding：就算 semantic 先跑，0.446 也低於 threshold 會棄權、再落到規則，結果一樣（實測見 [00-cascade-routing.md](00-cascade-routing.md) §3.4）。
 
 ---
 ### 5.2 範例句的品質就是 router 的品質
@@ -243,6 +238,8 @@ Threshold 決定「多像才算命中」。但不同 embedding model 的 cosine 
 
 ---
 ## 6. 圖解：三層 cascade，同一組 query 各停在哪
+
+Cascade 的設計原則（每層要能棄權、依成本排序、最後一層一定給答案）和 17 個 query 的完整實測見 [00-cascade-routing.md](00-cascade-routing.md)；這裡只畫本篇幾句的位置。
 
 把 [01](01-rule-based-routing.md) §3.2 的規則層和本篇 multilingual 的結果（threshold 0.75）接起來：
 

@@ -25,7 +25,6 @@ related:
 ---
 ## 1. 三層策略總覽
 
----
 ### 1.1 圖解
 
 用 §4.2 實測的 request（8,192-token window、query「How do I fix deadlocks?」）對應三層：
@@ -53,7 +52,6 @@ flowchart LR
 ---
 ## 2. Upstream：chunking 與檢索
 
----
 ### 2.1 做法
 
 控制 context window 最簡單的方法，是控制有多少檢索資料進入 prompt：
@@ -67,7 +65,6 @@ flowchart LR
 ---
 ## 3. Midstream：動態組 prompt
 
----
 ### 3.1 Token 分配預算
 
 在 runtime **動態**計算並管理 prompt token。把總 context window 切成幾個預算：
@@ -92,7 +89,6 @@ flowchart LR
 ---
 ## 4. 實測：token budget code
 
----
 ### 4.1 原筆記版本的問題
 
 ```python
@@ -192,7 +188,6 @@ pie showData
 ---
 ## 5. Downstream：系統架構
 
----
 ### 5.1 做法
 
 - **Rerank（cross-encoder）**：初步 vector search 會撈回低相關的 chunk 浪費空間。把 top K（例如 k=20）交給 reranker（Cohere Rerank、BGE-Rerank），只留最高分的 3–5 個。見 [reranking/01](../reranking/01-cross-encoders-and-rerankers.md)。

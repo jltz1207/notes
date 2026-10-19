@@ -35,7 +35,7 @@
 | hybrid-search/01–03 | ✅ BM25Retriever 行為、RRF、hybrid 範例 |
 | reranking/01–02 | ✅ FlashRank 三模型比較、pipeline |
 | query-transformation/01–02 | ✅ HyDE embedding 對照、sub-query skew / MMR；LLM 部分未實測 |
-| routing/01–03 | ✅ 2026-10-19 新增 rule-based、semantic（bge-small vs multilingual MiniLM 實測）；agentic 的 LLM router 本身未實測 |
+| routing/00–03 | ✅ 2026-10-19 新增 cascade 總覽（17 query 端到端實測）、rule-based、semantic（bge-small vs multilingual MiniLM 實測）；agentic 的 LLM router 本身未實測 |
 | production-patterns/01–02 | ✅ token counter 修正版、async verification 模擬 |
 | prompt-caching/01–02 | ✅ radix trie / block 模擬、LangChain payload；實際 cache hit 未實測 |
 

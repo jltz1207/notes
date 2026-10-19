@@ -26,7 +26,6 @@ related:
 ---
 ## 1. Prompt caching 是什麼
 
----
 ### 1.1 為什麼需要
 
 把一份大文件連同問題送給 LLM 時，模型要先處理（prefill）文件的每一個 token 才能開始生成。Prompt caching 讓 provider 把這些 token 的計算結果暫存一段時間：模型只讀**一次**、存下狀態，之後重用，不必每問一次就重讀整份文件。
@@ -44,7 +43,6 @@ related:
 ---
 ## 2. Radix trie
 
----
 ### 2.1 定義
 
 - 一種節省空間的樹狀資料結構，用來儲存和搜尋序列（字串、數字、token ID）。
@@ -154,7 +152,6 @@ show(root)
 ---
 ## 3. Inference server 的記憶體配置
 
----
 ### 3.1 圖解
 
 §4 的 Request 1 跑完之後，記憶體裡長這樣：
@@ -185,7 +182,6 @@ flowchart TB
 ---
 ## 4. 模擬實測：兩個 request 的 block 重用
 
----
 ### 4.1 情境
 
 - Request 1：32 tokens 的 system prompt + 2 tokens 的 user query（「What is AI?」），共 34 tokens。
@@ -281,7 +277,6 @@ flowchart LR
 ---
 ## 5. 細節
 
----
 ### 5.1 System prompt 需要幾個 block
 
 ```text
@@ -318,7 +313,6 @@ Blocks required = ⌈ system prompt tokens / 16 ⌉
 ---
 ## 6. 為什麼 cache hit 很常發生
 
----
 ### 6.1 三種典型情境
 
 每個情境的 prompt 拆成「命中的 prefix」和「要新算的部分」：

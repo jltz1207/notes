@@ -24,7 +24,6 @@ related:
 ---
 ## 1. 問題：一個 splitter 不夠用
 
----
 ### 1.1 為什麼要注意
 
 `RecursiveCharacterTextSplitter` 依序嘗試分隔符：段落 → 換行 → 空白 → 單一字元。這套順序對英文很好，對其他內容會出事：
@@ -73,7 +72,6 @@ flowchart TD
 ---
 ## 2. 解法：router + 遞迴
 
----
 ### 2.1 圖解
 
 原筆記的圖（legacy 圖檔）：
@@ -103,7 +101,6 @@ flowchart TD
 ---
 ## 3. 實測：最小可跑的 adaptive splitter
 
----
 ### 3.1 code
 
 ````python
@@ -195,7 +192,6 @@ def logout(user):
 ---
 ## 4. 取捨與判斷
 
----
 ### 4.1 什麼時候值得做
 
 ```mermaid

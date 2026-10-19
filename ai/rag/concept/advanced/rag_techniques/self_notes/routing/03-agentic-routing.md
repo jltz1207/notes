@@ -14,7 +14,7 @@ related:
 > - 在 runtime 用 LLM 判斷這個 query 該走哪種 RAG 策略（`DIRECT_LLM` / `SPARSE_ONLY` / `HYBRID_SEARCH` / `FULL_PIPELINE`），又叫 semantic router、intent classification。
 > - 優點是彈性與 context 感知；代價是每個 request 在檢索前多一次 LLM 呼叫（原筆記估 100–500 ms+，未實測）、多花 token、輸出不確定。
 > - 四個做法：**用小模型**、**強制 structured output**、**prompt 只講分類規則**、**先跑 deterministic 規則、沒命中才問 LLM**。
-> - 在 cascade 裡是最後一層：前面先跑 [rule-based](01-rule-based-routing.md)（實測約 0.85 µs）和 [semantic routing](02-semantic-routing.md)（實測約 3.2 ms），兩層都沒把握的 query 才進 LLM router。
+> - 在 [cascade](00-cascade-routing.md) 裡是最後一層：前面先跑 [rule-based](01-rule-based-routing.md)（實測約 0.85 µs）和 [semantic routing](02-semantic-routing.md)（實測約 3.2 ms），兩層都沒把握的 query 才進 LLM router。
 > - 實測：Pydantic `Literal` 會擋掉 `"hybrid"` 這種不在清單裡的輸出。
 > - 實測陷阱：「少於 2 個詞 → DIRECT_LLM」這條規則用 `split()` 數詞，**中文問句「如何重設密碼？」會被當成問候語**直接繞過檢索。修正版（問候語 allowlist）見 [01-rule-based-routing.md](01-rule-based-routing.md) §2.2。
 
@@ -26,7 +26,6 @@ related:
 ---
 ## 1. 取捨
 
----
 ### 1.1 這個設定在決定什麼
 
 不是每個 query 都需要同一條 pipeline。對一句問候語跑完整的 hybrid search + rerank 只是浪費延遲；對錯誤代碼只跑 dense search 又會漏抓。Router 決定每個 request 走哪條路。和 [contextual-retrieval/03](../contextual-retrieval/03-when-to-use.md) §4 用固定規則 gating 相比，agentic routing 把一部分判斷交給 LLM。三種 router（規則 / semantic / LLM）的延遲與錯誤型態對照見 [01-rule-based-routing.md](01-rule-based-routing.md) §1.1。
@@ -40,7 +39,6 @@ related:
 ---
 ## 2. 做法
 
----
 ### 2.1 用輕量快速的模型
 
 **不要**用主力的高能力模型做路由。改用小而快、只負責分類的模型（例如 Claude Haiku、GPT-4o-mini，或本地的小模型如 Llama-3-8B、Qwen-2.5-7B）。
@@ -85,7 +83,6 @@ ValidationError: Input should be 'DIRECT_LLM', 'SPARSE_ONLY', 'HYBRID_SEARCH' or
 ---
 ## 3. 先規則、後 LLM
 
----
 ### 3.1 判斷流程
 
 不要把**每個** query 都送進 router LLM。先跑 deterministic、零延遲的檢查：
@@ -108,7 +105,6 @@ flowchart TD
 ---
 ## 4. 實測：規則層
 
----
 ### 4.1 code
 
 ```python

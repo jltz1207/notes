@@ -11,7 +11,7 @@ related:
 # Rule-based Routing
 
 > [!summary] TL;DR
-> - Router 的第一層：用 regex、allowlist、keyword 這類 deterministic 規則，把「一看就知道該走哪條路」的 query 直接分派，**沒命中才交給下一層**（[semantic routing](02-semantic-routing.md) 或 [LLM router](03-agentic-routing.md)）。
+> - Router [cascade](00-cascade-routing.md) 的第一層：用 regex、allowlist、keyword 這類 deterministic 規則，把「一看就知道該走哪條路」的 query 直接分派，**沒命中才交給下一層**（[semantic routing](02-semantic-routing.md) 或 [LLM router](03-agentic-routing.md)）。
 > - 實測成本：15 個 query 平均 **約 0.85 µs / query**；semantic routing 約 3.2 ms，LLM router 原筆記估 100–500 ms（未實測）。
 > - 規則只該處理**字面訊號**：精確 ID（`JIRA-4802`、`0x80070005`）、固定的問候語、明確的比較關鍵字。靠「意思」判斷的交給下一層。
 > - 實測：把舊的「`split()` 後少於 2 個詞 → `DIRECT_LLM`」換成**問候語 allowlist**，「如何重設密碼？」和英文單字 `password` 都不再被誤判成問候語。
@@ -26,7 +26,6 @@ related:
 ---
 ## 1. 這一層在決定什麼
 
----
 ### 1.1 為什麼要先跑規則
 
 不是每個 query 都需要 LLM 才分得出來。`JIRA-4802 status?` 裡有精確 ID，該走 BM25（sparse）；`hi` 是問候語，根本不用檢索。這些 query 如果也送進 LLM router，每次都白付一次 LLM 呼叫的延遲和 token。
@@ -41,6 +40,8 @@ Routing 的三種做法差在「用什麼判斷」，成本差了好幾個數量
 
 ---
 ### 1.2 圖解：規則層在 cascade 裡的位置
+
+Cascade routing（串接式路由）是把幾個 router 依成本排成一列、沒把握就往下傳的設計，完整說明與實測見 [00-cascade-routing.md](00-cascade-routing.md)。
 
 邊上的 query 和結果都是 §3.2 的實測：
 
@@ -59,7 +60,6 @@ flowchart TD
 ---
 ## 2. 規則設計
 
----
 ### 2.1 四條規則
 
 依序檢查，第一條命中就回傳：
@@ -100,7 +100,6 @@ ID 出現在句子任何位置都代表「要查精確字串」，dense embeddin
 ---
 ## 3. 實測
 
----
 ### 3.1 code
 
 `old_route` 是 [03-agentic-routing.md](03-agentic-routing.md) §4 的舊規則，`rule_route` 是本篇的版本，兩者跑同一組 query：
@@ -194,7 +193,6 @@ flowchart LR
 ---
 ## 4. 限制
 
----
 ### 4.1 規則寫太寬：實測的兩個誤判
 
 ```mermaid

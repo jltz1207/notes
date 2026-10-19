@@ -26,7 +26,6 @@ related:
 ---
 ## 1. 問題：single-vector bottleneck
 
----
 ### 1.1 為什麼一個向量不夠
 
 使用者問：
@@ -59,7 +58,6 @@ flowchart LR
 ---
 ## 2. Step 1：拆解（LLM router）
 
----
 ### 2.1 這一步在做什麼
 
 拆解步驟同時是 intent parser 和 task planner：把非結構化、多面向的人類問題，轉成乾淨、機器可讀的「獨立搜尋意圖」陣列。
@@ -93,7 +91,6 @@ Router 必須明確改寫 coreference（指代），讓每個子查詢完全獨�
 ---
 ## 3. Step 2：平行檢索
 
----
 ### 3.1 為什麼要平行
 
 循序呼叫（等 Query 1、再等 Query 2、再等 Query 3）會把延遲疊加。平行執行讓總檢索時間等於**最慢的那個子查詢**。
@@ -160,7 +157,6 @@ flowchart LR
 ---
 ## 4. Step 3：合併、去重、rerank
 
----
 ### 4.1 流程
 
 ```mermaid
@@ -331,7 +327,6 @@ mmr: Product A revenue grew 14% in 2024.
 ---
 ## 5. Step 4：合成答案與 prompt 結構
 
----
 ### 5.1 Context block 版面
 
 把檢索到的片段清楚分組放進 prompt，讓生成模型知道哪些 chunk 回答了問題的哪一部分，也方便 inline attribution：

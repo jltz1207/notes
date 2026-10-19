@@ -22,7 +22,6 @@ related:
 ---
 ## 1. Code
 
----
 ### 1.1 完整範例
 
 ```python
@@ -62,7 +61,6 @@ for q in ["HTTP 500 status code", "Tell me about slithering reptiles", "snake"]:
 ---
 ## 2. 實測輸出
 
----
 ### 2.1 輸出
 
 ```text
@@ -107,7 +105,6 @@ flowchart TD
 ---
 ## 3. 細節
 
----
 ### 3.1 和原筆記的差異
 
 > [!note] import 路徑

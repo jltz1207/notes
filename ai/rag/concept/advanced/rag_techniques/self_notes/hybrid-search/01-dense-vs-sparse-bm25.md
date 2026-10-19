@@ -25,7 +25,6 @@ related:
 ---
 ## 1. Dense vs Sparse
 
----
 ### 1.1 為什麼需要兩種
 
 標準 vector search 擅長理解概念，但常常在**精確 token 比對**、專有名詞、英數混合字串（序號、API endpoint 名稱）上失手。Hybrid search 用 sparse search 補這個洞，同時保有語意深度和精確度。
@@ -94,7 +93,6 @@ ERR_4012
 ---
 ## 2. Sparse retrieval 的五個步驟
 
----
 ### 2.1 圖解：query「Fast vector!」走過五個步驟
 
 語料用 §2.3 的三份文件：
@@ -200,7 +198,6 @@ Score(D, Q) = Σᵢ IDF(qᵢ) · f(qᵢ, D) · (k₁ + 1) / ( f(qᵢ, D) + k₁ 
 ---
 ## 3. 實務流程
 
----
 ### 3.1 圖解：一個 query 跑完 hybrid search
 
 用 [03-hybrid-code-example.md](03-hybrid-code-example.md) 的 query `HTTP 500 status code`、兩邊各取 `k=2`：
@@ -220,7 +217,6 @@ flowchart TD
 ---
 ## 4. 實測：LangChain `BM25Retriever` 的實際行為
 
----
 ### 4.1 預設 tokenizer 不做任何正規化
 
 `langchain_community/retrievers/bm25.py`：
