@@ -32,7 +32,7 @@
 | `appendix/01-glossary.md` | 附錄 B 術語表 | 91 | 10 個術語定義 | 速查表 |
 | `appendix/02-summary.md` | 附錄 C 總結 | 30 | 一句話總結 | 速查表 |
 
-**Outbound links**：全部檔案間互連結均指向實際存在的檔案；`README.md` 對外連結的 `../rag_techniques/self_notes/*` 子資料夾也確認存在。**沒有發現指向不存在筆記的連結。**
+**Outbound links**：全部檔案間互連結均指向實際存在的檔案；`README.md` 對外連結的 `../rag_techniques/*` 子資料夾也確認存在。**沒有發現指向不存在筆記的連結。**
 
 **系統性發現**：全庫沒有任何一篇達到 SOLID。最強的兩篇（`02-implementation/routing-methods.md`、`04-engineering/langgraph-implementation.md`）都有完整可執行程式碼，但都缺 EVIDENCE_TYPE 要求的「真實 query 跑出的路由結果，且含至少一個誤判案例」——這是全庫共同的缺口，不是單篇問題。`03-advanced-techniques/` 四篇技術筆記全部是作者自陳「深入學習待補」的 STUB。
 

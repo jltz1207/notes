@@ -8,7 +8,7 @@
 ---
 ## 1. 架構決策
 
-- **保留主題資料夾名稱**（`chunking/`、`hybrid-search/` ...）：[`../../rag_routing/README.md`](../../rag_routing/README.md) 直接連到這些資料夾，改名會打斷外部連結。
+- **保留主題資料夾名稱**（`chunking/`、`hybrid-search/` ...）：[`../rag_routing/README.md`](../rag_routing/README.md) 直接連到這些資料夾，改名會打斷外部連結。
 - **資料夾內的檔案改成 `NN-name.md`**，依前後依賴編號（例如 `hybrid-search/01-dense-vs-sparse-bm25.md` → `02-ensemble-retriever-rrf.md` → `03-hybrid-code-example.md`）。用 `git mv` 搬移，保留歷史。
 - 改名對照：
   - `chunking/cjk-basics.md` → `01-cjk-basics.md`；`adaptive-splitter.md` → `02-adaptive-splitter.md`
@@ -20,7 +20,7 @@
   - `prompt-caching/radix-tries-and-caching.md` → `01-...`；`langchain-example.md` → `02-...`
 - **格式**：frontmatter → TL;DR → 查證 callout → 編號章節（`##` 底下分 `###`）→ Self-Test（`<details>` 答案）；每個 heading 上方放 `---`。
 - **內文改成繁體中文**，技術術語保留英文；code identifier / string 保持英文。
-- **原筆記的 ASCII 圖改成 mermaid**；legacy 圖 `images/image100.png` 保留原連結，另外加一張含「遞迴」的 mermaid。
+- **原筆記的 ASCII 圖改成 mermaid**；legacy 圖 `images/image100.png` 保留，另外加一張含「遞迴」的 mermaid。2026-10-19 改成 base64 inline 嵌進 `chunking/02-adaptive-splitter.md`，`images/` 資料夾已刪除。
 - **圖解改成用具體例子畫**（2026-10-16 第二輪）：每張 mermaid 圖都改用該篇的實際例子和實測數字（例如 ACME / Globex 的 BM25 2.21 同分），不再畫抽象方框；先畫問題再畫解法，圖下方用 bullet 說明要看哪裡。全部 44 張圖用 `mermaid.parse()`（mermaid 11.4.1 + jsdom）驗證過語法。寫法規則已加進 vault 的 `CLAUDE.md`。
 - **查證方式**：所有 demo 在拋棄式 venv 執行（Python 3.14.4、LangChain 1.x）。需要 OpenAI / Anthropic API 的地方用 `FakeListChatModel`、手寫輸出或 local embedding（fastembed）代替，並在 callout 標明。
 

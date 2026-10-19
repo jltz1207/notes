@@ -31,7 +31,7 @@
 
 ## Routing 之後：RAG 全景圖的下一站
 
-按依賴關係排序，routing 之後值得依序攻克。本專案的 `rag_techniques/self_notes` 已經開了其中幾個主題的資料夾，可以直接接著寫；沒有資料夾的（生成端、索引結構、進階）代表還沒開始，需要的話再新建。
+按依賴關係排序，routing 之後值得依序攻克。本專案的 `rag_techniques` 已經開了其中幾個主題的資料夾，可以直接接著寫；沒有資料夾的（生成端、索引結構、進階）代表還沒開始，需要的話再新建。
 
 ```
 [已完成] Eval harness → Routing
@@ -48,11 +48,11 @@
 **建議順序**：1 → 3 → 4 → 2 → 5 → 6 → 7。
 理由：1 和 3 的投入產出比最高，4 是產品可信度的關鍵，2 最耗時且要重建索引，5 之後屬於進階選修。
 
-**現有對應資料夾**（`ai/rag/advanced/rag_techniques/self_notes/`）：
-- 1 → [`hybrid-search/`](../rag_techniques/self_notes/hybrid-search/)、[`reranking/`](../rag_techniques/self_notes/reranking/)、[`contextual-retrieval/`](../rag_techniques/self_notes/contextual-retrieval/)
-- 2 → [`chunking/`](../rag_techniques/self_notes/chunking/)
-- 3 → [`query-transformation/`](../rag_techniques/self_notes/query-transformation/)
-- 6 → [`production-patterns/`](../rag_techniques/self_notes/production-patterns/)
+**現有對應資料夾**（`ai/rag/advanced/rag_techniques/`）：
+- 1 → [`hybrid-search/`](../rag_techniques/hybrid-search/)、[`reranking/`](../rag_techniques/reranking/)、[`contextual-retrieval/`](../rag_techniques/contextual-retrieval/)
+- 2 → [`chunking/`](../rag_techniques/chunking/)
+- 3 → [`query-transformation/`](../rag_techniques/query-transformation/)
+- 6 → [`production-patterns/`](../rag_techniques/production-patterns/)
 - 4、5、7 → 尚無專屬資料夾，開始深入研究時再建立
 
 > 一句話總結見 [appendix/02-summary.md](appendix/02-summary.md)。

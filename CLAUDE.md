@@ -29,7 +29,7 @@ Top-level folders are subject areas: `ai/`, `claude-code/`, `code/python/`, `dat
 
 - Prefer diagrams and tables over prose. Whenever the content is a process, a filtering/narrowing funnel, a classification, a comparison, or a cause-effect chain, reach for mermaid or a markdown table first. Funnels with real numbers are especially worth a flowchart. Wrap CJK node labels in double quotes — A["第一階段<br>做底"] — or mermaid fails to parse.
 
-- Diagrams show the note's own concrete example, not abstract boxes. A node labelled `Query` → `Retriever` → `Document` teaches nothing; `Query：ACME operating margins` → `BM25 2.21（同分）` does. See `ai/rag/concept/advanced/rag_techniques/self_notes/contextual-retrieval/01-concept.md` for the reference style.
+- Diagrams show the note's own concrete example, not abstract boxes. A node labelled `Query` → `Retriever` → `Document` teaches nothing; `Query：ACME operating margins` → `BM25 2.21（同分）` does. See `ai/rag/concept/advanced/rag_techniques/contextual-retrieval/01-concept.md` for the reference style.
   - **Real data in the labels**: actual strings, file names, token ranges, timestamps and measured scores. Every number in a diagram must match the 實測 output in the same note; anything illustrative is labelled 示意 or 未實測.
   - **One running example per note**, reused across diagram, code and prose, so the reader never has to map between two examples.
   - **Problem before fix, before/after on the same input**: draw what goes wrong first (e.g. two chunks tie at 2.21), then the fix with the same input, and put the delta on the edge (`+1.125（多了 acme）`).
