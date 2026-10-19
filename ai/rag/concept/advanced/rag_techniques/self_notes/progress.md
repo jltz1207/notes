@@ -3,7 +3,7 @@
 > 目標：把進階 RAG 技巧整理成可查證的筆記，從 chunking 到 production pattern。
 > 本檔記錄架構決策、完成狀態與待辦；筆記清單與一行說明見 [README.md](README.md)。
 
-最後更新：2026-10-16
+最後更新：2026-10-19
 
 ---
 ## 1. 架構決策
@@ -15,7 +15,7 @@
   - `contextual-retrieval/concept.md` → `01-concept.md`；`code-example.md` → `02-code-example.md`；`when-to-use.md` → `03-when-to-use.md`
   - `hybrid-search/hybrid-search-concept.md` → `01-dense-vs-sparse-bm25.md`；`ensemble-retriever.md` → `02-ensemble-retriever-rrf.md`；`bm25-code-example.md` → `03-hybrid-code-example.md`
   - `reranking/cross-encoders-and-rerankers.md` → `01-...`；`full-pipeline-example.md` → `02-retrieve-then-rerank-code.md`
-  - `query-transformation/hyde.md` → `01-hyde.md`；`sub-query-decomposition.md` → `02-...`；`agentic-routing.md` → `03-...`
+  - `query-transformation/hyde.md` → `01-hyde.md`；`sub-query-decomposition.md` → `02-...`；`agentic-routing.md` → `03-...`（2026-10-19 再搬到 `routing/03-agentic-routing.md`）
   - `production-patterns/context-window-management.md` → `01-...`；`asynchronous-verification-updates.md` → `02-...`
   - `prompt-caching/radix-tries-and-caching.md` → `01-...`；`langchain-example.md` → `02-...`
 - **格式**：frontmatter → TL;DR → 查證 callout → 編號章節（`##` 底下分 `###`）→ Self-Test（`<details>` 答案）；每個 heading 上方放 `---`。
@@ -34,7 +34,8 @@
 | contextual-retrieval/01–03 | ✅ BM25 前後對照、fake LLM pipeline、gating stub；LLM 生成 context 未實測 |
 | hybrid-search/01–03 | ✅ BM25Retriever 行為、RRF、hybrid 範例 |
 | reranking/01–02 | ✅ FlashRank 三模型比較、pipeline |
-| query-transformation/01–03 | ✅ HyDE embedding 對照、sub-query skew / MMR、routing 規則；LLM 部分未實測 |
+| query-transformation/01–02 | ✅ HyDE embedding 對照、sub-query skew / MMR；LLM 部分未實測 |
+| routing/01–03 | ✅ 2026-10-19 新增 rule-based、semantic（bge-small vs multilingual MiniLM 實測）；agentic 的 LLM router 本身未實測 |
 | production-patterns/01–02 | ✅ token counter 修正版、async verification 模擬 |
 | prompt-caching/01–02 | ✅ radix trie / block 模擬、LangChain payload；實際 cache hit 未實測 |
 

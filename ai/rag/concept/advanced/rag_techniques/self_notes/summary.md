@@ -32,7 +32,7 @@ related:
 | **Reranking（retrieve-then-rerank）** | Retrieval — precision | 初步排序只是大致正確，bi-encoder 沒讓 query 和 document 互相 attend | cross-encoder 把 `[query + document]` 一起送進 transformer，每對算 logit → sigmoid 分數 | 無法預先計算，每對都要跑一次 transformer，只對 top ~30–50 執行。見 [reranking/01](reranking/01-cross-encoders-and-rerankers.md) |
 | **HyDE** | Retrieval — query transformation | 短而模糊的問題和長篇 chunk 在 embedding 空間距離遠 | LLM 先寫一段假設答案，embed 它去搜尋 | 多一次 LLM 呼叫（原筆記估 300–800 ms）；私有知識會讓幻覺帶偏搜尋。見 [query-transformation/01](query-transformation/01-hyde.md) |
 | **Sub-query decomposition** | Retrieval — query transformation | 多面向問題的單一 embedding 變成多個概念的平均 | LLM 拆成獨立、已解析代名詞的子查詢 → 平行檢索 → 去重 / rerank / bucket allocation | 多一次拆解呼叫；N 個子查詢平行（總延遲 = 最慢的那個）；外加合併 / rerank。見 [query-transformation/02](query-transformation/02-sub-query-decomposition.md) |
-| **Agentic routing** | Pre-retrieval — orchestration | 不是每個 query 都需要同一條 pipeline | 便宜快速的 LLM（前面先擋一層 deterministic 規則）分類成 `DIRECT_LLM` / `SPARSE_ONLY` / `HYBRID_SEARCH` / `FULL_PIPELINE`，強制 structured output | 每個 request 多一次 LLM 呼叫（原筆記估 100–500 ms），除非被規則短路。見 [query-transformation/03](query-transformation/03-agentic-routing.md) |
+| **Agentic routing** | Pre-retrieval — orchestration | 不是每個 query 都需要同一條 pipeline | 便宜快速的 LLM（前面先擋一層 deterministic 規則）分類成 `DIRECT_LLM` / `SPARSE_ONLY` / `HYBRID_SEARCH` / `FULL_PIPELINE`，強制 structured output | 每個 request 多一次 LLM 呼叫（原筆記估 100–500 ms），除非被規則短路。見 [routing/03](routing/03-agentic-routing.md) |
 | **Prompt caching** | Generation — LLM 呼叫層 | 每一輪重送同樣的 system prompt / tool schema / 歷史，重算相同 token 的 attention | Inference server 把 token prefix 對應到 GPU 上的 KV block（radix tree / block hash），命中時跳過那些 token 的 prefill | 寫入 cache 要多付（Claude：5 分鐘 TTL 1.25×、1 小時 2×），讀取約 0.1×；第二次命中就回本。只對**完全相同的 prefix** 有效。見 [prompt-caching/01](prompt-caching/01-radix-tries-and-caching.md) |
 | **Context window management** | Generation — prompt 組裝 | 檢索 context + 歷史 + system prompt + 輸出保留超過上限 | upstream（token 預算檢索、chunk 大小、壓縮）+ midstream（各元件分配預算）+ downstream（rerank、parent-child、送出前 tokenizer 檢查） | 避免硬性失敗；取捨在於先犧牲誰：歷史、檢索 context、還是候選數量。見 [production-patterns/01](production-patterns/01-context-window-management.md) |
 | **Asynchronous verification updates** | Post-generation — 服務層 | 等 fact-check 跑完才顯示，讓整條 pipeline 感覺很慢 | 答案立刻以「未驗證」狀態串流；背景查核完成後透過 SSE / WebSocket 更新 citation 徽章 | 感知延遲降到只剩生成（模擬：第一個字 3.0 s → 0.5 s），總運算不變。見 [production-patterns/02](production-patterns/02-asynchronous-verification-updates.md) |
@@ -53,7 +53,7 @@ flowchart TD
         CRT --> DIW["Dual index write<br>dense vector store + BM25 index"]
     end
     subgraph QT["QUERY TIME（線上，每個 request）"]
-        UQ["User query"] --> AR["Agentic routing<br>規則 → LLM classifier"]
+        UQ["User query"] --> AR["Routing<br>規則 → semantic → LLM classifier"]
         AR -->|DIRECT_LLM| GEN
         AR -->|"需要檢索"| QTR["Query transformation（視情況）<br>HyDE 或 sub-query decomposition"]
         QTR --> HS["Hybrid search（recall）<br>dense + BM25，RRF 合併"]
@@ -68,7 +68,7 @@ flowchart TD
 ---
 ### 2.2 哪些一直開、哪些看情況
 
-- **一直開、成本低**：agentic routing 的 deterministic 規則層（regex，近乎 0 ms）；prompt caching（放對位置時讀取很便宜，但寫入有加價，prefix 不固定時反而多付錢）。
+- **一直開、成本低**：routing 的 deterministic 規則層（regex，實測約 0.85 µs，見 [routing/01](routing/01-rule-based-routing.md)）；prompt caching（放對位置時讀取很便宜，但寫入有加價，prefix 不固定時反而多付錢）。
 - **Ingestion 時一次性投資**：adaptive splitter、contextual retrieval，成本每份文件付一次。
 - **Runtime 動態判斷**：query transformation、hybrid search、reranking，見 §3.3。連兩個字的問候語都跑完整三步是在浪費延遲。
 
@@ -120,7 +120,7 @@ flowchart TD
 - **動態 pipeline 開關**（[contextual-retrieval/03](contextual-retrieval/03-when-to-use.md)）：要不要跑檢索、hybrid、rerank，在 request 當下依文件數量、token 大小、query 型態決定。
 - **Prompt caching 當預設**（[prompt-caching/01](prompt-caching/01-radix-tries-and-caching.md)）：長篇固定的 system prompt、tool schema、多輪歷史最值得快取；固定內容放前面，時間戳等變動內容放在最後一個 breakpoint 之後。原筆記說「cache hit rate 經常超過 90%」是經驗說法，未實測。
 - **感知延遲和實際運算解耦**（[production-patterns/02](production-patterns/02-asynchronous-verification-updates.md)）：不影響「現在顯示內容是否正確」的工作（fact-check、citation 驗證）放到背景，不要擋住第一個 token。
-- **Orchestration 用輕量模型**（[query-transformation/03](query-transformation/03-agentic-routing.md)）：路由 / 分類不要用主力模型；用小模型、強制 structured output，deterministic 規則放在 LLM 前面，而且規則要考慮中文。
+- **Orchestration 用輕量模型**（[routing/03](routing/03-agentic-routing.md)）：路由 / 分類不要用主力模型；用小模型、強制 structured output，deterministic 規則放在 LLM 前面，而且規則要考慮中文。
 
 ---
 ## 5. 重新查證後的修正重點
@@ -141,7 +141,7 @@ flowchart TD
 | Reranker 會把真正回答問題的 B 排第一 | 三個 FlashRank 模型只有一個做到 | [reranking/01](reranking/01-cross-encoders-and-rerankers.md) §3.3 |
 | FlashRank 預設 `ms-marco-TinyBERT-L-6-v2` | `FlashrankRerank` 預設 `ms-marco-MultiBERT-L-12` | [reranking/02](reranking/02-retrieve-then-rerank-code.md) §3 |
 | Bucket allocation 一律用原始 query 打分 | 這樣做 skew 反轉成 1 A + 3 B；bucket 內用子查詢打分才平衡 | [query-transformation/02](query-transformation/02-sub-query-decomposition.md) §4.3 |
-| 「少於 2 個詞 → DIRECT_LLM」 | 中文問句被當成問候語，跳過檢索 | [query-transformation/03](query-transformation/03-agentic-routing.md) §4 |
+| 「少於 2 個詞 → DIRECT_LLM」 | 中文問句被當成問候語，跳過檢索 | [routing/03](routing/03-agentic-routing.md) §4 |
 | Token counter 範例可直接用 | `chat_history` 沒算進預算、也沒放進 prompt | [production-patterns/01](production-patterns/01-context-window-management.md) §4 |
 | Radix trie 的 `r`→`t` 可合併成 `rt` | `car` 是詞，`r` 節點必須保留 | [prompt-caching/01](prompt-caching/01-radix-tries-and-caching.md) §2.3 |
 | 讀 cache 是 O(1) | 讀取量和 prefix 長度成正比（推論） | [prompt-caching/01](prompt-caching/01-radix-tries-and-caching.md) §5.4 |

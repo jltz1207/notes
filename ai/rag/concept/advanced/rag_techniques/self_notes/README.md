@@ -13,7 +13,8 @@ flowchart LR
     CR --> H["hybrid-search"]
     H --> R["reranking"]
     R --> Q["query-transformation"]
-    Q --> P["production-patterns"]
+    Q --> RT["routing"]
+    RT --> P["production-patterns"]
     P --> PC["prompt-caching"]
 ```
 
@@ -56,7 +57,15 @@ flowchart LR
 
 - [query-transformation/01-hyde.md](query-transformation/01-hyde.md) — HyDE 流程、query vs 假設答案的 embedding 排名實測、適用時機與私有知識的風險
 - [query-transformation/02-sub-query-decomposition.md](query-transformation/02-sub-query-decomposition.md) — 拆解、平行檢索計時、去重、global vs bucket allocation 的 topic skew 實測、MMR 實測、dynamic thresholding
-- [query-transformation/03-agentic-routing.md](query-transformation/03-agentic-routing.md) — LLM 路由的取捨、structured output、先規則後 LLM、詞數規則在中文的誤判
+
+---
+## Routing
+
+依 cascade 順序：便宜的層先跑，沒把握才往下傳。
+
+- [routing/01-rule-based-routing.md](routing/01-rule-based-routing.md) — Regex / 問候語 allowlist / 比較關鍵字的規則層、三種 router 延遲對照（實測約 0.85 µs）、詞數規則 vs allowlist 前後對照、`COVID-19` 與「比較」的誤判
+- [routing/02-semantic-routing.md](routing/02-semantic-routing.md) — 範例句 embedding + cosine + threshold、bge-small vs multilingual MiniLM 實測（約 3.2 ms）、英文模型不懂中文、threshold 不能跨模型沿用、三層 cascade 圖
+- [routing/03-agentic-routing.md](routing/03-agentic-routing.md) — LLM 路由的取捨、structured output、先規則後 LLM、詞數規則在中文的誤判
 
 ---
 ## Production Patterns

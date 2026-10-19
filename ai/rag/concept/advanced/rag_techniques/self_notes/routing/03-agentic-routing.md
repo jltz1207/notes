@@ -1,11 +1,11 @@
 ---
 title: Agentic Routing（用 LLM 決定 RAG 策略）
 aliases: [agentic routing, semantic router, intent classification, query routing]
-tags: [rag, query-transformation, routing, orchestration]
+tags: [rag, routing, orchestration, llm]
 created: 2026-08-17
 related:
-  - "[[01-hyde]]"
-  - "[[02-sub-query-decomposition]]"
+  - "[[01-rule-based-routing]]"
+  - "[[02-semantic-routing]]"
   - "[[03-when-to-use]]"
 ---
 # Agentic Routing
@@ -14,8 +14,9 @@ related:
 > - 在 runtime 用 LLM 判斷這個 query 該走哪種 RAG 策略（`DIRECT_LLM` / `SPARSE_ONLY` / `HYBRID_SEARCH` / `FULL_PIPELINE`），又叫 semantic router、intent classification。
 > - 優點是彈性與 context 感知；代價是每個 request 在檢索前多一次 LLM 呼叫（原筆記估 100–500 ms+，未實測）、多花 token、輸出不確定。
 > - 四個做法：**用小模型**、**強制 structured output**、**prompt 只講分類規則**、**先跑 deterministic 規則、沒命中才問 LLM**。
+> - 在 cascade 裡是最後一層：前面先跑 [rule-based](01-rule-based-routing.md)（實測約 0.85 µs）和 [semantic routing](02-semantic-routing.md)（實測約 3.2 ms），兩層都沒把握的 query 才進 LLM router。
 > - 實測：Pydantic `Literal` 會擋掉 `"hybrid"` 這種不在清單裡的輸出。
-> - 實測陷阱：「少於 2 個詞 → DIRECT_LLM」這條規則用 `split()` 數詞，**中文問句「如何重設密碼？」會被當成問候語**直接繞過檢索。
+> - 實測陷阱：「少於 2 個詞 → DIRECT_LLM」這條規則用 `split()` 數詞，**中文問句「如何重設密碼？」會被當成問候語**直接繞過檢索。修正版（問候語 allowlist）見 [01-rule-based-routing.md](01-rule-based-routing.md) §2.2。
 
 > [!info] 查證
 > - 查證日期：2026-10-16；Python 3.14.4、pydantic 2.x（隨 langchain-core 1.6.11 安裝）。
@@ -28,7 +29,7 @@ related:
 ---
 ### 1.1 這個設定在決定什麼
 
-不是每個 query 都需要同一條 pipeline。對一句問候語跑完整的 hybrid search + rerank 只是浪費延遲；對錯誤代碼只跑 dense search 又會漏抓。Router 決定每個 request 走哪條路。和 [contextual-retrieval/03](../contextual-retrieval/03-when-to-use.md) §4 用固定規則 gating 相比，agentic routing 把一部分判斷交給 LLM。
+不是每個 query 都需要同一條 pipeline。對一句問候語跑完整的 hybrid search + rerank 只是浪費延遲；對錯誤代碼只跑 dense search 又會漏抓。Router 決定每個 request 走哪條路。和 [contextual-retrieval/03](../contextual-retrieval/03-when-to-use.md) §4 用固定規則 gating 相比，agentic routing 把一部分判斷交給 LLM。三種 router（規則 / semantic / LLM）的延遲與錯誤型態對照見 [01-rule-based-routing.md](01-rule-based-routing.md) §1.1。
 
 | 優點 | 缺點 |
 | :-- | :-- |
@@ -102,6 +103,7 @@ flowchart TD
 
 - 只有規則沒命中的 query 才付 LLM router 的延遲和 token。
 - ⚠️ 那一條是 bug：中文問句沒有空白，被當成問候語，見 §4.2。
+- 規則和 LLM 之間還可以再插一層 semantic router（約 3.2 ms），把「意思明確但用詞不同」的 query 先接走；三層串起來的實測見 [02-semantic-routing.md](02-semantic-routing.md) §6。
 
 ---
 ## 4. 實測：規則層
@@ -140,7 +142,7 @@ for q in ["hi", "JIRA-4802 status?", "what does ERR_404_AUTH mean", "Error 0x800
 ```
 
 > [!warning] 「詞數」規則在中文會誤判
-> 「如何重設密碼？」是需要查文件的真問題，但中文沒有空白，`split()` 只得到 1 個詞，被規則直接送去 `DIRECT_LLM`，**完全跳過檢索**，而且沒有任何錯誤訊息。要用字元數、或先做語言偵測再決定怎麼數（見 [chunking/01-cjk-basics.md](../chunking/01-cjk-basics.md) §4）。
+> 「如何重設密碼？」是需要查文件的真問題，但中文沒有空白，`split()` 只得到 1 個詞，被規則直接送去 `DIRECT_LLM`，**完全跳過檢索**，而且沒有任何錯誤訊息。要用字元數、或先做語言偵測再決定怎麼數（見 [chunking/01-cjk-basics.md](../chunking/01-cjk-basics.md) §4）。更簡單的修法是不數詞，改用問候語 allowlist，實測見 [01-rule-based-routing.md](01-rule-based-routing.md) §3.3。
 
 ---
 ## Self-Test
