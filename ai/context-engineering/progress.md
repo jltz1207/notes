@@ -2,13 +2,13 @@
 title: Context Engineering 學習進度
 tags: [context-engineering, llm, progress]
 created: 2026-10-19
-updated: 2026-10-20
+updated: 2026-10-21
 ---
 # Context Engineering 學習進度
 
 > 本檔集中記錄架構決策、各階段的筆記規劃與既有筆記連結、已討論重點與待辦。本資料夾不放 `README.md`，本檔就是索引。
 
-最後更新：2026-10-20
+最後更新：2026-10-21
 
 ---
 ## 1. 主題定義
@@ -40,7 +40,7 @@ flowchart LR
     class S3,S4 linked
 ```
 
-- 20 個主題中 8 個已有既有筆記、只需連結；要新寫的是 12 篇，① 的 4 篇與 ② 的 2 篇已完成（2026-10-19）。
+- 20 個主題中 8 個已有既有筆記、只需連結；要新寫的是 12 篇，① 的 4 篇與 ② 的 2 篇已完成（2026-10-19），③ 的 1 篇已完成（2026-10-21）。
 - ③ 和 ④（綠色）幾乎都在 `ai/rag/`、`ai/agent/`、`claude-code/` 寫過，複習時直接走連結即可。
 - 剩下缺口最大的是 ⑥（vault 內沒有 retrieval eval 與 LangSmith / Langfuse 筆記）。
 
@@ -105,7 +105,7 @@ flowchart LR
 | RAG 基礎（chunking、embedding、vector store、top-k） | 不另寫 | 已在 `ai/rag/`、`ai/vector-store/` 寫過，見下表 |
 | Retrieval 強化（hybrid search、reranker、HyDE、query rewriting） | 不另寫 | 已在 `rag_techniques/` 寫過，見下表 |
 | Routing（rule-based / semantic / agentic、cascading 設計） | 不另寫 | 已在 `rag_techniques/routing/`、`rag_routing/` 寫過，見下表 |
-| Context ordering（擺放位置、引用格式） | `01-context-ordering.md` | 既有筆記只把它列為待學 |
+| Context ordering（擺放位置、引用格式） | [01-context-ordering.md](03-content-selection/01-context-ordering.md) | 既有筆記只把它列為待學。這篇實測答案文件位置、問題位置、`LongContextReorder`、文件格式與引用、先抄原句再回答 |
 
 **相關的既有筆記**
 
@@ -210,11 +210,15 @@ flowchart LR
 ---
 ## 6. 待辦
 
-- **第 1、2 階段已完成**（2026-10-19）：6 篇都有實測（本機 Ollama `qwen2.5:1.5b`、SmolLM2、tiktoken / HF tokenizer），所有 mermaid 用 `mermaid.parse()`（mermaid 11.4.1 + jsdom）驗證過。下一步：第 3 階段 `03-content-selection/01-context-ordering.md`，可沿用 [04-long-context-quality.md](01-fundamentals/04-long-context-quality.md) 的 NIAH 程式，把「多個相關 chunk 的排列順序」當變數。
+- **第 1、2 階段已完成**（2026-10-19）：6 篇都有實測（本機 Ollama `qwen2.5:1.5b`、SmolLM2、tiktoken / HF tokenizer），所有 mermaid 用 `mermaid.parse()`（mermaid 11.4.1 + jsdom）驗證過。
+- **第 3 階段已完成**（2026-10-21）：[01-context-ordering.md](03-content-selection/01-context-ordering.md)，`qwen2.5:1.5b` 上 350 題多文件 QA。下一步：第 5 階段 `05-agent/01-tool-output.md`（第 4 階段全部是連結）。
+- **第 3 階段沒實測到的部分**：
+  - 直接跑 `LongContextReorder` + 模型（目前是用位置曲線推論，[01-context-ordering.md](03-content-selection/01-context-ordering.md) Section 5.3）。
+  - 干擾數量與位置分開控制；更長的 context（20k+，Claude 官方建議的適用範圍）；Claude 上的位置曲線（需要 API key）。
 - **第 1、2 階段沒實測到的部分**：
   - Claude `count_tokens` 的估計值 vs 實際 `usage.input_tokens`、Claude 的 TTFT 與 prompt caching 對 TTFT 的影響：需要 API key（[01-token-counting.md](02-api-cost-and-limits/01-token-counting.md) Section 3.6、[02-latency.md](02-api-cost-and-limits/02-latency.md) Section 5）。
   - NIAH 每格只有 3 次，60 次只錯 3 次，不足以畫 U 形曲線；要加次數、加更多相似干擾，或換多跳任務（[04-long-context-quality.md](01-fundamentals/04-long-context-quality.md) Section 2.6）。
-  - Ollama 能保留幾份前綴 cache、多久清掉（[02-latency.md](02-api-cost-and-limits/02-latency.md) Section 3.5）。
+  - Ollama 能保留幾份前綴 cache、多久清掉（[02-latency.md](02-api-cost-and-limits/02-latency.md) Section 3.5）。2026-10-21 只確認了「至少 2 份」（[01-context-ordering.md](03-content-selection/01-context-ordering.md) Section 4.5）。
 - **既有筆記的缺口**（決定補進既有筆記或在本資料夾新開一篇）：
   - compaction 頻率與 prompt cache 失效的取捨：[0_prompt-cache-invalidation.md](../../claude-code/2_context-and-cost/0_prompt-cache-invalidation.md) 與 [1_compaction-threshold.md](../../claude-code/2_context-and-cost/1_compaction-threshold.md) 各講一半，沒有放在一起比較。
   - 長期 memory 的遺忘 / 淘汰策略：[agent/memory/](../agent/memory/) 只寫到存、取、更新。
