@@ -175,7 +175,7 @@ google/canine-c                同上
     - 語料是什麼見 [01a-corpus.md](01a-corpus.md)
     - 目標 vocab 大小就是停止條件，例如 Qwen2.5 的 151,665
 2. **切成初始零件**
-    - 先用 pre-tokenization 的 regex 切成 chunk，merge 不會跨 chunk（[01-tokenization.md](01-tokenization.md) Section 4）
+    - 先用 `pre-tokenization` 的 regex 切成 chunk，merge 不會跨 chunk（[01-tokenization.md](01-tokenization.md) Section 4）
     - 每個 chunk 再拆成最小單位：玩具語料是字母 + `</w>`；byte-level BPE 是 256 個 byte（[01-tokenization.md](01-tokenization.md) Section 3）
 3. **反覆合併**
     - 數 pair → 合併次數最多的 → 記成下一條 merge rule → 重新數（Section 2.2 逐輪看）
