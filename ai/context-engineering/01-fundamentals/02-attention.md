@@ -19,20 +19,70 @@ related:
 
 > [!info] 查證
 > - 查證日期：2026-10-19；Python 3.14.6、numpy 2.5.4、torch 2.14.1+cpu、transformers 5.20.1，在 scratchpad 的拋棄式 venv 執行，CPU only。
-> - §1–§2 的 Q/K/V 是 `numpy` 隨機 seed（`default_rng(0)`）產生的**玩具權重**：數字是真的計算結果，但不代表任何模型學到的語意。§3.3 是真模型 `HuggingFaceTB/SmolLM2-135M` 的 attention。
-> - §4 的計時是 CPU 上的 numpy 矩陣乘法，只看趨勢，不代表 GPU 上的數字。FlashAttention 的部分引自論文，未實測。
+> - Section 1–2 的 Q/K/V 是 `numpy` 隨機 seed（`default_rng(0)`）產生的**玩具權重**：數字是真的計算結果，但不代表任何模型學到的語意。Section 3.3 是真模型 `HuggingFaceTB/SmolLM2-135M` 的 attention。
+> - Section 4 的計時是 CPU 上的 numpy 矩陣乘法，只看趨勢，不代表 GPU 上的數字。FlashAttention 的部分引自論文，未實測。
+
+---
+## 0. Attention 是什麼
+
+### 0.1 每個 token 要問的問題：「我該從哪些字讀資訊？」
+
+把 attention 想成**在圖書館查資料**：
+
+- **Q（query）**：你手上的查詢單，寫著「我要找什麼」
+- **K（key）**：每本書書背的標籤，寫著「我有什麼」
+- **V（value）**：書的內容
+- 查詢單和每個標籤比對，越像分數越高，分數高的書就多讀一點
+
+> Attention = 拿自己的 Q 去和每個 token 的 K 比對，再按比對結果混合大家的 V。
+
+---
+### 0.2 一步一步看：`the` 在看誰
+
+句子 `Claude reads the prompt`，看第 3 個 token `the`（Section 1.3 實測輸出 ① ② 的第 3 列）：
+
+```text
+步驟 1 比對：the 的 Q 和每個 K 算分數（Q·K / √d）
+       Claude -0.49   reads -0.39   the 0.73   prompt 1.64
+步驟 2 換成比例：softmax，加總 = 1
+       Claude 0.07    reads 0.08    the 0.24   prompt 0.61
+步驟 3 混合：the 的輸出 = 0.07 × V(Claude) + 0.08 × V(reads) + 0.24 × V(the) + 0.61 × V(prompt)
+```
+
+- 分數只差 0.91（1.64 vs 0.73），比例卻是 0.61 vs 0.24：softmax 會放大差距。
+- 每個 token 都要做一次步驟 1：4 個 token 就是 4 × 4 = 16 個分數。
+
+> 一個 token 讀到什麼，取決於它的 Q 和誰的 K 最像。
+
+---
+### 0.3 兩個限制：不能偷看未來、越長越貴
+
+**① 不能偷看未來**（causal mask，Section 2）
+
+- 上面的 `the` 有 61% 來自**後面**的 `prompt`
+- 但生成文字時，`prompt` 還沒寫出來，不可能看到
+- 所以把未來 token 的分數改成 `-inf`，比例變 0：`the` 變成 Claude 0.18、reads 0.20、the 0.62、prompt 0（Section 2.3 實測）
+
+> 每個 token 只看自己和前面的 token。
+
+**② 越長越貴**（O(n²)，Section 4）
+
+- n 個 token 兩兩比對，就是 n × n 個分數
+- 實測一個 head：n 從 1024 加倍到 2048，分數矩陣從 4 MiB 變 16 MiB
+
+> Context 長度加倍，attention 的成本約變 4 倍。
 
 ---
 ## 1. Q、K、V：每個 token 怎麼決定看誰
 
 ### 1.1 為什麼要注意
 
-Context engineering 處理的「放什麼進 context」，最後都要經過 attention 才會影響輸出：模型每產生一個 token，都靠 attention 決定要從前面哪些 token 讀資訊。Context 越長、這一步越貴（§4），塞進去的東西也會互相搶權重（[04-long-context-quality.md](04-long-context-quality.md)）。
+Context engineering 處理的「放什麼進 context」，最後都要經過 attention 才會影響輸出：模型每產生一個 token，都靠 attention 決定要從前面哪些 token 讀資訊。Context 越長、這一步越貴（Section 4），塞進去的東西也會互相搶權重（[04-long-context-quality.md](04-long-context-quality.md)）。
 
 ---
 ### 1.2 圖解：`the` 這個 token 在看誰
 
-句子 `Claude reads the prompt`，看第 3 個 token `the` 的那一列（§1.3 輸出 ① ②，沒有 mask）：
+句子 `Claude reads the prompt`，看第 3 個 token `the` 的那一列（Section 1.3 輸出 ① ②，沒有 mask）：
 
 ```mermaid
 flowchart LR
@@ -44,7 +94,7 @@ flowchart LR
 ```
 
 - Softmax 把分數差距放大：`prompt` 的分數 1.64 只比 `the` 的 0.73 高 0.91，權重卻是 0.61 vs 0.24。
-- ⚠️ `the` 有 61% 的資訊來自**後面**的 `prompt`。生成文字時，`prompt` 根本還沒產生，這在推論時不可能發生，所以需要 causal mask（§2）。
+- ⚠️ `the` 有 61% 的資訊來自**後面**的 `prompt`。生成文字時，`prompt` 根本還沒產生，這在推論時不可能發生，所以需要 causal mask（Section 2）。
 
 ---
 ### 1.3 實測
@@ -90,7 +140,7 @@ S, A, O = attend(X, causal=False)
 ```
 
 - 除以 `√d` 是為了讓分數不要隨維度變大而爆掉：`d` 越大，`Q·K` 的變異越大，softmax 會變得極端（幾乎 one-hot）。
-- 4 個 token 就有 4 × 4 = 16 個分數：**每個 token 對每個 token** 都要算一次，這就是 §4 的 n²。
+- 4 個 token 就有 4 × 4 = 16 個分數：**每個 token 對每個 token** 都要算一次，這就是 Section 4 的 n²。
 
 ---
 ## 2. Causal mask
@@ -115,7 +165,7 @@ flowchart LR
 
 - 被擋掉的 0.61 不是消失，而是 softmax 重新分配給前面 3 個 token：`the` 自己從 0.24 升到 0.62。
 
-接著在句尾多接一個 token `carefully`（§2.3 輸出 ④）：
+接著在句尾多接一個 token `carefully`（Section 2.3 輸出 ④）：
 
 ```mermaid
 flowchart LR
@@ -221,7 +271,7 @@ tensor([[1.00, 0.00, 0.00, 0.00, 0.00, 0.00],
         [0.82, 0.01, 0.01, 0.02, 0.06, 0.08]], dtype=torch.bfloat16)
 ```
 
-- **Tokenization 先決定 n**：`Claude` 在這個 tokenizer 被切成 `Cl` `aud` `e` 三個 token（`Ġ` 代表前導空白，見 [01-tokenization.md](01-tokenization.md) §1.4），所以 4 個字變成 6 × 6 的矩陣。
+- **Tokenization 先決定 n**：`Claude` 在這個 tokenizer 被切成 `Cl` `aud` `e` 三個 token（`Ġ` 代表前導空白，見 [01-tokenization.md](01-tokenization.md) Section 1.4），所以 4 個字變成 6 × 6 的矩陣。
 - **上三角全是 0.00**：真模型確實套了 causal mask。
 - **`(1, 9, 6, 6)` × 30 層**：9 個 head、30 層，一次 forward 就有 270 張 6 × 6 權重矩陣。
 - **第 15 層把大部分權重放在第一個 token**（`Cl` 拿到 0.80–0.99）。這種「第一個 token 吸走權重」的現象在文獻中叫 **attention sink**（Xiao et al., 2023，*Efficient Streaming Language Models with Attention Sinks*；引自論文，本篇只在一個 head 觀察到，未系統性實測）。
@@ -274,7 +324,7 @@ n= 8192  matrix 8192x8192 =   256.0 MiB  QK^T    65.1 ms
 ---
 ### 4.4 換算到真模型
 
-**推論**（依 §4.3 的公式與 Llama-3-8B 公開架構：32 層、32 個 query head）：
+**推論**（依 Section 4.3 的公式與 Llama-3-8B 公開架構：32 層、32 個 query head）：
 
 | 項目 | 算式 | 結果 |
 | :-- | :-- | --: |
@@ -290,4 +340,4 @@ n= 8192  matrix 8192x8192 =   256.0 MiB  QK^T    65.1 ms
 - 時間不是精準 ×4（0.9 → 4.2 → 14.2 → 65.1 ms，每步 ×4.7、×3.4、×4.6），因為 CPU cache、BLAS 的多執行緒效率會隨矩陣大小變。記憶體才是精準的 ×4。
 - **計時要在 CPU 空閒時量**：第一次量時背景正在跑 Ollama，同樣的 code 量到 3.3 / 5.4 / 18.4 / 97.6 ms，比空閒時慢 1.3–3.7 倍。上面的數字是 CPU 空閒時重量的結果。
 - 這裡只量了 `Q·Kᵀ`，沒有算 softmax、乘 V，也沒有算 attention 以外的 MLP。MLP 的成本和 n 成線性，所以 context 很短時 MLP 佔大宗，context 越長 attention 的 n² 越吃重（**推論**）。
-- 生成階段（decode）每個新 token 只算 1 × n 的一列，靠的就是 KV cache；但產生 n 個 token 的總成本仍然是 1 + 2 + … + n，也是 O(n²)（**推論**）。Prefill 與 decode 的時間拆解見第 2 階段 `02-latency.md`（未寫）。
+- 生成階段（decode）每個新 token 只算 1 × n 的一列，靠的就是 KV cache；但產生 n 個 token 的總成本仍然是 1 + 2 + … + n，也是 O(n²)（**推論**）。Prefill 與 decode 的時間拆解見[02-latency.md](../02-api-cost-and-limits/02-latency.md)。

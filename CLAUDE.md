@@ -45,7 +45,7 @@ Top-level folders are subject areas: `ai/`, `claude-code/`, `code/python/`, `dat
         - 計數可能包含 Anthropic **為系統最佳化自動加入的 token**，`這些不收費`，帳單只算你的內容。
     ```
 
-- Explain a brand-new concept the easy way first. When a note introduces a concept the reader hasn't met yet, open with an intuitive explanation before the formal one. Reference: `ai/context-engineering/01-fundamentals/01-tokenization.md` Section 0.3–0.4.
+- Explain a brand-new concept the easy way first. When a note introduces a concept the reader hasn't met yet, open with an intuitive explanation before the formal one. Reference: `ai/context-engineering/01-fundamentals/01-tokenization.md` Section 0.7–0.12.
   - **Frame it as the question the reader would ask** (`vocab 裡要放「多大塊」的東西？`), not as a term (`為什麼是 subword`).
   - **Use one everyday analogy and stick with it** (vocab = 零件清單; training / encoding = 編字典 / 查字典). Introduce the formal term next to it (`word-level`, `OOV`), not instead of it.
   - **Walk through the options or steps one at a time**, each as its own short block ending in a `>` takeaway, instead of packing them into one comparison table. Keep the table for later reference sections.
