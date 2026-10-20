@@ -64,7 +64,7 @@ flowchart LR
 | :-- | :-- | :-- |
 | Tokenization | [tokens-and-context/01-token-basics.md](../rag/code/langchain/tokens-and-context/01-token-basics.md) | token 是什麼、語言造成的 token 數偏差（英文筆記） |
 | Tokenization | [rag_techniques/chunking/01-cjk-basics.md](../rag/concept/advanced/rag_techniques/chunking/01-cjk-basics.md) | UTF-8 bytes、中文每字 token 數（tiktoken 0.14.0 實測） |
-| Tokenization | [vector/details-tokenizer.md](../rag/concept/basic/vector/details-tokenizer.md) | tokenizer 與 embedding model 必須配對、cloud vs local |
+| Tokenization | [vector/03-tokenizer-model-pairing.md](../rag/concept/basic/vector/03-tokenizer-model-pairing.md) | tokenizer 與 embedding model 必須配對（錯配實測）、local vs cloud |
 | KV cache | [rag_techniques/prompt-caching/01-radix-tries-and-caching.md](../rag/concept/advanced/rag_techniques/prompt-caching/01-radix-tries-and-caching.md) | KV cache 以 block 為單位重用、radix trie 管理 prefix、inference server 記憶體配置 |
 | 長 context 品質 | [contextual-retrieval/03-when-to-use.md](../rag/concept/advanced/rag_techniques/contextual-retrieval/03-when-to-use.md) Section 4.6 | Lost in the Middle 簡述、reranker 把 top 50 壓到 top 5 可減輕（未實測） |
 | 長 context 品質 | [rag/concept/concept-map.md](../rag/concept/concept-map.md) | 「Context window 與注意力成本」列為待學，附複現實驗建議（答案放首 / 中 / 尾） |
@@ -112,7 +112,7 @@ flowchart LR
 | 主題 | 既有筆記 | 已涵蓋 |
 | :-- | :-- | :-- |
 | RAG 基礎 | [rag/concept/basic/chunking-splitter/](../rag/concept/basic/chunking-splitter/) | chunking 分類、chunk size 選擇、token vs character splitting |
-| RAG 基礎 | [rag/concept/basic/vector/](../rag/concept/basic/vector/) | embedding 概念、embedding model 選擇 |
+| RAG 基礎 | [rag/concept/basic/vector/](../rag/concept/basic/vector/) | embedding 概念、產生流程（static → contextual → pooling）、tokenizer 配對、存進 vector DB 與查詢 |
 | RAG 基礎 | [rag/code/langchain/rag-architecture/](../rag/code/langchain/rag-architecture/) | loader → splitter → embeddings → retriever → prompt → chain 各層 |
 | RAG 基礎 | [vector-store/chroma/README.md](../vector-store/chroma/README.md) | vector store 實作（Chroma） |
 | Retrieval 強化 | [rag_techniques/README.md](../rag/concept/advanced/rag_techniques/README.md) | 進階技巧總索引 |

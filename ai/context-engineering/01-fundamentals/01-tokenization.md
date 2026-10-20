@@ -195,7 +195,7 @@ print(len(e.ids), len(set(e.ids)), e.tokens.count("Ġthe"), tok.token_to_id("Ġt
 
 - **估錯成本與上限**：用 tiktoken 數出 15 tokens，換到另一個模型可能是 38。Context window 用量、chunk 大小、費用全部跟著變。
 - **中文受影響最大**：英文在主流 tokenizer 間差異很小，中文差好幾倍（Section 2.3）。
-- **Tokenizer 和模型綁定**：模型只認得自己 tokenizer 的 token ID。換 tokenizer 等於換模型（embedding 模型同理，見 [details-tokenizer.md](../../rag/concept/basic/vector/details-tokenizer.md)）。
+- **Tokenizer 和模型綁定**：模型只認得自己 tokenizer 的 token ID。換 tokenizer 等於換模型（embedding 模型同理，見 [03-tokenizer-model-pairing.md](../../rag/concept/basic/vector/03-tokenizer-model-pairing.md) Section 1）。
 
 ---
 ### 2.2 圖解：同一句中文，6 種切法
