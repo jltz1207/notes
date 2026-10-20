@@ -27,6 +27,33 @@ Top-level folders are subject areas: `ai/`, `claude-code/`, `code/python/`, `dat
 
 - Concise, but every detail survives. The goal is 去蕪存菁, not summarising. Cut filler, repetition and false starts; keep every number, threshold, step, exception, causal link and judgement criterion. The test: could a reader who never saw the video reconstruct every actual decision rule the speaker gave? Never generalise a specific away — "市值要 3 億美元以上" must not become "市值要夠大".
 
+- One idea per line; don't pack a paragraph into one sentence. A line that chains definition, process, stopping condition and examples with `：` and `，` is hard to read. Split it: a short lead sentence, then a bullet per point, with sub-bullets for qualifications; put a takeaway in its own `>` line.
+  - Avoid:
+    ```markdown
+    **BPE（Byte-Pair Encoding）** 是一種 tokenization 演算法：從最小單位（字元或 byte）開始，反覆把語料裡最常一起出現的相鄰 pair 合併成一個新 token，直到 vocabulary 達到目標大小。GPT 系列、Llama、Qwen 都用 BPE 的變體（Section 2.3 的 6 個 tokenizer 都是）。
+    ```
+  - Prefer:
+    ```markdown
+    Token 數決定三件事：
+    - API 費用
+    - context window 用掉多少
+    - `chunk_size` 實際多大
+
+    > 而 token 怎麼切，不是語言學規則，是 **tokenizer 在訓練語料上數出來的統計結果**。
+
+    - **是估計值**：實際送出時的 input tokens「可能有少量差異」。
+        - 計數可能包含 Anthropic **為系統最佳化自動加入的 token**，`這些不收費`，帳單只算你的內容。
+    ```
+
+- Explain a brand-new concept the easy way first. When a note introduces a concept the reader hasn't met yet, open with an intuitive explanation before the formal one. Reference: `ai/context-engineering/01-fundamentals/01-tokenization.md` Section 0.3–0.4.
+  - **Frame it as the question the reader would ask** (`vocab 裡要放「多大塊」的東西？`), not as a term (`為什麼是 subword`).
+  - **Use one everyday analogy and stick with it** (vocab = 零件清單; training / encoding = 編字典 / 查字典). Introduce the formal term next to it (`word-level`, `OOV`), not instead of it.
+  - **Walk through the options or steps one at a time**, each as its own short block ending in a `>` takeaway, instead of packing them into one comparison table. Keep the table for later reference sections.
+  - **Show the mechanism step by step on the running example**: a trace where each line is one step (`規則 1：to k e n ...`), with a bullet explaining the non-obvious step (why a later `t` was not merged). The trace must come from real execution.
+  - The formal details (code, edge cases, tie-breaking) come afterwards in their own sections.
+
+- Write cross-references as `Section N.N`, not `§N.N`: `見 Section 1.3`, `[02-attention.md](02-attention.md) Section 3.3`.
+
 - Prefer diagrams and tables over prose. Whenever the content is a process, a filtering/narrowing funnel, a classification, a comparison, or a cause-effect chain, reach for mermaid or a markdown table first. Funnels with real numbers are especially worth a flowchart. Wrap CJK node labels in double quotes — A["第一階段<br>做底"] — or mermaid fails to parse.
 
 - Diagrams show the note's own concrete example, not abstract boxes. A node labelled `Query` → `Retriever` → `Document` teaches nothing; `Query：ACME operating margins` → `BM25 2.21（同分）` does. See `ai/rag/concept/advanced/rag_techniques/contextual-retrieval/01-concept.md` for the reference style.
@@ -63,7 +90,7 @@ These apply to notes about a tool's behavior (e.g. `claude-code/7_worktree-with-
 - **Include negative results.** What was *not* blocked / *not* released / *not* loaded is as useful as what was. If a test was inconclusive because something else interfered, say that instead of drawing a conclusion.
 - **Use callouts for consequences, not decoration**: `> [!warning]` for anything that loses work or silently removes a safety net (e.g. "remove deletes the branch too", "after resume the session is no longer isolated"); `> [!note]` for doc differences.
 - **Keep the TL;DR in sync with the body.** After rewriting a section, re-read the TL;DR bullet that summarizes it; if a measurement changed the conclusion, the TL;DR changes too.
-- **Section cross-references must stay correct** (`[2_lifecycle.md](2_lifecycle.md) §3`). After renumbering a file, grep sibling notes for `§` references to it.
+- **Section cross-references must stay correct** (`[2_lifecycle.md](2_lifecycle.md) Section 3`). After renumbering a file, grep sibling notes for `Section` references to it (and for legacy `§` references in older notes).
 
 ## Working style expected in this repo
 
