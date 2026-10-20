@@ -271,7 +271,7 @@ tensor([[1.00, 0.00, 0.00, 0.00, 0.00, 0.00],
         [0.82, 0.01, 0.01, 0.02, 0.06, 0.08]], dtype=torch.bfloat16)
 ```
 
-- **Tokenization 先決定 n**：`Claude` 在這個 tokenizer 被切成 `Cl` `aud` `e` 三個 token（`Ġ` 代表前導空白，見 [01-tokenization.md](01-tokenization.md) Section 1.4），所以 4 個字變成 6 × 6 的矩陣。
+- **Tokenization 先決定 n**：`Claude` 在這個 tokenizer 被切成 `Cl` `aud` `e` 三個 token（`Ġ` 代表前導空白，見 [01-tokenization.md](01-tokenization.md) Section 1.1），所以 4 個字變成 6 × 6 的矩陣。
 - **上三角全是 0.00**：真模型確實套了 causal mask。
 - **`(1, 9, 6, 6)` × 30 層**：9 個 head、30 層，一次 forward 就有 270 張 6 × 6 權重矩陣。
 - **第 15 層把大部分權重放在第一個 token**（`Cl` 拿到 0.80–0.99）。這種「第一個 token 吸走權重」的現象在文獻中叫 **attention sink**（Xiao et al., 2023，*Efficient Streaming Language Models with Attention Sinks*；引自論文，本篇只在一個 head 觀察到，未系統性實測）。

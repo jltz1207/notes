@@ -53,7 +53,7 @@ flowchart LR
 
 | 主題 | 本資料夾筆記 | 和既有筆記的分工 |
 | :-- | :-- | :-- |
-| Tokenization（BPE、tokenizer 差異、中英文 token 效率、pre-tokenization） | [01-tokenization.md](01-fundamentals/01-tokenization.md) | token 基礎與中文 token 數已有筆記，這篇只補 BPE 演算法、跨 provider tokenizer 比較，以及 pre-tokenization 對數字 / 拼字 / 縮排的影響（Section 4，2026-10-20 補） |
+| Tokenization（BPE、tokenizer 差異、中英文 token 效率、pre-tokenization） | [01-tokenization.md](01-fundamentals/01-tokenization.md)、[01a-corpus.md](01-fundamentals/01a-corpus.md)、[01b-bpe.md](01-fundamentals/01b-bpe.md) | token 基礎與中文 token 數已有筆記。這組只補：tokenizer / vocab 基本概念、跨 provider tokenizer 比較，以及 pre-tokenization 對數字 / 拼字 / 縮排的影響（`01-tokenization.md`，Section 4 於 2026-10-20 補）；tokenizer 語料 vs 模型訓練語料、公開語料資料集（`01a-corpus.md`）；BPE 演算法（`01b-bpe.md`）。2026-10-20 從 `01-tokenization.md` 拆出後兩篇 |
 | Transformer attention（Q/K/V、causal mask、multi-head、O(n²) 成本） | [02-attention.md](01-fundamentals/02-attention.md) | vault 內沒有對應筆記 |
 | KV cache（記憶體估算、GQA/MQA、PagedAttention） | [03-kv-cache.md](01-fundamentals/03-kv-cache.md) | block 重用與 radix trie 已有筆記，這篇只補每 token 記憶體估算與架構變體 |
 | 長 context 品質（lost-in-the-middle、needle-in-a-haystack、有效 context） | [04-long-context-quality.md](01-fundamentals/04-long-context-quality.md) | 既有筆記只有一段未實測的簡述 |
