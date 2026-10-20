@@ -12,7 +12,7 @@ related:
 # Tokenization
 
 > [!summary] TL;DR
-> - **BPE（Byte-Pair Encoding）** 的 vocabulary 是從語料「學」出來的：反覆把最常一起出現的相鄰兩段合併成新 token。常見字串最後變成 1 個 token，少見字串被切碎。實測玩具語料：出現 21 次的 `token` 經 4 次 merge 變成 1 個 token；出現 7 次的 `context` 經 8 次 merge 後還是 7 段。Qwen2.5 的 vocab 151,665 = 256 個初始 byte + 151,387 條 merge rule + 22 個特殊 token（實測，Section 0.11）。
+> - **BPE（Byte-Pair Encoding）** 的 vocabulary 是從語料「學」出來的：反覆把最常一起出現的相鄰兩段合併成新 token。常見字串最後變成 1 個 token，少見字串被切碎。實測玩具語料（Section 0.7）：出現 21 次的 `token` 經 4 次 merge 變成 1 個 token；出現 7 次的 `context` 經 8 次 merge 後還是 7 段。Qwen2.5 的 vocab 151,665 = 256 個初始 byte + 151,387 條 merge rule + 22 個特殊 token（實測，Section 0.11）。
 > - **同一句話，不同 tokenizer 的 token 數可以差好幾倍**。英文句子在 6 個 tokenizer 都是 9 tokens；中文句子「上下文工程決定每次要把什麼放進 prompt。」從 11（Qwen2.5）到 38（GPT-2 的 `r50k_base`），差 3.5 倍（實測）。
 > - Vocab 大小不是唯一因素：Qwen2.5 的 vocab（151,665）比 `o200k_base`（200,019）小，中文句子反而更少 token（11 vs 15）。**推論**：訓練語料的中文比例決定有多少中文詞被合併成 token。
 > - **Byte-level BPE 沒有「未知字」**：vocab 裡沒有的字退回成 UTF-8 bytes，一個字變 2–4 個 token。`龘🦜` 兩個字元在 4 個 tokenizer 分別是 4–6 個 token（實測）。
@@ -231,7 +231,26 @@ flowchart LR
 
 把 vocab 想成模型認得的**零件清單**：所有文字都要用清單裡的零件拼出來。
 
-用 Section 1.3 語料裡**沒有**的字 `tokenization`，比較三種清單：
+> [!info] `玩具語料（toy corpus）`
+>
+> 本篇從這裡到 Section 1 都用同一份玩具語料當例子：一份故意做得很小的假語料，小到每一輪 BPE 都能手算。
+>
+> ```python
+> corpus = {"token": 8, "tokens": 6, "tokenize": 4, "tokenizer": 3, "context": 5, "contexts": 2}
+> ```
+>
+> - **內容**：6 種字，各附出現次數（`token` 出現 8 次…），合計 28 次
+> - **為什麼這麼小**：
+>     - pair 次數能手算（`t+o = 8+6+4+3 = 21`），Section 0.9 才能逐輪列出切法
+>     - 刻意讓 `token` 系列（21 次）遠多於 `context` 系列（7 次），才看得出常見字合成 1 個 token、少見字被切碎（Section 1.2）
+> - **和真實語料的差別**：
+>     - 最小單位是字母 + `</w>`，不是 256 個 byte（Section 3）
+>     - 只學 8 次 merge，真實 tokenizer 學 5 萬到 20 萬次（Qwen2.5 是 151,387 次，Section 0.11）
+>
+> 玩具語料是用來看懂演算法的，學到的 vocab 不拿來用。完整 code 和輸出見 Section 1.3。
+
+---
+用玩具語料裡**沒有**的字 `tokenization`，比較三種清單：
 
 **① 清單只放整個字**（word-level）
 
@@ -441,6 +460,7 @@ BPE 151387
 - `Ġ` 代表空白：第 1 條是「空白 + 空白」，第 4 條是「空白 + t」（例如 ` the` 的開頭）。
 - 前 5 條有 3 條是連續空白。**推論**：訓練語料裡程式碼縮排很多，呼應 Section 4.5 的縮排實測。
 
+---
 **跑了幾輪？** 不是 151,665 輪。讀 vocab 的組成（實測）：
 
 ```python
@@ -470,7 +490,8 @@ merges[0] = 'Ġ Ġ'
 'engineering' id: 97915 | 'Ġengineering' id: 14667
 ```
 
-151,665 個 token 有三個來源，只有中間那段是一輪一輪合併出來的：
+---
+151,665 個 token **有三個來源**，只有中間那段是一輪一輪合併出來的：
 
 ```text
 開始前          256 個初始 byte（ID 0 '!' … ID 255 'Ń'）           → 0 輪、0 條規則
@@ -487,6 +508,7 @@ merges[0] = 'Ġ Ġ'
 
 > 輪數 = merge rule 數 = vocab − 256 − 22 = 151,387。
 
+---
 **為什麼停止條件是 vocab 大小？**
 
 - **兩者等價**：vocab = 256 + rule 數 + 22，起點和特殊 token 固定，定了 vocab 就定了 rule 數。
