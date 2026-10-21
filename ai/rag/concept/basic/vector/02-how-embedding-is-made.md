@@ -20,6 +20,7 @@ related:
 
 > [!info] 查證
 > - 全篇實測：2026-10-21；Python 3.13.14、sentence-transformers 6.1.0、transformers 5.20.2、torch 2.14.1，model `sentence-transformers/all-MiniLM-L6-v2`，在 scratchpad 的拋棄式 venv 執行（CPU）。完整 code 在 Section 5。
+> - Section 1.3 另外在 2026-10-21 用 Python 3.14.4、tokenizers 0.23.3 實測（只裝 `tokenizers`，pair encode 時關掉 padding）。
 > - Running example 和 [01-what-is-embedding.md](01-what-is-embedding.md) 相同：**A = `I'm drinking a hot Java`**、**B = `I'm debugging Java`**。
 > - 只測了一個 model。OpenAI、Gemini 等 API model 的內部架構沒有公開，本篇的 shape 和 pooling 方式不一定適用於它們。
 
@@ -57,13 +58,147 @@ flowchart LR
 | tokens | `[CLS]` `i` `'` `m` `drinking` `a` `hot` `java` `[SEP]` | `[CLS]` `i` `'` `m` `de` `##bu` `##gging` `java` `[SEP]` |
 | IDs | `101 1045 1005 1049 5948 1037 2980 9262 102` | `101 1045 1005 1049 2139 8569 12588 9262 102` |
 
-- **`[CLS]`（101）和 `[SEP]`（102）** 是 tokenizer 自動加在頭尾的特殊 token，不是你的文字。
-- **`##`** 是 WordPiece 的標記：表示「接在前一段後面，中間沒有空白」。`debugging` 不在 vocab 裡，被切成 `de` + `##bu` + `##gging`。
+- **`[CLS]`（101）和 `[SEP]`（102）** 是 tokenizer 自動加在頭尾的特殊 token，不是你的文字（在 Section 1.3 的 ④ 加上，各自的用途也在那裡）。
+- **`##`** 是 WordPiece 的標記：表示「接在前一段後面，中間沒有空白」。`debugging` 不在 vocab 裡，被切成 `de` + `##bu` + `##gging`（為什麼這樣切見 Section 1.3 的 ③）。
 - **全部變小寫**：這個 tokenizer 的 `do_lower_case=True`，`Java` 變成 `java`。
 - 兩句的 `java` 都是 **ID 9262**：到這一步為止，model 分不出它是咖啡還是程式語言。
 
 > [!note] 和原筆記的差異
 > 原筆記用 `Jason is Cupidizing the payroll` 當例子，列出 `["Jason", " is", " Cupid", "izing", ...]` 和 ID `[34211, 318, 15420, ...]`，但沒寫是哪個 tokenizer。其中 `318`（` is`）、`262`（` the`）和 GPT-2 vocab 相符，其他 ID 無法對上，已改用上面的實測。另外 MiniLM 用的是 **WordPiece**，不是 BPE；兩者都是 subword tokenizer，但合併規則不同。
+
+---
+### 1.3 步驟
+
+> 這裡指 **encode**（把 chunk 或 query 轉成 token），不是 training tokenizer。
+> Training 只在 vocab 裡保留 `[CLS]` = 101、`[SEP]` = 102 的位置（推論，根據 Section 1.2 的 ID）；每次 encode 才照模板插進每句話。
+
+Tokenizer 把一句話變成 token ID 要走 4 步。以下是 B 句 `I'm debugging Java` 每一步的實測輸出。
+
+---
+#### **① Normalization：統一格式**
+
+- 這個 tokenizer 的 `do_lower_case=True`，所以 `Java` 變成 `java`。
+- 只改字元，不切開。
+
+```
+normalizer    : i'm debugging java
+```
+
+---
+#### **② Pre-tokenization：先切成「字」**
+
+- 依空白和標點切開；`'` 是標點，所以 `i'm` 變成 `i`、`'`、`m` 三段。
+- `debugging` 這時還是完整的一段，也還沒有 ID。
+- 結果是 5 段字串。
+
+```
+pre_tokenizer : ['i', "'", 'm', 'debugging', 'java']
+```
+
+---
+#### **③ Model（WordPiece）：切成 subword，並查到 ID**
+
+- 每一段在 vocab 裡從左邊找最長的匹配，找到的同時就拿到 ID（`de` → 2139）。
+- 在 vocab 裡的字（`java`）不用切；不在的（`debugging`）被拆成 `de`、`##bu`、`##gging`，切法見下方。
+- **有沒有 `##` 的分別**：
+    - 沒有 `##`：這段是一個字的**開頭**，例如 `de`、`java`。
+    - 有 `##`：這段**接在前一段後面，中間沒有空白**，例如 `##bu`、`##gging`。
+    - 兩者是 vocab 裡不同的條目：實測 `bug` 是 ID 11829，`##bug` 不在 vocab 裡。
+    - Decode 時靠它拼回去：實測 `decode([2139, 8569, 12588])` 得到 `debugging`，不是 `de bu gging`。
+- 字串（`tokens`）是給人看的；model 只用 ID（`ids`）去查 Section 2 的 embedding matrix。
+- 5 段變成 7 個 token：
+
+| token | `i` | `'` | `m` | `de` | `##bu` | `##gging` | `java` |
+| :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
+| ID | 1045 | 1005 | 1049 | 2139 | 8569 | 12588 | 9262 |
+
+```
+model.tokenize("debugging") -> [('de', 2139), ('##bu', 8569), ('##gging', 12588)]
+no special    : ['i', "'", 'm', 'de', '##bu', '##gging', 'java']
+                [1045, 1005, 1049, 2139, 8569, 12588, 9262]
+```
+
+> **`debugging` 為什麼被切成 `de ##bu ##gging`？**
+>
+> WordPiece 不懂字根。它在 ③ 只做一件事：**從左邊開始，每次在 vocab 裡找最長的一段**，找不到就少一個字母再試。
+>
+> - 接在後面的段要找 `##` 版本：`bug` 和 `##bug` 是 vocab 裡兩個不同的條目。
+>
+> 實測逐步查 vocab：
+>
+> ```
+> try debugging   miss
+> try debuggin    miss
+> try debuggi     miss
+> try debugg      miss
+> try debug       miss    ← vocab 裡連 debug 都沒有
+> try debu        miss
+> try deb         miss
+> try de          HIT 2139
+>   -> ['de']
+> try ##bugging   miss
+> try ##buggin    miss
+> try ##buggi     miss
+> try ##bugg      miss
+> try ##bug       miss    ← bug 有，但「接在後面的 ##bug」沒有
+> try ##bu        HIT 8569
+>   -> ['de', '##bu']
+> try ##gging     HIT 12588
+>   -> ['de', '##bu', '##gging']
+> ```
+>
+> - `debug` 不在 vocab 裡，所以沒辦法切成直覺的 `debug` + `##ging`。
+> - 剩下的 `bugging` 要找 `##` 版本：`##bug` 不在 vocab，只好退到 `##bu`。
+> - `##ging` 其實在 vocab 裡，但輪不到它：剩下 `gging` 時先試最長的 `##gging`，一試就中了。
+>
+> > 切法看的是 vocab 裡**剛好有哪些條目**，不是看字根。
+>
+> - 這段 trace 是照 greedy longest-match-first 規則自己寫的 Python，對 model 的 vocab 查表跑出來的；結果和 tokenizer 實際輸出的 `de ##bu ##gging` 一致。
+> - Vocab 為什麼沒有 `debug`（推論）：vocab 是在訓練語料上數出來的，只有 30,522 個位置，`debug` 不夠常見；這個 model 用的語料未查證。
+
+> **ID 在 ③ 就出現了**，不是 ④ 之後才統一換。
+
+---
+#### **④ Post-processing：加上特殊 token**
+
+- 照模板在頭尾加上 `[CLS]`（101）和 `[SEP]`（102），中間 7 個 ID 不變。
+- 它們不是從文字切出來的，是 model 需要的格式標記；`add_special_tokens=False` 就會跳過這一步。
+- **`[CLS]`（Classification）**：永遠只在最前面加一個，是整句的總結位置（見 Section 4.3）。
+- **`[SEP]`（Separator）**：每句結尾各加一個，標示句子的邊界。
+- 7 個變成 9 個 token：
+
+| token | `[CLS]` | `i` | `'` | `m` | `de` | `##bu` | `##gging` | `java` | `[SEP]` |
+| :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
+| ID | **101** | 1045 | 1005 | 1049 | 2139 | 8569 | 12588 | 9262 | **102** |
+
+```
+with special  : ['[CLS]', 'i', "'", 'm', 'de', '##bu', '##gging', 'java', '[SEP]']
+                [101, 1045, 1005, 1049, 2139, 8569, 12588, 9262, 102]
+post_processor: TemplateProcessing(single=[CLS] $A [SEP], pair=[CLS] $A [SEP] $B [SEP], ...)
+```
+
+- `TemplateProcessing` 就是 ④ 的模板，`$A`、`$B` 是第一句和第二句。
+- 直接用 `tokenizers` 套件載入時，後面還會被 pad 成一長串 `[PAD]`（這個 model 的 `tokenizer.json` 有開 padding），上面的輸出已截掉；用 `AutoTokenizer` 的 Section 1.2 沒有這個現象。
+
+<br/>
+
+> **④ 的細節：兩句一起輸入**
+>
+> 一句話時 `[SEP]` 只出現在結尾（Section 1.2）。兩句話一起輸入時會出現兩次，實測把 A、B 當成一對 encode：
+>
+> ```
+> tokens  : [CLS] i ' m drinking a hot java [SEP] i ' m de ##bu ##gging java [SEP]
+> ids     : 101 1045 1005 1049 5948 1037 2980 9262 102 1045 1005 1049 2139 8569 12588 9262 102
+> type_ids: 0   0    0    0    0    0    0    0    0   1    1    1    1    1    1     1    1
+> ```
+>
+> - 第一個 `[SEP]` 把 A 和 B 隔開，第二個標示結尾。
+> - `type_ids` 從第一個 `[SEP]` 之後變成 1，表示「這是第二句」：這就是 Section 2.5 的 `token_type_embeddings`（`2 × 384`）在查的東西。
+> - 就算有兩句，`[CLS]` 也只有開頭那一個。
+> - 本篇用不到兩句的情況：`SentenceTransformer.encode()` 一次只 encode 一句，`type_ids` 全是 0（推論，根據 Section 1.2 每句都只有一個 `[SEP]`）。
+> - 兩句一起輸入通常用在 cross-encoder reranker，要同時看 query 和文件（未實測）。
+
+> `[CLS]` 是「整句的總結位置」，`[SEP]` 是「句子之間的分隔線」。
 
 ---
 ## 2. Lookup：static embedding
@@ -73,15 +208,22 @@ flowchart LR
 把 embedding matrix 想成一本**字典**：
 
 - 每一列 = 一個 token（共 30,522 列，就是 vocab 大小）
-- 每一欄 = 一個維度（共 384 欄）
+- 每一欄 = 一個維度（dimension），共 384 欄
+    - 所以 `all-MiniLM-L6-v2` 的每個 embedding 都是 **384 dimension**（實測 shape `(30522, 384)`，見 Section 2.2）
+    - 不同 model 的 dimension 不同，看 `config.json` 的 `hidden_size`
 - **查字典 = 用 token ID 當列號，拿出那一列的 384 個數字**
 
-| 名詞 | 形狀 | 在字典比喻裡是 |
-| :-- | :-- | :-- |
-| Token ID | scalar（整數） | 頁碼，例如 `9262` |
-| Embedding | vector（1D，384 個 float） | 那一頁的內容 |
-| Embedding matrix | matrix（2D，`30522 × 384`） | 整本字典；`matrix[9262]` 就是 `java` 那一列 |
+| 名詞 | 是什麼 | 形狀 | 在字典比喻裡是 | 例子 |
+| :-- | :-- | :-- | :-- | :-- |
+| Token ID | token 在 vocab 裡的編號 | scalar（整數） | 頁碼 | `java` 是 `9262` |
+| Embedding | 一個 token 對應的 vector | vector（1D，384 個 float） | 字典裡的一頁 | `java` 的 `[0.0164, -0.092, 0.0013, ...]`（Section 2.2 實測） |
+| Embedding matrix | 所有 token 的 vector 疊在一起的表 | matrix（2D，`30522 × 384`） | 整本字典 | `model.embeddings.word_embeddings.weight` |
 
+>**三者的關係：**
+>
+>```python
+>embedding = embedding_matrix[token_id]   # matrix[9262] 就是 java 那一列```
+>```
 > 這一步的 vector 叫 **static embedding**：同一個 token 不管出現在哪句話，拿到的都是同一列。
 
 ---
@@ -194,10 +336,20 @@ flowchart TB
 ---
 ### 3.4 實測
 
+兩個 `java` 互相比較：
+
+| 時間點 | 兩個 `java` 的 cosine | 原因 |
+| :-- | --: | :-- |
+| ② lookup 之後 | 1.0000 | 都是 embedding matrix 的第 9262 列，完全相同 |
+| ③ 6 層 transformer 之後 | 0.8839 | A 的 `java` 讀到 `drinking`、`hot`，B 的讀到 `de ##bu ##gging`，被推往不同方向 |
+
+- 相差的 0.1161 就是上下文造成的影響，也就是「contextual」的意思。
+- 降得不多：這個 vector 還保有大量「我是 java」的資訊，見 Section 3.3。
+
+Transformer 之後的 `java` 和單字比較：
+
 | 比較 | cosine |
 | :-- | --: |
-| `java`@A vs `java`@B，lookup 之後 | 1.0000 |
-| `java`@A vs `java`@B，transformer 之後 | 0.8839 |
 | `java`@A vs 單字 `coffee` | 0.1662 |
 | `java`@B vs 單字 `coffee` | 0.1179 |
 | `java`@A vs 單字 `software` | 0.1882 |
