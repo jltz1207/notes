@@ -11,12 +11,16 @@ related:
 # Transformer Attention
 
 > [!summary] TL;DR
-> - **Attention 看到的是數字，不是文字**：文字 → tokenizer 換成 ID → 查 embedding 表換成向量 → 進到第 1 層 attention；之後每層的輸入是上一層的輸出。SmolLM2-135M 是 49,152 × 576 的 embedding 表、30 層（實測 config，Section 0.1）。
-> - 每個 token 產生 **Q（query：我要找什麼）、K（key：我有什麼）、V（value：我的內容）**。Token 對每個 token 算 `Q·K / √d` 分數，softmax 成權重，再對 V 加權平均。這一步決定「這個 token 從 context 裡讀到什麼」。
+> - **Attention 看到的是數字，不是文字**：
+>   - 文字 → tokenizer 換成 ID → 查 embedding 表換成向量 → 進到第 1 層 attention；之後每層的輸入是上一層的輸出。
+>   - `SmolLM2-135M` 是 49,152 × 576 的 embedding 表、30 層（實測 config，Section 0.1）。
+> - 每個 token 產生 **Q（query：我要找什麼）、K（key：我有什麼）、V（value：我的內容）**。
+>   - Token 對每個 token 算 `Q·K / √d` 分數，softmax 成權重，再對 V 加權平均。這一步決定「這個 token 從 context 裡讀到什麼」。
 > - **Causal mask** 把未來 token 的分數設成 `-inf`，權重變 0。實測：句子後面多接一個 token，前 4 個 token 的輸出**完全不變**（max |Δ| = 0.0）；沒有 mask 時會變（0.269）。這正是 KV cache 能成立的原因（[03-kv-cache.md](03-kv-cache.md)）。
 > - **Multi-head**：把 `d_model` 切成多份各自做 attention。SmolLM2-135M 是 576 = 9 heads × 64，每層每個 head 都有一張 n × n 的權重矩陣（實測 shape `(1, 9, 6, 6)`）。
 > - **O(n²)**：分數矩陣是 n × n。實測一個 head：n 從 1024 加倍到 8192，矩陣 4 → 16 → 64 → 256 MiB，每次加倍正好 ×4；計算時間 0.9 → 65.1 ms（8 倍長、約 72 倍時間）。Context 長度加倍，attention 的記憶體和運算約變 4 倍。
-> - **Attention ≠ transformer**：attention 是每層裡的一個機制，transformer 是整個架構（embedding + 30 層 attention 加 MLP + 輸出層）。SmolLM2-135M 的參數只有 19.7% 在 attention，59.2% 在 MLP、21.0% 在 embedding 表（實測，Section 5）。
+> - **Attention ≠ transformer**：attention 是每層裡的一個機制，transformer 是整個架構（embedding + 30 層 attention 加 MLP + 輸出層）。
+>   - SmolLM2-135M 的參數只有 19.7% 在 attention，59.2% 在 MLP、21.0% 在 embedding 表（實測，Section 5）。
 > - 真模型的 attention 矩陣上三角全是 0（causal mask），而且第 15 層把 80–99% 的權重放在**第一個 token**（實測，一個 head）。
 
 > [!info] 查證
