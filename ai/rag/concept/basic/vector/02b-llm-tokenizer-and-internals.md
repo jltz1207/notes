@@ -15,6 +15,7 @@ related:
 > - **LLM 也一樣**，而且兩頭都要用 tokenizer：encode（文字 → ID）→ model → decode（ID → 文字）。用 API 時 tokenizer 在服務商那邊跑，所以感覺不到（Section 1）。
 > - **問 LLM 時，內部一定會做 embedding lookup 和 transformer**：Qwen2.5-0.5B 是 `151936 × 896` 的表加 24 層。和 embedding model 的差別在最後一步：不做 pooling，改用 LM head 預測下一個 token，而且每生成一個 token 就跑一次（config 實測，生成未實測，Section 2）。
 > - **RAG 的 embedding model 是另一個 model**，只有檢索時才需要。RAG 裡有兩套 tokenizer：同一句 `I'm debugging Java`，MiniLM 切成 9 個 token，Qwen2.5 只切成 4 個；兩套互不相干（實測，Section 3）。
+> - **Embedding model 和 LLM 可以不同家**：兩者之間只傳文字。必須一致的是 indexing 和 query 用同一個 embedding model，以及每個 model 配自己的 tokenizer（Section 3.1）。
 
 > [!info] 查證
 > - 實測：2026-10-21；Python 3.14.4、tokenizers 0.23.3、huggingface_hub 2.2.0，在 scratchpad 的拋棄式 venv 執行（只裝 `tokenizers`，沒有裝 torch）。
@@ -31,7 +32,7 @@ related:
 sequenceDiagram
     participant U as 你的程式
     participant T as tokenizer（Qwen2.5）
-    participant M as LLM 權重
+    participant M as LLM 權重（Qwen2.5）
     U->>T: ① encode：I'm debugging Java
     T->>M: 4 個 ID：40 2776 27703 7943
     M->>M: ② 每一步預測下一個 token ID（示意，未實測）
@@ -39,6 +40,7 @@ sequenceDiagram
     T->>U: ③ decode：ID 換回文字
 ```
 
+- **Tokenizer 和 LLM 權重都屬於 Qwen2.5**：兩者來自同一個 repo `Qwen/Qwen2.5-0.5B-Instruct`，是配好的一對（檔案清單見 Section 1.2）。
 - **兩頭都要用 tokenizer**：LLM 輸出的也是 token ID，要靠 tokenizer 換回文字。
 - ① 和 ③ 是實測（Section 1.2），② 這次沒有跑。
 
@@ -65,7 +67,7 @@ Qwen/Qwen2.5-0.5B-Instruct
 ---
 ### 1.3 用 API 時
 
-- **Tokenizer 在服務商的伺服器上跑**：用 Claude、OpenAI 時，你送的是文字，回來的也是文字，看不到 ID。
+- **Tokenizer 在服務商的伺服器上跑**：用 Claude、OpenAI 時，`你送的是文字，回來的也是文字，看不到 ID`。
 - **但它確實存在**：計費和 context window 都是用 token 數算的。
     - Anthropic 提供 token counting API，可以送出前先算 token 數（引自官方文件，未實測）。
     - Claude 的 tokenizer 沒有公開，所以本篇沒辦法像 Qwen 一樣印出它的 ID。
@@ -146,6 +148,26 @@ Section 2 的 embedding layer 是 LLM 內部的一層，每次都有。RAG 的 e
 - **有 RAG**：先用 embedding model 把 query 變成 vector、到 vector DB 找 chunk，再把 query 加上 chunk 送進 LLM 走 ①–⑥。
 
 > 「LLM 內部的 embedding layer」每次都有；「embedding model 產生的句子 vector」只有 RAG 檢索時才有。
+
+---
+**所以 embedding model 和 LLM 可以來自不同家**（例如本篇的 MiniLM + Qwen2.5，或 OpenAI `text-embedding-3-small` + Claude）：
+
+- 兩個 model 之間只交換**文字**：embedding model 產生的 vector 只在 vector DB 裡比距離，從不送進 LLM。
+- 送進 LLM 的是 chunk 的**原文**，LLM 用自己的 tokenizer 再切一次（Section 3.3）。
+
+真正必須一樣的是另外兩組：
+
+| 誰和誰 | 要一樣嗎？ | 不一樣會怎樣 |
+| :-- | :-- | :-- |
+| Embedding model vs LLM | **不用** | 沒影響，中間只傳文字 |
+| Indexing 用的 embedding model vs query 用的 embedding model | **必須一樣** | 維度不同會報錯；維度相同則不報錯，但結果靜默變差（[04-vectors-in-rag.md](04-vectors-in-rag.md) Section 4.1） |
+| 每個 model vs 它自己的 tokenizer | **必須一樣** | 查到別的字，cos 掉到 0.0168（[03-tokenizer-model-pairing.md](03-tokenizer-model-pairing.md) Section 1.3） |
+
+> 換 LLM 不用重建 index；換 embedding model 就要重建整個 index（推論，根據上表第 2 列）。
+
+選不同 model 時要注意：
+- **長度上限用不同的尺量**：chunk 要同時塞得進 embedding model 的上限和 LLM 的 context window（Section 3.4）。
+- **語言要兩邊都支援**：例如中文文件，embedding model 也要能處理中文，否則檢索就找錯；LLM 只看得到檢索回來的 chunk，換 LLM 也救不回來（推論，未實測中文）。
 
 ---
 ### 3.2 圖解：query time

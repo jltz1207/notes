@@ -166,7 +166,9 @@ ERROR: IndexError index out of range in self
 
 ### 2.1 原則
 
-**永遠不要手動把 model 和它的 tokenizer 拆開。** 用官方的配對工具：
+>**永遠不要手動把 model 和它的 tokenizer 拆開。** 
+
+用官方的配對工具：
 
 - **OpenAI 等 API model**（例如 `text-embedding-3-small`）：不要自己用 local tokenizer 準備輸入，直接把**文字**交給 client library，tokenize 在 server 上做（code 見 Section 2.2）。
 - **Hugging Face / local model**：tokenizer 和 model **從同一個 repo 名稱**載入。
@@ -257,7 +259,7 @@ model = AutoModel.from_pretrained(model_name)
 
 ### 3.1 這個設定在決定什麼
 
-Tokenizer 和 transformer 在**哪台機器上跑**：
+Tokenizer 和 embedding model 在**哪台機器上跑**：
 
 - **Local**：文字不離開你的機器，不用 API key，但要自己的 CPU / GPU
 - **Cloud**：文字送到 provider 的 server，tokenize 和 embedding 都在那裡做，你只拿回 vector
@@ -273,12 +275,14 @@ sequenceDiagram
     participant API as Embedding API（例如 OpenAI）
     participant DB as Chroma
     App->>API: HTTP POST 文字 "I'm debugging Java"
-    Note over API: ① provider 自己的 tokenizer<br>② transformer
-    API-->>App: JSON：float 陣列
+    Note over API: ① OpenAI 的 tokenizer（cl100k_base）：文字 → ID<br>② embedding model：ID → vector
+    API-->>App: JSON：float Array
     App->>DB: 存文字 + vector
 ```
 
-Local 的版本沒有中間那一段：tokenizer 和 transformer 都在 app 的同一個 process 裡跑。
+- ①② 就是 Section 0.2 的兩步，只是搬到 provider 的 server 上跑：你送出的是文字，看不到中間的 ID。
+- Tokenizer 和 embedding model 都由 provider 管理，所以送文字不可能配錯；`cl100k_base` 是根據 Section 2.2 的 `tiktoken.encoding_for_model()` 推論的，server 內部無法直接驗證。
+- Local 的版本沒有中間那一段：tokenizer 和 embedding model 都在 app 的同一個 process 裡跑。
 
 ---
 ### 3.3 實測：Chroma 的兩個 Hugging Face embedding function
