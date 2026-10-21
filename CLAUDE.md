@@ -52,6 +52,13 @@ Top-level folders are subject areas: `ai/`, `claude-code/`, `code/python/`, `dat
   - **Show the mechanism step by step on the running example**: a trace where each line is one step (`規則 1：to k e n ...`), with a bullet explaining the non-obvious step (why a later `t` was not merged). The trace must come from real execution.
   - The formal details (code, edge cases, tie-breaking) come afterwards in their own sections.
 
+- Put supplementary explanations in a blockquote. When a section's main flow needs a side explanation — a term the reader may not know (`l2` 是什麼？), a conversion between two related numbers (distance vs similarity), or a distinction between two easily confused terms (embedding model vs transformer model) — wrap the whole explanation in `>` so the reader can see it is a detour and skip it. References: `ai/rag/concept/basic/vector/04-vectors-in-rag.md` Section 3.3–3.4, `ai/rag/concept/basic/vector/03-tokenizer-model-pairing.md` Section 0.1.
+  - **Open with a bold lead line** naming the question or topic (`> **Distance 和 similarity 怎麼換算**：`).
+  - **Wrap the entire block**, including tables, code blocks and bullets: prefix every line with `> `, and write blank lines inside it as a bare `>`.
+  - **The main flow must still read without it.** If the content is part of the argument itself, it is not a supplement; keep it in the body.
+  - **Not a substitute for callouts or takeaways**: `> [!warning]` / `> [!note]` keep their meanings (see "Use callouts for consequences"), and a one-line `>` takeaway stays a single line. A supplement may end with its own takeaway line inside the same blockquote.
+  - The 實測 / 推論 / 示意 labels still apply inside the blockquote.
+
 - Write cross-references as `Section N.N`, not `§N.N`: `見 Section 1.3`, `[02-attention.md](02-attention.md) Section 3.3`.
 
 - Prefer diagrams and tables over prose. Whenever the content is a process, a filtering/narrowing funnel, a classification, a comparison, or a cause-effect chain, reach for mermaid or a markdown table first. Funnels with real numbers are especially worth a flowchart. Wrap CJK node labels in double quotes — A["第一階段<br>做底"] — or mermaid fails to parse.
