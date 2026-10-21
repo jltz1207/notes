@@ -70,7 +70,17 @@ flowchart LR
 ### 1.3 步驟
 
 > 這裡指 **encode**（把 chunk 或 query 轉成 token），不是 training tokenizer。
-> Training 只在 vocab 裡保留 `[CLS]` = 101、`[SEP]` = 102 的位置（推論，根據 Section 1.2 的 ID）；每次 encode 才照模板插進每句話。
+> - **Encode = 文字 → token ID**：就是下面的 ①–④。輸入是整段文字，不一定剛好是一個一個 word；結果除了 `ids`，還有 `tokens`（給人看的字串）和 `type_ids`。
+> - **Decode = token ID → 文字**：方向相反，例如 `decode([2139, 8569, 12588])` → `debugging`（見 ③）。
+> - Training 只在 vocab 裡保留 `[CLS]` = 101、`[SEP]` = 102 的位置（推論，根據 Section 1.2 的 ID）；每次 encode 才照模板插進每句話。
+>
+> 容易混淆：`encode` 在不同地方意思不同。
+>
+> | 寫法 | 輸入 → 輸出 | 包含哪些步驟 |
+> | :-- | :-- | :-- |
+> | tokenizer 的 `encode()` | 文字 → token ID | 只有 tokenize（本節） |
+> | `SentenceTransformer.encode()` | 文字 → 384 維 vector | tokenize + lookup + transformer + pooling（Section 4.2 實測和手算一致） |
+> | BERT 的 **encoder** | token vector → contextual vector | 那 6 層 transformer（`model.encoder`，Section 3），和 tokenizer 無關 |
 
 Tokenizer 把一句話變成 token ID 要走 4 步。以下是 B 句 `I'm debugging Java` 每一步的實測輸出。
 
