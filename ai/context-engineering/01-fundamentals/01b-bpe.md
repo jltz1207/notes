@@ -16,6 +16,7 @@ related:
 > - **Vocab = 初始零件 + 每輪合併出來的 token，舊的不刪**：玩具語料 8 輪後 vocab 是 12 + 8 = 20 個；其中 `to`、`tok`、`toke` 等 7 個在語料最後的切法裡已經用不到，但還在 vocab 裡（實測，Section 2.2）。
 > - Qwen2.5 的 vocab 151,665 = 256 個初始 byte + 151,387 條 merge rule + 22 個特殊 token（實測，Section 2.5）。
 > - **Encode 照學到的順序套用 merge，不是挑最長的 token**：語料裡沒有的 `tokenization` 從 13 個零件變成 9 tokens（實測，Section 3.1）。
+> - Training（Section 2）和 encoding（Section 3）的並排對照，以及換語料、重複 encode、成本的實測，見 [01c-training-vs-encoding.md](01c-training-vs-encoding.md)。
 
 > [!info] 查證
 > - 玩具 BPE（Section 1.3、2.1–2.4、3.1–3.2）：查證日期 2026-10-19；Python 3.14.6，只用標準函式庫，在 scratchpad 的拋棄式 venv 執行。
