@@ -52,14 +52,25 @@ Top-level folders are subject areas: `ai/`, `claude-code/`, `code/python/`, `dat
   - **Show the mechanism step by step on the running example**: a trace where each line is one step (`規則 1：to k e n ...`), with a bullet explaining the non-obvious step (why a later `t` was not merged). The trace must come from real execution.
   - The formal details (code, edge cases, tie-breaking) come afterwards in their own sections.
 
+- Show every calculation in full on the running example. Reference: `ai/context-engineering/01-fundamentals/02b-qkv.md` Section 5.3–5.6.
+  - **Restate the input values** (vectors, matrices, weights) right next to the calculation; don't make the reader scroll back to find them.
+  - **Don't skip terms that multiply to 0**, and don't jump straight to per-dimension sums: first show each item's contribution (one line per item), then the sum.
+  - **Use one format for one kind of calculation** across the note, e.g. `第 1 格：[0, 0, 1, 0] · [0, 0, 3, 0] = 0×0 + 0×0 + 1×3 + 0×0 = 3`.
+
+- Explain at the point of first use. If a step uses something the reader hasn't seen explained (how a vector was computed, why a formula divides by √d_k), put the explanation right there as a supplementary blockquote (see next rule) — don't defer it to a later standalone section. A later section is only for content that builds on the finished example.
+
 - Put supplementary explanations in a blockquote. When a section's main flow needs a side explanation — a term the reader may not know (`l2` 是什麼？), a conversion between two related numbers (distance vs similarity), or a distinction between two easily confused terms (embedding model vs transformer model) — wrap the whole explanation in `>` so the reader can see it is a detour and skip it. References: `ai/rag/concept/basic/vector/04-vectors-in-rag.md` Section 3.3–3.4, `ai/rag/concept/basic/vector/03-tokenizer-model-pairing.md` Section 0.1.
   - **Open with a bold lead line** naming the question or topic (`> **Distance 和 similarity 怎麼換算**：`).
   - **Wrap the entire block**, including tables, code blocks and bullets: prefix every line with `> `, and write blank lines inside it as a bare `>`.
+  - **Separate two adjacent blockquotes with `<br/>`**: a blank line alone leaves no visible gap, so the two read as one block. Pattern: `> ...last line` → blank line → `<br/>` → blank line → `> **Next lead**：...`.
   - **The main flow must still read without it.** If the content is part of the argument itself, it is not a supplement; keep it in the body.
   - **Not a substitute for callouts or takeaways**: `> [!warning]` / `> [!note]` keep their meanings (see "Use callouts for consequences"), and a one-line `>` takeaway stays a single line. A supplement may end with its own takeaway line inside the same blockquote.
   - The 實測 / 推論 / 示意 labels still apply inside the blockquote.
 
-- Write cross-references as `Section N.N`, not `§N.N`: `見 Section 1.3`, `[02-attention.md](02-attention.md) Section 3.3`.
+- Write cross-references in exactly one form, `<u>Section N.N</u>`: `見 <u>Section 1.3</u>`, `[02-attention.md](02-attention.md) <u>Section 3.3</u>`. Not `§N.N`, not 「第 N 節」, not a bare `4.3`, not `Section N.N` without the underline — one form keeps renumbering to a single grep.
+  - Each number gets its own wrapper: `<u>Section 5.4</u>、<u>Section 5.5</u>`, not `<u>Section 5.4、5.5</u>`.
+  - Not inside headings or code blocks.
+  - After moving or renumbering sections, grep the note and its siblings for `Section ` (and legacy `§` / 「第 N 節」), and check that each reference's target heading still says what the sentence expects; report any that don't.
 
 - Prefer diagrams and tables over prose. Whenever the content is a process, a filtering/narrowing funnel, a classification, a comparison, or a cause-effect chain, reach for mermaid or a markdown table first. Funnels with real numbers are especially worth a flowchart. Wrap CJK node labels in double quotes — A["第一階段<br>做底"] — or mermaid fails to parse.
 
@@ -97,7 +108,7 @@ These apply to notes about a tool's behavior (e.g. `claude-code/7_worktree-with-
 - **Include negative results.** What was *not* blocked / *not* released / *not* loaded is as useful as what was. If a test was inconclusive because something else interfered, say that instead of drawing a conclusion.
 - **Use callouts for consequences, not decoration**: `> [!warning]` for anything that loses work or silently removes a safety net (e.g. "remove deletes the branch too", "after resume the session is no longer isolated"); `> [!note]` for doc differences.
 - **Keep the TL;DR in sync with the body.** After rewriting a section, re-read the TL;DR bullet that summarizes it; if a measurement changed the conclusion, the TL;DR changes too.
-- **Section cross-references must stay correct** (`[2_lifecycle.md](2_lifecycle.md) Section 3`). After renumbering a file, grep sibling notes for `Section` references to it (and for legacy `§` references in older notes).
+- **Section cross-references must stay correct** (`[2_lifecycle.md](2_lifecycle.md) <u>Section 3</u>`). After renumbering a file, grep sibling notes for `Section` references to it (and for legacy `§` references in older notes).
 
 ## Working style expected in this repo
 
