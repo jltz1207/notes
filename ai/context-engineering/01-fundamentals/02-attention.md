@@ -238,6 +238,7 @@ S, A, O = attend(X, causal=False)
 
 - 除以 `√d` 是為了讓分數不要隨維度變大而爆掉：`d` 越大，`Q·K` 的變異越大，softmax 會變得極端（幾乎 one-hot）。
 - 4 個 token 就有 4 × 4 = 16 個分數：**每個 token 對每個 token** 都要算一次，這就是 Section 4 的 n²。
+- Q、K、V 各自代表什麼、為什麼除以 `√d`、W_Q 怎麼學出來，見 [02b-qkv.md](02b-qkv.md)。
 
 ---
 ## 2. Causal mask
@@ -311,7 +312,7 @@ no mask: max |Δ| of first 4 outputs = 0.269
 
 ### 3.1 為什麼要注意
 
-一個 head 只有一組權重分配。Multi-head 把 `d_model` 切成 h 份，每份有自己的 Q/K/V 投影，各自決定看誰，最後再接回來。不同 head 可以專門處理不同關係（例如前一個字、主詞、對應的括號）。對 context 成本的影響是：**每一層、每一個 head 都有一張 n × n 的權重矩陣**。
+一個 head 只有一組權重分配。Multi-head 讓每個 head 都讀完整的 `d_model` 輸入，用自己的 Q/K/V 投影成 `d_model / h` 維，各自決定看誰，最後再把 h 個輸出接回來；被切開的是輸出，不是輸入（見 [02b-qkv.md](02b-qkv.md) Section 8.4）。不同 head 可以專門處理不同關係（例如前一個字、主詞、對應的括號）。對 context 成本的影響是：**每一層、每一個 head 都有一張 n × n 的權重矩陣**。
 
 ---
 ### 3.2 實測：shape 怎麼變
