@@ -9,7 +9,7 @@ related: [transformer, rag-pipeline, embedding, softmax, backpropagation]
 # Attention 的 Q / K / V 機制
 
 > 查證日期：2026-10-22
-> 測試環境：Python 3.13.16、numpy 2.5.3（<u>Section 8</u> Demo 6、Demo 7、Demo 8 以 Python 3.14.4、numpy 2.5.4 執行）
+> 測試環境：Python 3.13.16、numpy 2.5.3（<u>Section 8</u> Demo 6–9 以 Python 3.14.4、numpy 2.5.4 執行）
 > 本筆記所有數字都來自 <u>Section 8</u> 和 <u>Section 5.4</u> 第 2 步 script 的實際輸出。
 
 ---
@@ -885,6 +885,49 @@ x_it                = [0,    0,     1,     0    ]
 
 <br/>
 
+> **加上 residual 後，`it` 更像 `animal` 了嗎？**
+>
+> 用 cosine similarity 量「兩個向量方向有多像」：內積 ÷ 兩個長度相乘。
+> - 1 = 方向完全相同，0 = 完全沒有共同特徵。
+> - 和內積不同，它不受向量長短影響。
+>
+> 實測（<u>Section 8</u> Demo 9）：
+>
+> | `it` 的向量 | 和 `animal` | 和 `street` | 和 `because` |
+> |---|---|---|---|
+> | 原本的 `x_it` `[0, 0, 1, 0]` | 0.000 | 0.000 | 0.000 |
+> | 只有 output，沒有 residual | 0.998 | 0.745 | 0.038 |
+> | `x_it + output`（有 residual） | **0.778** | 0.581 | 0.030 |
+>
+> 有 residual 那一列的算法（`x_animal = [1, 1, 0, 0]`、`x_street = [1, 0, 0, 0]`，數值取 3 位小數）：
+>
+> ```
+> 新的 it = [0.94, 0.839, 1.012, 0.048]
+>
+> |新的 it| = √(0.94² + 0.839² + 1.012² + 0.048²)
+>          = √(0.884 + 0.704 + 1.024 + 0.002) = √2.614 = 1.617
+>
+> 和 animal：
+>   內積       = [0.94, 0.839, 1.012, 0.048] · [1, 1, 0, 0] = 0.94×1 + 0.839×1 + 1.012×0 + 0.048×0 = 1.779
+>   |x_animal| = √(1² + 1² + 0² + 0²) = √2 = 1.414
+>   cos        = 1.779 ÷ (1.617 × 1.414) = 1.779 ÷ 2.286 = 0.778
+>
+> 和 street：
+>   內積       = [0.94, 0.839, 1.012, 0.048] · [1, 0, 0, 0] = 0.94×1 + 0.839×0 + 1.012×0 + 0.048×0 = 0.94
+>   |x_street| = √(1² + 0² + 0² + 0²) = 1
+>   cos        = 0.94 ÷ (1.617 × 1) = 0.581
+> ```
+>
+> - **從 0 升到 0.778**：原本 `it` 和 `animal` 沒有共同特徵；多了「名詞、生物」之後變得很像 `animal`。
+> - **比沒有 residual 的 0.998 低**：差在「代名詞」保留了 1.012，`it` 沒有被 `animal` 取代。
+> - **`street` 也升到 0.581**：它和 `animal` 共有「名詞」一維；但 `it` 多拿了「生物」（0.839），所以更偏向 `animal`。
+>
+> 真實模型的 hidden state 也被觀察到會帶上指代對象的資訊，但和 `animal` 的 cosine similarity 會升多少，本筆記沒有實測（推論）。
+>
+> > 有 residual 的 `it`：像 `animal`，但仍然是 `it`。
+
+<br/>
+
 > **`it` 知道指的是「哪一個」animal 嗎？**
 >
 > attention 搬過來的是 v 的**內容**，不是一個指向原 token 的**連結**。本例的 v 只有「名詞、生物」這類特徵，沒有任何一維代表「animal 這個字」或「第 2 個位置」。
@@ -1138,6 +1181,16 @@ print("total dot products:", dots.sum(), "| n(n+1)/2 =", n * (n + 1) // 2)
 
 mask = np.tril(np.ones((n, n), dtype=bool))         # causal mask：對角線以左為 True
 print("same as Q @ K.T (masked):", np.allclose(rows[mask], (Q8 @ K8.T)[mask]))
+
+# --- Demo 9：加上 residual 後，it 和各 token 的 cosine similarity ---
+def cos(a, b):
+    return a @ b / (np.linalg.norm(a) * np.linalg.norm(b))
+
+
+for name, vec in [("x_it (before)", X[IT]),
+                  ("output only (no residual)", out),
+                  ("x_it + output", X[IT] + out)]:
+    print(f"{name:<26} animal={cos(vec, X[1]):.3f}  street={cos(vec, X[4]):.3f}  because={cos(vec, X[5]):.3f}")
 ```
 
 ---
