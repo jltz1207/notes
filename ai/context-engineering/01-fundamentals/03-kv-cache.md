@@ -56,6 +56,65 @@ SmolLM2-135M 實測（Section 1.3）：
 
 > 結果一樣，工作量少很多。
 
+<br/>
+
+> **「30 層各算出 K、V」存的是什麼**：
+>
+> SmolLM2 有 30 層 transformer layer，每層都有自己的 attention，所以每層各存一份 K、V（`layers: 30`，見 <u>Section 1.3</u>）。
+> - **每層的權重不同**：各有自己的 `W_K`、`W_V`。
+> - **每層的輸入不同**：第 l 層吃的是第 l−1 層的輸出（hidden state），不是原始 embedding。
+>
+> 第 l 層的計算順序（Llama 架構）：
+>
+> ```text
+> h₀ = embedding lookup（每個 token 查表得到的向量）
+>
+> 第 l 層：
+>   x   = RMSNorm(h_{l-1})        # 先 normalize
+>   K_l = RoPE(x · W_K^l)         # 投影到 3 head × 64 維，再加位置旋轉
+>   V_l = x · W_V^l               # V 不加 RoPE
+>   h_l = h_{l-1} + attention(...) + MLP(...)   # 交給下一層
+> ```
+>
+> 所以 cache 裡的 K 不是「`W_K` × lookup embedding」：
+> - **第 0 層**：`RoPE(RMSNorm(embedding) · W_K)`，最接近 lookup embedding，但多了 normalize 和位置旋轉。
+> - **第 1–29 層**：`h_{l-1}` 已經過前面幾層的 attention，所以第 5 層 `reads` 的 K 也帶有 `Cl aud e` 的資訊。
+>
+> 越深的層，K、V 越像「這個 token 在前文脈絡下的意思」，而不是「這個字本身」。
+
+
+<br/>
+
+> **cache 裡的 V 是 softmax 加權、加上 residual 之後的值嗎？**
+>
+> 不是。cache 存的 V 是這一層**做 attention 之前**的投影 `x · W_V`，沒經過 softmax，也沒加 residual。
+>
+> 以第 l 層、新 token `,` 為例：
+>
+> ```text
+> h_{l-1}（上一層輸出）
+>   │
+>   ├─ x = RMSNorm(h_{l-1})
+>   │    ├─ Q = RoPE(x · W_Q)
+>   │    ├─ K = RoPE(x · W_K)  ──→ 寫進 cache   # 存的是這個
+>   │    └─ V = x · W_V        ──→ 寫進 cache   # 存的是這個
+>   │
+>   ├─ attn = softmax(Q · [舊K; K] / √d) · [舊V; V]   # 從 cache 讀出 6 個舊 token 的 K、V
+>   ├─ o    = attn · W_O
+>   ├─ h'   = h_{l-1} + o                  # residual 1
+>   └─ h_l  = h' + MLP(RMSNorm(h'))        # residual 2，交給第 l+1 層，不存
+> ```
+>
+> - **K、V 是「原料」**：每個 token 在每一層各提供一份，給之後的 token 拿來做 attention，所以要留著。
+> - **softmax 加權和是「成品」**：只屬於 `,` 在這一層的計算，算完就變成 `h_l` 往下傳；之後的 token 不會再讀它，所以不存。
+>
+> 但間接來說，V 確實來自 softmax + residual 的結果：第 l 層的 V 是從 `h_{l-1}` 投影出來的，而 `h_{l-1}` 就是第 l−1 層 softmax 加權、乘 `W_O`、加 residual、過 MLP 的輸出。
+> 寫成式子是 `V_l = RMSNorm(h_{l-1}) · W_V^l`，其中 `h_{l-1}` = 第 l−1 層的輸入 + attention 輸出 `o_{l-1}` + MLP 輸出；加進去的是 `o`（V 經 softmax 加權、乘 `W_O` 後的結果），不是 V 本身。
+>
+> V = 「上一層的成品」 normalize 後乘上這一層的 `W_V`，不是這一層的成品。
+>
+> （**推論**：順序依 transformers 的 Llama 實作整理，未實測。）
+
 ---
 ### 0.3 代價：省時間，花記憶體
 
