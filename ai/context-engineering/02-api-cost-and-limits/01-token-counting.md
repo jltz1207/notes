@@ -9,6 +9,7 @@ related:
   - "[[04-context-window]]"
   - "[[04-long-context-quality]]"
   - "[[02-latency]]"
+  - "[[03-context-budget-in-apps]]"
 ---
 # Token Counting
 
@@ -28,16 +29,16 @@ related:
 ---
 ## 0. Token counting 在數什麼
 
-### 0.1 運費按整個包裹算，不只是內容物
+### 0.1 使用者打的字只是 request 的一部分
 
-把一次 request 想成**寄包裹**，運費按總重量算：
+送進模型的 token 有四種來源：
 
-- **內容物**：使用者打的字
-- **箱子**：chat template 的角色標記（`<|im_start|>user` … `<|im_end|>`）
-- **說明書**：system prompt，沒給時有些模型會自動塞一份預設的
-- **附件**：tool 定義（name、description、JSON schema）
+- **使用者文字**：使用者實際打的字
+- **chat template**：每則訊息前後的角色標記（`<|im_start|>user` … `<|im_end|>`）
+- **system prompt**：沒給時，有些模型會自動塞一份預設的
+- **tool 定義**：name、description、JSON schema
 
-> Context window 和帳單算的都是整個包裹，不是只算內容物。
+> Context window 和帳單算的都是這四種加起來的總數，不是只算使用者文字。
 
 ---
 ### 0.2 一步一步看：19 tokens 怎麼變成 187
@@ -61,21 +62,21 @@ related:
 > 只數使用者文字，一定會低估。
 
 ---
-### 0.3 誰的秤才準？
+### 0.3 該用誰數出來的數字？
 
-同一個步驟 4 的 request，三種秤法：
+同一個步驟 4 的 request，三種數法：
 
 - 用別家 tokenizer（tiktoken `o200k_base`）只數文字：38，漏掉 template 和 tool
 - 自己套 HF chat template：212，和 server 差 25（tool 的渲染方式不同）
 - Server 自己數：187，基準
 
-> 只信 server 的秤。Claude 的對應做法是 `count_tokens` API（Section 2）。
+> 只信 server 數出來的數字。Claude 的對應做法是 `count_tokens` API（Section 2）。
 
 ---
-### 0.4 兩個上限：紙的總長度 vs 答案最多幾行
+### 0.4 兩個上限：context window vs `max_tokens`
 
-- **Context window**：題目 + 答案**合計**能寫多長，模型決定的
-- **`max_tokens`**：你規定答案最多寫幾個 token，模型看不到這個數字
+- **Context window**：輸入 + 輸出**合計**的 token 上限，由模型決定
+- **`max_tokens`**：你替這次回應設的輸出 token 上限，模型看不到這個數字
 - 碰到 `max_tokens` 時答案會停在句子中間：Ollama `num_predict=20` 時停在「是一种用于提高应用程序性能」，`done_reason='length'`（Section 3.4 實測）
 
 > 一定要檢查結束原因，不然會把截斷的答案當成完整答案。
@@ -113,82 +114,10 @@ flowchart LR
 - ⚠️ C 用兩種方法數差了 25 tokens：HF 的 Jinja template 和 Ollama 內建的 template 對 tool 的渲染方式不同。
 
 ---
-### 1.3 實測
-
-```python
-import json, urllib.request
-import tiktoken
-from transformers import AutoTokenizer
-
-tok = AutoTokenizer.from_pretrained("Qwen/Qwen2.5-1.5B-Instruct")
-o200k = tiktoken.get_encoding("o200k_base")
-
-SYS = "你是 context engineering 助教，回答要精簡。"
-Q = "上下文工程決定每次要把什麼放進 prompt。請用一句話解釋 KV cache。"
-TOOLS = [{"type": "function", "function": {
-    "name": "search_notes",
-    "description": "Search the user's markdown notes vault and return matching snippets.",
-    "parameters": {"type": "object",
-                   "properties": {"query": {"type": "string", "description": "Keywords to search for"},
-                                  "top_k": {"type": "integer", "description": "How many snippets to return"}},
-                   "required": ["query"]}}}]
-
-def chat(messages, tools=None, num_predict=1):
-    body = {"model": "qwen2.5:1.5b", "messages": messages, "stream": False,
-            "options": {"temperature": 0, "seed": 0, "num_predict": num_predict, "num_ctx": 20480}}
-    if tools:
-        body["tools"] = tools
-    req = urllib.request.Request("http://localhost:11434/api/chat", json.dumps(body).encode(),
-                                 {"Content-Type": "application/json"})
-    return json.load(urllib.request.urlopen(req, timeout=600))
-
-ntext = lambda s: len(tok(s, add_special_tokens=False).input_ids)
-for name, msgs, tools in cases:   # A / B / C as in Section 1.2
-    text = sum(ntext(m["content"]) for m in msgs)                       # ① raw text
-    text_o = sum(len(o200k.encode(m["content"])) for m in msgs)          # ② tiktoken estimate
-    rendered = tok.apply_chat_template(msgs, tools=tools, add_generation_prompt=True, tokenize=False)
-    n_tpl = ntext(rendered)                                              # ③ HF chat template
-    server = chat(msgs, tools)["prompt_eval_count"]                      # ④ what the server counted
-```
-
-```text
-== ① same request, four ways of counting
-case                   text(qwen) text(o200k) template(HF)  server
-A user only                    19          25           48      48
-B + system                     31          38           44      44
-C + system + 1 tool            31          38          212     187
-
-== ② what the template adds for case A (HF chat template, rendered)
-<|im_start|>system
-You are Qwen, created by Alibaba Cloud. You are a helpful assistant.<|im_end|>
-<|im_start|>user
-上下文工程決定每次要把什麼放進 prompt。請用一句話解釋 KV cache。<|im_end|>
-<|im_start|>assistant
-```
-
-| 計數方式 | A | B | C | 誤差來源 |
-| :-- | --: | --: | --: | :-- |
-| 只數文字（模型自己的 tokenizer） | 19 | 31 | 31 | 漏掉 template、預設 system、tool |
-| 只數文字（tiktoken `o200k_base`） | 25 | 38 | 38 | 用錯 tokenizer，又漏掉上面全部 |
-| 套 HF chat template | 48 | 44 | 212 | tool 的渲染方式和 server 不同 |
-| **Server 回報的 `prompt_eval_count`** | **48** | **44** | **187** | 基準 |
-
----
-### 1.4 怎麼讀
-
-- **沒有 tool 時，自己套 template 可以精準算對**（A、B 都和 server 一致）；**有 tool 時就對不上**。
-    - **推論**：越複雜的 request（tool、圖片、文件），越只能靠 server 端計數。Claude 的 `count_tokens` 正是收整個結構化 request（Section 2）。
-- **一個小 tool 就 +143 tokens**（44 → 187）。
-    - Agent 掛 20 個 tool，光 tool 定義就可能吃掉幾千 tokens，而且每次呼叫都要送（**推論**，依單一 tool 的實測量級）。
-- **tiktoken 在這裡反而高估**（25 vs 19）：方向取決於兩個 tokenizer 對這段文字誰切得比較細，沒有固定規則。
-    - 結論只有一個：不要用別家 tokenizer 估算（[01-tokenization.md](../01-fundamentals/01-tokenization.md) Section 2）。
-
----
 ## 2. Claude 的 token counting API ✅
 
 > 本節引自官方文件，未實測。
 
----
 ### 2.1 怎麼呼叫
 
 ```python
@@ -245,10 +174,30 @@ print(response.json())                     # {"input_tokens": 14}
 
 有兩個不同的上限，碰到時的結果也不同：
 
-- **Context window**：輸入 + 這次生成的輸出（含 thinking）**合計**的上限，是模型決定的。
+- **Context window**：輸入 + 這次生成的輸出（含 thinking）**合計**的上限，是**模型決定的**。
 - **`max_tokens`**：你替這次回應設的輸出上限，模型本身看不到這個數字。
 
 把兩者混為一談，就會把「被截斷」誤判成「模型答完了」，或反過來。
+
+> **`max_tokens` 是什麼**：送出 request 時放在 body 裡的參數，只管**這一次**回應最多生成幾個 output tokens。
+>
+> ```python
+> resp = client.messages.create(
+>     model="claude-opus-5-5",
+>     max_tokens=1024,  # 這次回應最多 1024 個 output tokens
+>     messages=[{"role": "user", "content": "用大約 200 字解釋 KV cache 為什麼能加速生成。"}],
+> )
+> print(resp.stop_reason)  # "end_turn"：自己答完；"max_tokens"：被截斷
+> ```
+>
+> - **由你決定，不是模型決定**：context window 是模型的上限（輸入 + 輸出合計）；`max_tokens` 是你設的，只管輸出。
+> - **每個 request 都要給**：不是帳號或模型層級的設定。
+>     - Claude Messages API 裡是**必填**；`count_tokens` 則不必給（見 <u>Section 2.1</u>）。
+> - **模型不會因為快到上限就收尾**：生成到第 N 個 token 時直接切斷，答案常停在句子中間（Ollama 的實測見 <u>Section 3.4</u>）。
+> - **不能超過模型的最大輸出**：例如 Opus 5.5 是 128K、Haiku 4.5 是 64K（見 <u>Section 3.3</u>）。
+> - Claude 部分引自官方文件，未實測。
+>
+> 一定要檢查 `stop_reason`，只看文字很容易把截斷的答案當成完整答案。
 
 ---
 ### 3.2 判斷流程：送出一個 request 會發生什麼
@@ -310,7 +259,7 @@ num_predict=400: done_reason='stop' eval_count=231 tail='据提前存储到内�
 - 這個 1.5B 模型把 KV cache 解釋成「應用程式的快取」，而且用簡體回答。答案品質不是這裡要測的重點，只看結束原因。
 
 ---
-### 3.5 回應裡的 `usage`
+### 3.5 response裡的 `usage`
 
 | 欄位 | 意思 | 算進 context window？ |
 | :-- | :-- | :-- |

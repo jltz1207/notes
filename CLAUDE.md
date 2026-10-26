@@ -47,7 +47,9 @@ Top-level folders are subject areas: `ai/`, `claude-code/`, `code/python/`, `dat
 
 - Explain a brand-new concept the easy way first. When a note introduces a concept the reader hasn't met yet, open with an intuitive explanation before the formal one. Reference: `ai/context-engineering/01-fundamentals/01b-bpe.md` Section 1.3–3.1.
   - **Frame it as the question the reader would ask** (`vocab 裡要放「多大塊」的東西？`), not as a term (`為什麼是 subword`).
-  - **Use one everyday analogy and stick with it** (vocab = 零件清單; training / encoding = 編字典 / 查字典). Introduce the formal term next to it (`word-level`, `OOV`), not instead of it.
+  - **Minimise analogies; explain with the running example itself.** The intuitive explanation should come from concrete inputs and outputs (real strings, token counts, a step-by-step trace), not from an everyday comparison. Use an analogy only when the concrete example cannot carry the idea on its own: at most one per note, kept to a single line, never as a section heading, and never reused as a running metaphor through later sections. Introduce the formal term (`word-level`, `OOV`) directly, next to the example.
+    - Avoid: `### 0.1 運費按整個包裹算，不只是內容物`, then 箱子 / 說明書 / 附件 for template / system / tools.
+    - Prefer: `### 0.1 使用者只打了 19 tokens，模型看到 187`, then one line per component with its measured token count.
   - **Walk through the options or steps one at a time**, each as its own short block ending in a `>` takeaway, instead of packing them into one comparison table. Keep the table for later reference sections.
   - **Show the mechanism step by step on the running example**: a trace where each line is one step (`規則 1：to k e n ...`), with a bullet explaining the non-obvious step (why a later `t` was not merged). The trace must come from real execution.
   - The formal details (code, edge cases, tie-breaking) come afterwards in their own sections.

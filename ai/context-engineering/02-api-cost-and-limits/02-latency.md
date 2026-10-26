@@ -30,15 +30,13 @@ related:
 ---
 ## 0. 回應為什麼要等
 
-### 0.1 先備料，再上菜
+### 0.1 一個 request 分成兩段
 
-把一次 request 想成**餐廳點餐**：
+- **Prefill**：把整段 prompt 算過一次、建好 KV cache
+- **Decode**：一次產生 1 個 token，直到結束
+- **TTFT（Time To First Token）**：從送出到第一個 token 出現的時間，`幾乎都花在 prefill`
 
-- **Prefill（備料）**：廚師先讀完整張點單，把料一次備好，也就是把整段 prompt 算過一次、建好 KV cache
-- **Decode（上菜）**：一道一道出菜，每次 1 個 token
-- **TTFT（Time To First Token）**：客人等到第一道菜的時間，幾乎都花在備料
-
-> 點單越長，備料越久；菜點越多，上菜越久。
+> Prompt 越長，prefill 越久；輸出越多，decode 越久。
 
 ---
 ### 0.2 一步一步看：一個 7,775 tokens 的 request
@@ -53,25 +51,25 @@ t = 49.26 s   第一個 token 出現 ← TTFT
 t = 51.81 s   最後一個 token
 ```
 
-- 51.81 s 裡有 49.01 s（95%）在備料。
-- 點單長 2 倍，備料不只慢 2 倍：582 tokens 的 TTFT 2.05 s，15,476 tokens 是 128.67 s（長 26.6 倍、慢 62.8 倍）。
+- 51.81 s 裡有 49.01 s（95%）在 prefill。
+- Prompt 長 2 倍，prefill 不只慢 2 倍：582 tokens 的 TTFT 2.05 s，15,476 tokens 是 128.67 s（長 26.6 倍、慢 62.8 倍）。
 
 > Prompt 很長時，要變快就得處理 prompt，縮短輸出幫助不大。
 
 ---
-### 0.3 料可以留著下次用：前綴重用
+### 0.3 相同的前綴不用重算：前綴重用
 
 同一份 7,783 tokens 文件送 4 次（Section 3.3 實測）：
 
 ```text
-① 第一次送                 TTFT 48.39 s   ← 從頭備料
-② 完全相同再送一次          TTFT  0.27 s   ← 料都備好了
-③ 文件相同，只換結尾的問題   TTFT  0.52 s   ← 只備新問題那段
-④ 最前面多加 1 個字元 X     TTFT 48.06 s   ← 從第一個 token 就對不上，全部重備
+① 第一次送                 TTFT 48.39 s   ← 整段 prefill
+② 完全相同再送一次          TTFT  0.27 s   ← 整段 KV cache 重用
+③ 文件相同，只換結尾的問題   TTFT  0.52 s   ← 只 prefill 新問題那段
+④ 最前面多加 1 個字元 X     TTFT 48.06 s   ← 從第一個 token 就對不上，全部重算
 ```
 
 - ④ 文件一個字都沒改，只因為**開頭**不同，就等於沒有 cache。
-- 這就是 prompt caching 的本機版本。
+- 這就是 `prompt caching` 的本機版本。
 
 > 前綴一樣才能重用：固定的內容放前面，易變的內容（時間戳、request ID、使用者問題）放最後。
 

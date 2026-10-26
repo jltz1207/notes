@@ -40,6 +40,19 @@ related:
 ---
 ### 0.2 一步一步看：一次 needle-in-a-haystack 測試
 
+> **needle-in-a-haystack 是什麼**：
+>
+> NIAH（大海撈針）是一種測試方法：檢查模型能不能從很長的 context 裡**找回一句特定的事實**（Greg Kamradt 2023 年提出，<u>Section 1.2</u>）。
+> - **haystack（乾草堆）**：一大段和問題無關的填充文字。本篇是程式產生的小鎮句子。
+> - **needle（針）**：藏在裡面的一句事實。本篇是 `The secret access code for the Orion vault is 4829.`
+> - 問一個只有那根針能回答的問題，看模型答不答得出 `4829`。
+>
+> 測試會調兩個變數，交叉後畫成「長度 × 深度」的熱圖：
+> - **context 長度**：本篇測 1k、4k、8k、16k tokens。
+> - **插入深度**：針放在第幾句，0% 是第一句、100% 緊貼問題前面。本篇測 0、25、50、75、100%（<u>Section 2.1</u>）。
+>
+> NIAH 測的是「放進去的資訊找不找得回來」，不是「放不放得下」。
+
 `qwen2.5:1.5b` 實測（Section 2）：
 
 ```text
@@ -55,7 +68,10 @@ related:
 - 模型不是什麼都找不到，而是**挑錯了長得像的句子**。
 - 沒有干擾句時 60/60 全對；有干擾句時 57/60，錯的 3 次都在 8k 以上、深度 25%–75%（Section 2.5）。
 
-> 長、有干擾、在中段：三個條件湊齊時最容易拿錯。
+> 三個條件湊齊時最容易拿錯:
+> - 長
+> - 有干擾
+> - 在中段
 
 ---
 ### 0.3 量品質之前的兩個陷阱
@@ -88,7 +104,7 @@ Context window 是「放得進去」的上限，不是「用得好」的保證�
 
 | 名詞 | 在測什麼 | 結論（引自原文，未實測） |
 | :-- | :-- | :-- |
-| **Lost in the Middle**（Liu et al., 2023，*Lost in the Middle: How Language Models Use Long Contexts*） | 多文件 QA：把含答案的文件放在 20 篇文件中的不同位置 | 答案在開頭或結尾時正確率最高，在中間最低，呈 U 形 |
+| **Lost in the Middle**（Liu et al., 2023，*Lost in the Middle: How Language Models Use Long Contexts*） | 多文件 QA：把含答案的文件放在 20 篇文件中的不同位置 | 答案在開頭或結尾時正確率最高，`在中間最低`，呈 U 形 |
 | **Needle in a Haystack**（NIAH，Greg Kamradt 2023 年提出的測試法） | 在一大段無關文字（haystack）的某個深度插入一句事實（needle），問模型能不能找回 | 結果畫成「context 長度 × 插入深度」的熱圖 |
 | **有效 context 長度**（RULER，Hsieh et al., 2024，*RULER: What's the Real Context Size of Your Long-Context Language Models?*） | 比 NIAH 更難的任務組合：多根針、多跳追蹤、彙整 | 許多模型在**標稱長度以內**就明顯掉分；單針 NIAH 幾乎滿分不代表長 context 能力好 |
 

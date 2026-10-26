@@ -31,7 +31,7 @@ updated: 2026-10-26
 
 ```mermaid
 flowchart LR
-    S1["① 底層原理<br>4 篇新筆記"] --> S2["② API 成本與限制<br>2 篇新筆記 + 1 個連結"]
+    S1["① 底層原理<br>4 篇新筆記"] --> S2["② API 成本與限制<br>3 篇新筆記 + 1 個連結"]
     S2 --> S3["③ 內容選擇<br>1 篇新筆記 + 3 個連結"]
     S3 --> S4["④ 對話與記憶<br>3 個連結"]
     S4 --> S5["⑤ Agent 場景<br>3 篇新筆記 + 1 個連結"]
@@ -40,7 +40,7 @@ flowchart LR
     class S3,S4 linked
 ```
 
-- 20 個主題中 8 個已有既有筆記、只需連結；要新寫的是 12 篇，① 的 4 篇與 ② 的 2 篇已完成（2026-10-19），③ 的 1 篇已完成（2026-10-21）。
+- 21 個主題中 8 個已有既有筆記、只需連結；要新寫的是 13 篇，① 的 4 篇與 ② 的 2 篇已完成（2026-10-19），③ 的 1 篇已完成（2026-10-21），② 的第 3 篇已完成（2026-10-26）。
 - ③ 和 ④（綠色）幾乎都在 `ai/rag/`、`ai/agent/`、`claude-code/` 寫過，複習時直接走連結即可。
 - 剩下缺口最大的是 ⑥（vault 內沒有 retrieval eval 與 LangSmith / Langfuse 筆記）。
 
@@ -79,6 +79,7 @@ flowchart LR
 | Token counting（官方 tokenizer、input/output 上限） | [01-token-counting.md](02-api-cost-and-limits/01-token-counting.md) | `usage_metadata` 與 token budget 已有筆記，這篇只補送出前用官方 token counting API 精確計數、各模型 input / output 上限 |
 | Prompt caching（前綴規則、cache 斷點、TTL、prompt 結構設計） | 不另寫 | 已有完整筆記，見下表 |
 | Latency 組成（prefill / TTFT 與 decode） | [02-latency.md](02-api-cost-and-limits/02-latency.md) | 既有筆記只有 TTFT vs throughput 的定義，這篇補 prefill（決定 TTFT）與 decode（決定吐字速度） |
+| 應用程式的 context 控制（預算、`trim_messages`、`token_counter`、結束原因、壓縮時機） | [03-context-budget-in-apps.md](02-api-cost-and-limits/03-context-budget-in-apps.md) | 既有的 [01-context-window-management.md](../rag/concept/advanced/rag_techniques/production-patterns/01-context-window-management.md) 只講 RAG 的三層策略與分配比例（未實測）。這篇用 LangChain 從 app 角度串起整個流程，並實測 counter 誤差與前綴穩定度（2026-10-26 新增，沒有跑模型，只用 Qwen tokenizer 計數） |
 
 **相關的既有筆記**
 
@@ -212,6 +213,11 @@ flowchart LR
 
 - **第 1、2 階段已完成**（2026-10-19）：6 篇都有實測（本機 Ollama `qwen2.5:1.5b`、SmolLM2、tiktoken / HF tokenizer），所有 mermaid 用 `mermaid.parse()`（mermaid 11.4.1 + jsdom）驗證過。
 - **第 3 階段已完成**（2026-10-21）：[01-context-ordering.md](03-content-selection/01-context-ordering.md)，`qwen2.5:1.5b` 上 350 題多文件 QA。下一步：第 5 階段 `05-agent/01-tool-output.md`（第 4 階段全部是連結）。
+- **[03-context-budget-in-apps.md](02-api-cost-and-limits/03-context-budget-in-apps.md) 沒實測到的部分**（2026-10-26 環境沒有 Ollama server 與 Claude API key）：
+  - 裁剪 / 釘住事實後，模型在第 15 輪能不能答出 `A-1024`；漏掉 `include_system` 時模型是否真的不遵守規則。
+  - Ollama `/api/chat` 超過 `num_ctx` 時丟掉哪些訊息。
+  - 每輪滑動 vs 到門檻才壓縮的實際 TTFT（目前用 [02-latency.md](02-api-cost-and-limits/02-latency.md) 的 prefill 速度推算）；用 LLM 寫的摘要取代寫死的字串。
+  - `ChatAnthropic.get_num_tokens_from_messages` 與 `stop_reason` 的實際回傳。
 - **第 3 階段沒實測到的部分**：
   - 直接跑 `LongContextReorder` + 模型（目前是用位置曲線推論，[01-context-ordering.md](03-content-selection/01-context-ordering.md) Section 5.3）。
   - 干擾數量與位置分開控制；更長的 context（20k+，Claude 官方建議的適用範圍）；Claude 上的位置曲線（需要 API key）。
