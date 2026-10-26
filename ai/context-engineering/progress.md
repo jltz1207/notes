@@ -2,13 +2,13 @@
 title: Context Engineering 學習進度
 tags: [context-engineering, llm, progress]
 created: 2026-10-19
-updated: 2026-10-22
+updated: 2026-10-26
 ---
 # Context Engineering 學習進度
 
 > 本檔集中記錄架構決策、各階段的筆記規劃與既有筆記連結、已討論重點與待辦。本資料夾不放 `README.md`，本檔就是索引。
 
-最後更新：2026-10-22
+最後更新：2026-10-26
 
 ---
 ## 1. 主題定義
@@ -54,7 +54,7 @@ flowchart LR
 | 主題 | 本資料夾筆記 | 和既有筆記的分工 |
 | :-- | :-- | :-- |
 | Tokenization（BPE、tokenizer 差異、中英文 token 效率、pre-tokenization） | [01-tokenization.md](01-fundamentals/01-tokenization.md)、[01a-corpus.md](01-fundamentals/01a-corpus.md)、[01b-bpe.md](01-fundamentals/01b-bpe.md)、[01c-training-vs-encoding.md](01-fundamentals/01c-training-vs-encoding.md) | token 基礎與中文 token 數已有筆記。這組只補：tokenizer / vocab 基本概念、跨 provider tokenizer 比較，以及 pre-tokenization 對數字 / 拼字 / 縮排的影響（`01-tokenization.md`，Section 4 於 2026-10-20 補）；tokenizer 語料 vs 模型訓練語料、公開語料資料集（`01a-corpus.md`）；BPE 演算法（`01b-bpe.md`）；tokenizer training vs encoding 對照，含換語料、重複 encode、成本實測（`01c-training-vs-encoding.md`，2026-10-21 新增）。2026-10-20 從 `01-tokenization.md` 拆出後兩篇 |
-| Transformer attention（Q/K/V、causal mask、multi-head、O(n²) 成本） | [02-attention.md](01-fundamentals/02-attention.md)、[02b-qkv.md](01-fundamentals/02b-qkv.md) | vault 內沒有對應筆記。`02-attention.md` 講整體流程（Q/K/V、causal mask、multi-head、O(n²)、真模型 SmolLM2-135M）；`02b-qkv.md` 深入 Q/K/V：玩具例子 `it` 找 `animal`、為什麼用內積與 ÷ √d_k（實測）、W_Q 如何由 gradient descent 學出、multi-head 不是切開輸入（2026-10-22 新增）。 |
+| Transformer attention（Q/K/V、causal mask、multi-head、O(n²) 成本） | [02-attention.md](01-fundamentals/02-attention.md)、[02b-qkv.md](01-fundamentals/02b-qkv.md)、[02c-next-token.md](01-fundamentals/02c-next-token.md) | vault 內沒有對應筆記。`02-attention.md` 講整體流程（Q/K/V、causal mask、multi-head、O(n²)、真模型 SmolLM2-135M）；`02b-qkv.md` 深入 Q/K/V：玩具例子 `it` 找 `animal`、為什麼用內積與 ÷ √d_k（實測）、W_Q 如何由 gradient descent 學出、multi-head 不是切開輸入（2026-10-22 新增）；`02c-next-token.md` 講模型怎麼產生下一個 token：autoregressive、prefill / decode、LM head、residual stream 怎麼收集前文（2026-10-26 從 `03-kv-cache.md` Section 0.3–0.4 拆出，未新跑實測，數字引自 `02-attention.md`、`03-kv-cache.md`）。 |
 | KV cache（記憶體估算、GQA/MQA、PagedAttention） | [03-kv-cache.md](01-fundamentals/03-kv-cache.md) | block 重用與 radix trie 已有筆記，這篇只補每 token 記憶體估算與架構變體 |
 | 長 context 品質（lost-in-the-middle、needle-in-a-haystack、有效 context） | [04-long-context-quality.md](01-fundamentals/04-long-context-quality.md) | 既有筆記只有一段未實測的簡述 |
 

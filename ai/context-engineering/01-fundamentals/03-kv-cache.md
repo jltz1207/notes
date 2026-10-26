@@ -5,6 +5,7 @@ tags: [context-engineering, transformer, kv-cache, inference]
 created: 2026-10-19
 related:
   - "[[02-attention]]"
+  - "[[02c-next-token]]"
   - "[[01-radix-tries-and-caching]]"
   - "[[04-long-context-quality]]"
 ---
@@ -12,6 +13,7 @@ related:
 
 > [!summary] TL;DR
 > - **KV cache** 存的是每一層、每個已處理 token 的 K 和 V。因為 causal mask 讓舊 token 的計算結果不受新 token 影響（[02-attention.md](02-attention.md) Section 2），生成下一個 token 時只要餵 **1 個新 token**，不必重算整段。實測 SmolLM2-135M：用 cache 只餵 1 個 token，和重算全部 7 個 token 的 logits 最大差 2.19e-05，選出的 token 相同。
+> - **prefill / decode**：prompt 只在 prefill 算一次、把 K、V 寫進 cache；之後每步 decode 只輸入 1 個 token，讀 cache 再加 1 個位置（詳見 [02c-next-token.md](02c-next-token.md)）。
 > - **速度**：SmolLM2 生成 64 個 token，prompt 180 tokens 時有 cache 1.68 s、沒 cache 8.59 s（5.1 倍）；prompt 720 tokens 時 2.10 s vs 35.63 s（17 倍）。沒有 cache 時，prompt 越長、差距越大（實測，CPU）。
 > - **每 token 記憶體 = 2（K、V）× 層數 × KV head 數 × head_dim × 每個數值的 bytes**。Llama-3-8B（fp16）= 2 × 32 × 8 × 128 × 2 = **128 KiB/token**：8k context 1 GiB、32k context 4 GiB，而且是**每個 request** 各一份（依官方 config.json 計算）。
 > - **GQA / MQA** 讓多個 query head 共用一組 K/V，KV head 越少 cache 越小：Llama-2-7B（MHA，32 組 KV）512 KiB/token → Llama-3-8B（GQA，8 組）128 KiB → Falcon-7B（MQA，1 組）8 KiB。
@@ -56,64 +58,7 @@ SmolLM2-135M 實測（Section 1.3）：
 
 > 結果一樣，工作量少很多。
 
-<br/>
-
-> **「30 層各算出 K、V」存的是什麼**：
->
-> SmolLM2 有 30 層 transformer layer，每層都有自己的 attention，所以每層各存一份 K、V（`layers: 30`，見 <u>Section 1.3</u>）。
-> - **每層的權重不同**：各有自己的 `W_K`、`W_V`。
-> - **每層的輸入不同**：第 l 層吃的是第 l−1 層的輸出（hidden state），不是原始 embedding。
->
-> 第 l 層的計算順序（Llama 架構）：
->
-> ```text
-> h₀ = embedding lookup（每個 token 查表得到的向量）
->
-> 第 l 層：
->   x   = RMSNorm(h_{l-1})        # 先 normalize
->   K_l = RoPE(x · W_K^l)         # 投影到 3 head × 64 維，再加位置旋轉
->   V_l = x · W_V^l               # V 不加 RoPE
->   h_l = h_{l-1} + attention(...) + MLP(...)   # 交給下一層
-> ```
->
-> 所以 cache 裡的 K 不是「`W_K` × lookup embedding」：
-> - **第 0 層**：`RoPE(RMSNorm(embedding) · W_K)`，最接近 lookup embedding，但多了 normalize 和位置旋轉。
-> - **第 1–29 層**：`h_{l-1}` 已經過前面幾層的 attention，所以第 5 層 `reads` 的 K 也帶有 `Cl aud e` 的資訊。
->
-> 越深的層，K、V 越像「這個 token 在前文脈絡下的意思」，而不是「這個字本身」。
-
-
-<br/>
-
-> **cache 裡的 V 是 softmax 加權、加上 residual 之後的值嗎？**
->
-> 不是。cache 存的 V 是這一層**做 attention 之前**的投影 `x · W_V`，沒經過 softmax，也沒加 residual。
->
-> 以第 l 層、新 token `,` 為例：
->
-> ```text
-> h_{l-1}（上一層輸出）
->   │
->   ├─ x = RMSNorm(h_{l-1})
->   │    ├─ Q = RoPE(x · W_Q)
->   │    ├─ K = RoPE(x · W_K)  ──→ 寫進 cache   # 存的是這個
->   │    └─ V = x · W_V        ──→ 寫進 cache   # 存的是這個
->   │
->   ├─ attn = softmax(Q · [舊K; K] / √d) · [舊V; V]   # 從 cache 讀出 6 個舊 token 的 K、V
->   ├─ o    = attn · W_O
->   ├─ h'   = h_{l-1} + o                  # residual 1
->   └─ h_l  = h' + MLP(RMSNorm(h'))        # residual 2，交給第 l+1 層，不存
-> ```
->
-> - **K、V 是「原料」**：每個 token 在每一層各提供一份，給之後的 token 拿來做 attention，所以要留著。
-> - **softmax 加權和是「成品」**：只屬於 `,` 在這一層的計算，算完就變成 `h_l` 往下傳；之後的 token 不會再讀它，所以不存。
->
-> 但間接來說，V 確實來自 softmax + residual 的結果：第 l 層的 V 是從 `h_{l-1}` 投影出來的，而 `h_{l-1}` 就是第 l−1 層 softmax 加權、乘 `W_O`、加 residual、過 MLP 的輸出。
-> 寫成式子是 `V_l = RMSNorm(h_{l-1}) · W_V^l`，其中 `h_{l-1}` = 第 l−1 層的輸入 + attention 輸出 `o_{l-1}` + MLP 輸出；加進去的是 `o`（V 經 softmax 加權、乘 `W_O` 後的結果），不是 V 本身。
->
-> V = 「上一層的成品」 normalize 後乘上這一層的 `W_V`，不是這一層的成品。
->
-> （**推論**：順序依 transformers 的 Llama 實作整理，未實測。）
+- 步驟 1 prefill、步驟 2 decode 各自在做什麼（cache 怎麼被寫入和讀取、怎麼選出 `,`），見 [02c-next-token.md](02c-next-token.md)。
 
 ---
 ### 0.3 代價：省時間，花記憶體
