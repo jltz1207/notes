@@ -2,13 +2,13 @@
 title: Context Engineering 學習進度
 tags: [context-engineering, llm, progress]
 created: 2026-10-19
-updated: 2026-10-26
+updated: 2026-10-28
 ---
 # Context Engineering 學習進度
 
 > 本檔集中記錄架構決策、各階段的筆記規劃與既有筆記連結、已討論重點與待辦。本資料夾不放 `README.md`，本檔就是索引。
 
-最後更新：2026-10-26
+最後更新：2026-10-28
 
 ---
 ## 1. 主題定義
@@ -79,7 +79,7 @@ flowchart LR
 | Token counting（官方 tokenizer、input/output 上限） | [01-token-counting.md](02-api-cost-and-limits/01-token-counting.md) | `usage_metadata` 與 token budget 已有筆記，這篇只補送出前用官方 token counting API 精確計數、各模型 input / output 上限 |
 | Prompt caching（前綴規則、cache 斷點、TTL、prompt 結構設計） | 不另寫 | 已有完整筆記，見下表 |
 | Latency 組成（prefill / TTFT 與 decode） | [02-latency.md](02-api-cost-and-limits/02-latency.md) | 既有筆記只有 TTFT vs throughput 的定義，這篇補 prefill（決定 TTFT）與 decode（決定吐字速度） |
-| 應用程式的 context 控制（預算、`trim_messages`、`token_counter`、結束原因、壓縮時機） | [03-context-budget-in-apps.md](02-api-cost-and-limits/03-context-budget-in-apps.md) | 既有的 [01-context-window-management.md](../rag/concept/advanced/rag_techniques/production-patterns/01-context-window-management.md) 只講 RAG 的三層策略與分配比例（未實測）。這篇用 LangChain 從 app 角度串起整個流程，並實測 counter 誤差與前綴穩定度（2026-10-26 新增，沒有跑模型，只用 Qwen tokenizer 計數） |
+| 應用程式的 context 控制（預算、`trim_messages`、`token_counter`、結束原因、壓縮時機） | [03-context-budget-in-apps.md](02-api-cost-and-limits/03-context-budget-in-apps.md) | 既有的 [01-context-window-management.md](../rag/concept/advanced/rag_techniques/production-patterns/01-context-window-management.md) 只講 RAG 的三層策略與分配比例（未實測）。這篇用 LangChain 從 app 角度串起整個流程，並實測 counter 誤差與前綴穩定度（2026-10-26 新增，沒有跑模型，只用 Qwen tokenizer 計數）。2026-10-28：Section 6 改用 LangChain `SummarizationMiddleware`（`create_agent` + fake model 實測），ACME 對話重建、全篇數字重測；腳本在 `02-api-cost-and-limits/scripts/03-context-budget/` |
 
 **相關的既有筆記**
 
@@ -217,6 +217,7 @@ flowchart LR
   - 裁剪 / 釘住事實後，模型在第 15 輪能不能答出 `A-1024`；漏掉 `include_system` 時模型是否真的不遵守規則。
   - Ollama `/api/chat` 超過 `num_ctx` 時丟掉哪些訊息。
   - 每輪滑動 vs 到門檻才壓縮的實際 TTFT（目前用 [02-latency.md](02-api-cost-and-limits/02-latency.md) 的 prefill 速度推算）；用 LLM 寫的摘要取代寫死的字串。
+  - `SummarizationMiddleware` 用真的 `ChatOllama`：server 回報的 `usage_metadata` 觸發路徑（目前用 Qwen 計數模擬）、LLM 寫的摘要是否保留 `A-1024`、第二次 compact（摘要的摘要）、連續兩則 user 訊息在 Claude API 上的行為。
   - `ChatAnthropic.get_num_tokens_from_messages` 與 `stop_reason` 的實際回傳。
 - **第 3 階段沒實測到的部分**：
   - 直接跑 `LongContextReorder` + 模型（目前是用位置曲線推論，[01-context-ordering.md](03-content-selection/01-context-ordering.md) Section 5.3）。
