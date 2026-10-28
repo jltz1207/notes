@@ -142,16 +142,16 @@ flowchart LR
 
 | 主題 | 既有筆記 | 已涵蓋 |
 | :-- | :-- | :-- |
-| 對話歷史策略 | [agent/state-schema/02-pruning.md](../agent/state-schema/02-pruning.md) | LangGraph：`RemoveMessage` 刪訊息、summary 欄位 + summarizer node 定期摘要 |
+| 對話歷史策略 | [agent/05-memory/01-message-pruning.md](../agent/05-memory/01-message-pruning.md) | LangGraph：`RemoveMessage` 刪訊息、summary 欄位 + summarizer node 定期摘要 |
 | 對話歷史策略 | [claude-code/2_context-and-cost/1_compaction-threshold.md](../../claude-code/2_context-and-cost/1_compaction-threshold.md) | Claude Code compaction 觸發閾值、什麼會留下 |
 | 對話歷史策略 | [claude-code/2_context-and-cost/claude-md/06b-compaction.md](../../claude-code/2_context-and-cost/claude-md/06b-compaction.md) | `/compact` 後 root CLAUDE.md 會重新注入、子資料夾 CLAUDE.md 不會 |
 | 對話歷史策略 | [claude-code/1_basic/workflows/0_long-session-best-practices.md](../../claude-code/1_basic/workflows/0_long-session-best-practices.md) Section 2 | Precompact |
-| 結構化狀態 | [agent/state-schema/01-schema-basics.md](../agent/state-schema/01-schema-basics.md) | LangGraph state schema |
-| 結構化狀態 | [agent/memory/02-schema-structured-output.md](../agent/memory/02-schema-structured-output.md) | 用 `with_structured_output` 抽出 user profile |
-| 結構化狀態 | [agent/memory/03-trustcall.md](../agent/memory/03-trustcall.md) | TrustCall 建立與更新 schema |
-| 長期 memory | [agent/memory/01-memory-store.md](../agent/memory/01-memory-store.md) | LangGraph `MemoryStore`：namespace、存、取、search |
-| 長期 memory | [agent/memory/04-memory-types.md](../agent/memory/04-memory-types.md) | memory 的資料結構類型 |
-| 長期 memory | [agent/03-memory-agent-project.md](../agent/03-memory-agent-project.md) | 實作：profile、to-do、instruction 三種長期 memory |
+| 結構化狀態 | [agent/01-graph-basics/02-state-schema.md](../agent/01-graph-basics/02-state-schema.md) | LangGraph state schema |
+| 結構化狀態 | [agent/05-memory/03-schema-structured-output.md](../agent/05-memory/03-schema-structured-output.md) | 用 `with_structured_output` 抽出 user profile |
+| 結構化狀態 | [agent/05-memory/04-trustcall.md](../agent/05-memory/04-trustcall.md) | TrustCall 建立與更新 schema |
+| 長期 memory | [agent/05-memory/02-memory-store.md](../agent/05-memory/02-memory-store.md) | LangGraph `MemoryStore`：namespace、存、取、search |
+| 長期 memory | [agent/05-memory/05-memory-types.md](../agent/05-memory/05-memory-types.md) | memory 的資料結構類型 |
+| 長期 memory | [agent/projects/memory-agent.md](../agent/projects/memory-agent.md) | 實作：profile、to-do、instruction 三種長期 memory |
 | 長期 memory | [claude-code/2_context-and-cost/claude-md/05-auto-memory.md](../../claude-code/2_context-and-cost/claude-md/05-auto-memory.md) | Claude Code auto memory |
 
 ---
@@ -170,11 +170,11 @@ flowchart LR
 
 | 主題 | 既有筆記 | 已涵蓋 |
 | :-- | :-- | :-- |
-| Tool output | [agent/tools-and-edges/03-tool-details.md](../agent/tools-and-edges/03-tool-details.md) | `AIMessage`、`tool_calls` 結構 |
+| Tool output | [agent/02-tools-and-routing/02-tools.md](../agent/02-tools-and-routing/02-tools.md) | `AIMessage`、`tool_calls` 結構 |
 | Sub-agent 隔離 | [claude-code/subagents/0_context-isolation.md](../../claude-code/subagents/0_context-isolation.md) | subagent 不繼承對話記憶、context 成本、失效模式 |
 | Sub-agent 隔離 | [claude-code/decisions/4_subagent-vs-solo.md](../../claude-code/decisions/4_subagent-vs-solo.md) | 何時委派給 subagent 划得來 |
-| Sub-agent 隔離 | [agent/time-travel-and-subgraph/02-sub-graph.md](../agent/time-travel-and-subgraph/02-sub-graph.md) | LangGraph sub-graph：manager graph 分派給 worker graph |
-| 狀態持久化 | [agent/state-management/02-checkpointer-short-term.md](../agent/state-management/02-checkpointer-short-term.md) | LangGraph checkpointer、SQLite / Postgres |
+| Sub-agent 隔離 | [agent/08-subgraph-and-parallel/01-sub-graph.md](../agent/08-subgraph-and-parallel/01-sub-graph.md) | LangGraph sub-graph：manager graph 分派給 worker graph |
+| 狀態持久化 | [agent/04-persistence/01-checkpointer-and-thread-id.md](../agent/04-persistence/01-checkpointer-and-thread-id.md) | LangGraph checkpointer、SQLite / Postgres |
 | 狀態持久化 | [claude-code/1_basic/workflows/0_long-session-best-practices.md](../../claude-code/1_basic/workflows/0_long-session-best-practices.md) Section 3 | TodoWrite |
 
 ---
@@ -193,7 +193,7 @@ flowchart LR
 | :-- | :-- | :-- |
 | Observability | [tokens-and-context/02-usage-metadata.md](../rag/code/langchain/tokens-and-context/02-usage-metadata.md) | 單次呼叫的 token 用量 |
 | Observability | [tokens-and-context/code/06-budget-class.md](../rag/code/langchain/tokens-and-context/code/06-budget-class.md) | 在 LangGraph state 累積 token 計數 |
-| Observability | [agent/02-debugging-and-auditing.md](../agent/02-debugging-and-auditing.md) | `with_listeners(on_end=...)` 監看每次呼叫 |
+| Observability | [agent/05-memory/06-debugging-with-listeners.md](../agent/05-memory/06-debugging-with-listeners.md) | `with_listeners(on_end=...)` 監看每次呼叫 |
 | Eval | [rag_routing/05-evaluation/](../rag/concept/advanced/rag_routing/05-evaluation/) | router 指標、eval set 樣本數與建構、threshold 曲線、CI pipeline |
 
 ---
@@ -228,5 +228,5 @@ flowchart LR
   - Ollama 能保留幾份前綴 cache、多久清掉（[02-latency.md](02-api-cost-and-limits/02-latency.md) Section 3.5）。2026-10-21 只確認了「至少 2 份」（[01-context-ordering.md](03-content-selection/01-context-ordering.md) Section 4.5）。
 - **既有筆記的缺口**（決定補進既有筆記或在本資料夾新開一篇）：
   - compaction 頻率與 prompt cache 失效的取捨：[0_prompt-cache-invalidation.md](../../claude-code/2_context-and-cost/0_prompt-cache-invalidation.md) 與 [1_compaction-threshold.md](../../claude-code/2_context-and-cost/1_compaction-threshold.md) 各講一半，沒有放在一起比較。
-  - 長期 memory 的遺忘 / 淘汰策略：[agent/memory/](../agent/memory/) 只寫到存、取、更新。
+  - 長期 memory 的遺忘 / 淘汰策略：[agent/05-memory/](../agent/05-memory/) 只寫到存、取、更新。
   - Prompt caching 的實際 `cache_read` 數字：沿用 [rag_techniques/progress.md](../rag/concept/advanced/rag_techniques/progress.md) 的待辦，有 API key 時補實測。

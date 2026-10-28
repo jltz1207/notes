@@ -36,7 +36,7 @@ related:
 >     - <u>Section 6</u> 的 agent 是真的 `create_agent` + `SummarizationMiddleware` + `InMemorySaver`，只有兩處換掉：chat model 換成「記錄 request、回放預寫答案」的 fake model；摘要用 `summarizer=` 參數回傳寫死的字串。觸發判斷、切點、state 改寫都是 langchain 1.4.7 的原始碼在跑。
 > - 「模型會忘掉規則 / 答不出訂單編號」沒有用模型實測，標為**推論**。
 > - LangChain 的行為（預設值、會不會 raise、欄位名稱）是讀安裝版本的原始碼並建立物件確認的，不需要連 server。
-> - 已有筆記不重複：RAG 的 upstream / midstream / downstream 三層策略與 token 分配比例見 [01-context-window-management.md](../../rag/concept/advanced/rag_techniques/production-patterns/01-context-window-management.md)；LLM 上限 vs application 上限見 [04-context-window.md](../../rag/code/langchain/tokens-and-context/04-context-window.md)；LangGraph 的 `RemoveMessage` 與 summary node 見 [02-pruning.md](../../agent/state-schema/02-pruning.md)；tool output 的大小留給 `05-agent/01-tool-output.md`（尚未撰寫）。
+> - 已有筆記不重複：RAG 的 upstream / midstream / downstream 三層策略與 token 分配比例見 [01-context-window-management.md](../../rag/concept/advanced/rag_techniques/production-patterns/01-context-window-management.md)；LLM 上限 vs application 上限見 [04-context-window.md](../../rag/code/langchain/tokens-and-context/04-context-window.md)；LangGraph 的 `RemoveMessage` 與 summary node 見 [01-message-pruning.md](../../agent/05-memory/01-message-pruning.md)；tool output 的大小留給 `05-agent/01-tool-output.md`（尚未撰寫）。
 
 ---
 ## 0. 2,048 tokens 要分給誰？
@@ -451,8 +451,8 @@ pinned = trim_messages(req2, max_tokens=INPUT_BUDGET, token_counter=qwen_count,
     - 裁完是 20 則、1,597 tokens，仍然留 9 輪（<u>Section 2.2</u> 的圓餅圖就是這個結果）。
 - 能不能答對第 15 輪，這次沒有用模型實測（**推論**：答案在 context 裡，至少有機會答對；不在的話一定答不出來）。
 - 事實怎麼抽：
-    - 用 `with_structured_output` 抽成 schema：[02-schema-structured-output.md](../../agent/memory/02-schema-structured-output.md)
-    - 在 LangGraph 裡用 summary node 定期摘要：[02-pruning.md](../../agent/state-schema/02-pruning.md)
+    - 用 `with_structured_output` 抽成 schema：[03-schema-structured-output.md](../../agent/05-memory/03-schema-structured-output.md)
+    - 在 LangGraph 裡用 summary node 定期摘要：[01-message-pruning.md](../../agent/05-memory/01-message-pruning.md)
 
 ---
 ### 3.5 每輪 trim 的代價：前綴每輪都斷
