@@ -212,7 +212,7 @@ with ConnectionPool(DSN, max_size=4,
 
 - 單一 connection（`psycopg.connect(..., autocommit=True, row_factory=dict_row)`）實測結果相同。
 - `row_factory=dict_row` 是 LangGraph 文件要求的設定。本篇只測了「有 `dict_row`」的情況，沒有測拿掉後的行為。
-- LangGraph checkpointer 的用法見 [ai/agent/state-management/02-checkpointer-short-term.md](../../../ai/agent/state-management/02-checkpointer-short-term.md)。
+- LangGraph checkpointer 的用法見 [ai/agent/04-persistence/01-checkpointer-and-thread-id.md](../../../ai/agent/04-persistence/01-checkpointer-and-thread-id.md)。
 
 ---
 

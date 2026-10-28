@@ -12,4 +12,4 @@
 
 - [../../postgre/async/async-connection-pools.md](../../postgre/async/async-connection-pools.md) — Async engine and async connection pools
 - [../../../code/python/sqlalchemy/setup/setup-and-session.md](../../../code/python/sqlalchemy/setup/setup-and-session.md) — SQLAlchemy setup
-- [../../../ai/agent/state-management/02-checkpointer-short-term.md](../../../ai/agent/state-management/02-checkpointer-short-term.md) — LangGraph Postgres checkpointer
+- [../../../ai/agent/04-persistence/01-checkpointer-and-thread-id.md](../../../ai/agent/04-persistence/01-checkpointer-and-thread-id.md) — LangGraph Postgres checkpointer

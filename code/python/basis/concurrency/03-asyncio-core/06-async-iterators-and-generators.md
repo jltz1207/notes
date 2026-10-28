@@ -326,7 +326,7 @@ async for chunk in graph.astream(inputs, stream_mode="updates"):
 
 ## 延伸閱讀
 
-- LLM／LangGraph streaming：[ai/agent/streaming/](../../../../../ai/agent/streaming/01-streaming-and-invoke.md)（`astream`、`astream_events`、HTTP streaming response）
+- LLM／LangGraph streaming：[ai/agent/06-streaming/](../../../../../ai/agent/06-streaming/01-streaming-and-invoke.md)（`astream`、`astream_events`、HTTP streaming response）
 - FastAPI 的 async 與 streaming：[async-and-streaming.md](../../../fastapi/async-streaming/async-and-streaming.md)
 
 ---
