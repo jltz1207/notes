@@ -11,9 +11,9 @@ updated: 2026-10-28
 - 要進行對話，每次呼叫都得把你的整段人生故事重講一遍。
 
 ---
-## 2. 解法：Checkpointer 把資料存到硬碟
+## 2. 解法：Checkpointer 把 state 存起來
 
-LangGraph 用 Checkpointer（例如 `MemorySaver` 或 Postgres database）做到這件事。三個角色：
+LangGraph 用 Checkpointer（例如 `MemorySaver` 或 Postgres database）做到這件事，涉及三樣東西：
 
 - **(A) `thread_id`**：存檔欄位（每段對話一個）。
   - 像電玩的存檔欄位：「Slot 1: Jason's Campaign」、「Slot 2: Sarah's Campaign」。

@@ -1,38 +1,49 @@
 ---
 tags: [langgraph, agent, python, config, runtime]
 created: 2026-08-17
-updated: 2026-10-28
+updated: 2026-10-29
 ---
-# Dynamic Runtime Injection
+# Dynamic Runtime Injection（執行期動態注入）
 
 `config` 裡的欄位分三個時間點被填進去。
 
 ---
 ## 1. 欄位注入的時間軸
 
+```mermaid
+flowchart TD
+    subgraph P1["① 執行開始前（使用者）"]
+        A["app.invoke(input_data, config=user_config)"]
+        A1["thread_id: thread_123<br>user_id: usr_789<br>tags: v2-agent<br>recursion_limit: 30"]
+        A --- A1
+    end
+    subgraph P2["② 每個 step 開始時（Engine）"]
+        B["Engine 為 llm_node_a 產生新的 step config"]
+        B1["run_id: c8a5a41d-...<br>langgraph_step: 1<br>langgraph_node: llm_node_a<br>langgraph_triggers: __start__"]
+        B --- B1
+    end
+    subgraph P3["③ 在 node / subgraph 裡面（Node）"]
+        C["複製 config、改副本"]
+        C1["追加 tags、子呼叫的 run_name、覆寫值（示意）"]
+        D["傳給下游 tool / LLM"]
+        C --- C1
+        C1 --> D
+    end
+    P1 ==>|"使用者給的欄位原樣保留"| P2
+    P2 ==>|"node 收到注入後的 config"| P3
 ```
-  [ 1. BEFORE EXECUTION ]
-  - User calls app.invoke(..., config={...})
-  - Initial fields set: thread_id, user_id, tags, recursion_limit
-              |
-              ▼
- [ 2. AT STEP ENTRY (Engine) ]
- - Engine generates fresh step config
- - Auto-injects: run_id, langgraph_step, langgraph_node, langgraph_triggers
-              |
-              ▼
- [ 3. INSIDE NODE/SUBGRAPH (Node) ]
- - You patch config copy before passing to child tools/LLMs
- - Appends: custom tags, child run_name, overrides
-```
+
+- 三個階段由三個不同角色寫入：①使用者、②Engine、③你在 node 裡的 code。
+- ①、② 的值取自本篇 <u>Section 2</u> 的 `user_config` 和 <u>Section 3.2</u> 的實際輸出；③ 是示意，沒有對應的輸出。
+- ③ 改的是**副本**，不會影響其他 node 收到的 config。
 
 - 第 3 階段（在 node 裡改 config 副本再往下傳）見 [03-execution-guardrails.md](03-execution-guardrails.md) <u>Section 2</u>。
 
 ---
-## 2. Phase 1：執行開始前
+## 2. 階段 1：執行開始前
 
 ```python
-# Phase 1: User populates initial fields before firing the graph
+# 階段 1：使用者在啟動 graph 之前填好初始欄位
 user_config = {
     "configurable": {"thread_id": "thread_123", "user_id": "usr_789"},
     "tags": ["v2-agent"],
@@ -42,10 +53,10 @@ user_config = {
 app.invoke(input_data, config=user_config)
 ```
 
-User 在這個階段填的欄位：
+使用者在這個階段填的欄位：
 - **自訂 `configurable` key**：`user_id`、`tenant_id`、`model_name`。
 - **`tags`**（例如 `["production", "support-bot"]`）：
-  - 直接傳給 LangSmith 這類 observability 平台。
+  - 直接傳給 LangSmith 這類 observability（可觀測性）平台。
   - 讓你能在上千次 graph run 之間過濾、分組、分析 telemetry 資料。
 - **`recursion_limit`**（例如 `50`）：
   - 一次 graph run 在被強制停止前，最多能執行幾個 node step 的硬上限。
@@ -57,32 +68,42 @@ User 在這個階段填的欄位：
 > - **平行執行（superstep）**：graph 在同一個 step 裡平行執行多個 node（一個 superstep），整批通常只算 1 step。
 
 ---
-## 3. Phase 2：進入每個 step 時（engine 自動注入）
+## 3. 階段 2：進入每個 step 時（Engine 自動注入）
 
+```mermaid
+flowchart TD
+    A["llm_node_a 執行完畢（superstep 1）<br>寫入 messages: Calling search tool..."]
+    subgraph E["Engine 攔截（兩個 step 之間）"]
+        E1["① 查看下一個要執行的 node：tool_node"]
+        E2["② 更新 metadata"]
+        E3["langgraph_step: 1 → 2"]
+        E4["langgraph_node: llm_node_a → tool_node"]
+        E5["langgraph_triggers: __start__ → llm_node_a"]
+        E1 --> E2
+        E2 --> E3
+        E2 --> E4
+        E2 --> E5
+    end
+    R["run_id: c8a5a41d-...<br>不變"]
+    N["③ 進入 tool_node（superstep 2）<br>config 參數就是更新後的版本"]
+    A ==> E1
+    E3 ==> N
+    E4 ==> N
+    E5 ==> N
+    R -.->|"整次 run 共用"| N
 ```
-Previous Node Finishes
-      |
-      ▼
-[ ENGINE INTERCEPTION (Between Steps) ]
-1. Engine looks at which node is about to run.
-2. Engine updates 'metadata' values:
-   • Increments 'langgraph_step' (+1)
-   • Sets 'langgraph_node' = name of the entering node
-   • Sets 'langgraph_triggers' = node(s) that just completed
-      |
-      ▼
-[ NODE ENTRY ]
-The target node receives this updated config as its argument!
-```
+
+- 每個箭頭左邊是 superstep 1 的值、右邊是 superstep 2 的值，都和 <u>Section 3.2</u> 的實際輸出一致。
+- `run_id` 是唯一不變的欄位：它在 `.invoke()` 開始時就建立，整次執行共用。
 
 ---
 ### 3.1 config dict 實際長相
 
 ```python
-# Print payload inside your node: pprint(config)
+# 在 node 裡印出來：pprint(config)
 {
     # ------------------------------------------------
-    # 1. USER-DEFINED (Phase 1: Your Business Parameters & Controls)
+    # 1. 使用者自訂（階段 1：你的業務參數與控制項）
     # ------------------------------------------------
     'configurable': {
         'thread_id': 'chat_session_2026_07_21',
@@ -92,7 +113,7 @@ The target node receives this updated config as its argument!
         'temperature': 0.2,
         'language': 'Japanese',
         'system_persona': 'technical_support_agent',
-        # Engine adds step pointers inside configurable for checkpointer access
+        # Engine 在 configurable 裡加上 step 指標，讓 checkpointer 讀取
         'checkpoint_ns': '',
         'checkpoint_id': '1ef4f797-8335-6428-8001-8a1503f9b075'
     },
@@ -101,16 +122,16 @@ The target node receives this updated config as its argument!
     'run_name': 'CustomerSupportDynamicRun',
 
     # ------------------------------------------------
-    # 2. ENGINE AUTO-INJECTED (Phase 2: Injected at Step Entry)
+    # 2. Engine 自動注入（階段 2：在 step 開始時注入）
     # ------------------------------------------------
     'run_id': UUID('a1b2c3d4-e5f6-7890-abcd-1234567890ab'),
 
     'metadata': {
-        # Your custom Phase 1 metadata
+        # 你在階段 1 自訂的 metadata
         'user_role': 'enterprise_admin',
         'client_app': 'mobile_ios',
 
-        # Engine-injected runtime tracking fields
+        # Engine 注入的執行追蹤欄位
         'langgraph_step': 2,
         'langgraph_node': 'support_agent_node',
         'langgraph_triggers': ['router_node'],
@@ -118,7 +139,7 @@ The target node receives this updated config as its argument!
         'checkpoint_ns': ''
     },
 
-    # Engine merges user callbacks with internal tracing/streaming managers
+    # Engine 把使用者的 callbacks 和內部的 tracing / streaming manager 合併
     'callbacks': <langchain_core.callbacks.manager.CallbackManager object at 0x7f9a12bc4f10>
 }
 ```
@@ -127,12 +148,12 @@ The target node receives this updated config as its argument!
 ### 3.2 在 code 裡看欄位怎麼變
 
 ```python
-# 2. Node A (Simulates an LLM generating a tool request)
+# 2. Node A（模擬 LLM 產生 tool request）
 def llm_node_a(state: GraphState, config: RunnableConfig):
     print("\n================ [ SUPERSTEP 1: Executing llm_node_a ] ================")
     metadata = config.get("metadata", {})
 
-    # Let's inspect what the engine injected into config for this step!
+    # 看看 engine 在這個 step 往 config 注入了什麼
     print(f"Step Number (langgraph_step):      {metadata.get('langgraph_step')}")
     print(f"Active Node (langgraph_node):       {metadata.get('langgraph_node')}")
     print(f"Triggered By (langgraph_triggers): {metadata.get('langgraph_triggers')}")
@@ -140,12 +161,12 @@ def llm_node_a(state: GraphState, config: RunnableConfig):
 
     return {"messages": ["Calling search tool..."]}
 
-# 3. Node B (Simulates a Tool executing the request)
+# 3. Node B（模擬 tool 執行這個 request）
 def tool_node(state: GraphState, config: RunnableConfig):
     print("\n================ [ SUPERSTEP 2: Executing tool_node ] ================")
     metadata = config.get("metadata", {})
 
-    # Notice how the engine automatically updated the metadata fields for Superstep 2!
+    # 注意 engine 在 superstep 2 自動更新了 metadata 欄位
     print(f"Step Number (langgraph_step):      {metadata.get('langgraph_step')}")
     print(f"Active Node (langgraph_node):       {metadata.get('langgraph_node')}")
     print(f"Triggered By (langgraph_triggers): {metadata.get('langgraph_triggers')}")
@@ -154,7 +175,7 @@ def tool_node(state: GraphState, config: RunnableConfig):
     return {"messages": ["Tool returned result."]}
 ```
 
-```
+```text
 ================ [ SUPERSTEP 1: Executing llm_node_a ] ================
 Step Number (langgraph_step):      1
 Active Node (langgraph_node):       llm_node_a
@@ -167,6 +188,8 @@ Active Node (langgraph_node):       tool_node
 Triggered By (langgraph_triggers): ['llm_node_a']
 Unique Run ID (run_id):             c8a5a41d-3b2e-4123-9f81-5d612e4f0a92
 ```
+
+- 上面是程式的輸出，`print` 裡的字串照原樣保留英文。
 
 ---
 ### 3.3 每個注入欄位的意義
@@ -199,34 +222,30 @@ Unique Run ID (run_id):             c8a5a41d-3b2e-4123-9f81-5d612e4f0a92
   3. route 到下一個 node（`tools`）時，Pregel 注入 `"langgraph_triggers": ["llm_node_a"]`。
 
 **`callbacks`**
-- **在你的 code 裡（Phase 1）**：你傳的是 handler instance 的 `list`（`[HandlerA(), HandlerB()]`）。
-- **在 node 執行時（Phase 2）**：LangGraph 已經把這個 list 處理、包成一個活的 **`CallbackManager`** instance。
+- **在你的 code 裡（階段 1）**：你傳的是 handler instance 的 `list`（`[HandlerA(), HandlerB()]`）。
+- **在 node 執行時（階段 2）**：LangGraph 已經把這個 list 處理、包成一個活的 **`CallbackManager`** instance。
 
 在 node 裡 print 或檢查 `config["callbacks"]`，會同時包含：
-1. **你明確傳進** `config["callbacks"]` 的自訂 handler（User-defined）。
-2. LangGraph 為了自己的功能**自動注入**的內部 handler（Engine-injected，例如 LangSmith）。
+1. **你明確傳進** `config["callbacks"]` 的自訂 handler（使用者自訂）。
+2. LangGraph 為了自己的功能**自動注入**的內部 handler（Engine 注入，例如 LangSmith）。
 
+```mermaid
+flowchart TD
+    U["① 使用者呼叫<br>app.stream(..., config=callbacks: MyUserHandler)"]
+    subgraph M["② Pregel 準備 step（階段 2）：合併成一個 list"]
+        H1["MyUserHandler<br>使用者自訂"]
+        H2["LangChainTracer<br>自動注入：tracing"]
+        H3["StreamMessagesHandler<br>自動注入：streaming"]
+    end
+    N["③ 你的 node function<br>model.invoke(state['messages'], config=config)"]
+    L["LLM 執行"]
+    U ==>|"只傳了 1 個 handler"| M
+    M ==>|"node 收到 3 個 handler"| N
+    N --> L
+    L -->|"觸發"| H1
+    L -->|"觸發"| H2
+    L -->|"觸發"| H3
 ```
-+---------------------------------------------------+
-| USER INVOCATION                                    |
-| app.stream(..., config={"callbacks": [MyUserHandler]})|
-+---------------------------------------------------+
-                     |
-                     v
-+---------------------------------------------------+
-| PREGEL STEP PREPARATION (Phase 2)                  |
-| Merges callbacks into one list:                    |
-| config["callbacks"] = [                            |
-|     MyUserHandler,        <-- User Defined          |
-|     LangChainTracer,      <-- Auto-Injected Trace    |
-|     StreamMessagesHandler <-- Auto-Injected Stream   |
-| ]                                                   |
-+---------------------------------------------------+
-                     |
-                     v
-+---------------------------------------------------+
-| YOUR NODE FUNCTION                                 |
-| model.invoke(state["messages"], config=config)     |
-|   └─> LLM triggers ALL handlers in config["callbacks"]|
-+---------------------------------------------------+
-```
+
+- 你只傳了 1 個 handler，node 拿到的 `config["callbacks"]` 卻有 3 個：另外 2 個是 LangGraph 自動加的。
+- `model.invoke` 有傳 `config=config`，LLM 才會觸發這 3 個 handler；沒傳的話，tracing 和 streaming 都收不到這次呼叫（見 [01-config-basics.md](01-config-basics.md) <u>Section 5</u>）。

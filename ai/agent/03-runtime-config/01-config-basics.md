@@ -1,7 +1,7 @@
 ---
 tags: [langgraph, agent, python, config, runtime]
 created: 2026-09-01
-updated: 2026-10-28
+updated: 2026-10-29
 ---
 # `config` 怎麼被傳進 node
 
@@ -87,6 +87,49 @@ response = await llm.ainvoke(messages, config=config)        # ✓ 傳
 原因：tracing 的 callback、`thread_id`、metadata 都在 `config` 裡。不傳的話，下游那次呼叫在 LangSmith 上會斷成孤立的一段，追不回同一條 trace。功能上通常還是會動，但觀測性會破。
 
 ---
+### 5.1 為什麼 <u>Section 2</u> 說會「往下滲」，這裡又要自己傳
+
+框架只負責把 config 送到 **node 的入口**；node **裡面**的 code 是你寫的，框架看不到你又呼叫了什麼：
+
+```text
+compiled.ainvoke(state, config)
+   │  ← 框架負責傳
+   ▼
+retrieve(state, config)          ← node：框架注入 config
+   │  ← 這一段是你寫的 code，框架不管
+   ▼
+retriever.ainvoke(query, ???)    ← 有沒有 config，看你有沒有傳
+```
+
+> 所以在 node 裡呼叫下一層 runnable，要自己把手上的 `config` 交下去。
+
+---
+### 5.2 不傳的後果
+
+`config` 裡除了 `configurable`，還有 `callbacks`、`metadata`、`tags`（見 <u>Section 3</u> 的表）。LangSmith 靠 `callbacks` 判斷「這次呼叫是誰的子步驟」：
+
+- **有傳**：retriever 那次呼叫掛在 `retrieve` node 底下，整條 trace 是一棵完整的樹。
+- **沒傳**：retriever 那次呼叫在 LangSmith 上變成孤立的一筆 trace。
+    - retriever 照樣回傳文件、graph 照樣跑完；壞掉的是 debug 能力：看不到這次 retrieval 屬於哪個 request、花多久、回了什麼。
+- **例外：下游自己也讀 `configurable`**（例如 sub-chain 裡讀 `knowledge_base_id`）時，沒傳就讀不到，這時壞的是**功能**，不只是觀測性（推論，未實測）。
+
+---
+### 5.3 Python 版本差異：3.11 是分水嶺
+
+> [!note] 查證日期：2026-10-29（引自官方文件，未實測）
+> LangSmith 文件：asyncio 到 **Python 3.11** 才完整支援傳遞 context（`contextvars`），所以舊版 Python 的 async 呼叫與 streaming 會讓 trace 斷開；建議先升級，不能升級就**手動把 parent config 傳給下游呼叫**。
+> LangGraph reference：`get_config()` / `get_store()` 靠 contextvar 傳遞，在 **Python 3.11 以下的 async** 環境無法使用（`get_config` 會丟 `RuntimeError`）。
+>
+> 來源：[LangSmith: Nest traces](https://docs.langchain.com/langsmith/nest-traces)、[LangGraph reference: config](https://reference.langchain.com/python/langgraph/utils/config)
+
+- **Python 3.11 以上**：config 透過 `contextvars` 自動帶到 node 內呼叫的 runnable，不手動傳 trace 也接得上。
+    - 手動傳仍是好習慣：意圖明確，換到舊環境也不會壞。
+- **Python 3.10 以下 + async**：自動傳遞不可靠，**一定要手動傳** `config=config`。
+    - 同步（sync）code 不受這個限制影響（推論：限制來自 asyncio 的 context 傳遞，未實測）。
+
+> 一句話：舊版 Python 是「必須傳」，新版是「建議傳」。
+
+---
 ## 6. 較新版本：typed runtime context
 
 近期 LangGraph 引入 `Runtime` / typed context，把「per-run 但不屬於 state 的東西」與傳統 `RunnableConfig` 做了更清楚的區分：
@@ -109,6 +152,6 @@ async def node(state: MyState) -> dict:
 2. config 的源頭是 `compiled.ainvoke(state, config=...)`
 3. 它是 **per-run** 的：request 身分、tracing、recursion limit 都在裡面
 4. 跟 closure 依賴分工：**client 走 closure（build time），request 身分走 config（invoke time）**
-5. node 內呼叫下游 runnable 時記得 `config=config` 傳下去，否則 trace 會斷
+5. node 內呼叫下游 runnable 時記得 `config=config` 傳下去，否則 trace 會斷；Python 3.10 以下的 async code 是**必須**傳，3.11 以上靠 `contextvars` 會自動帶
 
 - node signature 與回傳值的完整對照見 [01-node-signatures.md](../01-graph-basics/01-node-signatures.md) <u>Section 5</u>。

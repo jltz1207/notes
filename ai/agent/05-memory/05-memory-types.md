@@ -13,6 +13,7 @@ value 的型別是 dict：
 store.put(ns, metadata.get("json_doc_id", str(uuid4())), memory.model_dump())  # store as dict
 ```
 
+- ns= namespace
 - Pydantic model 要先 `model_dump()` 轉成 dict 再存。
 
 ---
@@ -59,4 +60,5 @@ result = trustcall_extractor.invoke({"messages": updated_messages,
 (existing_item.key, tool_name, existing_item.value)
 ```
 
+- tool_name = key
 - 完整用法見 [04-trustcall.md](04-trustcall.md)。

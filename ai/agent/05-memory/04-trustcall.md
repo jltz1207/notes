@@ -1,7 +1,7 @@
 ---
 tags: [langgraph, agent, python, memory, trustcall, json-patch]
 created: 2026-08-17
-updated: 2026-10-28
+updated: 2026-10-30
 ---
 # TrustCall
 
@@ -87,43 +87,48 @@ system_msg = "Extract the user profile from the following conversation"
 result = trustcall_extractor.invoke({"messages": [SystemMessage(content=system_msg)]+conversation})
 ```
 
-回傳型別：
-
-```
-messages: The list of AIMessages that contain the tool calls.
-responses: The resulting parsed tool calls that match our schema.
-response_metadata: Applicable if updating existing tool calls. It says which of the responses correspond to which of the existing objects.
-```
-
-- 這三個欄位的細節見 [05-memory-types.md](05-memory-types.md) <u>Section 2</u>。
-
-輸出：
+---
+**回傳型別**：`result` 是一個 dict，有三個 key。
 
 ```python
-for m in result["messages"]:
-    m.pretty_print()
-
-# ============================== Ai Message ==============================
-Tool Calls:
-  UserProfile (call_spGGUsoaUFXU7oOrUNCASzfL)
- Call ID: call_spGGUsoaUFXU7oOrUNCASzfL
-  Args:
-    user_name: Lance
-    interests: ['biking around San Francisco']
-
-schema = result["responses"]
-schema
-
-[UserProfile(user_name='Lance', interests=['biking around San Francisco'])]
-
-schema[0].model_dump()
-
-{'user_name': 'Lance', 'interests': ['biking around San Francisco']}
-
-result["response_metadata"]
-
-[{'id': 'call_spGGUsoaUFXU7oOrUNCASzfL'}]
+print(result)
 ```
+
+```
+{
+    'messages': [
+        AIMessage(
+            content='',
+            tool_calls=[
+                {
+                    'name': 'UserProfile',
+                    'args': {
+                        'user_name': 'Lance',
+                        'interests': ['biking around San Francisco']
+                    },
+                    'id': 'call_spGGUsoaUFXU7oOrUNCASzfL',
+                    'type': 'tool_call'
+                }
+            ],
+            ...
+        )
+    ],
+    'responses': [
+        UserProfile(user_name='Lance', interests=['biking around San Francisco'])
+    ],
+    'response_metadata': [
+        {'id': 'call_spGGUsoaUFXU7oOrUNCASzfL'}
+    ]
+}
+```
+
+- 示意：值取自下方「輸出」的實際結果，為了好讀已排版縮排（實際 `print` 會印成一行）；`AIMessage` 的 `content=''`、`'type'` 是推測，其他欄位以 `...` 省略，未實際執行 `print(result)`。
+- **`messages`**：LLM 的原始回覆，帶 tool call 的 `AIMessage`。
+- **`responses`**：把 tool call 的 `args` 解析成你定義的 Pydantic model `UserProfile`。
+- **`response_metadata`**：每個 response 來自哪個 tool call；更新既有 object 時（<u>Section 3</u>）用來對應是哪一筆。
+    - `responses[0]` 和 `response_metadata[0]` 是同一筆，靠 `id` 對回 `messages` 裡的 tool call。
+
+- 這三個欄位的細節見 [05-memory-types.md](05-memory-types.md) <u>Section 2</u>。
 
 ---
 ### 2.1 `result["responses"]` 是什麼
@@ -160,31 +165,51 @@ updated_conversation = [HumanMessage(content="Hi, I'm Lance."),
 system_msg = f"""Update the memory (JSON doc) to incorporate new information from the following conversation"""
 
 # Invoke the extractor with the updated instruction and existing profile with the corresponding tool name (UserProfile)
-result = trustcall_extractor.invoke({"messages": [SystemMessage(content=system_msg)]+updated_conversation},
-                                    {"existing": {"UserProfile": schema[0].model_dump()}})
+result = trustcall_extractor.invoke({"messages": [SystemMessage(content=system_msg)]+updated_conversation,
+                                     "existing": {"UserProfile": schema[0].model_dump()}})
 ```
+
+> [!warning] `existing` 要放在第一個 dict 裡
+> 原本的寫法把 `{"existing": ...}` 當成 `invoke()` 的第二個參數，那個位置是 `config`，不是 input，TrustCall 可能根本沒收到既有 profile，只是從完整對話重新抽取（推論，未實測）。
+> 下方的輸出來自原本的寫法，修正後沒有重跑；修正後 `interests` 是否會保留 `biking around San Francisco`，未實測。
 
 ```python
-for m in result["messages"]:
-    m.pretty_print()
-
-# ============================== Ai Message ==============================
-Tool Calls:
-  UserProfile (call_WeZl0ACfQStxblim0ps8LNKT)
- Call ID: call_WeZl0ACfQStxblim0ps8LNKT
-  Args:
-    user_name: Lance
-    interests: ['biking', 'visiting bakeries']
-
-result["response_metadata"]
-
-[{'id': 'call_WeZl0ACfQStxblim0ps8LNKT'}]
-
-updated_schema = result["responses"][0]
-updated_schema.model_dump()
-
-{'user_name': 'Lance', 'interests': ['biking', 'visiting bakeries']}
+print(result)
 ```
+
+```
+{
+    'messages': [
+        AIMessage(
+            content='',
+            tool_calls=[
+                {
+                    'name': 'UserProfile',
+                    'args': {
+                        'user_name': 'Lance',
+                        'interests': ['biking', 'visiting bakeries']
+                    },
+                    'id': 'call_WeZl0ACfQStxblim0ps8LNKT',
+                    'type': 'tool_call'
+                }
+            ],
+            ...
+        )
+    ],
+    'responses': [
+        UserProfile(user_name='Lance', interests=['biking', 'visiting bakeries'])
+    ],
+    'response_metadata': [
+        {'id': 'call_WeZl0ACfQStxblim0ps8LNKT'}
+    ]
+}
+```
+
+- 示意：值取自原筆記的執行輸出（`pretty_print()`、`response_metadata`、`model_dump()`），為了好讀已排版縮排（實際 `print` 會印成一行）；`AIMessage` 的 `content=''`、`'type'` 是推測，其他欄位以 `...` 省略，未實際執行 `print(result)`。
+- **`messages`**：tool call ID 是新的 `call_WeZl...`（<u>Section 2</u> 是 `call_spGG...`），`args` 是更新後的完整內容。
+- **`response_metadata`**：`id` 對回 `messages` 裡的 tool call。
+- **`responses`**：和 <u>Section 2</u> 比，`interests` 從 `['biking around San Francisco']` 變成 `['biking', 'visiting bakeries']`，多了 bakery，但 San Francisco 這個細節不見了。
+    - `result["responses"][0]` 就是要存回 store 的新版 profile；`.model_dump()` 轉成 dict：`{'user_name': 'Lance', 'interests': ['biking', 'visiting bakeries']}`。
 
 ---
 ## 4. 把 TrustCall 接進 MemoryStore
@@ -316,7 +341,7 @@ existing_memory.dict()
 ```
 
 ---
-## 5. Collection Schema（處理 append item）
+## 5. 用 `with_structured_output` 建立 Collection Schema
 
 前面的 profile 是單一文件；collection 則像「資料夾裡有很多檔案」。
 
@@ -324,24 +349,7 @@ existing_memory.dict()
 - 每筆 memory 只有一個 `content` 欄位。
 
 ---
-### 5.1 `"existing"` 的格式要求
-
-TrustCall 要求一個 3 元素 tuple 的 list，結構必須完全是這樣：
-
-```python
-(existing_item.key, tool_name, existing_item.value)
-```
-
-每一格都是 TrustCall 做事所必需的：
-- **`existing_item.key`（ID）**：database 文件的唯一識別碼（例如 UUID string）。
-  - LLM 決定要編輯這筆 memory 時，TrustCall 用這個 key 產生只針對*那個*檔案的 JSON patch。
-- **`tool_name`（Schema 對應）**：告訴 TrustCall *哪一個* Pydantic schema model 管這筆資料。
-  - extractor 用了好幾個不同 tool（例如 `Memory` tool、`Preference` tool、`To-Do` tool）時，這個 string 確保 TrustCall 用正確的藍圖驗證 value dict。
-- **`existing_item.value`（資料 payload）**：代表 memory 本身的原始 JSON / dict 資料（例如 `{"content": "Lance loves biking in SF"}`）。
-  - 它會被當成「目前 state」餵回 LLM，讓 model 知道自己在修改什麼資訊。
-
----
-### 5.2 定義 collection schema，存進 store
+### 5.1 定義 collection schema，存進 store
 
 ```python
 from pydantic import BaseModel, Field
@@ -365,6 +373,14 @@ model_with_structure = model.with_structured_output(MemoryCollection)
 memory_collection = model_with_structure.invoke([HumanMessage("My name is Lance. I like to bike.")])
 memory_collection.memories
 ```
+
+```
+[Memory(content="User's name is Lance."),
+ Memory(content='Lance likes to bike.')]
+```
+
+- 一句話 "My name is Lance. I like to bike." 被拆成 **2 筆** `Memory`，所以下面才會分別存 `memories[0]` 和 `memories[1]`。
+- 輸出引自 LangChain Academy `module-5/memoryschema_collection.ipynb` 存檔的執行結果（查證日期：2026-10-30），非本機實測；LLM 輸出每次可能不同。
 
 存進 store：
 - 把 Pydantic model 轉成 Python dict。
@@ -398,7 +414,7 @@ for m in in_memory_store.search(namespace_for_memory):
 ```
 
 ---
-## 6. 更新 Collection Schema
+## 6. 用 TrustCall 更新 Collection Schema（處理 append item）
 
 `enable_inserts` 決定能不能新增項目：
 - **`enable_inserts=True`**（預設）：允許在既有 list 上 append 新項目；`existing` 是空的時候，會傳入新項目。
@@ -454,32 +470,60 @@ existing_memories
   {'content': 'Lance had a nice bike ride in San Francisco this morning.'})]
 ```
 
+> **`"existing"` 的格式要求**：TrustCall 要求一個 3 元素 tuple 的 list，結構必須完全是這樣：
+>
+> ```python
+> (existing_item.key, tool_name, existing_item.value)
+> ```
+>
+> 上面輸出的 `('0', 'Memory', {'content': 'Lance had a nice bike ride in San Francisco this morning.'})` 就是一個這樣的 tuple，每一格都是 TrustCall 做事所必需的：
+> - **`existing_item.key`（ID，這裡是 `'0'`）**：database 文件的唯一識別碼（例如 UUID string）。
+>   - LLM 決定要編輯這筆 memory 時，TrustCall 用這個 key 產生只針對*那個*檔案的 JSON patch。
+>   - 這個範例用 `str(i)` 當 key；存進 store 時通常用 store 的 UUID key。
+> - **`tool_name`（Schema 對應，這裡是 `'Memory'`）**：告訴 TrustCall *哪一個* Pydantic schema model 管這筆資料。
+>   - extractor 用了好幾個不同 tool（例如 `Memory` tool、`Preference` tool、`To-Do` tool）時，這個 string 確保 TrustCall 用正確的藍圖驗證 value dict。
+> - **`existing_item.value`（資料 payload，這裡是 `{'content': ...}`）**：代表 memory 本身的原始 JSON / dict 資料。
+>   - 它會被當成「目前 state」餵回 LLM，讓 model 知道自己在修改什麼資訊。
+>
+> 這個 list 在 <u>Section 6.2</u> 傳給 `"existing"`。
+
 輸出：
 
 ```python
-# Messages contain the tool calls
-for m in result["messages"]:
-    m.pretty_print()
-
-# ============================== Ai Message ==============================
-Tool Calls:
-  Memory (call_Pj4kctFlpg9TgcMBfMH33N30)
- Call ID: call_Pj4kctFlpg9TgcMBfMH33N30
-  Args:
-    content: Lance had a nice bike ride in San Francisco this morning.
-
-# Responses contain the memories that adhere to the schema
-for m in result["responses"]:
-    print(m)
-
-content='Lance had a nice bike ride in San Francisco this morning.'
-
-# Metadata contains the tool call
-for m in result["response_metadata"]:
-    print(m)
-
-{'id': 'call_Pj4kctFlpg9TgcMBfMH33N30'}
+print(result)
 ```
+
+```
+{
+    'messages': [
+        AIMessage(
+            content='',
+            tool_calls=[
+                {
+                    'name': 'Memory',
+                    'args': {
+                        'content': 'Lance had a nice bike ride in San Francisco this morning.'
+                    },
+                    'id': 'call_Pj4kctFlpg9TgcMBfMH33N30',
+                    'type': 'tool_call'
+                }
+            ],
+            ...
+        )
+    ],
+    'responses': [
+        Memory(content='Lance had a nice bike ride in San Francisco this morning.')
+    ],
+    'response_metadata': [
+        {'id': 'call_Pj4kctFlpg9TgcMBfMH33N30'}
+    ]
+}
+```
+
+- 示意：值取自原筆記的執行輸出（`pretty_print()`、逐筆 `print` 的 `responses` 和 `response_metadata`），為了好讀已排版縮排（實際 `print` 會印成一行）；`AIMessage` 的 `content=''`、`'type'` 是推測，其他欄位以 `...` 省略，未實際執行 `print(result)`。
+- **`messages`**：1 個 `Memory` tool call（`call_Pj4k...`），`args` 就是抽出來的那句。
+- **`responses`**：解析成 1 筆 `Memory`，上面的 `existing_memories` 就是從這裡組出來的（`str(i)` 的 `i` 是它在 list 裡的位置 `0`）。
+- **`response_metadata`**：只有 `id`、沒有 `json_doc_id`，因為這次沒有既有 memory 可以更新（對照 <u>Section 6.2</u>）。
 
 ---
 ### 6.2 更新 `existing_memories`（append 新 memory）
@@ -495,45 +539,67 @@ updated_conversation = [AIMessage(content="That's great, did you do after?"),
 system_msg = """Update existing memories and create new ones based on the following conversation:"""
 
 # Invoke the extractor with our updated conversation and existing memories
-result = trustcall_extractor.invoke({"messages": updated_conversation,
+result = trustcall_extractor.invoke({"messages": [SystemMessage(content=system_msg)] + updated_conversation,
                                      "existing": existing_memories})
 ```
+
+> [!warning] 原本的 code 沒有把 `system_msg` 傳進去
+> 原本寫成 `{"messages": updated_conversation, ...}`，上面定義的 `system_msg` 沒被用到，LLM 看不到 "Update existing memories and create new ones..." 這句指示。已改成和 <u>Section 6.1</u> 一樣在前面加 `SystemMessage`。
+> 下方的輸出來自原本的寫法，修正後沒有重跑（未實測）。
 
 輸出：
 
 ```python
-# Messages from the model indicate two tool calls were made
-for m in result["messages"]:
-    m.pretty_print()
-
-# ================================== Ai Message ==================================
-Tool Calls:
-  Memory (call_vxks0YH1hwUxkghv4f5zdkTr)
- Call ID: call_vxks0YH1hwUxkghv4f5zdkTr
-  Args:
-    content: Lance had a nice bike ride in San Francisco this morning. He went to Tartine and ate a croissant. He was thinking about his trip to Japan and going back this winter!
-  Memory (call_Y4S3poQgFmDfPy2ExPaMRk8g)
- Call ID: call_Y4S3poQgFmDfPy2ExPaMRk8g
-  Args:
-    content: Lance went to Tartine and ate a croissant. He was thinking about his trip to Japan and going back this winter!
-
-# Responses contain the memories that adhere to the schema
-for m in result["responses"]:
-    print(m)
-
-content='Lance had a nice bike ride in San Francisco this morning. He went to Tartine and ate a croissant. He was thinking about his trip to Japan and going back this winter!'
-content='Lance went to Tartine and ate a croissant. He was thinking about his trip to Japan and going back this winter!'
-
-# Metadata contains the tool call
-for m in result["response_metadata"]:
-    print(m)
-
-{'id': 'call_vxks0YH1hwUxkghv4f5zdkTr', 'json_doc_id': '0'}
-{'id': 'call_Y4S3poQgFmDfPy2ExPaMRk8g'}
+print(result)
 ```
 
-- 第一個 tool call 帶 `json_doc_id: '0'`，代表它更新了 collection 裡的第一筆 memory。
-- 第二個沒有 `json_doc_id`，代表它是新增的。
+```
+{
+    'messages': [
+        AIMessage(
+            content='',
+            tool_calls=[
+                {
+                    'name': 'Memory',
+                    'args': {
+                        'content': 'Lance had a nice bike ride in San Francisco this morning. He went to Tartine and ate a croissant. He was thinking about his trip to Japan and going back this winter!'
+                    },
+                    'id': 'call_vxks0YH1hwUxkghv4f5zdkTr',
+                    'type': 'tool_call'
+                },
+                {
+                    'name': 'Memory',
+                    'args': {
+                        'content': 'Lance went to Tartine and ate a croissant. He was thinking about his trip to Japan and going back this winter!'
+                    },
+                    'id': 'call_Y4S3poQgFmDfPy2ExPaMRk8g',
+                    'type': 'tool_call'
+                }
+            ],
+            ...
+        )
+    ],
+    'responses': [
+        Memory(content='Lance had a nice bike ride in San Francisco this morning. He went to Tartine and ate a croissant. He was thinking about his trip to Japan and going back this winter!'),
+        Memory(content='Lance went to Tartine and ate a croissant. He was thinking about his trip to Japan and going back this winter!')
+    ],
+    'response_metadata': [
+        {'id': 'call_vxks0YH1hwUxkghv4f5zdkTr', 'json_doc_id': '0'},
+        {'id': 'call_Y4S3poQgFmDfPy2ExPaMRk8g'}
+    ]
+}
+```
+
+- 示意：值取自原筆記的執行輸出（`pretty_print()`、逐筆 `print` 的 `responses` 和 `response_metadata`），為了好讀已排版縮排（實際 `print` 會印成一行）；`AIMessage` 的 `content=''`、`'type'`、兩個 tool call 放在同一個 `AIMessage` 裡是推測，其他欄位以 `...` 省略，未實際執行 `print(result)`。
+- **`messages`**：這次有 2 個 `Memory` tool call（`call_vxks...`、`call_Y4S3...`）。
+- **`responses`**：2 筆 `Memory`，順序和 `response_metadata` 一一對應。
+- **`response_metadata`**：用 `json_doc_id` 區分更新和新增（對照 <u>Section 6.1</u> 只有 `id`）。
+    - 第一個 tool call 帶 `json_doc_id: '0'`，代表它更新了 collection 裡的第一筆 memory。
+    - 第二個沒有 `json_doc_id`，代表它是新增的。
+
+> [!warning] 更新和新增的內容可能重複
+> 更新後的第 `'0'` 筆已經包含 Tartine 和 Japan，新增的那筆又寫了一次 "Lance went to Tartine and ate a croissant. He was thinking about his trip to Japan..."。
+> 這是 LLM 的輸出，不是 code 錯誤；但照 <u>Section 7</u> 的做法把兩筆都存進 store，collection 會越存越重複。
 
 ---
 ## 7. 完整的 Chatbot

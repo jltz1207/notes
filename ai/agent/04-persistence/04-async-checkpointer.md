@@ -9,11 +9,11 @@ updated: 2026-10-28
 
 FastAPI 和 LangGraph 都在單一的執行 loop（Python Event Loop）上處理 async 操作。
 
-- **Sync saver**：每個 node 執行完，整個 application thread 都被迫凍結，等資料 payload 經過網路送到 PostgreSQL server、寫進硬碟、確認 transaction。
+- **Sync saver**：每個 node 執行完，整個 event loop thread 都被迫凍結，等資料 payload 經過網路送到 PostgreSQL server、寫進硬碟、確認 transaction。
   - Client A 的 graph 正在寫中間 checkpoint 時，Client B 進來的 chat request 被擋住無法處理。
   - 高負載時會造成大範圍的 latency spike。
 - **Async saver**：application 在更新 database 時用 `await`。
-  - 作業系統暫停那個 request 的執行 frame，立刻把 CPU 轉去處理其他 client 的流量。
+  - event loop 暫停這個 request 的 coroutine，立刻轉去處理其他 client 的流量。
 
 > 系統保持高度回應。
 

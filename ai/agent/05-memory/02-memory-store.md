@@ -1,7 +1,7 @@
 ---
 tags: [langgraph, agent, python, memory, store, long-term-memory]
 created: 2026-08-17
-updated: 2026-10-28
+updated: 2026-10-30
 ---
 # MemoryStore（long-term memory）
 
@@ -24,12 +24,7 @@ updated: 2026-10-28
 
 namespace 是一個 `(user_id, name)` tuple。
 
-1. **存檔**：`store.put(namespace, key, value)`
-2. **搜尋檔案清單**：`store.search(namespace)`
-3. **讀單一檔案**：`store.get(namespace, key)`
-
----
-### 2.1 範例
+1 -  **存檔**：`store.put(namespace, key, value)`
 
 ```python
 # Save Object to store
@@ -48,6 +43,9 @@ value = {"food_preference" : "I like pizza"}
 in_memory_store.put(namespace_for_memory, key, value)
 ```
 
+---
+2 - **搜尋檔案清單**：`store.search(namespace)`
+
 ```python
 # Retrieve Object from store
 # Search
@@ -65,6 +63,11 @@ memories[0].dict()
  'updated_at': '2024-11-04T22:48:16.727574+00:00'}
 ```
 
+- `search()` 回傳 `list[Item]`，所以要用 `memories[0]` 取出第一筆。
+
+---
+3 - **讀單一檔案**：`store.get(namespace, key)`
+
 ```python
 # Get the memory by namespace and key
 memory = in_memory_store.get(namespace_for_memory, key)
@@ -80,7 +83,7 @@ memory.dict()
  'updated_at': '2024-11-04T22:48:16.727574+00:00'}
 ```
 
-- `search()` 回傳 `list[Item]`；`get()` 回傳單一個 `Item`。
+- `get()` 回傳單一個 `Item`，直接 `.dict()` 就好；輸出和 `search()` 那筆相同，因為是同一個 `key`。
 
 ---
 ## 3. 在 node 裡用 BaseStore
@@ -91,6 +94,26 @@ node 的參數（例如 `config`、`store`）是由 graph 注入的：
 - **Graph engine 提供**：自動化的部分。
   - 把 `thread_id` 交給 checkpointer，填好你的 state。
   - 把活的 `store` 連線直接注入 node 的變數。
+
+**`BaseStore` 是什麼**
+- LangGraph 所有 store 共用的抽象介面（abstract base class），定義了 <u>Section 2</u> 的 `put`、`search`、`get`。
+- `InMemoryStore`、`PostgresStore` 都是它的實作。
+    - node 的 type hint 寫 `BaseStore`，之後把 `InMemoryStore` 換成 `PostgresStore`，node 的 code 不用改。
+
+**`store` 怎麼被注入**
+1. compile 時把 store 交給 graph：`builder.compile(checkpointer=within_thread_memory, store=across_thread_memory)`。
+2. LangGraph 包裝 node 時檢查 signature：參數**名字叫 `store`**，而且 type hint 是 `BaseStore`（或 `Optional[BaseStore]`、或不寫）。
+3. 每次執行 node，engine 把第 1 步那個 store 當成 `store=` 傳進去。
+    - 所以下面的 `call_model` 和 `write_memory` 拿到的是同一個 `across_thread_memory`。
+
+> **名字和 type hint 都要對**：
+> - 參數名是 `store`，但 type hint 寫錯（例如 `store: dict`）：不會注入。
+> - type hint 是 `BaseStore`，但 compile 時沒給 store：報錯 `Missing required config key 'store' for '<node name>'.`。
+> - type hint 是 `Optional[BaseStore]`，compile 時沒給 store：收到 `None`。
+>
+> 查證日期：2026-10-30，引自 LangGraph 原始碼 main branch 的 `langgraph/_internal/_runnable.py`（`KWARGS_CONFIG_KEYS`），未實測。
+
+<br/>
 
 > `config` 參數怎麼被注入見 [01-config-basics.md](../03-runtime-config/01-config-basics.md)。
 
