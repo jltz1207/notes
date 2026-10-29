@@ -5,7 +5,6 @@ updated: 2026-10-28
 ---
 # langgraph.json 與 agent.py
 
----
 ## 1. langgraph.json
 
 `langgraph.json` 是專案的 manifest，是 Python code 和 LangGraph 基礎設施之間的橋樑。

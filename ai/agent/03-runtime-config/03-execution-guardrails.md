@@ -5,7 +5,6 @@ updated: 2026-10-28
 ---
 # Execution Guardrails 與控制
 
----
 ## 1. 用 `recursion_limit` 防止無限 loop
 
 ### 1.1 為什麼要注意

@@ -5,7 +5,6 @@ updated: 2026-10-28
 ---
 # Deployment（Cloud）
 
----
 ## 1. 課程 notebook 的學習順序
 
 **① `creating.ipynb`（從這裡開始）**

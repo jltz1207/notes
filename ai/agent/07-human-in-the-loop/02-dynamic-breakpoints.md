@@ -5,7 +5,6 @@ updated: 2026-10-28
 ---
 # Dynamic Breakpoints
 
----
 ## 1. 和 static breakpoint 的差別
 
 [01-static-breakpoints.md](01-static-breakpoints.md) 的做法：

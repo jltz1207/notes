@@ -5,7 +5,6 @@ updated: 2026-10-28
 ---
 # Async Checkpointer 的優勢
 
----
 ## 1. 消除 event loop 瓶頸（non-blocking I/O）
 
 FastAPI 和 LangGraph 都在單一的執行 loop（Python Event Loop）上處理 async 操作。

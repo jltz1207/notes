@@ -5,7 +5,6 @@ updated: 2026-10-28
 ---
 # Conditional Edges
 
----
 ## 1. Conditional Edge 是什麼
 
 Conditional edge 是 graph 裡的「決策者」。

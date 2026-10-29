@@ -5,7 +5,6 @@ updated: 2026-10-29
 ---
 # Multi-Stage Build
 
----
 ## 1. 問題：編譯工具留在最終 image
 
 開發 Python 或 LangGraph agent 時，有些套件需要編譯 C/C++（或是機器學習相關工具），系統必須先裝 `gcc`、`g++`、`make`、`git` 等幾百 MB 的編譯工具。

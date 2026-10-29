@@ -5,7 +5,6 @@ updated: 2026-10-28
 ---
 # HTTP Streaming Response
 
----
 ## 1. 標準的 HTTP request / response
 
 傳統 HTTP 的交易是**一次性、不可分割的**：

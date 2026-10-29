@@ -5,7 +5,6 @@ updated: 2026-10-28
 ---
 # Static Breakpoints
 
----
 ## 1. LangGraph Breakpoint 概觀
 
 LangGraph 的 interruption（breakpoint）讓你在**某個 node 執行之前或之後**暫停 graph。

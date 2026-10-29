@@ -5,7 +5,6 @@ updated: 2026-10-28
 ---
 # Map-Reduce
 
----
 ## 1. 為什麼要 Map-Reduce
 
 **問題**

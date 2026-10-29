@@ -5,7 +5,6 @@ updated: 2026-10-28
 ---
 # Get State
 
----
 ## 1. 取得 checkpoint 目前的 state
 
 用 `graph.get_state(config)`：

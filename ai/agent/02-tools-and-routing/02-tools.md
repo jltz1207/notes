@@ -5,7 +5,6 @@ updated: 2026-10-28
 ---
 # Tools
 
----
 ## 1. Binding tools
 
 `bind_tools` 把 tool 的「使用說明書」附加到 LLM 上：

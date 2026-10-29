@@ -5,7 +5,6 @@ updated: 2026-10-28
 ---
 # 連線到 LangGraph host 與 Thread 管理
 
----
 ## 1. 建立連線
 
 ### 1.1 主要的 endpoint

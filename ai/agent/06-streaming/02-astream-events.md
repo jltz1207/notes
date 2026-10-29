@@ -5,7 +5,6 @@ updated: 2026-10-28
 ---
 # astream_events
 
----
 ## 1. astream_events（God Mode）
 
 `astream_events` 即時顯示整個 graph 的**執行過程**。

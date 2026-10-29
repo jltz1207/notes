@@ -5,7 +5,6 @@ updated: 2026-10-28
 ---
 # Memory 的資料結構
 
----
 ## 1. MemoryStore
 
 value 的型別是 dict：

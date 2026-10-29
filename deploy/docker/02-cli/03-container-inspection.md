@@ -5,7 +5,6 @@ updated: 2026-10-29
 ---
 # Container 檢查與診斷
 
----
 ## 1. 觀察：`docker ps` / `docker logs`
 
 ### 1.1 `docker ps`

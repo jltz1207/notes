@@ -88,6 +88,7 @@ Top-level folders are subject areas: `ai/`, `claude-code/`, `code/python/`, `dat
 
 - Horizontal rule before every heading. The line directly above any `#`, `##` or `###` heading must be `---`, and `---` itself must have a blank line above it — otherwise Markdown reads the preceding text line as a setext `##` heading. Pattern: `text` → blank line → `---` → `## Heading`. Exceptions: headings inside code blocks, and the first heading right after the frontmatter's closing `---` (that `---` already counts).
   - A `###` that directly follows its own `##` with no body text in between must **not** have a `---` above it — write `## 1. 概念` → blank line → `### 1.1 …`, never an empty-looking rule between them.
+  - Likewise, a `##` that directly follows the note's `#` title with no body text in between must **not** have a `---` above it — write `# Title` → blank line → `## 1. …`. Many renderers already draw an underline under `#`, so an extra `---` shows up as two stacked lines.
 
 ## Writing technical notes (tools, CLI, config)
 

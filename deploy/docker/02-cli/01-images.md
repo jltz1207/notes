@@ -5,7 +5,6 @@ updated: 2026-10-29
 ---
 # Image 管理指令
 
----
 ## 1. 建立 image：`docker build`
 
 把寫好的 code 和 Dockerfile 交給 Docker，請它做成一個 image 範本。

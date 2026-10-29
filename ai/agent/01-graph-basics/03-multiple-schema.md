@@ -5,7 +5,6 @@ updated: 2026-10-28
 ---
 # Multiple Schema
 
----
 ## 1. 一個 graph，三份 schema
 
 - **之前的專案**：所有東西都用同一個 `TypedDict`。

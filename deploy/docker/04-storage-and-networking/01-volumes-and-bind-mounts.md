@@ -5,7 +5,6 @@ updated: 2026-10-29
 ---
 # 資料持久化：Volume 與 Bind Mount
 
----
 ## 1. 為什麼需要
 
 Container 本質上是短暫的（transient）。

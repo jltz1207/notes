@@ -5,7 +5,6 @@ updated: 2026-10-28
 ---
 # Schema（with_structured_output）
 
----
 ## 1. User Profile（存在 value 裡）
 
 - 定義 `UserProfile`

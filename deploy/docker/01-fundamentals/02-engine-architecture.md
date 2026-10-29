@@ -5,7 +5,6 @@ updated: 2026-10-29
 ---
 # Docker Engine 架構
 
----
 ## 1. 三個核心元件
 
 Docker Engine 由 Client、Daemon、Registry 三部分組成：

@@ -5,7 +5,6 @@ updated: 2026-10-29
 ---
 # Image Layer 與 Build Cache
 
----
 ## 1. Image 是一層一層的 layer
 
 寫 Dockerfile 時：

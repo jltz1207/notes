@@ -5,7 +5,6 @@ updated: 2026-10-28
 ---
 # Checkpointer 與 thread_id（short-term memory）
 
----
 ## 1. 問題：AI 沒有記憶
 
 - AI model（例如 Gemini、OpenAI）預設完全沒有記憶，是 stateless 的。

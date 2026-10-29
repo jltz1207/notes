@@ -5,7 +5,6 @@ updated: 2026-10-29
 ---
 # Docker 元件與基本流程
 
----
 ## 1. Dockerfile、Image、Container 的關係
 
 - **Dockerfile** = 食譜（文字指令）

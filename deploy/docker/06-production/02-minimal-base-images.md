@@ -5,7 +5,6 @@ updated: 2026-10-29
 ---
 # 精簡 Base Image
 
----
 ## 1. 縮小 image 的作業系統底座
 
 - **`python:3.11`（標準版）**：基於完整的 Debian Linux，裡面連 `wget`、`curl`、甚至各種用不到的系統工具、小遊戲都裝好了。

@@ -5,7 +5,6 @@ updated: 2026-10-29
 ---
 # Compose 範例
 
----
 ## 1. langchain-academy：Redis + Postgres + LangGraph API
 
 ```yaml

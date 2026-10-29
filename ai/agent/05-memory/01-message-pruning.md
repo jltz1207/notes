@@ -5,7 +5,6 @@ updated: 2026-10-28
 ---
 # Message Pruning
 
----
 ## 1. 為什麼要管理 state 大小
 
 需要實作一個「維護」策略，否則 state 會一直變大：

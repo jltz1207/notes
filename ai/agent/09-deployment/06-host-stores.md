@@ -5,7 +5,6 @@ updated: 2026-10-28
 ---
 # Stores（`client.stores`）
 
----
 ## 1. `client.stores`
 
 - 管理整個 assistant 生態系的 **long-term memory**。

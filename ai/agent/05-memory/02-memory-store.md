@@ -5,7 +5,6 @@ updated: 2026-10-28
 ---
 # MemoryStore（long-term memory）
 
----
 ## 1. Namespace
 
 把 object（例如 memory）存進 Store 時，要提供三樣東西：

@@ -5,7 +5,6 @@ updated: 2026-10-29
 ---
 # Docker 與 Container
 
----
 ## 1. Docker 是什麼
 
 Docker 把應用程式和它執行需要的一切包成一個隔離的 container：

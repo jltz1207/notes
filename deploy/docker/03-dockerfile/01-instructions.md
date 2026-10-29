@@ -5,7 +5,6 @@ updated: 2026-10-29
 ---
 # Dockerfile 指令
 
----
 ## 1. `FROM`：選基底
 
 - 每份 Dockerfile 的第一行指令必定是 `FROM`。

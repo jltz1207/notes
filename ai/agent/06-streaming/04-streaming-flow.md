@@ -5,7 +5,6 @@ updated: 2026-10-28
 ---
 # Streaming Flow（async + astream_events + FastAPI）
 
----
 ## 1. async + astream 怎麼運作
 
 用 `async def` generator 搭配 `StreamingResponse` 時，FastAPI 依賴 **ASGI**（Asynchronous Server Gateway Interface）標準。

@@ -5,7 +5,6 @@ updated: 2026-10-28
 ---
 # Parallel Branch
 
----
 ## 1. 結構：「菱形」模式
 
 edge 的定義方式讓 graph 在 node `"a"` 之後分岔：

@@ -5,7 +5,6 @@ updated: 2026-10-29
 ---
 # Healthcheck
 
----
 ## 1. 為什麼需要
 
 Healthcheck 解決的問題：container 看起來還活著（Running），跟它實際上能不能正常工作（Ready），完全是兩回事。

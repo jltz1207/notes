@@ -5,7 +5,6 @@ updated: 2026-10-28
 ---
 # Time Travel
 
----
 ## 1. 概念
 
 把 AI 的執行歷史當成 Git repository：可以倒帶、修正錯誤。
