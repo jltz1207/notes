@@ -1,7 +1,7 @@
 ---
 tags: [streaming, http, sse, fastapi]
 created: 2026-08-17
-updated: 2026-10-28
+updated: 2026-10-30
 ---
 # HTTP Streaming Response
 
@@ -24,11 +24,26 @@ updated: 2026-10-28
 
 HTTP streaming 把這個一次性的流程變成**持續進行的對話**：server 不等完整 payload，資料一產生或一讀到就立刻開始送。
 
-![HTTP chunked streaming 的 sequence diagram：Web App 送 GET /resource，Web Server 回 Transfer-Encoding: chunked、Content-Type: text/plain、200 OK，然後在 loop 裡不斷 fetch data、prepare chunk、write chunk，Web App 逐塊 decode chunk，直到資料結束](data:image/png;base64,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)
+```mermaid
+sequenceDiagram
+    participant C as Web App（client）
+    participant S as Web Server
+    participant D as 資料來源（例如 LLM）
+    C->>S: GET /resource HTTP/1.1
+    S-->>C: HTTP/1.1 200 OK<br>Transfer-Encoding: chunked<br>Content-Type: text/plain<br>（沒有 Content-Length）
+    S->>D: request data
+    loop 直到資料結束
+        D-->>S: fetch data
+        S->>S: prepare chunk
+        S-->>C: write chunk
+        C->>C: decode chunk
+    end
+    S-->>C: 長度 0 的 chunk（代表結束）
+```
 
-- 連線保持開啟。
-- server 進入一個 loop：抓一小塊資料、準備好、直接寫進 socket。
-- client 即時 decode 每一塊。
+- 連線保持開啟：header 先送出、沒有 `Content-Length`，body 之後才一塊一塊來。
+- server 進入一個 loop：抓一小塊資料、準備好、直接寫進 socket；client 即時 decode 每一塊。
+- 最後一塊是長度 0 的 chunk，client 看到它才知道 body 結束（HTTP/1.1 chunked 規格；原圖沒有畫這一步）。
 
 > **Client 怎麼知道不要關閉連線**：
 > - 平常 browser 或 API client 會一直讀，直到收到 `Content-Length` 指定的確切 byte 數，碰到上限就停止讀取。
@@ -38,6 +53,16 @@ HTTP streaming 把這個一次性的流程變成**持續進行的對話**：serv
 ---
 ## 3. Header 策略（用來通知 client）
 
+| Feature | 標準 Response | Chunked Streaming | Server-Sent Events（SSE） |
+| :---- | :---- | :---- | :---- |
+| **連線存活時間** | 瞬間（很快關閉） | 持續（保持開啟） | 持續（保持開啟） |
+| **Content-Length** | 必要 | 省略 | 省略 |
+| **資料格式** | 任何（JSON、HTML 等） | 原始 binary 或 text | 嚴格的 UTF-8 text（`data:` 格式） |
+| **Client 處理** | 等完整 payload | 手動處理 chunk | browser 的 `EventSource` API 輕鬆處理 |
+| **主要用途** | REST API、抓網頁 | 影音串流、檔案下載 | 即時 dashboard、LLM 輸出 |
+| **Chatbot 用途** | | **簡單 chatbot**：只需要把原始 LLM token 推到畫面上 | **複雜 Agent UI**：需要結構化、多頻道的 stream（例如 token chunk、tool 開始、error、自訂 log） |
+
+---
 ### 3.1 原始 Binary / Text Stream（`Transfer-Encoding: chunked`）
 
 這是 HTTP/1.1 原生、較底層的機制：把 response body 切成一連串動態的「chunk」。
@@ -86,6 +111,41 @@ while True:
 
 - 每一塊資料的格式：16 進位長度 → `\r\n` → 資料 → 再一個 `\r\n`。
 - 最後送一個長度 0 的 chunk（`0\r\n\r\n`）表示 stream 結束。
+
+**為什麼需要它**
+
+一般 response 靠 `Content-Length` 讓 client 知道 body 在哪裡結束（<u>Section 1</u>）。但 stream 開始時，server 還不知道總共會送多少：
+- **沒有 `Content-Length`、也沒有 chunked**：client 只能等 server 關閉連線，才知道 body 結束；這條連線也不能再給下一個 request 用。
+- **用 chunked**：每一塊自己帶長度，最後用長度 0 收尾。client 不必等連線關閉就知道 body 結束，連線可以保持開啟（`Connection: keep-alive`）重複使用。
+
+**實測：線上實際傳了什麼**
+
+用 `curl --raw`（不拆 chunk 包裝）接上面的 server，再用 `od -c` 印出每個 byte：
+
+```
+0000000   7  \r  \n   H   e   l   l   o   ,      \r  \n   7  \r  \n   w
+0000020   o   r   l   d   ,      \r  \n   1   1  \r  \n   t   h   i   s
+0000040       i   s       a       s   t   r   e   a   m   !  \r  \n   0
+0000060  \r  \n  \r  \n
+```
+
+| chunk 內容 | bytes | 長度欄（16 進位） |
+| :---- | :---- | :---- |
+| `"Hello, "` | 7 | `7` |
+| `"world, "` | 7 | `7` |
+| `"this is a stream!"` | 17 | `11`（16 進位的 11 = 10 進位的 17） |
+| 結尾 | 0 | `0` |
+
+- 第三塊的長度欄是 `11` 不是 `17`：長度一律用 16 進位寫。
+- 長度算的是 **bytes** 不是字元，所以 code 用 `len(chunk.encode('utf-8'))`；中文一個字在 UTF-8 是 3 bytes。
+- 不加 `--raw` 時，curl 會自動拆掉這些包裝，只印出 `Hello, world, this is a stream!`。
+
+> 實測：2026-10-30，Python 3.14.4、curl 8.18.0；port 改成 `8765`，其餘 code 同上。
+
+**限制**
+
+- 只用在 HTTP/1.1；HTTP/2、HTTP/3 有自己的 frame 機制，不使用 `Transfer-Encoding: chunked`（引自 RFC 9113，未實測）。
+- 不能和 `Content-Length` 同時送（引自 RFC 9112，未實測）。
 
 ---
 ### 3.2 Server-Sent Events（`Content-Type: text/event-stream`）
@@ -141,17 +201,108 @@ while True:
 - SSE 不需要 16 進位的 chunk 大小。
 - 而是告訴 browser 我們在送 event stream、保持連線開啟，並在每則 message 前加 `data:`，以兩個換行結尾（`\n\n`）。
 
----
-## 4. 比較
+**為什麼需要它**
 
-| Feature | 標準 Response | Chunked Streaming | Server-Sent Events（SSE） |
-| :---- | :---- | :---- | :---- |
-| **連線存活時間** | 瞬間（很快關閉） | 持續（保持開啟） | 持續（保持開啟） |
-| **Content-Length** | 必要 | 省略 | 省略 |
-| **資料格式** | 任何（JSON、HTML 等） | 原始 binary 或 text | 嚴格的 UTF-8 text（`data:` 格式） |
-| **Client 處理** | 等完整 payload | 手動處理 chunk | browser 的 `EventSource` API 輕鬆處理 |
-| **主要用途** | REST API、抓網頁 | 影音串流、檔案下載 | 即時 dashboard、LLM 輸出 |
-| **Chatbot 用途** | | **簡單 chatbot**：只需要把原始 LLM token 推到畫面上 | **複雜 Agent UI**：需要結構化、多頻道的 stream（例如 token chunk、tool 開始、error、自訂 log） |
+chunked 只解決「body 什麼時候結束」，沒有定義「一則訊息」在哪裡結束；chunk 的邊界在傳輸途中可能被合併或切開（見 <u>Section 5.1</u>）。SSE 在這之上補了三件事：
+- **訊息邊界**：每則 message 以 `\n\n` 結尾，client 依它切，不靠 chunk 邊界。
+- **browser 內建解析**：前端用 `EventSource` 就能一則一則收到 message，不用自己拆字串。
+- **斷線自動重連**：連線斷了，`EventSource` 會自己重新連上（見下面的實測和 warning）。
+
+**實測：線上傳了什麼、`EventSource` 收到什麼**
+
+用 `curl` 接上面的 server，再用 `od -c` 印出每個 byte（沒有長度欄，只有 `data:` 和 `\n\n`）：
+
+```
+0000000   d   a   t   a   :       H   e   l   l   o  \n  \n   d   a   t
+0000020   a   :           w   o   r   l   d  \n  \n   d   a   t   a   :
+0000040       ,      \n  \n   d   a   t   a   :       t   h   i   s  \n
+0000060  \n   d   a   t   a   :           i   s  \n  \n   d   a   t   a
+0000100   :           a  \n  \n   d   a   t   a   :           t   o   k
+0000120   e   n  \n  \n
+```
+
+改用符合規格的 `EventSource` client 接同一個 server（每則間隔改成 0.2 秒），收到的 message：
+
+```
+[48ms] open #1
+[249ms] message data="Hello"
+[446ms] message data=" world"
+[646ms] message data=", "
+...
+[1448ms] message data=" token"
+[1455ms] error (readyState=0)
+[4463ms] open #2
+[4663ms] message data="Hello"
+...
+[5866ms] message data=" token"
+total opens=2 messages=14
+```
+
+- `data:` 後面的**第一個**空白會被拿掉：線上是 `data:  world`（兩個空白），收到的是 `" world"`，token 本身的空白保留。
+- server `conn.close()` 後，`EventSource` 觸發 `error`，`readyState=0`（CONNECTING），約 3 秒後（1455ms → 4463ms）自動重連，整段 stream 又收了一次：7 個 token 收到 2 次，共 14 則。
+
+> 實測：2026-10-30，Python 3.14.4、Node v24.20.0（`node --experimental-eventsource` 的內建 `EventSource`）、curl 8.18.0；port 改成 `8766`，`time.sleep(1)` 改成 `0.2`，其餘 code 同上。
+
+> [!warning] server 關閉連線不等於「stream 結束」
+> 對 `EventSource` 來說，連線被關是斷線，會自動重連再要一次；上面的範例 server 每次都從頭送，client 就會重複收到同樣的 token。
+> 要讓 client 停下來，server 要送一個明確的結束 event（例如 [04-streaming-flow.md](04-streaming-flow.md) <u>Section 3</u> 的 `{"type": "done"}`），client 收到後呼叫 `es.close()`（推論，未實測）。
+
+**其他欄位**（引自 WHATWG HTML 規格，未實測）
+
+| 欄位 | 範例 | 作用 |
+| :---- | :---- | :---- |
+| `data:` | `data: Hello` | message 內容；同一則可以有多行 `data:`，client 會用 `\n` 接起來 |
+| `event:` | `event: token` | event 類型；前端用 `es.addEventListener("token", ...)` 分開處理（<u>Section 5.2</u> 的範例） |
+| `id:` | `id: 42` | 重連時 browser 會帶 `Last-Event-ID: 42` header，server 可以從斷點續送 |
+| `retry:` | `retry: 10000` | 改變自動重連的等待時間（毫秒） |
+| `:` 開頭 | `: keep-alive` | 註解，client 忽略；常用來定期送出，避免 proxy 因為閒置切斷連線 |
+
+**限制**
+
+- `EventSource` 只能發 `GET`，不能帶 request body，也不能自訂 header（例如 `Authorization`）（引自 MDN，未實測）。
+  - 像 [04-streaming-flow.md](04-streaming-flow.md) <u>Section 3</u> 的 `POST /chat`，前端要改用 `fetch()` 讀 response 的 `ReadableStream`，自己依 `\n\n` 切 message。
+
+---
+## 4. Chunked 和 SSE 在同一個 response 裡一起用
+
+<u>Section 3.1</u> 和 <u>Section 3.2</u> 看起來像二選一，其實它們在不同層：
+- **chunked**（`Transfer-Encoding`）：HTTP 傳輸層，管 body **怎麼切塊送**。
+- **SSE**（`Content-Type`）：內容層，管 body 裡的**文字長什麼樣子**。
+
+> 一句話：chunked 是 HTTP 切 body 的方式，SSE 是 body 裡的文字格式。
+
+---
+### 4.1 只送一個 request，response 的 header 兩個都有
+
+client 只送**一個 request**、收到**一個 response**；「一起用」是指這個 response 的 header 同時帶兩個，各管一件事：
+
+```
+HTTP/1.1 200 OK
+Content-Type: text/event-stream     ← SSE：body 裡的文字是 event 格式
+Transfer-Encoding: chunked          ← chunked：body 用 chunk 一塊一塊送
+
+d\r\n                               ← chunk 1 的長度（16 進位，13 bytes）
+data: Hello\n\n                     ← chunk 1 的內容：一則 SSE event
+\r\n
+e\r\n                               ← chunk 2 的長度（14 bytes）
+data:  world\n\n                    ← chunk 2 的內容：下一則 SSE event
+\r\n
+0\r\n\r\n                           ← 長度 0：body 結束
+```
+
+- 示意，未實測；`tokens` 取自 <u>Section 3.2</u> 的範例：`"data: Hello\n\n"` 是 13 bytes（`d`），`"data:  world\n\n"` 是 14 bytes（`e`）。
+
+---
+### 4.2 Client 分兩層拆
+
+1. **HTTP 層（chunked）**：依每塊前面的長度拆掉 `d`、`e` 這些包裝，看到 `0` 就知道 body 結束。
+2. **SSE 層（event-stream）**：拆出來的文字是 `data: Hello\n\n`、`data:  world\n\n`，`EventSource` 再依 `\n\n` 切成一則一則 event。
+
+所以 <u>Section 3</u> 的兩個範例各只示範了一層：
+- <u>Section 3.1</u>：只有 chunked，內容是純文字。
+- <u>Section 3.2</u>：只有 SSE 格式，沒有 chunked，靠 `conn.close()` 結束 body。
+
+> 實務上，FastAPI 的 `StreamingResponse` 送 SSE 時，因為不知道總長度，HTTP/1.1 底層通常會自動用 chunked 傳輸（推論，未實測）。
 
 ---
 ## 5. 這兩種怎麼處理 JSON

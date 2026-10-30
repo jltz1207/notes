@@ -1,7 +1,7 @@
 ---
 tags: [langgraph, agent, python, streaming, astream-events]
 created: 2026-08-17
-updated: 2026-10-28
+updated: 2026-10-30
 ---
 # astream_events
 
@@ -210,13 +210,29 @@ updated: 2026-10-28
 }
 ```
 
-取得 graph 的最終 state：
+> **node 層級 vs graph 層級的 `on_chain_end`**：
+> - 上面的 JSON 是 **node** 層級的 `on_chain_end`（`name` 是 node 名稱 `generate`）。
+> - 整個 graph 跑完時還會再送一個 `on_chain_end`，`name` 是 `"LangGraph"`（compile 後 graph 的預設名稱），`output` 是 graph 的最終 state。
+>
+> 兩個都叫 `on_chain_end`，要靠 `name` 分開。
+
+取得 node 的 output 和 graph 的最終 state：
 
 ```python
-# CAPTURE THE FINAL STATE OF THE GRAPH HERE
-elif kind == "on_chain_end" and event["name"] == "LangGraph":
-    final_state_data = event["data"].get("output", {})
+async for event in graph.astream_events(inputs, version="v2"):
+    kind = event["event"]
+
+    # node 層級：generate 這個 node 跑完（就是上面那個 JSON）
+    if kind == "on_chain_end" and event["name"] == "generate":
+        node_output = event["data"].get("output", {})
+
+    # graph 層級：整個 graph 跑完，output 是最終 state
+    elif kind == "on_chain_end" and event["name"] == "LangGraph":
+        final_state_data = event["data"].get("output", {})
 ```
+
+- 只判斷 `kind == "on_chain_end"` 不夠：每個 node、每個 sub-chain 跑完都會觸發，會抓到一堆中間結果。
+- `"LangGraph"` 是預設名稱；compile 時用 `graph.with_config(run_name=...)` 改過名，這裡的判斷也要跟著改（推論，未實測）。
 
 ---
 ### 3.3 `data` 在 event 生命週期中怎麼變
@@ -295,9 +311,9 @@ async for event in graph.astream_events(inputs, version="v2"):
 
 | 層 | 元件類型 | 觸發的 event（Start / End） |
 | :---- | :---- | :---- |
-| **1. Graph** | compile 好的 graph 本身 | `on_chain_start` / `on_chain_end` |
-| **2. Nodes** | LangGraph 的 node function | `on_chain_start` / `on_chain_end` |
-| **3. Node 內部** | Chat Model（例如 Gemini） | `on_chat_model_start` / `on_chat_model_end` |
+| 🟩 **1. Graph** | compile 好的 graph 本身 | `on_chain_start` / `on_chain_end` |
+| 🟦 **2. Nodes** | LangGraph 的 node function | `on_chain_start` / `on_chain_end` |
+| 🟨 **3. Node 內部** | Chat Model（例如 Gemini） | `on_chat_model_start` / `on_chat_model_end` |
 | | agent 呼叫的 Tool | `on_tool_start` / `on_tool_end` |
 | | 搜尋文字的 Retriever | `on_retriever_start` / `on_retriever_end` |
 

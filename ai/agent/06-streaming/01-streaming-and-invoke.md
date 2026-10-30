@@ -1,7 +1,7 @@
 ---
 tags: [langgraph, agent, python, streaming]
 created: 2026-08-17
-updated: 2026-10-28
+updated: 2026-10-30
 ---
 # Streaming 與 Invoke
 
@@ -148,6 +148,16 @@ for chunk, metadata in graph.stream(inputs, stream_mode="messages"):
         # end="" prevents a newline, flush=True forces it to the screen
         print(chunk.content, end="|", flush=True)
 ```
+
+輸出（示意，未實測；假設 `inputs = {"messages": [("user", "Hi!")]}`，`agent` node 回覆 "Hello! How can I help you today?"）：
+
+```
+Hello|!| How| can| I| help| you| today|?|
+```
+
+- 每個 `|` 前面就是一個 chunk 的 `content`：通常是一個 token，像 `" How"` 連前面的空白一起送出。
+- 整段是一行慢慢長出來，不是一次印出：`end="|"` 不換行，`flush=True` 讓每個 chunk 一收到就顯示。
+- chunk 怎麼切由 model 的 tokenizer 決定，換 model 切法會不同；只有 tool call、沒有文字的 chunk 會被 `if chunk.content` 濾掉，不會印出空的 `|`。
 
 - 上面 print 用 `|` 分隔，是為了肉眼看出每個「chunk」從哪裡開始、到哪裡結束。
 
