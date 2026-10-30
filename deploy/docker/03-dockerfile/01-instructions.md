@@ -127,6 +127,8 @@ EXPOSE 8000
 ---
 ## 6. `CMD` vs `ENTRYPOINT`
 
+> container啟動後，自動run的指令
+
 兩個指令都在定義「container 開機（`docker run`）那一瞬間要執行的主程式」。
 
 **寫法規則（exec form）**：指令中遇到空格或 flag，就用逗號切開，變成陣列裡的一個獨立字串。
@@ -134,7 +136,7 @@ EXPOSE 8000
 - 要切成：`["uvicorn", "main:app", "--host", "0.0.0.0"]`
 
 ---
-### 6.1 `CMD`：預設指令，隨時可被覆蓋
+### 6.1 `CMD`：預設指令，`隨時可被覆蓋`
 
 ```dockerfile
 CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
@@ -149,7 +151,7 @@ docker run my-agent python test.py
 container 開機就**不會**執行 uvicorn，而是改執行 `python test.py`。
 
 ---
-### 6.2 `ENTRYPOINT`：container 的本質，不會被覆蓋
+### 6.2 `ENTRYPOINT`：container 的本質，`不會被覆蓋`
 
 `ENTRYPOINT` 不會被手動指令覆蓋，而是把手動指令**當作參數塞在它後面**。
 
