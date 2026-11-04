@@ -57,7 +57,7 @@ $ docker compose up -d --scale ai-agent=3
 直接對原本設定的 `ai-agent` 執行 `--scale ai-agent=3`，Docker 一定會報錯退出。
 
 - **原因**：`ai-agent` 底下寫死了 port mapping `ports: - "8000:8000"`。
-    - Compose 複製第 2 個 `ai-agent` 時，也會想把 container 的 8000 掛到實體電腦的 8000，觸發 port 衝突（見 [../04-storage-and-networking/02-networking.md](../04-storage-and-networking/02-networking.md) <u>Section 2.2</u>）。
+    - Compose 複製第 2 個 `ai-agent` 時，也會想把 container 的 8000 掛到實體電腦的 8000，觸發 port 衝突（見 [../04-storage-and-networking/04-networking.md](../04-storage-and-networking/04-networking.md) <u>Section 2.2</u>）。
 - **正確寫法**：需要本地水平擴展時，不能把 host 的 port 寫死：
 
 ```yaml

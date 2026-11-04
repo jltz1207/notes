@@ -256,4 +256,4 @@ docker rm my-container
 
 - 刪除 container，它的生命就此結束，裡面沒保存的暫存資料也會消失。
 - 必須先 `stop` 才能 `rm`。
-- 要保留資料，用 volume，見 [../04-storage-and-networking/01-volumes-and-bind-mounts.md](../04-storage-and-networking/01-volumes-and-bind-mounts.md)。
+- 要保留資料，用 volume，見 [../04-storage-and-networking/01-volumes.md](../04-storage-and-networking/01-volumes.md)。

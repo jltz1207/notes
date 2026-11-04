@@ -14,7 +14,7 @@
 
 見上一輪對話輸出的完整表格(25 個檔案逐一列出路徑/字數/概念/深度),此處不重複貼出。核心結論:
 
-- 全庫僅 2 篇打到 **SOLID**:`03-dockerfile/01-instructions.md`、`04-storage-and-networking/02-networking.md`。
+- 全庫僅 2 篇打到 **SOLID**:`03-dockerfile/01-instructions.md`、`04-storage-and-networking/04-networking.md`。
 - 1 篇 **STUB**:`06-production/02-minimal-base-images.md`。
 - 其餘 22 篇皆為 **SHALLOW**,且卡住的主因高度一致 —— **trade-off 與 failure mode 敘述其實不差,但可執行範例只存在截圖裡,正文沒有文字化的 Dockerfile/compose/CLI 片段**,不符合 `EVIDENCE_TYPE` 判準。
 - `README.md` 的 26 個連結全數指向存在的檔案,無斷連結。
@@ -87,12 +87,12 @@
 | 2d | BuildKit cache mount 語法 | COVERED_SHALLOW | `06-production/03-buildkit.md` 有概念+failure mode,無文字化 RUN 指令 |
 | 2e | `.dockerignore` | **MISSING** | 全庫未提及 |
 | 2f | CI build cache | **MISSING** | (P2) |
-| 3a | 4+ 服務網路拓樸 | COVERED_SHALLOW | `04-storage-and-networking/02-networking.md` 講機制與 2 服務範例,無多服務+broker 拓樸 |
-| 3b | Postgres initdb script | COVERED_SHALLOW | `04-storage-and-networking/01-volumes-and-bind-mounts.md`/`05-compose/05-examples.md` 有 volume 與 Postgres 範例,無 initdb 腳本機制 |
+| 3a | 4+ 服務網路拓樸 | COVERED_SHALLOW | `04-storage-and-networking/04-networking.md` 講機制與 2 服務範例,無多服務+broker 拓樸 |
+| 3b | Postgres initdb script | COVERED_SHALLOW | `04-storage-and-networking/01-volumes.md`/`05-compose/05-examples.md` 有 volume 與 Postgres 範例,無 initdb 腳本機制 |
 | 3c | ChromaDB 持久化 | **MISSING** | 同 1e |
 | 3d | Celery broker 網路配置 | **MISSING** | `05-compose/05-examples.md` 的 Redis 範例只是 ping test,無 broker 角色說明 |
 | 3e | Windows/WSL2 volume 行為 | **MISSING** | 全庫 0 字提到 Windows/WSL2,但 CURRENT_CONTEXT 明確點名 |
-| 3f | Bind mount 權限錯亂(UID/GID) | MENTIONED_ONLY | `04-storage-and-networking/01-volumes-and-bind-mounts.md` 提到保護 `.venv` 技巧,未討論 permission denied 本身與 Windows→Linux 的 UID 對應 |
+| 3f | Bind mount 權限錯亂(UID/GID) | MENTIONED_ONLY | `04-storage-and-networking/02-bind-mounts.md` 提到保護 `.venv` 技巧,未討論 permission denied 本身與 Windows→Linux 的 UID 對應 |
 | 4a | 完整多服務 compose 範例 | **MISSING** | 現有 compose 範例都是 2 服務教學案例 |
 | 4b | healthcheck+depends_on 完整語法 | COVERED_SHALLOW | `05-compose/03-healthcheck.md`/`05-compose/02-env-and-depends-on.md` 有概念,無文字化 Compose 3.8+ 語法 |
 | 4c | Worker 健康檢查策略 | **MISSING** | 現有 healthcheck 筆記全針對有 HTTP endpoint 的 Web Server |
@@ -103,8 +103,8 @@
 | 5c | Secrets 管理進階選項 | COVERED_SHALLOW | `06-production/04-security-hardening.md` 只到 `.env` + runtime injection |
 | 5d | 多服務 log 關聯 | **MISSING** | 現有筆記只討論單容器 log |
 | 5e | Trivy 指令文字化 | COVERED_SHALLOW | 概念有,指令文字沒有 |
-| 6a | 系統化 debug 流程 | MENTIONED_ONLY | 相關指令散落 `02-cli/03-container-inspection.md`、`04-storage-and-networking/02-networking.md`,無彙整成流程 |
-| 6b | 故障排除總表 | MENTIONED_ONLY | 各坑分散在 `05-compose/02-env-and-depends-on.md`/`04-storage-and-networking/02-networking.md`/`03-dockerfile/02-layers-and-caching.md`,未彙整 |
+| 6a | 系統化 debug 流程 | MENTIONED_ONLY | 相關指令散落 `02-cli/03-container-inspection.md`、`04-storage-and-networking/04-networking.md`,無彙整成流程 |
+| 6b | 故障排除總表 | MENTIONED_ONLY | 各坑分散在 `05-compose/02-env-and-depends-on.md`/`04-storage-and-networking/04-networking.md`/`03-dockerfile/02-layers-and-caching.md`,未彙整 |
 | 6c | `docker compose logs -f` | **MISSING** | 只有單容器版 `docker logs` |
 | 6d | exec 驗證服務間連通性 | **MISSING** | 全庫未提及 |
 
@@ -120,7 +120,7 @@
 | 1d FastAPI vs Celery CMD 設計 | 1b | Celery worker 服務寫不出正確啟動指令就無法容器化 |
 | 1e ChromaDB 容器化模式 | 無 | 四大服務之一,完全空白 |
 | 3e Windows/WSL2 volume 行為差異 | 1b, 1d, 1e(需先有容器可觀察掛載行為) | CURRENT_CONTEXT 明確點名,本機開發階段就會踩到 |
-| 3d Celery broker 網路配置 | 既有 `04-storage-and-networking/02-networking.md` + 1d | 沒有 broker 設定 Celery 無法運作 |
+| 3d Celery broker 網路配置 | 既有 `04-storage-and-networking/04-networking.md` + 1d | 沒有 broker 設定 Celery 無法運作 |
 | 4c Worker 健康檢查策略 | 1d | 4 服務裡有非 web 服務,需要正確 healthcheck 才能一鍵起停可靠 |
 | 4a 完整多服務 compose 範例 | 1b/1d/1e/3d/3e/4c 全部完成 | 這就是 deliverable 本身的骨架 |
 | 6a 系統化 debug 流程 | 4a(需要先有可運行的多服務系統才能練習定位根因) | GOAL 明文要求「逐步定位根因」 |
@@ -130,7 +130,7 @@
 | 概念 | 前置條件 | 理由 |
 |---|---|---|
 | 1a alpine musl 相容性坑 | 1b, 1d | 選 base image 時的延伸判斷,需先知道要裝什麼套件 |
-| 3a 4 服務網路拓樸範例 | 3d + 既有 `04-storage-and-networking/02-networking.md` | 整合 broker 角色與既有網路知識 |
+| 3a 4 服務網路拓樸範例 | 3d + 既有 `04-storage-and-networking/04-networking.md` | 整合 broker 角色與既有網路知識 |
 | 3b Postgres initdb script | 無 | 獨立補充,可平行進行 |
 | 3f bind mount 權限坑(UID/GID) | 3e | 都是 volume/mount 議題,建立在 Windows/WSL2 差異之上 |
 | 4b healthcheck+depends_on 完整語法 | 既有 `05-compose/03-healthcheck.md` + 4c | 補齊文字化語法 |

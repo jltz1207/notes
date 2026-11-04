@@ -78,8 +78,10 @@ Container 本質上是短暫的，container 死掉，裡面的資料也一起消
 ---
 ## 04-storage-and-networking：資料與網路
 
-- [04-storage-and-networking/01-volumes-and-bind-mounts.md](04-storage-and-networking/01-volumes-and-bind-mounts.md)：volume vs bind mount、`docker volume` CLI、host / container 路徑、`.venv` 被覆蓋的陷阱、named volume、volume 裡該放什麼
-- [04-storage-and-networking/02-networking.md](04-storage-and-networking/02-networking.md)：default / user-defined bridge、container 名稱當 DNS、`docker network` CLI、Host 模式與 port 衝突、None 模式
+- [04-storage-and-networking/01-volumes.md](04-storage-and-networking/01-volumes.md)：volume 是什麼、Windows 上存在哪、要不要先 create、`docker volume` CLI、Compose 的兩個 `volumes:` 與專案前綴、named vs anonymous volume
+- [04-storage-and-networking/02-bind-mounts.md](04-storage-and-networking/02-bind-mounts.md)：bind mount 熱重載、雙向同步與覆蓋、`.venv` 被覆蓋的陷阱、`--mount` vs `-v`
+- [04-storage-and-networking/03-what-to-store.md](04-storage-and-networking/03-what-to-store.md)：code 不該放進 volume（改了 code 卻沒生效的例子）、該放進 volume 的四種資料
+- [04-storage-and-networking/04-networking.md](04-storage-and-networking/04-networking.md)：default / user-defined bridge、container 名稱當 DNS、`docker network` CLI、Host 模式與 port 衝突、None 模式
 
 ---
 ## 05-compose：多 container 編排

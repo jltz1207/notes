@@ -31,7 +31,7 @@ Docker 內建三種常用的 network driver：
 
 自訂網路有**自動服務發現（Automatic Service Discovery）**：
 - 只要 container 們處於同一個自訂 bridge 網路，就完全不需要知道對方的 IP。
-- 可以直接拿 **container 名稱**當作網址（domain name）連線。
+- 可以直接拿`container名稱當作網址`（domain name）連線。
 
 ```bash
 docker network create agent-net
@@ -134,7 +134,7 @@ print(redis_client.get('agent_status'))
 ---
 ### 2.2 Host 模式的 port 衝突
 
-這種溝通方式速度極快，但必須嚴格監控 port 的使用情況。
+這種溝通方式速度極快，但必須**嚴格監控 port 的使用情況**。
 
 在 Host 模式下，啟動第二個 Redis container（`my-redis-cache-2`）做別的測試：
 
@@ -146,7 +146,7 @@ $ docker run -d --name my-redis-cache-2 --network host redis:latest
 **為什麼會失敗**：
 - 第一個 Redis container 已經搶走了實體電腦的 port 6379。
 - Host 模式不允許像 Bridge 那樣做對應調整（例如不能寫 `-p 6380:6379`）。
-- 第二個 container 開機時也會強行去搶本機的 6379，結果因為「Address already in use（port 已被佔用）」直接退出。
+- 第二個 container 開機時也會強行去搶本機的 6379，結果因為 **「Address already in use（port 已被佔用）」** 直接退出。
 
 <br/>
 

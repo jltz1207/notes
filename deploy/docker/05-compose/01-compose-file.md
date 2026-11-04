@@ -138,7 +138,7 @@ networks:
 ```
 
 > [!warning]
-> `REDIS_HOST=localhost` 在 bridge 網路裡指的是 `ai-agent` container 自己，連不到別的 container；要連 Redis 應該寫 Redis service 的名稱（推論：依 [../04-storage-and-networking/02-networking.md](../04-storage-and-networking/02-networking.md) <u>Section 1.2</u> 的服務發現規則；這個例子也沒有定義 Redis service）。
+> `REDIS_HOST=localhost` 在 bridge 網路裡指的是 `ai-agent` container 自己，連不到別的 container；要連 Redis 應該寫 Redis service 的名稱（推論：依 [../04-storage-and-networking/04-networking.md](../04-storage-and-networking/04-networking.md) <u>Section 1.2</u> 的服務發現規則；這個例子也沒有定義 Redis service）。
 
 ---
 ### 3.2 這份檔案背後做了什麼
@@ -149,6 +149,19 @@ networks:
     - 最下方的全局宣告區只寫了 `agent-network:`，Compose 就會在背景建立一個 user-defined bridge。
     - 兩個 service 都加入了 `networks: - agent-network`，自動服務發現生效。
     - 所以 `ai-agent` 的環境變數裡，資料庫網址可以直接寫 `@my-postgres-db`。
+
+    > **不寫 `networks:` 也通：Compose 會自動建立 default network**
+    >
+    > Compose 會替整個專案建立一個 default network，所有沒指定 network 的 service 都會加入（引自官方文件，未實測）。
+    > - 名稱是 `<專案名稱>_default`，driver 是 `bridge`；專案前綴規則和 volume 一樣，見 [../04-storage-and-networking/01-volumes.md](../04-storage-and-networking/01-volumes.md) <u>Section 2.4</u>。
+    > - 它是 user-defined network，所以照樣能用 service name 做 DNS：把例子裡兩處 `networks: - agent-network` 和最下方的 `networks:` 全刪掉，`@my-postgres-db` 依然連得到（推論）。
+    > - 自己宣告的 `agent-network` 實際名稱也會加前綴，變成 `<專案名稱>_agent-network`（推論，未實測）。
+    > - service 之間互連不需要 `ports`；`ports: "8000:8000"` 只是讓 host 連進 `ai-agent`。
+    > - 不同 Compose 專案的 default network 預設互相隔離；要接到別的專案的 network，用 `external: true`。
+    > - `docker compose down` 會刪掉這個 network；volume 要加 `-v` 才會刪。
+    > - 對照 `docker run`：不指定 `--network` 時接到內建的 `bridge` network，那裡**不能**用 container name 做 DNS 解析，見 [../04-storage-and-networking/04-networking.md](../04-storage-and-networking/04-networking.md) <u>Section 1.1</u>。
+    > - 什麼時候還要自己宣告 `networks:`：要分層隔離時，例如分成 `frontend` / `backend`，讓 Nginx 碰不到資料庫。
+
 - **依賴順序控管（`depends_on`）**
     - 微服務最怕小弟比大哥先開機。`depends_on` 讓 Docker engine 排隊，先把 `my-postgres-db` 啟動，才拉起 `ai-agent`。
     - 原筆記說這「徹底根治了 Connection Refused」，但 `depends_on` 只保證啟動順序、不保證資料庫已能接受連線，見 [02-env-and-depends-on.md](02-env-and-depends-on.md) <u>Section 2.1</u>。
@@ -170,15 +183,19 @@ services:
 - 在檔案裡宣告了，上面的 `services` 才能使用。
 - Docker engine 只認縮排與階層，不認前後順序。
 
-**為什麼 `image:` 或 `ports:` 不需要在底下宣告？** 判斷標準是資源「獨享」還是「共享」：
-- **完全獨立的資源（不需宣告）**
+**為什麼 `image:` 或 `ports:` 不需要在底下宣告？** 判斷標準是資源是否獨立於單一 container 存在：
+- **屬於個別 container 的設定（不需宣告）**
     - `ports` 是分配給個別 container 的 port 對應。
     - `image` 是個別 container 自己的映像檔。
-    - 不需要跟其他 service 共用，直接寫在 service 內部即可。
-- **跨服務共用的資源（必須在底下宣告）**
-    - `networks` 是要讓 AI agent 和資料庫同時插上去互相溝通的。
-    - `volumes` 有時也需要同時掛載給不同 container（例如 Nginx 和網頁後端讀同一個圖片上傳資料夾）。
-    - 這種會跟多個服務產生交集、需要獨立生命週期的資源，就要在底下宣告。
+    - bind mount（例如 `ai-agent` 的 `.:/app`）：左邊是 host 路徑，不是 Docker 管理的資源。
+    - 直接寫在 service 內部即可。
+- **獨立於 container 存在的資源（必須在底下宣告）**
+    - `networks`：要讓 AI agent 和資料庫同時插上去互相溝通。
+    - named volume（例如 `db_data`）：**就算只有一個 service 用也必須宣告**，否則 Compose 會報 undefined volume 的錯誤（引自官方文件，未實測）。
+        - 它的生命週期獨立於 container：container 刪了，volume 還在。
+        - 也可以同時掛給不同 container（例如 Nginx 和網頁後端讀同一個圖片上傳資料夾）。
+
+> 要不要宣告看的是「是不是獨立的資源」，不是「有沒有共用」。
 
 ---
 ## 4. 常用 CLI
