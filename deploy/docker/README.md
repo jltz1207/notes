@@ -72,7 +72,8 @@ Container 本質上是短暫的，container 死掉，裡面的資料也一起消
 
 - [03-dockerfile/01-instructions.md](03-dockerfile/01-instructions.md)：`FROM`、`WORKDIR`（絕對 vs 相對路徑）、`COPY` vs `ADD`、`RUN`、`EXPOSE`、`CMD` vs `ENTRYPOINT`、完整範例
 - [03-dockerfile/02-layers-and-caching.md](03-dockerfile/02-layers-and-caching.md)：layer stack、second build、cache 判斷規則、cache break 排序、`docker history`
-- [03-dockerfile/03-distributing-images.md](03-dockerfile/03-distributing-images.md)：tag 策略（SemVer / commit SHA / 環境）、`docker tag`、Docker Hub / ECR / GHCR、push & pull
+- [03-dockerfile/03-image-references.md](03-dockerfile/03-image-references.md)：完整名稱結構與預設值、`latest`、name:tag vs digest vs image ID、`docker tag` 與 push 目的地、用 digest 固定 base image、dangling image
+- [03-dockerfile/04-distributing-images.md](03-dockerfile/04-distributing-images.md)：tag 策略（SemVer / commit SHA / 環境）、Docker Hub / ECR / GHCR、push & pull
 
 ---
 ## 04-storage-and-networking：資料與網路

@@ -1,21 +1,15 @@
 ---
 tags: [docker, registry, docker-hub, image-tag]
 created: 2026-08-04
-updated: 2026-10-29
+updated: 2026-11-04
 ---
 # 發佈 Image
 
 ## 1. Tag 策略
 
-Image 的完整名稱由三部分組成：
+Image 名稱怎麼組成、tag 和 digest / image ID 的差別，見 [03-image-references.md](03-image-references.md)。這裡只談發佈時要貼什麼 tag。
 
-```text
-範例： jerrychang / my-langgraph-agent : v1.0.2
-       └─用戶名─┘   └────專案名稱────┘   └標籤┘
-```
-
-不指定 tag 時，Docker 預設貼上 `:latest`（最新版）。
-- 實際生產環境**極度不推薦只用 `latest`**，因為維護的團隊根本不知道目前線上跑的是哪一天的版本。
+實際生產環境**極度不推薦只用 `latest`**，因為維護的團隊根本不知道目前線上跑的是哪一天的版本（`latest` 不會自動指向最新版，見 [03-image-references.md](03-image-references.md) <u>Section 1.2</u>）。
 
 業界通常混用三種策略：
 1. **語意化版本（Semantic Versioning）**，最推薦
@@ -28,18 +22,7 @@ Image 的完整名稱由三部分組成：
 3. **環境區分**
     - 直接命名為 `:staging`（測試環境）或 `:prod`（正式環境）。
 
----
-### 1.1 `docker tag`：替 image 加別名
-
-```bash
-# 語法：docker tag [原Image] [新Image名稱:新Tag]
-$ docker tag my-agent:latest jerrychang/my-langgraph-agent:v1.0.0
-```
-
-`docker tag` 不是把舊名字擦掉改成新名字，而是替同一個 image 多貼一張姓名貼紙（alias），不會複製新的檔案：
-- 本名：`my-agent:latest`
-- 別名：`jerrychang/my-langgraph-agent:v1.0.0`
-- 兩個名字都是指向同一個 Image ID 的 pointer，兩個都能用。
+> Push 前要先用 `docker tag` 把名稱改成自己的 namespace，見 [03-image-references.md](03-image-references.md) <u>Section 3.2</u>。
 
 ---
 ## 2. 登入與 registry

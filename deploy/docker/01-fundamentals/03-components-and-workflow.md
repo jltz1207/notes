@@ -86,7 +86,7 @@ Repository 是存放 image 的地方。
 - 分為公開與私人兩種。
 - 官方最大的公開倉庫是 Docker Hub，上面有超過 15,000 個 image 可下載。
 
-上傳與版本管理見 [../03-dockerfile/03-distributing-images.md](../03-dockerfile/03-distributing-images.md)。
+上傳與版本管理見 [../03-dockerfile/04-distributing-images.md](../03-dockerfile/04-distributing-images.md)。
 
 ---
 ## 3. 從 Dockerfile 到執行中的 container
