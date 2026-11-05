@@ -11,8 +11,11 @@ Healthcheck 解決的問題：container 看起來還活著（Running），跟它
 
 **沒有 healthcheck**，Docker 評估 container 只有兩種狀態：
 - 🟢 **Running**：只要 container 內的 1 號 process（PID 1，例如 `python main.py`）還在記憶體裡，Docker 就判定它是活的。
+    - > 意思是：沒有 healthcheck 時，Docker 判斷 container 是死是活，只看「container 啟動時跑起來的那一個 process 還在不在」，不管它有沒有正常工作。
+
 - 🔴 **Exited**：process 當掉或結束了。
 
+---
 **有 healthcheck**，多了第三個維度：
 
 ```text
@@ -28,21 +31,72 @@ Healthcheck 解決的問題：container 看起來還活著（Running），跟它
 ---
 ## 2. 底層邏輯（Dockerfile `HEALTHCHECK`）
 
+> 本節引自官方文件，未實測，查證日期 2026-11-05。
+
 ```dockerfile
 # 在 Dockerfile 裡定義底層健康檢查
 HEALTHCHECK --interval=30s --timeout=3s \
   CMD curl -f http://localhost:8000/healthz || exit 1
 ```
 
+> 意思是：每 30 秒從 container 裡面打自己的 `/healthz`，3 秒內回 2xx 就是 healthy，連續 3 次失敗就是 unhealthy。
+
+---
+### 2.1 逐段拆解
+
+| 片段 | 意思 |
+|---|---|
+| `HEALTHCHECK` | Dockerfile 指令，替這個 image 定義健康檢查；用這個 image 跑的 container 都會自動執行 |
+| `--interval=30s` | 每 30 秒檢查一次；container 啟動 30 秒後做第一次 |
+| `--timeout=3s` | 單次檢查超過 3 秒沒結束，就算這次失敗 |
+| `\` | 換行，下一行接著同一個指令 |
+| `CMD` | 後面是檢查時要跑的指令；這裡的 `CMD` 屬於 `HEALTHCHECK`，不是 Dockerfile 那個啟動用的 `CMD` |
+| `curl` | 在 container **裡面**發一個 HTTP request |
+| `-f` | HTTP 回 4xx、5xx 時，`curl` 回傳非 0 的 exit code；不加的話，回 500 也算成功 |
+| `http://localhost:8000/healthz` | `localhost` 是 container 自己，`8000` 是 uvicorn 聽的 port，`/healthz` 是約定俗成的健康檢查路徑 |
+| `\|\| exit 1` | 前面失敗時，統一回傳 `1`（Docker 定義的「不健康」；推論：依 shell 的 `\|\|` 語意） |
+
+沒寫出來的參數用預設值：
+- `--retries=3`：連續失敗 3 次，才從 healthy 變成 unhealthy（見 <u>Section 3.3</u>）。
+- `--start-period=0s`：沒有開機緩衝期；服務啟動慢時要加大，緩衝期內的失敗不計入次數（見 <u>Section 3.4</u>）。
+
+---
+### 2.2 每次檢查時 Docker 做什麼
+
 每隔一個 `interval`（這裡是 30 秒），Docker 做三件事：
 1. **建立獨立的微型 process**：Docker Daemon 穿透命名空間（namespace）的隔離牆，在 container 內部強行執行你寫的 `CMD`（這裡是 `curl -f ...`）。
 2. **捕獲結束代碼（exit code）**：Docker 不看文字輸出，只看指令執行完的 exit code：
     - `0`：指令成功 → container **healthy**。
     - `1`：指令失敗 → container **unhealthy**。
-    - `2`：保留值，通常代表程式仍在初始化，不要急著判定。
+    - `2`：保留值，不要使用（官方文件原文：reserved - don't use this exit code）。
 3. **丟棄殘留物**：檢查完後，Docker 把剛才在 container 內暫時產生的 `curl` process 立刻清除，不留痕跡。
 
-> `curl -f` 遇到 HTTP 錯誤會回傳非 0，`|| exit 1` 把任何失敗統一成 exit code `1`（推論：依 shell 的 `||` 語意）。
+---
+### 2.3 前提：image 要有 `curl`，app 要有 `/healthz`
+
+兩個前提沒成立，container 會永遠是 unhealthy（推論，未實測）：
+
+1. **Image 裡要有 `curl`**
+    - `python:3.11-slim` 預設沒有 `curl`，指令會直接報 `curl: not found`。
+    - 解法一：Dockerfile 加 `RUN apt-get update && apt-get install -y curl`。
+    - 解法二：改用 Python 檢查，不需要 `curl`：
+
+```dockerfile
+HEALTHCHECK --interval=30s --timeout=3s \
+  CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz')" || exit 1
+```
+
+2. **App 要真的有 `/healthz` 這個路徑**
+    - 只有 `/` 的 `main.py`，打 `/healthz` 會回 404，加了 `-f` 就算失敗。
+    - 最簡單的版本：
+
+```python
+@app.get("/healthz")
+def healthz():
+    return {"status": "ok"}
+```
+
+- 實際上 `/healthz` 應該順便檢查依賴是否就緒，見 <u>Section 4.1</u>。
 
 ---
 ## 3. 參數
@@ -95,31 +149,61 @@ def health_check():
 ### 4.2 Server 的 Compose 設定
 
 ```yaml
-    # ------------------------------------------------------------
-    # 終極完全體健康檢查配置
-    # ------------------------------------------------------------
+# 示意，未實測；frontend-web 的 image 名稱與 port 3000 是自補的示意值
+services:
+  # ------------------------------------------------------------
+  # Redis：Section 4.1 的 /healthz 會檢查它
+  # ------------------------------------------------------------
+  redis:
+    image: redis:7
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]   # 回 PONG 就是 exit code 0
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  # ------------------------------------------------------------
+  # Backend API：Section 4.1 的 FastAPI，掛上健康檢查
+  # ------------------------------------------------------------
+  backend-api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - REDIS_HOST=redis                  # 用 service name 連，不是 localhost
+    depends_on:
+      redis:
+        condition: service_healthy        # Redis 健康了才啟動 API
     healthcheck:
       # 1. 執行的探針指令
       test: ["CMD-SHELL", "curl -f http://localhost:8000/healthz || exit 1"]
-
       # 2. 檢查頻率：每隔 10 秒檢查一次
       interval: 10s
-
-      # 3. 超時判定：如果這條指令執行超過 3 秒沒回應，直接算該次失敗
+      # 3. 超時判定：超過 3 秒沒回應，算該次失敗
       timeout: 3s
-
-      # 4. 容錯上限：連續失敗 3 次，正式貼上 (unhealthy) 標籤
+      # 4. 容錯上限：連續失敗 3 次，貼上 (unhealthy) 標籤
       retries: 3
-
-      # 5. 開機寬限期：前 45 秒內不管失敗幾次，都原諒它（不計入 retries）
+      # 5. 開機寬限期：前 45 秒內的失敗不計入 retries
       start_period: 45s
-
       # 6. 如果想關閉它才用這行（預設是 false，這裡只是展示語法位置）
       # disable: false
+
+  # ------------------------------------------------------------
+  # Frontend：Section 4.3，等 backend-api healthy 才啟動
+  # ------------------------------------------------------------
+  frontend-web:
+    image: my-app:latest
+    ports:
+      - "3000:3000"
+    depends_on:
+      backend-api:
+        condition: service_healthy
 ```
 
 ---
 ### 4.3 Frontend 等 backend healthy 才啟動
+
+- **前提**：`backend-api` 必須定義 healthcheck（例如 <u>Section 4.2</u> 的設定），否則沒有 healthy 狀態可等，Compose 會報錯（引自官方文件，未實測）。
 
 ```yaml
 frontend-web:
@@ -128,6 +212,21 @@ frontend-web:
     backend-api:
       condition: service_healthy
 ```
+
+> **`condition` 一共有三個值**（引自官方文件，未實測，查證日期 2026-11-05）：
+>
+> | 值 | `frontend-web` 等到什麼時候才啟動 | 適用 |
+> |---|---|---|
+> | `service_started` | `backend-api` 的 container 開機（Running）就放行 | 預設值；`depends_on: - backend-api` 這種 list 寫法就是它 |
+> | `service_healthy` | `backend-api` 的狀態變成 `(healthy)` | API、資料庫這種要暖機的服務 |
+> | `service_completed_successfully` | `backend-api` 跑完並以 exit code `0` 結束 | 一次性任務，例如先跑 DB migration |
+>
+> - **等不到 healthy 時**：`backend-api` 變成 unhealthy，`docker compose up` 會失敗，`frontend-web` 不會被啟動。
+> - **只管開機那一刻**：`frontend-web` 啟動之後，`backend-api` 就算變成 unhealthy，Compose 也不會因此停掉 `frontend-web`。
+
+<br/>
+
+> `service_healthy` 把「等 Running」升級成「等 healthcheck 通過」，補上 `depends_on` 只保證啟動順序的缺口。
 
 `condition: service_healthy` 的用法見 [02-env-and-depends-on.md](02-env-and-depends-on.md) <u>Section 2.1</u>。
 
@@ -141,22 +240,36 @@ frontend-web:
 要做到自我修復（self-healing），需要外部的角色來處理 unhealthy。
 
 ---
-### 5.1 單機環境：配合 `restart: always`（原筆記說法）
+### 5.1 單機環境：`restart: always` 救不了 unhealthy
 
-原筆記的描述：
-1. **判刑**：container 背景連續 3 次定期健檢失敗，Docker engine 把狀態從 `healthy` 改為 `unhealthy`。
-2. **掐死（Kill）**：狀態變成 `unhealthy` 後，Docker engine 發現 `docker-compose.yml` 寫了 `restart: always`，判定這台機器已無可救藥，向 container 內的 Uvicorn 送出 Linux 訊號 `SIGKILL`，強行終止卡死的 process。
-3. **復活（Recreate）**：Docker 用原本的 image 在記憶體重新開一塊乾淨的空間，立刻執行 `uvicorn main:app` 重新開機。
+> 本節引自官方文件，未實測，查證日期 2026-11-05。
 
-**弱點**：從 Docker 強行掐死 container 到重新開機成功的 3–5 秒「真空期」，剛好送出登入請求的使用者會看到 `502 Bad Gateway` 或連線失敗，造成短暫的服務中斷。
+Restart policy 只看「process 有沒有結束」，不看 health 狀態：
 
-> [!warning] 這個說法和上面「預設完全不會重啟」矛盾
-> 查證（2026-10-29，社群來源，非官方文件，未實測）：restart policy 只在 **process 退出**時觸發；healthcheck 只改 `State.Health`，unhealthy 本身**不會**觸發 `restart: always`。單機要自動重啟 unhealthy container，需要外部工具：
-> - watchdog script：`docker ps --filter health=unhealthy --format "{{.Names}}" | xargs -r docker restart`
-> - 第三方 container，例如 `willfarrell/autoheal`
-> - 或改用 Swarm / Kubernetes（<u>Section 5.2</u>）
->
-> 來源：[Docker forum: Unhealthy container does not restart](https://forums.docker.com/t/unhealthy-container-does-not-restart/105822)、[docker/compose#4826](https://www.github.com/docker/compose/issues/4826)、[virtualizationhowto: I thought Docker would restart unhealthy containers](https://www.virtualizationhowto.com/2026/06/i-thought-docker-would-restart-unhealthy-containers-i-was-missing-one-tool/)
+| 情況 | PID 1 還在嗎 | `restart: always` 會做什麼 |
+|---|---|---|
+| uvicorn crash，process 結束 | ❌ | 重啟**同一個** container |
+| `/healthz` 連續 3 次失敗，變成 `(unhealthy)` | ✅ | **什麼都不做**，container 繼續以 unhealthy 狀態跑著 |
+
+- **Healthcheck 只改狀態**：變成 unhealthy 時，Docker 只把狀態改掉，並發出一個 `health_status` event，不會送任何 signal，也不會重啟。
+- **Restart policy 只在 container 結束時觸發**：官方文件寫的是 "start automatically when they exit, or when Docker restarts"；Compose 的 `restart` 也定義成 "applies on container termination"。
+- **重啟的是同一個 container**，不是從 image 開新的；container ID 和可寫層都還在（推論：依官方用語 "restart the container"）。
+- **重啟前會等**：從 100 ms 開始倍增（200、400、800 ms…），最多等 1 分鐘，避免一直重啟塞爆 server。
+- **前 10 秒不算**：container 要先成功跑滿 10 秒，restart policy 才生效，避免一開機就掛的 container 無限重啟。
+
+> 單機只靠 Docker 本身，unhealthy 的 container 會一直掛著；healthcheck 負責「發現問題」，但沒有人負責「處理問題」。
+
+單機要自動處理 unhealthy，需要外部工具（第三方做法，非官方文件，未實測）：
+- watchdog script：`docker ps --filter health=unhealthy --format "{{.Names}}" | xargs -r docker restart`
+- 第三方 container，例如 `willfarrell/autoheal`
+- 或改用 Swarm / Kubernetes（<u>Section 5.2</u>）
+
+來源：
+- [Dockerfile reference: HEALTHCHECK](https://docs.docker.com/reference/dockerfile/#healthcheck)
+- [Start containers automatically](https://docs.docker.com/engine/containers/start-containers-automatically/)
+- [docker container run reference](https://docs.docker.com/reference/cli/docker/container/run/)（restart 的等待時間）
+- [Compose file reference: services](https://docs.docker.com/reference/compose-file/services/)（`restart`）
+- 社群討論：[Docker forum: Unhealthy container does not restart](https://forums.docker.com/t/unhealthy-container-does-not-restart/105822)、[docker/compose#4826](https://www.github.com/docker/compose/issues/4826)
 
 ---
 ### 5.2 雲端集群：Kubernetes / Swarm + load balancer

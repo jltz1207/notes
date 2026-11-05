@@ -53,7 +53,45 @@ environment:
   POSTGRES_DB: ${POSTGRES_DB}
 ```
 
-> `docker compose up` 時，Compose 會自動讀取同目錄的 `.env`，不需要像 Python 一樣 `import os` 或呼叫 `load_dotenv()`。
+> `docker compose up` 時，Compose 會自動讀取同目錄的 `.env`，不需要像 Python 一樣 `import os` 或呼叫 `load_dotenv()`
+>
+> - Compose 讀 `.env` 會經過以下四步，全部在 host 上、container 建立之前完成：
+>
+>```mermaid
+>flowchart LR
+>    A["① 解析 .env<br>POSTGRES_USER=jason_admin"] --> B["② 和 shell 環境變數合併<br>shell 有同名就用 shell 的"]
+>    B --> C["③ 替換 YAML 裡的 ${VAR}<br>${POSTGRES_USER} → jason_admin"]
+>    C --> D["④ 用替換後的 YAML 建 container<br>environment 才進 container"]
+>```
+
+<br/>
+
+> **為什麼 `.env` 要放在 `docker-compose.yml` 旁邊**（引自官方文件，未實測，查證日期 2026-11-05）：
+>
+> Compose 只會到**專案目錄**找一個名字剛好叫 `.env` 的檔案；專案目錄預設就是 `docker-compose.yml` 所在的目錄。不用另外設定，也不會找別的檔名。
+>
+> ```text
+> /home/me/my-agent/
+> ├── docker-compose.yml
+> └── .env
+> ```
+>
+> ```bash
+> $ cd /home/me
+> $ docker compose -f my-agent/docker-compose.yml up
+> ```
+>
+> - 專案目錄是 `my-agent/`（YAML 所在的位置），所以讀的是 `my-agent/.env`，不是 `/home/me/.env`。
+> - `.env` 和 YAML 綁在一起，從哪個目錄執行，替換出來的值都一樣（推論）。
+> - 舊版 Compose（v1 和早期 v2）是從 terminal 目前所在的目錄找 `.env`，換個目錄執行就可能讀不到。
+>
+> | 做法 | 效果 |
+> |---|---|
+> | `--env-file .env.prod` | 改讀這個檔案，不讀預設的 `.env`（見 <u>Section 1.3</u>） |
+> | `--project-directory <dir>` | 換一個專案目錄，就去 `<dir>/.env` 找 |
+> | 什麼都不加 | 讀 YAML 旁邊的 `.env`；找不到也不報錯，沒定義的 `${VAR}` 會變成空字串並發出警告 |
+>
+> `.env` 會被讀到，只是因為 Compose 預設去「YAML 旁邊」找這個固定檔名，不是什麼通用機制。
 
 ---
 ### 1.3 指定別的 env 檔
@@ -62,6 +100,29 @@ environment:
 
 ```bash
 docker compose --env-file .env.prod up -d
+```
+
+---
+### 1.4 `environment:` 有沒有 `-`：list 和 map 兩種寫法
+
+> 本節引自官方文件，未實測，查證日期 2026-11-05。
+
+`environment:` 有兩種寫法：
+- 有 `-` 的是 YAML 的 **list（陣列）**。
+- 沒有 `-` 的是 YAML 的 **map（key-value）**。
+
+> 兩種 Compose 都接受，效果一樣。
+
+<u>Section 1.2</u> 的兩個 service 剛好各用一種：
+
+```yaml
+# ai-agent：list 寫法，每一項是一個 "KEY=VALUE" 字串
+environment:
+  - GEMINI_API_KEY=${GEMINI_API_KEY}
+
+# 資料庫：map 寫法，KEY: VALUE
+environment:
+  POSTGRES_USER: ${POSTGRES_USER}
 ```
 
 ---
@@ -89,11 +150,13 @@ depends_on:
 - 這 5 秒內資料庫其實還無法接受連線。
 - `ai-agent` 緊接著開機，依然可能連不上而報錯。
 
-兩種解法：
+---
+#### 兩種解法：
 
-**做法 A：程式碼層面的重試機制（resilience），最佳實踐**
+> **做法 A：程式碼層面的重試機制（resilience），最佳實踐**
 
-在 Python（或 C#）連線程式碼加入 retry loop：不要一連線失敗就直接死掉，而是「每隔 2 秒重試一次，最多重試 5 次」。
+在 Python（或 C#）連線程式碼加入 retry loop：
+  - 不要一連線失敗就直接死掉，而是「每隔 2 秒重試一次，最多重試 5 次」。
 
 ```python
 # Python 虛擬偽代碼
@@ -108,7 +171,7 @@ for i in range(5):
         time.sleep(2)
 ```
 
-**做法 B：Compose 進階健康檢查（healthcheck）**
+> **做法 B：Compose 進階健康檢查（healthcheck）**
 
 在 Compose 3.8+ 可以升級 `depends_on`，強制等資料庫通過健康檢查才放行：
 
