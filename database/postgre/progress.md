@@ -32,6 +32,6 @@
     - [ ] [05-stale-singleton-connection.md](05-stale-singleton-connection.md) <u>Section 4.1</u> 的 pool 版：用同樣的 `pg_terminate_backend()` 驗證 request 不會失敗
     - [ ] [04-enum-types.md](04-enum-types.md) <u>Section 3.2</u>、<u>Section 4.3</u> 的錯誤訊息
     - [ ] [04-enum-types.md](04-enum-types.md) <u>Section 5.1</u>：autogenerate 是否真的不偵測 enum 值的變化
-    - [ ] [02-psql-and-pgadmin.md](02-psql-and-pgadmin.md) <u>Section 4.3</u> 的 `ON_ERROR_STOP` exit code
+    - [ ] [02-psql-and-pgadmin.md](02-psql-and-pgadmin.md) <u>Section 4.4</u> 的 `ON_ERROR_STOP` exit code
     - [ ] [../concept/connections-and-sessions/06-async-engine-and-pool.md](../concept/connections-and-sessions/06-async-engine-and-pool.md) <u>Section 3.2</u>：`AsyncAdaptedQueuePool` 的預設值
 - [ ] [01-connection-url.md](01-connection-url.md) <u>Section 4.2</u>：確認 SQLAlchemy + asyncpg 用 `?ssl=require` 可以連上有 SSL 的 server。

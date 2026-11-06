@@ -168,7 +168,7 @@ postgresql://admin:secret_key@db-instance.cluster-xyz.us-east-1.rds.amazonaws.co
 > - `?host=/var/run/postgresql`：值以 `/` 開頭時，libpq 把它當成 **socket 所在的目錄**，不是主機名稱。
 > - 檔名 `.s.PGSQL.5432` 由 port 決定，所以不用寫出來（引自 libpq 文件，未實測）。
 >
-> 在 container 裡用 `docker exec -it postgres psql -U postgres`、沒有加 `-h` 時，走的就是 Unix socket，見 [02-psql-and-pgadmin.md](02-psql-and-pgadmin.md) <u>Section 1.2</u>。
+> 在 container 裡用 `docker exec -it postgres psql -U postgres`、沒有加 `-h` 時，走的就是 Unix socket，見 [02-psql-and-pgadmin.md](02-psql-and-pgadmin.md) <u>Section 1.1</u>。
 
 實測（離線）：
 
