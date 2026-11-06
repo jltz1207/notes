@@ -88,9 +88,7 @@ $ docker network rm agent-net
 ---
 ## 2. Host：打破隔離，與 host 共用網路
 
-Bridge 模式下，每個 container 都有自己的虛擬 IP，和 host 之間隔著一道牆。
-
-**Host 模式**拆掉這面牆：container 不會拿到自己的虛擬 IP，而是直接使用 host 的 IP 和所有 port。
+**Host 模式**拆掉這面牆：container 不會拿到自己的虛擬 IP，而是`直接使用 host 的 IP 和所有 port`。
 
 - **優點：效能極致（零損耗）**
     - 資料不需經過 Docker 虛擬網卡（NAT, Network Address Translation）轉手翻譯，網路傳輸速度跟直接在實體電腦跑程式一樣快。
