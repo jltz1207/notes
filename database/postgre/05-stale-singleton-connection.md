@@ -14,7 +14,7 @@ related: ["[[Connection Pooling]]", "[[PostgreSQL Connection URL]]", "[[asyncpg 
 
 ## TL;DR
 
-- `AsyncPostgresSaver.from_conn_string()` 只開**一條** `AsyncConnection`，沒有 pool、不會重連、也不做健康檢查。實測（離線）讀原始碼確認。
+- `AsyncPostgresSaver.from_conn_string()` 只開**一條** `AsyncConnection`，沒有 pool、不會重連、也不做健康檢查。
 - 把它放在 app 的 lifespan 裡、存成 global，等於整個 process 的所有 request 共用這一條 connection。
 - 這條 connection 一旦被 server 或中間的 proxy 切斷（閒置太久、DB 重啟、網路中斷），**之後每一個 request 都會失敗**，直到重啟 app。
 - 症狀：剛啟動時正常，放一個晚上之後開始出錯：`psycopg.OperationalError: consuming input failed: server closed the connection unexpectedly`。
