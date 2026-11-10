@@ -78,7 +78,7 @@ shared.commit()                                            # request A commit
 
 ### 2.4 async 程式更需要 pool
 
-LangGraph 或 FastAPI 的 async 程式裡，一個 event loop 會同時推進很多個 task。如果共用一條 connection，所有 `await` DB 的 task 都會卡在同一條 connection 前排隊。async pool 的用法見 [database/postgre/async/async-connection-pools.md](../../postgre/async/async-connection-pools.md)。
+LangGraph 或 FastAPI 的 async 程式裡，一個 event loop 會同時推進很多個 task。如果共用一條 connection，所有 `await` DB 的 task 都會卡在同一條 connection 前排隊。async pool 的用法見 [06-async-engine-and-pool.md](06-async-engine-and-pool.md)。
 
 ---
 
