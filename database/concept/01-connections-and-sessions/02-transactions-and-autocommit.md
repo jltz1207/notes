@@ -8,17 +8,17 @@ related: ["[[Connection and Session]]", "[[Connection Pooling]]", "[[SQLAlchemy 
 
 # Transaction 與 Autocommit
 
-> 查證日期：2026-09-18 ｜ PostgreSQL 16.2、Python 3.14.4、psycopg 3.3.5、psycopg-pool 3.3.1、langgraph-checkpoint-postgres 3.1.2
+> [!summary] TL;DR
+> - **transaction block** 是 `BEGIN` 到 `COMMIT` / `ROLLBACK` 之間的一組 SQL，要嘛全部生效，要嘛全部不生效。
+> - PostgreSQL server 本身**沒有 autocommit 開關**。沒有 `BEGIN` 的 statement，server 會把它當成一個獨立的 transaction 直接 commit。
+> - `autocommit=False` 是 **driver** 的行為：psycopg 會在第一個 statement 前**自動送出 `BEGIN`**，直到你 `commit()` 或 `rollback()`。
+> - `autocommit=False` 下只做 `SELECT` 也會開 transaction。connection 會停在 `idle in transaction`，直到 commit / rollback。
+> - `CREATE INDEX CONCURRENTLY` 不能在 transaction block 裡執行。LangGraph 的 `PostgresSaver.setup()` 會用到它，所以 connection 必須是 `autocommit=True`。
 
-## TL;DR
-- **transaction block** 是 `BEGIN` 到 `COMMIT` / `ROLLBACK` 之間的一組 SQL，要嘛全部生效，要嘛全部不生效。
-- PostgreSQL server 本身**沒有 autocommit 開關**。沒有 `BEGIN` 的 statement，server 會把它當成一個獨立的 transaction 直接 commit。
-- `autocommit=False` 是 **driver** 的行為：psycopg 會在第一個 statement 前**自動送出 `BEGIN`**，直到你 `commit()` 或 `rollback()`。
-- `autocommit=False` 下只做 `SELECT` 也會開 transaction。connection 會停在 `idle in transaction`，直到 commit / rollback。
-- `CREATE INDEX CONCURRENTLY` 不能在 transaction block 裡執行。LangGraph 的 `PostgresSaver.setup()` 會用到它，所以 connection 必須是 `autocommit=True`。
+> [!info] 查證
+> - 查證日期：2026-09-18 ｜ PostgreSQL 16.2、Python 3.14.4、psycopg 3.3.5、psycopg-pool 3.3.1、langgraph-checkpoint-postgres 3.1.2
 
 ---
-
 ## 1. Transaction block
 
 ```sql
@@ -29,10 +29,10 @@ COMMIT;                                                    -- 兩筆一起生效
 ```
 
 - 一個 transaction 是一個 **unit of work**：多個 `INSERT` / `UPDATE` / `DELETE` 綁成一個整體。
-- `COMMIT` 之前，其他 connection 看不到這些變更（預設 isolation level 是 `read committed`，見 [01](01-connection-and-session.md)）。
+- `COMMIT` 之前，其他 connection 看不到這些變更。
+    - 這點在 PostgreSQL 的所有 isolation level 都成立，不是 `read committed` 才有，見 [../02-concurrency/01-mvcc-and-snapshots.md](../02-concurrency/01-mvcc-and-snapshots.md) <u>Section 2.4</u>。
 
 ---
-
 ## 2. Autocommit 到底是誰的設定？
 
 原筆記寫「Transaction block = `Autocommit = False`」。這句在 driver 層成立，但容易誤以為是 server 的模式切換。實際上分兩層：
@@ -51,6 +51,7 @@ graph TD
     T --> I
 ```
 
+---
 ### 實測：driver 實際送了什麼
 
 打開 server 的 `log_statement = 'all'`，執行：
@@ -88,7 +89,6 @@ COMMIT
 3. `autocommit=True` 時仍可以用 `conn.transaction()` 明確包出一個 block。
 
 ---
-
 ## 3. 實測：transaction 狀態與可見性
 
 ```python
@@ -123,10 +123,13 @@ stateDiagram-v2
 ```
 
 > [!warning] `idle in transaction`
-> `autocommit=False` 下執行任何 statement（包括 `SELECT`）都會開 transaction。如果之後沒有 commit / rollback，connection 會停在 `idle in transaction`（[01](01-connection-and-session.md) 的 `ps` 輸出就是這個狀態），持續佔住 transaction 的資源。
+> `autocommit=False` 下執行任何 statement（包括 `SELECT`）都會開 transaction。如果之後沒有 commit / rollback，connection 會停在 `idle in transaction`（[01](01-connection-and-session.md) <u>Section 2</u> 的 `ps` 輸出就是這個狀態），持續佔住 transaction 的資源。
 > server 端的保險是 `idle_in_transaction_session_timeout`。實測預設值是 `0`，也就是不限時。
 
-> [!note] `INERROR` 狀態
+<br/>
+
+> **`INERROR` 狀態**：
+>
 > transaction 中有 statement 出錯後，後續指令都會被拒絕，必須先 rollback。實測：
 > ```
 > c.execute("SELECT 1/0")  -> DivisionByZero；狀態變成 INERROR
@@ -136,18 +139,17 @@ stateDiagram-v2
 > ```
 
 ---
+## 4. transaction block 與 autocommit 對照
 
-## 4. 比喻：Word vs Google Docs
+原筆記的比喻：transaction block 像 Word，改完按「儲存」（`COMMIT`）或「放棄」（`ROLLBACK`）；autocommit 像 Google Docs，每個動作即時存檔。
 
 | | transaction block | autocommit |
 |---|---|---|
-| 比喻 | Word：改完按「儲存」（`COMMIT`）或「放棄」（`ROLLBACK`） | Google Docs：每個動作即時存檔 |
 | 何時對別人可見 | `COMMIT` 之後 | 每個 statement 執行完就可見 |
 | 能不能撤銷 | `COMMIT` 前可以 `ROLLBACK` | 執行完就無法撤銷 |
 | 適合 | 多個寫入必須一起成功（轉帳、下單） | 單一 statement、DDL、必須在 block 外執行的指令 |
 
 ---
-
 ## 5. `CREATE INDEX CONCURRENTLY` 與 LangGraph `PostgresSaver.setup()`
 
 ### 5.1 錯誤重現
@@ -162,9 +164,10 @@ with psycopg.connect(DSN, autocommit=True) as c:
 # ok
 ```
 
+---
 ### 5.2 為什麼不能在 block 裡
 
-`CONCURRENTLY` 的目的是建 index 時不鎖住整張表的寫入。依 PostgreSQL 官方文件（`CREATE INDEX` → *Building Indexes Concurrently*），它的流程大致如下：
+`CONCURRENTLY` 的目的是建 index 時不鎖住整張表的寫入（一般 `CREATE INDEX` 會擋寫入，見 [../02-concurrency/02-row-locking.md](../02-concurrency/02-row-locking.md) <u>Section 3.3</u>；index 本身見 [../03-indexing/01-btree-index.md](../03-indexing/01-btree-index.md)）。依 PostgreSQL 官方文件（`CREATE INDEX` → *Building Indexes Concurrently*），它的流程大致如下：
 
 ```mermaid
 sequenceDiagram
@@ -177,10 +180,16 @@ sequenceDiagram
     CIC->>CIC: transaction 3：第二次掃描，補上期間的變更，標記 valid
 ```
 
-它需要**自己分段 commit** 好幾次。如果外面已經包著你的 transaction block，它就無法中途 commit；而它要等待的「進行中 transaction」也包括你自己那一個。所以 PostgreSQL 直接拒絕執行。
+它需要**自己分段 commit** 好幾次：
+
+- 如果外面已經包著你的 transaction block，它就無法中途 commit。
+- 推論：它要等待的「進行中 transaction」也會包括你自己那一個（由上圖的兩個等待步驟推得，未實測）。
+
+> 所以 PostgreSQL 直接拒絕執行。
 
 以上流程依官方文件整理，本篇只實測了錯誤訊息，沒有觀察內部的分段。
 
+---
 ### 5.3 LangGraph 的實際案例
 
 `PostgresSaver.setup()` 會執行 migration。實測 `BasePostgresSaver.MIGRATIONS` 裡有 3 條 `CONCURRENTLY`：
@@ -212,10 +221,10 @@ with ConnectionPool(DSN, max_size=4,
 
 - 單一 connection（`psycopg.connect(..., autocommit=True, row_factory=dict_row)`）實測結果相同。
 - `row_factory=dict_row` 是 LangGraph 文件要求的設定。本篇只測了「有 `dict_row`」的情況，沒有測拿掉後的行為。
+- 和 SQLAlchemy 共用同一個 database 時的 pool 設定，見 [06-sharing-db-with-langgraph.md](06-sharing-db-with-langgraph.md)。
 - LangGraph checkpointer 的用法見 [ai/agent/04-persistence/01-checkpointer-and-thread-id.md](../../../ai/agent/04-persistence/01-checkpointer-and-thread-id.md)。
 
 ---
-
 ## Self-Test
 
 1. PostgreSQL server 有沒有「autocommit 模式」可以開關？
