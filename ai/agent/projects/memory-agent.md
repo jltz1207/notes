@@ -176,7 +176,7 @@ Your current instructions are:
 ---
 ### 2.3 Node
 
-- `Spy` 和 `extract_tool_info` 的定義見 [06-debugging-with-listeners.md](../05-memory/06-debugging-with-listeners.md) <u>Section 2</u>、<u>Section 6</u>。
+- `Spy` 和 `extract_tool_info` 的定義見 [07-debugging-with-listeners.md](../05-memory/07-debugging-with-listeners.md) <u>Section 2</u>、<u>Section 6</u>。
 
 ```python
 from typing import TypedDict, Literal

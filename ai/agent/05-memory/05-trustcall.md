@@ -5,7 +5,7 @@ updated: 2026-10-30
 ---
 # TrustCall
 
-TrustCall 是 LangChain 團隊開發的 library，用來解決 [03-schema-structured-output.md](03-schema-structured-output.md) <u>Section 3</u> 的問題。
+TrustCall 是 LangChain 團隊開發的 library，用來解決 [04-schema-structured-output.md](04-schema-structured-output.md) <u>Section 3</u> 的問題。
 
 - 它是 LLM 和 database（例如 LangGraph Store）之間的聰明中介。
 
@@ -128,7 +128,7 @@ print(result)
 - **`response_metadata`**：每個 response 來自哪個 tool call；更新既有 object 時（<u>Section 3</u>）用來對應是哪一筆。
     - `responses[0]` 和 `response_metadata[0]` 是同一筆，靠 `id` 對回 `messages` 裡的 tool call。
 
-- 這三個欄位的細節見 [05-memory-types.md](05-memory-types.md) <u>Section 2</u>。
+- 這三個欄位的細節見 [06-memory-types.md](06-memory-types.md) <u>Section 2</u>。
 
 ---
 ### 2.1 `result["responses"]` 是什麼
@@ -739,4 +739,4 @@ graph = builder.compile(checkpointer=within_thread_memory, store=across_thread_m
 display(Image(graph.get_graph(xray=1).draw_mermaid_png()))
 ```
 
-- 想看 TrustCall 在幕後呼叫了哪些 tool，見 [06-debugging-with-listeners.md](06-debugging-with-listeners.md)。
+- 想看 TrustCall 在幕後呼叫了哪些 tool，見 [07-debugging-with-listeners.md](07-debugging-with-listeners.md)。

@@ -61,4 +61,4 @@ result = trustcall_extractor.invoke({"messages": updated_messages,
 ```
 
 - tool_name = key
-- 完整用法見 [04-trustcall.md](04-trustcall.md)。
+- 完整用法見 [05-trustcall.md](05-trustcall.md)。

@@ -78,10 +78,11 @@
 
 - [05-memory/01-message-pruning.md](05-memory/01-message-pruning.md) — `RemoveMessage`、summarization pattern、`trim_messages`、context window 策略比較表
 - [05-memory/02-memory-store.md](05-memory/02-memory-store.md) — Long-term `MemoryStore`、namespace、在 node 裡用 `BaseStore`、short-term + long-term
-- [05-memory/03-schema-structured-output.md](05-memory/03-schema-structured-output.md) — User profile schema、`with_structured_output`、複雜 schema 的天花板
-- [05-memory/04-trustcall.md](05-memory/04-trustcall.md) — TrustCall、JSON Patch / PatchDoc、collection schema、`enable_inserts`
-- [05-memory/05-memory-types.md](05-memory/05-memory-types.md) — MemoryStore vs TrustCall 的資料結構、`response_metadata`
-- [05-memory/06-debugging-with-listeners.md](05-memory/06-debugging-with-listeners.md) — `with_listeners(on_end=spy)`、看 TrustCall 呼叫了哪些 tool
+- [05-memory/03-postgres-store.md](05-memory/03-postgres-store.md) — `PostgresStore`：跨 process 保留 memory、`setup()` 建的 table、pool 的 `autocommit` 陷阱、和 `PostgresSaver` 共用 pool、`AsyncPostgresStore`
+- [05-memory/04-schema-structured-output.md](05-memory/04-schema-structured-output.md) — User profile schema、`with_structured_output`、複雜 schema 的天花板
+- [05-memory/05-trustcall.md](05-memory/05-trustcall.md) — TrustCall、JSON Patch / PatchDoc、collection schema、`enable_inserts`
+- [05-memory/06-memory-types.md](05-memory/06-memory-types.md) — MemoryStore vs TrustCall 的資料結構、`response_metadata`
+- [05-memory/07-debugging-with-listeners.md](05-memory/07-debugging-with-listeners.md) — `with_listeners(on_end=spy)`、看 TrustCall 呼叫了哪些 tool
 
 ---
 ## 06 Streaming

@@ -98,7 +98,7 @@ node 的參數（例如 `config`、`store`）是由 graph 注入的：
 **`BaseStore` 是什麼**
 - LangGraph 所有 store 共用的抽象介面（abstract base class），定義了 <u>Section 2</u> 的 `put`、`search`、`get`。
 - `InMemoryStore`、`PostgresStore` 都是它的實作。
-    - node 的 type hint 寫 `BaseStore`，之後把 `InMemoryStore` 換成 `PostgresStore`，node 的 code 不用改。
+    - node 的 type hint 寫 `BaseStore`，之後把 `InMemoryStore` 換成 `PostgresStore`，node 的 code 不用改（`PostgresStore` 的設定見 [03-postgres-store.md](03-postgres-store.md)）。
 
 **`store` 怎麼被注入**
 1. compile 時把 store 交給 graph：`builder.compile(checkpointer=within_thread_memory, store=across_thread_memory)`。

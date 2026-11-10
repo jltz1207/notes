@@ -451,7 +451,7 @@ pinned = trim_messages(req2, max_tokens=INPUT_BUDGET, token_counter=qwen_count,
     - 裁完是 20 則、1,597 tokens，仍然留 9 輪（<u>Section 2.2</u> 的圓餅圖就是這個結果）。
 - 能不能答對第 15 輪，這次沒有用模型實測（**推論**：答案在 context 裡，至少有機會答對；不在的話一定答不出來）。
 - 事實怎麼抽：
-    - 用 `with_structured_output` 抽成 schema：[03-schema-structured-output.md](../../agent/05-memory/03-schema-structured-output.md)
+    - 用 `with_structured_output` 抽成 schema：[04-schema-structured-output.md](../../agent/05-memory/04-schema-structured-output.md)
     - 在 LangGraph 裡用 summary node 定期摘要：[01-message-pruning.md](../../agent/05-memory/01-message-pruning.md)
 
 ---

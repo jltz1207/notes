@@ -147,10 +147,10 @@ flowchart LR
 | 對話歷史策略 | [claude-code/2_context-and-cost/claude-md/06b-compaction.md](../../claude-code/2_context-and-cost/claude-md/06b-compaction.md) | `/compact` 後 root CLAUDE.md 會重新注入、子資料夾 CLAUDE.md 不會 |
 | 對話歷史策略 | [claude-code/1_basic/workflows/0_long-session-best-practices.md](../../claude-code/1_basic/workflows/0_long-session-best-practices.md) Section 2 | Precompact |
 | 結構化狀態 | [agent/01-graph-basics/02-state-schema.md](../agent/01-graph-basics/02-state-schema.md) | LangGraph state schema |
-| 結構化狀態 | [agent/05-memory/03-schema-structured-output.md](../agent/05-memory/03-schema-structured-output.md) | 用 `with_structured_output` 抽出 user profile |
-| 結構化狀態 | [agent/05-memory/04-trustcall.md](../agent/05-memory/04-trustcall.md) | TrustCall 建立與更新 schema |
+| 結構化狀態 | [agent/05-memory/04-schema-structured-output.md](../agent/05-memory/04-schema-structured-output.md) | 用 `with_structured_output` 抽出 user profile |
+| 結構化狀態 | [agent/05-memory/05-trustcall.md](../agent/05-memory/05-trustcall.md) | TrustCall 建立與更新 schema |
 | 長期 memory | [agent/05-memory/02-memory-store.md](../agent/05-memory/02-memory-store.md) | LangGraph `MemoryStore`：namespace、存、取、search |
-| 長期 memory | [agent/05-memory/05-memory-types.md](../agent/05-memory/05-memory-types.md) | memory 的資料結構類型 |
+| 長期 memory | [agent/05-memory/06-memory-types.md](../agent/05-memory/06-memory-types.md) | memory 的資料結構類型 |
 | 長期 memory | [agent/projects/memory-agent.md](../agent/projects/memory-agent.md) | 實作：profile、to-do、instruction 三種長期 memory |
 | 長期 memory | [claude-code/2_context-and-cost/claude-md/05-auto-memory.md](../../claude-code/2_context-and-cost/claude-md/05-auto-memory.md) | Claude Code auto memory |
 
@@ -193,7 +193,7 @@ flowchart LR
 | :-- | :-- | :-- |
 | Observability | [tokens-and-context/02-usage-metadata.md](../rag/code/langchain/tokens-and-context/02-usage-metadata.md) | 單次呼叫的 token 用量 |
 | Observability | [tokens-and-context/code/06-budget-class.md](../rag/code/langchain/tokens-and-context/code/06-budget-class.md) | 在 LangGraph state 累積 token 計數 |
-| Observability | [agent/05-memory/06-debugging-with-listeners.md](../agent/05-memory/06-debugging-with-listeners.md) | `with_listeners(on_end=...)` 監看每次呼叫 |
+| Observability | [agent/05-memory/07-debugging-with-listeners.md](../agent/05-memory/07-debugging-with-listeners.md) | `with_listeners(on_end=...)` 監看每次呼叫 |
 | Eval | [rag_routing/05-evaluation/](../rag/concept/advanced/rag_routing/05-evaluation/) | router 指標、eval set 樣本數與建構、threshold 曲線、CI pipeline |
 
 ---

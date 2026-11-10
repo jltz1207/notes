@@ -230,4 +230,4 @@ pertinent_user_preferences.communication_preferences.semaphore
     For further information visit https://errors.pydantic.dev/2.9/v/model_type
 ```
 
-- 解法是 TrustCall，見 [04-trustcall.md](04-trustcall.md)。
+- 解法是 TrustCall，見 [05-trustcall.md](05-trustcall.md)。
