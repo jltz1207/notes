@@ -8,13 +8,16 @@ related: ["[[psql and pgAdmin]]", "[[Transactions and Autocommit]]"]
 
 # PostgreSQL Enum Types
 
-> 查證日期：2026-11-06 ｜ 本篇**未實測**：撰寫時沒有可用的 PostgreSQL。SQL 依 PostgreSQL 官方文件（`CREATE TYPE`、`ALTER TYPE`、`pg_enum`）整理。錯誤訊息是依文件和原始碼的寫法整理，未實際觸發，均標「未實測」。
+> 查證日期：2026-11-06 ｜ 除 <u>Section 2</u> 外**未實測**：撰寫時沒有可用的 PostgreSQL。SQL 依 PostgreSQL 官方文件（`CREATE TYPE`、`ALTER TYPE`、`pg_enum`）整理。錯誤訊息是依文件和原始碼的寫法整理，未實際觸發，均標「未實測」。
+>
+> <u>Section 2</u> 於 2026-11-10 離線實測，沒有連線到 PostgreSQL：Python 3.14.4、SQLAlchemy 2.1.8、psycopg 3.3.8。
 
 ---
 
 ## TL;DR
 
 - PostgreSQL 的 enum 是一個**自訂型別**（`CREATE TYPE ... AS ENUM`），值存在系統表 `pg_enum` 裡。
+- SQLAlchemy 的 `Enum(StatusEnum)` 預設存 **name**（`ACTIVE`），要存 value（`active`）得加 `values_callable`（實測，離線）。
 - 查值：`SELECT enum_range(NULL::status_enum);`，或在 psql 裡用 `\dT+ status_enum`。
 - **加值**容易：`ALTER TYPE status_enum ADD VALUE 'archived';`。
     - PG 12 以前不能在 transaction 裡執行。
@@ -43,13 +46,109 @@ CREATE TABLE orders (
 - 把 `completed` 改名
 - 刪掉 `cancelled`
 
-> **SQLAlchemy 建出來的 enum 存的是 name 還是 value**：用 `Enum(StatusEnum)` 定義欄位時，SQLAlchemy 預設把 Python enum 的 **name**（例如 `'ACTIVE'`）當成 PostgreSQL enum 的值，不是 `.value`。所以在 psql 裡看到的值可能是大寫。細節見 [../../code/python/sqlalchemy/models/enum.md](../../code/python/sqlalchemy/models/enum.md)。
+---
+
+## 2. SQLAlchemy 建出來的 enum 存的是 name 
+
+### 2.1 為什麼要注意
+
+Python 的 enum member 有兩個字串，`StatusEnum.ACTIVE` 的：
+- name 是 `ACTIVE`
+- value 是 `active`
+
+用 `Enum(StatusEnum)` 定義欄位時，SQLAlchemy 預設把 **name** 當成 PostgreSQL enum 的值，不是 `.value`。
+
+- 所以在 psql 裡看到的值可能是大寫。
+- <u>Section 1</u> 的 `status_enum` 是小寫，用預設寫法的 model 會和它對不上。
 
 ---
 
-## 2. 查詢 enum
+### 2.2 Python 範例
 
-### 2.1 列出所有 enum 型別
+預設寫法，`存的是 name`：
+
+```python
+import enum
+
+from sqlalchemy import Enum
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+
+
+class StatusEnum(enum.Enum):
+    PENDING = "pending"
+    ACTIVE = "active"
+    COMPLETED = "completed"
+    CANCELLED = "cancelled"
+
+
+class Base(DeclarativeBase):
+    pass
+
+
+class Order(Base):
+    __tablename__ = "orders"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    status: Mapped[StatusEnum] = mapped_column(Enum(StatusEnum, name="status_enum"))
+```
+
+<br/>
+
+📌要存 value，就把 `status` 欄位改成加上 `values_callable`：
+
+```python
+status: Mapped[StatusEnum] = mapped_column(
+    Enum(
+        StatusEnum,
+        name="status_enum",
+        values_callable=lambda e: [m.value for m in e],  # 回傳要存進 DB 的字串
+    )
+)
+```
+
+- `name="status_enum"`：PostgreSQL 型別的名稱。不寫的話是類別名稱轉小寫 `statusenum`（實測）。
+- 兩種寫法在 Python 裡都是用 `Order(status=StatusEnum.ACTIVE)`，差別只在 DB 裡的字串。
+
+---
+
+### 2.3 實測
+
+離線實測，沒有連線到 PostgreSQL：用 `create_mock_engine("postgresql+psycopg://", ...)` 印出 DDL，再用欄位型別的 `bind_processor` / `result_processor` 看寫入和讀取時的轉換。輸出省略了 `CREATE TABLE` 和列出 `enums` 的那一行。
+
+```text
+=== default ===
+CREATE TYPE status_enum AS ENUM ('PENDING', 'ACTIVE', 'COMPLETED', 'CANCELLED')
+write ACTIVE sends   : 'ACTIVE'
+read 'ACTIVE'        : <StatusEnum.ACTIVE: 'active'>
+read 'active': LookupError: 'active' is not among the defined enum values. Enum name: status_enum. Possible values: PENDING, ACTIVE, COMPLETED, CANCELLED
+=== values_callable ===
+CREATE TYPE status_enum AS ENUM ('pending', 'active', 'completed', 'cancelled')
+write ACTIVE sends   : 'active'
+read 'active'        : <StatusEnum.ACTIVE: 'active'>
+read 'ACTIVE': LookupError: 'ACTIVE' is not among the defined enum values. Enum name: status_enum. Possible values: pending, active, completed, cancelled
+```
+
+```mermaid
+flowchart TD
+    M["StatusEnum.ACTIVE<br>name：ACTIVE，value：active"]
+    M -->|"預設寫法"| N["寫入時送 'ACTIVE'（實測）"]
+    M ==>|"加 values_callable"| V["寫入時送 'active'（實測）"]
+    N -->|"連到 Section 1 的小寫 status_enum"| E["❌ 'ACTIVE' 不是這個型別的值（推論，未連 DB）"]
+    V -->|"連到 Section 1 的小寫 status_enum"| OK["✅ 和 CREATE TYPE 的值一致"]
+```
+
+- 只有 `values_callable` 版建出來的型別，值才和 <u>Section 1</u> 的 `CREATE TYPE` 相同。
+- 對不上時，寫入會被 PostgreSQL 以 `invalid input value for enum` 拒絕（推論，錯誤訊息未實測）。
+- 讀取時，DB 回傳不在清單裡的字串，SQLAlchemy 會丟 `LookupError`（實測）。
+
+更多細節見 [../../code/python/sqlalchemy/models/enum.md](../../code/python/sqlalchemy/models/enum.md)。
+
+---
+
+## 3. 查詢 enum
+
+### 3.1 SELECT 所有 enum 型別
+
+- 列出目前連線的這個 database 裡所有 enum 型別，範圍涵蓋裡面的每個 schema。
 
 ```sql
 SELECT n.nspname AS schema_name,
@@ -64,7 +163,7 @@ WHERE t.typtype = 'e';
 
 ---
 
-### 2.2 看某個 enum 的值
+### 3.2 看某個 enum 的 value
 
 ```sql
 -- 寫法 1：查系統表，依定義的順序排列
@@ -75,7 +174,27 @@ ORDER BY enumsortorder;
 
 -- 寫法 2：一行拿到陣列
 SELECT enum_range(NULL::status_enum);
--- 預期：{pending,active,completed,cancelled}（未實測）
+```
+
+寫法 1 的結果（示意，未實測）：
+
+```text
+ enumlabel
+-----------
+ pending
+ active
+ completed
+ cancelled
+(4 rows)
+```
+
+寫法 2 的結果（示意，未實測）：
+
+```text
+              enum_range
+--------------------------------------
+ {pending,active,completed,cancelled}
+(1 row)
 ```
 
 - `'status_enum'::regtype` 把型別名稱轉成 OID，對應 `pg_enum.enumtypid`。
@@ -84,9 +203,9 @@ SELECT enum_range(NULL::status_enum);
 
 ---
 
-## 3. 加值與改名
+## 4. 加值與改名
 
-### 3.1 加值
+### 4.1 加值
 
 ```sql
 ALTER TYPE status_enum ADD VALUE IF NOT EXISTS 'archived' AFTER 'completed';
@@ -97,7 +216,7 @@ ALTER TYPE status_enum ADD VALUE IF NOT EXISTS 'archived' AFTER 'completed';
 
 ---
 
-### 3.2 ⚠️ 加值和 transaction
+### 4.2 ⚠️ 加值和 transaction
 
 `ADD VALUE` 在 transaction 裡的限制，依 PostgreSQL 版本不同（引自官方文件，未實測）：
 
@@ -117,7 +236,7 @@ flowchart TD
 
 ---
 
-### 3.3 改名
+### 4.3 改名
 
 ```sql
 ALTER TYPE status_enum RENAME VALUE 'completed' TO 'done';
@@ -128,15 +247,15 @@ ALTER TYPE status_enum RENAME VALUE 'completed' TO 'done';
 
 ---
 
-## 4. ⚠️ 刪值：建新型別再替換
+## 5. ⚠️ 刪值：建新型別再替換
 
-### 4.1 為什麼要這麼麻煩
+### 5.1 為什麼要這麼麻煩
 
 PostgreSQL **沒有** `ALTER TYPE ... DROP VALUE`（引自官方文件，未實測）。想刪掉 `cancelled`，只能建一個沒有 `cancelled` 的新型別，再把欄位換過去。
 
 ---
 
-### 4.2 圖解：四個步驟
+### 5.2 圖解：四個步驟
 
 ```mermaid
 flowchart TD
@@ -153,7 +272,7 @@ flowchart TD
 
 ---
 
-### 4.3 會失敗的三種情況
+### 5.3 會失敗的三種情況
 
 下面三種情況都會讓上面的流程失敗。錯誤訊息依 PostgreSQL 的寫法整理，未實測。
 
@@ -183,7 +302,7 @@ ERROR:  cannot drop type status_enum because other objects depend on it
 
 ---
 
-### 4.4 完整的 SQL
+### 5.4 完整的 SQL
 
 ```sql
 BEGIN;
@@ -215,15 +334,15 @@ COMMIT;
 
 ---
 
-## 5. 在 Alembic migration 裡
+## 6. 在 Alembic migration 裡
 
-### 5.1 為什麼要注意
+### 6.1 為什麼要注意
 
 改 Python 的 `StatusEnum` 之後跑 `alembic revision --autogenerate`，產生的 migration **不會**包含 enum 值的變化（未實測，依 Alembic autogenerate 文件中「不偵測」的項目整理）。不手動補上的話，DB 裡的 enum 不會改變。直到 app 寫入新值，才會出現 `invalid input value for enum` 的錯誤。
 
 ---
 
-### 5.2 怎麼寫
+### 6.2 怎麼寫
 
 ```python
 # versions/xxxx_add_archived_status.py
@@ -232,12 +351,12 @@ from alembic import op
 
 def upgrade() -> None:
     # PG 12+ 可以在 Alembic 的 transaction 裡執行
-    # 但同一個 migration 不要接著用 'archived' 改資料（見 Section 3.2）
+    # 但同一個 migration 不要接著用 'archived' 改資料（見 Section 4.2）
     op.execute("ALTER TYPE status_enum ADD VALUE IF NOT EXISTS 'archived' AFTER 'completed'")
 
 
 def downgrade() -> None:
-    # 刪值沒有對應的指令，只能走 Section 4.4 的四個步驟
+    # 刪值沒有對應的指令，只能走 Section 5.4 的四個步驟
     op.execute("UPDATE orders SET status = 'completed' WHERE status = 'archived'")
     op.execute("CREATE TYPE status_enum_new AS ENUM ('pending', 'active', 'completed', 'cancelled')")
     op.execute("ALTER TABLE orders ALTER COLUMN status DROP DEFAULT")
@@ -251,11 +370,11 @@ def downgrade() -> None:
 ```
 
 - PG 11 以前，`ADD VALUE` 要包在 `with op.get_context().autocommit_block():` 裡，讓它在 transaction 外執行（引自 Alembic 文件，未實測）。
-- 程式裡的註解寫 `Section 3.2`、`Section 4.4`，指的是本篇的章節。
+- 程式裡的註解寫 `Section 4.2`、`Section 5.4`，指的是本篇的章節。
 
 ---
 
-### 5.3 ⚠️ `drop_table` 不會刪掉 enum 型別
+### 6.3 ⚠️ `drop_table` 不會刪掉 enum 型別
 
 - 用 `op.create_table(..., sa.Column("status", sa.Enum(..., name="status_enum")))` 建表時，SQLAlchemy 會自動 `CREATE TYPE`。
 - 但 `downgrade()` 裡的 `op.drop_table("orders")` **不會**跟著 `DROP TYPE`。下次再 upgrade 時會出現 `type "status_enum" already exists`（未實測，屬於常見回報）。
@@ -267,7 +386,7 @@ def downgrade() -> None:
 
 1. 用一行 SQL 查出 `status_enum` 的所有值，該怎麼寫？
 2. PG 16 上，在同一個 transaction 裡 `ADD VALUE 'archived'` 然後 `UPDATE ... SET status = 'archived'`，會發生什麼？
-3. 為什麼 <u>Section 4.2</u> 的 ② 要寫成 `status::text::status_enum_new`？
+3. 為什麼 <u>Section 5.2</u> 的 ② 要寫成 `status::text::status_enum_new`？
 4. 刪掉 `cancelled` 之前，要先處理哪兩件事？
 5. 改了 Python 的 `StatusEnum` 後跑 autogenerate，migration 裡會有 enum 的變化嗎？
 
