@@ -1,0 +1,9 @@
+/* Draw borders on every Markdown table in VS Code preview.
+   !important overrides VS Code's built-in .vscode-light/.vscode-dark th/td border colours,
+   so the header row uses the same colour as the other rows. */
+table,
+th,
+td {
+  border: 1px solid #000 !important;
+  border-collapse: collapse;
+}
