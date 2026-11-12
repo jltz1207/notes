@@ -7,3 +7,24 @@ td {
   border: 1px solid #000 !important;
   border-collapse: collapse;
 }
+
+/* Mermaid diagrams: black borders for nodes, subgraphs and arrows. */
+.mermaid .node rect,
+.mermaid .node polygon,
+.mermaid .node circle,
+.mermaid .node path,
+.mermaid .cluster rect {
+  stroke: #000 !important;
+}
+.mermaid .flowchart-link,
+.mermaid .edgePath .path {
+  stroke: #000 !important;
+}
+.mermaid marker path {
+  fill: #000 !important;
+  stroke: #000 !important;
+}
+/* Gantt chart task bars */
+.mermaid .task {
+  stroke: #000 !important;
+}
