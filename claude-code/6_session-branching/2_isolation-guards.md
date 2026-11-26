@@ -18,7 +18,7 @@ related:
 > [!info] 查證
 > - 查證日期：2026-09-29；Claude Code 2.1.284。
 > - 機制、設定 key 與例外條件都對照了官方 Agent view 文件。
-> - 「只對新 session 生效」來自 2.1.283 實測（見 [fork/1_fork-in-practice.md](fork/1_fork-in-practice.md) §5.3）。
+> - 「只對新 session 生效」來自 2.1.283 實測（見 <u>Section 0</u>；摘要也在 [fork/1_fork-in-practice.md](fork/1_fork-in-practice.md) <u>Section 5.1</u>）。
 
 ---
 ## 0. 遇到的問題
@@ -65,12 +65,12 @@ flowchart LR
 - **checkout**：專案實際展開在磁碟上的 working directory（working copy）。`.git` 存歷史，checkout 是取出來可編輯的那份檔案。
 - **共用 checkout**：多個 session（主 session、background session／fork）指向同一份 working directory。
 - **git worktree**：從同一個 repository 額外建立的獨立 working directory，可 checkout 不同 branch，彼此不影響。
-- **Isolation guard**：background session 用 **Edit/Write** 寫入前，檢查目標是否在共用 checkout；若是就擋下，要求先搬進 git worktree。經 shell（例如 Python script）寫檔不在這個範圍內（見 [fork/1_fork-in-practice.md](fork/1_fork-in-practice.md) §5.3）。
+- **Isolation guard**：background session 用 **Edit/Write** 寫入前，檢查目標是否在共用 checkout；若是就擋下，要求先搬進 git worktree。經 shell（例如 Python script）寫檔不在這個範圍內（見 [fork/1_fork-in-practice.md](fork/1_fork-in-practice.md) <u>Section 5.1</u>）。
 
 ```mermaid
 flowchart TD
     S["Background session<br/>啟動在你的 working directory"] --> W{"要用 Edit/Write 改檔"}
-    W -->|"屬於例外（見 §2）"| OK["直接寫"]
+    W -->|"屬於例外（見 Section 2）"| OK["直接寫"]
     W -->|"bgIsolation = none"| OK
     W -->|"其他情況"| G["擋下 → Claude 把 session 搬進<br/>.claude/worktrees/ 下的 worktree"]
     G --> OK2["在自己的 worktree 寫"]
@@ -102,7 +102,7 @@ flowchart TD
 |---|---|
 | 兩個 session 可能改到同一批檔案 | B（worktree） |
 | 寫作需要審閱，或只是偶爾寫一下 | A（回主線） |
-| 寫入範圍確定互不重疊（見 §6） | C（關掉 guard） |
+| 寫入範圍確定互不重疊（見 <u>Section 6</u>） | C（關掉 guard） |
 
 ---
 ## 5. 關掉 guard
@@ -119,6 +119,7 @@ flowchart TD
 - **只對新開的 session 生效**，已經在跑的 session 不受影響（2.1.283 實測）。
 - 要在啟動時就關掉，可用 env var `CLAUDE_BG_ISOLATION=none`（**未查證**，官方文件沒列）。
 
+---
 ### 5.1 關掉的風險
 
 1. **檔案互相覆蓋**：後寫的蓋掉先寫的，而且沒有警告。
@@ -126,6 +127,7 @@ flowchart TD
 3. **Git 狀態混亂**：`git status`／`git diff` 分不清是誰改的；commit 可能混入不該一起的內容；`git checkout`、`git stash`、`git reset --hard` 可能讓另一邊未 commit 的修改遺失。
 4. **難以 debug 與回溯**：沒有獨立 branch 或 worktree 可以對照。
 
+---
 ## 6. 關掉時風險較低的情況
 
 - Fork 只寫**全新的獨立檔案**（例如 `notes_draft/Day7/...md`），主 session 不碰同一路徑
