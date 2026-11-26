@@ -1,5 +1,24 @@
+---
+title: CLAUDE.md 06b — Compaction 後哪些指令會回來
+aliases: [compaction, /compact]
+tags: [claude-code, claude-md, compaction]
+created: 2026-08-06
+related:
+  - "[[06-when-to-load]]"
+  - "[[1_compaction-threshold]]"
+source: https://code.claude.com/docs/en/memory
+---
 
-## Compaction（壓縮）
+# 06b · Compaction（壓縮）
+
+> [!summary] TL;DR
+> - `/compact` 後：project-root CLAUDE.md 從磁碟重新注入；sub-folder CLAUDE.md 要等 Claude 再讀該目錄的檔案才回來；只在對話中口頭給的指令除非被摘要保留，否則消失。
+> - compaction 後消失的指令，必然是「只存在於對話中」或「在還沒重新載入的 sub-folder CLAUDE.md 裡」。
+> - 關鍵規則放 project root，理由是它撐得過 compaction，不是 precedence；sub-folder CLAUDE.md 用來放 locality 規則。
+> - 更完整的 what-survives 清單見 [1_compaction-threshold.md](../1_compaction-threshold.md)。
+
+---
+## 哪些指令撐得過 `/compact`
 
 當 context 滿了，`/compact` 會摘要對話。此時各類指令檔案的行為**並不相同**：
 
@@ -13,7 +32,8 @@
 `src/frontend/CLAUDE.md` 的規則。**root 檔案回來了，巢狀那個沒有** — 而且要等 Claude 下次碰到
 `src/frontend/` 才會回來。
 
-### 診斷
+---
+## 診斷
 
 `Compaction 後消失`的指令，必然是這兩者之一：
 
@@ -24,7 +44,6 @@
 **在深層目錄裡的長 session 受害最深** — 而那正是你最不容易察覺漂移的場合。
 
 ---
-
 ## 設計上的後果
 
 - **把關鍵規則放在 project root。** 不是因為 root 在 precedence 上會贏（並不會，見 `00`），
@@ -35,7 +54,6 @@
   `/context`，再去懷疑指令本身。
 
 ---
-
 ## Verify（動手驗證）
 
 沿用 `01` 與 `04` 的 lab：
@@ -46,5 +64,4 @@
 4. 再請 Claude 讀 `mid/leaf/` 裡的東西，看著 LEAF 回來。
 5. 另外做一次：只用對話給一條指令，compact，然後確認它不再被穩定遵守。**這就是「把事情寫下
    來」這個論點的實證。**
-
 

@@ -1,13 +1,30 @@
+---
+title: CLAUDE.md 06 — When to load
+aliases: [when to load, 載入時機]
+tags: [claude-code, claude-md, context]
+created: 2026-08-06
+related:
+  - "[[01-loading-mode]]"
+  - "[[04-rules]]"
+  - "[[06b-compaction]]"
+source: https://code.claude.com/docs/en/memory
+---
+
 # 06 · When to load
 
 > **Source:** https://code.claude.com/docs/en/memory
 > **Checked:** 2026-08-04
 > **Prereq:** `01`、`04`、`05`
 
+> [!summary] TL;DR
+> - **t = 0 啟動時**：managed policy、`~/.claude/CLAUDE.md` 與 user rules、root 到 cwd 的 walk-up 檔案、無 `paths` 的 project rules、`@` import（最多四層）、`MEMORY.md` 前 200 行 / 25KB。
+> - **t > 0 按需**：cwd 底下子目錄的 CLAUDE.md、符合 `paths` 的 rules、memory topic files。
+> - **永遠不會自動載入**：skills（要被呼叫或判定相關）、`MEMORY.md` 超過界線的內容。
+> - path-scoped rule 要等 Claude 讀到符合的檔案才進 context，但規劃發生在讀檔之前；所以規劃階段就要知道的架構約束放 CLAUDE.md，動手時才需要的執行細節放 path-scoped rule。
+
 `01`–`05` 講的是**載入什麼**。這一篇講**何時載入** — 以及當 context window 被擠壓時會發生什麼事。
 
 ---
-
 ## (A) t = 0 · Launch（啟動）
 
 在你第一則訊息之前就完整載入：
@@ -25,6 +42,7 @@
 - [Memory]
   - Auto memory `MEMORY.md` 的前 200 行 / 25KB
 
+---
 ## (B) t > 0 · On demand（按需）
 
 Session 中途才進來，由 Claude 讀取檔案觸發：
@@ -36,14 +54,15 @@ Session 中途才進來，由 Claude 讀取檔案觸發：
 - [Memory With Topic]
   - Auto memory topic files（`debugging.md` 等），以一般 file tools 讀取
 
+---
 ## (C) 永遠不會自動載入
 
 - Skills — 需被呼叫，或被判定與你的 prompt 相關
 - 超過 `MEMORY.md` 200 行 / 25KB 界線的任何內容
 
 ---
-
 ## 執行細節 vs 規劃細節 （決定在哪個file寫）
+
 ### path-scoped rule 要等 Claude 讀到符合的檔案才進 context
 ```
 但 Claude 做決策的順序是:
@@ -53,7 +72,6 @@ Session 中途才進來，由 Claude 讀取檔案觸發：
 ```
 
 ---
-
 ### 例子 (有些規劃細節 應放在CLAUDE.md)
 
 `.claude/rules/indexer.md`:
@@ -73,6 +91,8 @@ Claude 開始規劃時,還沒讀任何 `src/indexer/` 的檔案。它可能設�
 
 等 Claude 讀到 `src/indexer/vectorstore.py`,規則才進 context。這時 plan 已經寫完,可能連程式碼都動了一半。
 ```
+
+---
 ### 該怎麼放
 
 `CLAUDE.md`(架構約束,規劃階段就要知道):

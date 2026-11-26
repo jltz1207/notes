@@ -1,13 +1,32 @@
+---
+title: CLAUDE.md 04 — .claude/rules/
+aliases: [rules, path-scoped rules, paths frontmatter]
+tags: [claude-code, claude-md, rules]
+created: 2026-08-04
+related:
+  - "[[03-imports]]"
+  - "[[04b-rules-symlink]]"
+  - "[[06-when-to-load]]"
+source: https://code.claude.com/docs/en/memory
+---
+
 # 04 · `.claude/rules/`
 
 > **Source:** https://code.claude.com/docs/en/memory
 > **Checked:** 2026-08-04
 > **Prereq:** `03-imports.md`
 
+> [!summary] TL;DR
+> - `.claude/rules/` 底下的 `.md` 遞迴探索，一個檔案一個主題。
+> - **沒有 `paths`**：launch 時無條件載入，優先權同 `.claude/CLAUDE.md`，只有整理效果、token 一分沒省。
+> - **有 `paths`**：Claude 讀到符合 glob 的檔案時才載入；整個 session 沒碰到就一個 token 都不花。這才是 rules 真正省成本的地方。
+> - 兩個語法陷阱：brace expansion 整份 `paths` 共用 1,000 個 pattern / 4 MiB 預算，超過就以未展開形式比對失敗；無法解析的 `[` 什麼都比對不到。兩者都是安靜失敗。
+> - `~/.claude/rules/` 對所有專案生效，在 project rules 之前載入。
+> - 選機制：短且永遠成立 → CLAUDE.md；長但永遠成立 → 無 `paths` rule；只對特定檔案 → 有 `paths` rule；偶爾才用的流程 → skill；必須在特定時刻發生 → hook。
+
 **這是解決 imports 解決不了的那個問題的一篇。** 資料夾中最長的一篇，理所當然。
 
 ---
-
 ## 結構
 
 把 markdown 檔案丟進 `.claude/rules/`。一個檔案一個主題，檔名要有描述性。所有 `.md` 都是
@@ -28,7 +47,6 @@ your-project/
 ```
 
 ---
-
 ## 兩種 rule
 
 `paths` frontmatter 欄位就是全部的關鍵：
@@ -54,6 +72,7 @@ import 一模一樣。**真正讓你賺到的是 path-scoped 那種**：在相�
 
 Launch 時無條件載入。你把它從 CLAUDE.md 搬到 `rules/conventions.md`，repo 變整齊了，token 一分沒省。
 
+---
 ## (2) 有 paths (Path-scoped rules)
 - 可以放在user-scope/project level
 ```markdown
@@ -67,6 +86,7 @@ paths:
 - Use the standard error response format
 - Include OpenAPI documentation comments
 ```
+
 ---
 以 AsistAi 為例：
 - 放在 project level
@@ -78,6 +98,7 @@ paths:
 | LangGraph 節點慣例 | `.claude/rules/graph.md` | `paths: ["src/graph/**"]` |
 | Alembic migration | `.claude/rules/migrations.md` | `paths: ["alembic/**", "src/models/**"]` |
 
+---
 ## (2b) 什麼 rules file 適合放 global level
 判斷標準：**換一個專案還成立嗎？**
 
@@ -129,6 +150,7 @@ paths:
 ---
 ```
 
+---
 ### 兩個語法陷阱
 
 **Brace expansion 有預算上限。** 每組 brace 是相乘的：`src/*.{ts,tsx}` 是 2 個 pattern；
@@ -149,7 +171,6 @@ photos \[2024/**
 是安靜地比對不到。)*
 
 ---
-
 ## User-level rules
 
 `~/.claude/rules/` 對你機器上每個專案都生效：
@@ -163,7 +184,6 @@ photos \[2024/**
 **User-level rules 在 project rules 之前載入**，因此 project rules 優先權較高。
 
 ---
-
 ## Rules vs. skills vs. CLAUDE.md
 
 該背下來的決策表：
@@ -180,7 +200,6 @@ Path-scoped rule 與 skill 的分界：**rules 由「讀到符合的檔案」觸
 Claude 判斷與你的 prompt 相關」觸發。** 前者是 file-triggered，後者是 task-triggered。
 
 ---
-
 ## 與 settings 的互動
 
 若你在 `--setting-sources` 中排除 `project`，project rules 會被略過。*(在 v2.1.211 之前，
@@ -190,7 +209,6 @@ Claude 判斷與你的 prompt 相關」觸發。** 前者是 file-triggered，�
 `02` 的 `claudeMdExcludes` 也可以指向 rule 目錄。
 
 ---
-
 ## Verify（動手驗證）
 
 ```bash
