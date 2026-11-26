@@ -15,7 +15,6 @@ source: https://code.claude.com/docs/en/permission-modes#analyze-before-you-edit
 > - 「edit 被擋」是 client 端強制執行，不是靠 prompt 請 Claude 自律。**唯一例外**：在 interactive terminal 中、而且 `bypassPermissions` 在 mode cycle 裡時，plan mode 的封鎖不會被強制執行（見 [[1_bash-and-enforcement]]）。
 
 ---
-
 ## 1. 在 permission modes 中的位置
 
 | Mode | 不用問你就能跑的東西 | 適合 |
@@ -30,7 +29,6 @@ source: https://code.claude.com/docs/en/permission-modes#analyze-before-you-edit
 > [!note] v2.1.283 起，interactive terminal 和 VS Code session 的內建起始 mode 是 **`auto`**（更早的版本只有 Pro/Max/Team 是這樣）。所以舊筆記「開機預設就是 Default」的前提已經不成立。
 
 ---
-
 ## 2. 進入與離開
 
 ### 2.1 進入
@@ -44,6 +42,7 @@ source: https://code.claude.com/docs/en/permission-modes#analyze-before-you-edit
 | `permissions.defaultMode: "plan"` | 設成新 session 的起始 mode（詳見 [[2_settings-and-model]]） |
 | Claude 呼叫 `EnterPlanMode` tool | Claude 自己切進去，**不需要**你核准（見 `tools/1_all-tools.md:738`） |
 
+---
 ### 2.2 `Shift+Tab` 的循環順序（CLI）
 
 ```mermaid
@@ -60,6 +59,7 @@ flowchart LR
 - optional modes 排在 `plan` 之後：`bypassPermissions` 在前，`auto` 在最後。
 - `dontAsk` **永遠不會**出現在 cycle 裡，只能用 `--permission-mode dontAsk` 設定。
 
+---
 ### 2.3 離開
 
 | 方式 | 結果 |
@@ -68,7 +68,6 @@ flowchart LR
 | 核准計畫 | 離開 plan mode，並切換到你選的 mode |
 
 ---
-
 ## 3. 完整流程
 
 ```mermaid
@@ -87,6 +86,7 @@ flowchart TD
   I --> J
 ```
 
+---
 ### 3.1 核准畫面的選項
 
 | 選項 | 核准後的 mode |
@@ -105,7 +105,6 @@ flowchart TD
 - 核准後想再規劃，就用 `Shift+Tab` 切回 plan mode，或在下一個 prompt 前面加 `/plan`。
 
 ---
-
 ## 4. 什麼時候用、什麼時候不用
 
 | 用 | 不用 |
@@ -118,7 +117,6 @@ flowchart TD
 > 核准之後就進入其他 mode，plan mode 不會逐步檢查每個 edit 是否照著計畫做。
 
 ---
-
 ## 5. 動手驗證
 
 1. 在任意一個 git repo 裡執行 `claude --permission-mode plan`，確認 status bar 顯示 `⏸ plan mode on`。
@@ -126,6 +124,7 @@ flowchart TD
 3. 按 `Shift+Tab`，確認離開 plan mode 時沒有任何檔案被改動（`git status` 是乾淨的）。
 4. 再用 `/plan` 做一次，這次選 **Yes, manually approve edits**，確認之後每個 edit 都會跳出 prompt。
 
+---
 ## References
 
 - 官方文件：[Permission modes → Plan mode](https://code.claude.com/docs/en/permission-modes#analyze-before-you-edit-with-plan-mode)、[Commands → `/plan`](https://code.claude.com/docs/en/commands)
