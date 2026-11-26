@@ -66,11 +66,11 @@ Read in order; each file ends with a hands-on Verify exercise built on a shared 
 
 ## 5_plugins/ — Plugins
 
-- [5_plugins/0_concept.md](5_plugins/0_concept.md) — What a plugin is and why it exists
-- [5_plugins/1_context-cost.md](5_plugins/1_context-cost.md) — Always-on vs. on-invoke context cost of plugin components
+- [5_plugins/0_concept.md](5_plugins/0_concept.md) — What a plugin is, installation scopes, and when it takes effect
+- [5_plugins/1_context-cost.md](5_plugins/1_context-cost.md) — Always-on vs. on-invoke context cost of plugin components; "Not used recently"
 - [5_plugins/2_setting-format.md](5_plugins/2_setting-format.md) — Marketplace and plugin settings format (`enabledPlugins`, `extraKnownMarketplaces`)
 - [5_plugins/3_marketplace-lifecycle.md](5_plugins/3_marketplace-lifecycle.md) — Adding a marketplace, installing, updating, uninstalling
-- [5_plugins/4_plugin-manifest-schema.md](5_plugins/4_plugin-manifest-schema.md) — Full `plugin.json` schema and install scopes
+- [5_plugins/4_plugin-manifest-schema.md](5_plugins/4_plugin-manifest-schema.md) — Full `plugin.json` schema
 - [5_plugins/plugin-progress.md](5_plugins/plugin-progress.md) — Learning map and status for the plugin sub-topics
 
 ---
