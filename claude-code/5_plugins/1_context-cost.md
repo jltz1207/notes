@@ -1,3 +1,18 @@
+# Overview
+
+**Context cost** 是 plugin 安裝後佔用的 context window token 數。
+- 每一輪都會送給模型，所以影響費用
+- 也會壓縮可用的 context 空間
+
+分兩種計價方式：
+- **Always-on（裝了就付）**：每個 session 無條件載入，跟有沒有用無關。
+    - 內容是 listing text：skill / agent 的 `description`、command name、MCP tool name。
+- **On-invoke（觸發才付）**：元件真的被用到才注入，沒觸發就是 0。
+    - 內容是 skill body、`reference/` 檔、agent prompt、MCP tool schema、hook 輸出。
+
+> 同一個元件通常兩種都有：`SKILL.md` 的 `description` 算 always-on，body 算 on-invoke。
+
+---
 # (A) Context cost
 
 ## 1. 兩種計價模型
@@ -39,18 +54,22 @@ my-eval-plugin/
 | Skill | description（1–2 行） | body + reference（可能上千行） | always-on 佔比極小 |
 | Agent | description | 整段 prompt | 同上 |
 | Command | name（+ 短描述） | body | always-on 最小 |
-| MCP server | tool 名稱 + server instructions | 各 tool 的 JSON schema | **always-on 佔比最大**，因為 tool 數量多 |
+| MCP server | tool 名稱 + server instructions；tool search 關閉時連 JSON schema 也算 | tool search 開啟時：各 tool 的 JSON schema | tool search 關閉時 **always-on 佔比最大**（tool 多、schema 全部常駐）；開啟後只剩名稱 + instructions |
 | Hook | 通常沒有 | 執行後注入的輸出 | 近乎全部 on-invoke |
 | LSP | 幾乎沒有 | diagnostics 回應 | 同上 |
 
 ---
-### 為什麼 MCP always-on 佔比最大? 
+### 為什麼 MCP always-on 佔比最大（tool search 關閉時）？
+
+> 以下前提是 **tool search 關閉**：每個 tool 的完整 JSON schema 都在 always-on。
 
 - 一個 MCP server 可能有 50 個 tool，每個 tool 都要有名字讓 Claude 知道它存在。
 - 單一 MCP tool definition 可能就要 200–800 tokens
 - 三個各 50 tool 的 server 疊起來，光 tool definitions 就是 60,000 tokens，而且是每一輪都付，在模型讀到任何訊息之前。
 
 這正是 tool search 存在的原因——它把「schema」從 always-on 推到 on-invoke，只留下名字。
+
+> tool search 開啟後，MCP 的 always-on 只剩 tool 名稱 + server instructions，佔比就不一定最大了；成本主要轉到 on-invoke（Claude 搜尋並載入某個 tool 的 schema 時才付）。
 
 ---
 ## 3. 查看的途徑
