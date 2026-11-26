@@ -23,7 +23,6 @@ related:
 > - 「Completed 與 Ready for review 怎麼區分」**未查證**。
 
 ---
-
 ## 1. 狀態值與 UI 分組
 
 官方文件（搜尋摘要）列出的預設分組：Needs input / Ready for review / Working / Completed，其中 Completed 收錄 finished、failed、stopped。`Ctrl+S` 可改成依目錄分組。
@@ -39,6 +38,7 @@ related:
 
 `--json`（不加 `--all`）不會列出 `done` / `failed`，加上 `--all` 才會。
 
+---
 ## 2. 為什麼「目前這個 session」會在 Completed
 
 案例：本筆記的來源 session（`3c2af9fa`）在對話途中出現在 Completed 組。它的 `~/.claude/jobs/3c2af9fa/state.json`（節錄）：
@@ -77,6 +77,7 @@ stateDiagram-v2
 
 attach 期間，`claude agents --json` 會同時列出兩筆同一個 `sessionId` 的項目：一筆 `kind: "background"`（`state: "done"`），一筆 `kind: "interactive"`（`status: "busy"`，帶 `pid`）。
 
+---
 ## 3. `~/.claude/jobs/<id>/` 的內容
 
 | 檔案 | 內容（實測） |
@@ -86,31 +87,3 @@ attach 期間，`claude agents --json` 會同時列出兩筆同一個 `sessionId
 | `tmp/` | 該 session 專用的暫存目錄，即 `$CLAUDE_JOB_DIR/tmp` |
 
 這些是內部格式，版本更新可能改變。
-
----
-
-## Self-Test
-
-1. 一個 session 出現在 Completed，代表它已經被關閉了嗎？
-
-<details><summary>答案</summary>
-
-不是。只代表上一輪工作做完、目前閒置（`state: "done"`）。attach 回去傳訊息就會從原本的 context 繼續，狀態轉回 Working。
-
-</details>
-
-2. 想用 script 找出所有停在等你回應的 bg session，該讀哪裏？
-
-<details><summary>答案</summary>
-
-用 `claude agents --json`，篩 `state == "blocked"`。不要直接讀 `~/.claude/jobs/*/state.json`，那是非穩定介面。
-
-</details>
-
-3. `state.json` 裏的 `interactiveLineage: true` 大概代表什麼？
-
-<details><summary>答案</summary>
-
-推論：這個 session 一開始是 interactive，後來才被丟到背景（例如在空白 prompt 按 `←`），而不是用 `claude --bg` 直接在背景開始。未查證官方定義。
-
-</details>

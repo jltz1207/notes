@@ -24,7 +24,6 @@ related:
 > - 「關掉終端機後 bg session 仍繼續跑」是**推論**：`attach --help` 寫明 `Ctrl+Z drops back to your shell. The session keeps running either way.`，但「直接關掉終端機視窗」沒有實測。
 
 ---
-
 ## 1. 結構上的分別
 
 ```mermaid
@@ -49,6 +48,7 @@ flowchart TB
 | 檔案隔離 | 沒有 | 在 git repo 內寫檔前預設搬進 worktree（見 [../6_session-branching/2_isolation-guards.md](../6_session-branching/2_isolation-guards.md)） |
 | 專用暫存目錄 | 沒有 | `$CLAUDE_JOB_DIR/tmp` |
 
+---
 ## 2. 從 Claude 那邊看到的分別
 
 來源 session 自述它收到的 bg 專屬系統指示，大意是：
@@ -59,6 +59,7 @@ flowchart TB
 
 > [!warning] 這段是 Claude 對自身 system prompt 的描述，不同版本可能不同，也不是官方文件。
 
+---
 ## 3. 誰控制「進背景」
 
 ```mermaid
@@ -79,31 +80,3 @@ flowchart LR
 
 - 關掉相關功能：`leftArrowOpensAgents: false`（`←` 不再打開 agent view；但在 attach 進去的 session 裏，`←` 仍然會 detach），`disableAgentView`（一併關掉 `claude agents`、`--bg`、`/background`）。這兩個 key 來自官方文件搜尋摘要，未實測。
 - session 內部背景工作與 subagent 前景 / 背景的細節，見 [../subagents/2_foreground-vs-background.md](../subagents/2_foreground-vs-background.md)。
-
----
-
-## Self-Test
-
-1. Claude 能不能自己把目前的 session 丟到背景？
-
-<details><summary>答案</summary>
-
-不能。session 層級的進出背景都是使用者操作（`←`、`/bg`、`--bg`、attach / stop / rm）。Claude 只能把 session 內部的個別工作放到背景跑。
-
-</details>
-
-2. Claude 在 session 裏用 `run_in_background` 跑的長指令，會在 agent view 多一列嗎？
-
-<details><summary>答案</summary>
-
-不會。它屬於該 session 內部的背景工作，用 `/tasks` 看。
-
-</details>
-
-3. 為什麼 bg session 有自己的 `$CLAUDE_JOB_DIR/tmp`？
-
-<details><summary>答案</summary>
-
-多個 bg session 可能同時在跑，共用 `/tmp` 會互相覆蓋暫存檔。
-
-</details>
