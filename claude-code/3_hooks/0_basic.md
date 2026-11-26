@@ -1,20 +1,53 @@
+---
+title: Claude Code — Hooks 基礎
+aliases: [hooks, hook, lifecycle events]
+tags: [claude-code, hooks]
+created: 2026-08-04
+related:
+  - "[[1_hook-config-schema]]"
+  - "[[2_exit-code-vs-json-decision-channel]]"
+  - "[[4_event-decision-matrix]]"
+---
+
 # Hooks
 
-**Hooks** 是指由使用者提供的 **Shell 指令**，**Harness** 會在會話 Lifecycle的特定時間點自動執行這些指令。
-
-它們是 Claude Code 的主要**強制執行與自動化機制**，讓開發者能攔截生命週期事件，藉此阻擋危險操作、轉換提示詞、記錄事件或觸發外部自動化流程。
+> [!summary] TL;DR
+> - Hook 是使用者提供的 shell 指令，由 harness 在 session lifecycle 的特定時間點自動執行；是 Claude Code 主要的強制執行與自動化機制。
+> - 寫在 `settings.json` 的 `hooks` 區塊：event → 陣列 → `{matcher, hooks: [...]}` 兩層結構；`matcher` 比對的是 tool 名稱，不是指令內容。
+> - 同一個 matcher group 裡的多個 command **平行執行**，順序不保證。
+> - Exit code：`0` 放行；`2` 拒絕（只對可阻擋的 event 有效），stderr 回饋給 Claude；其他非 0 是一般錯誤、不阻擋。更細的三態決策用 JSON stdout。
+> - 最常用 12 個 event：`PreToolUse`、`PostToolUse`、`UserPromptSubmit`、`SessionStart`、`Stop`、`PreCompact` 等；用 `/hooks` 檢查目前生效的設定。
 
 ---
-## 寫的地方
-### 選擇 A：直接寫一行 shell 指令（簡單的事，不用另開檔案）
-```
+## 1. 是什麼
+
+**Hooks** 是由使用者提供的 **shell 指令**，**harness** 會在 session lifecycle 的特定時間點自動執行。
+
+它們是 Claude Code 主要的**強制執行與自動化機制**，讓開發者攔截 lifecycle event，用來：
+- 阻擋危險操作
+- 轉換 prompt
+- 記錄事件
+- 觸發外部自動化流程
+
+---
+## 2. 寫的地方
+
+### 2.1 選擇 A：直接寫一行 shell 指令（簡單的事，不用另開檔案）
+
+```json
 { "type": "command", "command": "echo 'session 開始' >> ~/mylog.txt" }
 ```
+
 ---
-### 選擇 B：叫它去跑你寫的 script（邏輯複雜時）
-```
+### 2.2 選擇 B：叫它去跑你寫的 script（邏輯複雜時）
+
+```json
 { "type": "command", "command": "uv run python .claude/hooks/format_file.py" }
 ```
+
+---
+### 2.3 設定檔位置
+
 | 檔案位置 | 生效範圍 | 用途 |
 |---|---|---|
 | `~/.claude/settings.json` | **所有專案**（使用者層級） | 你個人到處都想要的 hook |
@@ -22,17 +55,18 @@
 | `.claude/settings.local.json` | **這個專案**，但不進 git | 只有你自己、不想分享的 hook |
 
 ---
-## 存儲在 settings.json
+## 3. settings.json 裡的結構
 
-每個生命週期事件(如 `PreToolUse`)底下是一個**陣列**,陣列元素是 `{matcher, hooks}` 物件,不是扁平的 `{command, match, if}`:
+每個 lifecycle event（如 `PreToolUse`）底下是一個**陣列**，陣列元素是 `{matcher, hooks}` 物件，不是扁平的 `{command, match, if}`：
 
-- `matcher`:限定這條規則對哪些**Tools**生效(如 `"Write|Edit"`),不會在不符合的工具(如 `Read`)上觸發。
-  - 它比對的是工具名稱,**不是**指令內容本身的模式——若要偵測「這個 Bash 指令是不是 `rm -rf`」這類內容層級的判斷,要在 hook script 自己的邏輯裡做(見下方範例),不是靠一個宣告式的 `if` 欄位。
-- `hooks`:同一個 `matcher` 下可以掛多個 command,依序執行,每個物件目前已知的 `type` 值是 `"command"`。
-  - see below example "PostToolUse"
-  - 執行順序不保證。 同一個 matcher group 內的 commands 是平行跑的，不是由上而下。
+- `matcher`：限定這條規則對哪些 **tool** 生效（如 `"Write|Edit"`），不會在不符合的 tool（如 `Read`）上觸發。
+    - 它比對的是 tool 名稱，**不是**指令內容本身。
+    - 要偵測「這個 Bash 指令是不是 `rm -rf`」這類內容層級的判斷，要在 hook script 自己的邏輯裡做（見下方範例），不是靠一個宣告式的 `if` 欄位。
+- `hooks`：同一個 `matcher` 下可以掛多個 command，每個物件目前已知的 `type` 值是 `"command"`。
+    - 例子見下方 `PostToolUse`。
+    - **執行順序不保證**：同一個 matcher group 內的 commands 是平行跑的，不是由上而下。
 
-Example — 實作自動檢查點、歷史備份與危險指令攔截:
+範例：實作自動檢查點、歷史備份與危險指令攔截：
 
 ```jsonc
 {
@@ -67,9 +101,9 @@ Example — 實作自動檢查點、歷史備份與危險指令攔截:
             "type": "command",
             "command": "uv run python .claude/hooks/audit_log.py"
           }
-        ] 
+        ]
       }
-    ]
+    ],
     // 工具執行前 (PreToolUse):偵測危險指令——matcher 只限定「這是 Bash 工具」,
     // 實際的內容比對(是不是 rm -rf)由 hook script 自己讀 stdin JSON 判斷
     "PreToolUse": [
@@ -87,26 +121,41 @@ Example — 實作自動檢查點、歷史備份與危險指令攔截:
 }
 ```
 
-> [VERIFY]:上方 schema 與範例整理自 `claude-code-progress.md` 的修正版本,尚未在本 session 對照 `/hooks` 或官方文件重新確認,細節待查證見 `3_hooks/1_hook-config-schema.md`。
+> [!warning] 範例中 `PreCompact` 的 `git add . && git commit` 不建議照抄
+> compaction 可能在任務做到一半時自動發生，會把半成品甚至敏感檔一起 commit。見 [0_long-session-best-practices.md](../1_basic/workflows/0_long-session-best-practices.md) <u>Section 2</u>。
+
+<br/>
+
+> [VERIFY]：上方 schema 與範例整理自 `claude-code-progress.md` 的修正版本，尚未在本 session 對照 `/hooks` 或官方文件重新確認，細節待查證見 `3_hooks/1_hook-config-schema.md`。
 
 ---
+## 4. 核心運作機制
 
-## 1. 核心運作機制
+- **觸發方式**：特定事件發生時，harness 把相關資訊（如 tool 名稱、輸入參數或結果 JSON）透過 **stdin** 傳給 hook 指令。
+- **執行結果（Exit Codes）**：hook 指令的結束代碼決定後續動作：
+    - **`0`**：允許操作，繼續正常執行。
+        - AI **完全不會察覺**到 hook 的存在，會像平常一樣執行 tool（如寫入檔案或執行指令）。
+    - **`2`**：**拒絕操作**（只適用於可阻擋的事件，如 `PreToolUse`）。
+        - harness 中止該 tool call，stderr 內容回饋給 Claude 作為阻擋原因。
+        - 通常用於安全護欄（guardrails），例如防止 AI 執行危險指令。
+    - **其他非 0、非 2 代碼（如 `1`）**：視為一般性錯誤，**不**阻擋執行。
+        - stderr 主要顯示給使用者，不一定進入 Claude 的 context。
+- **JSON stdout channel**：除了 exit code，hook 還可以在 stdout 印出結構化 JSON。
+    - 例如 `permissionDecision: "allow"/"deny"/"ask"`，表達比 exit code 更細緻的三態決策
+    - 或透過 `additionalContext`，在不阻擋的前提下把資訊餵回 Claude
+    - 細節與版本敏感的欄位名見 `3_hooks/2_exit-code-vs-json-decision-channel.md`
+- **配置位置**：hooks 定義在 `settings.json` 的 `hooks` 區塊，支援多層級配置（使用者、專案、企業管理層）。
 
-- **觸發方式**：當特定事件發生時，Harness 會將相關資訊（如工具名稱、輸入參數或結果 JSON）透過 **stdin** 傳遞給 Hook 指令。
-- **執行結果 (Exit Codes)**:Hook 指令的結束代碼決定了後續動作:
-  - **`0`**:允許操作,繼續正常執行。AI **完全不會察覺**到 Hook 的存在,它會像平常一樣順暢地執行工具(如寫入檔案或執行指令)。
-  - **`2`**:**拒絕操作**(僅適用於可阻擋的事件,如 `PreToolUse`)。Harness 會中止該工具調用,stderr 內容會回饋給 Claude 作為阻擋原因。這通常用於安全護欄(Guardrails),例如防止 AI 執行危險指令。
-  - **其他非 0、非 2 代碼(如 `1`)**:視為一般性錯誤,**不**阻擋執行。stderr 主要顯示給使用者,並非必然進入 Claude 的 context——**修正**:舊版筆記在此主張「代碼 1 = 允許但會向 AI 顯示警告」,依 `claude-code-progress.md` 的審計,這個說法過度簡化,真正「跟 AI 溝通」的可靠管道是上面的 exit 2,以及下方的 JSON stdout channel,不要把 exit 1 當成對 AI 溝通的機制使用。
-  - **JSON stdout channel**:除了 exit code,hook 還可以在 stdout 印出結構化 JSON(例如 `permissionDecision: "allow"/"deny"/"ask"`),表達比 exit code 更細緻的三態決策,或透過 `additionalContext` 在不阻擋的前提下把資訊餵回 Claude。細節與版本敏感的欄位名見 `3_hooks/2_exit-code-vs-json-decision-channel.md`。
-- **配置位置**:Hooks 定義在 `settings.json` 的 `hooks` 區塊中,並支援多層級配置(使用者、專案、企業管理層)。
+> **修正說明**：舊版筆記主張「代碼 1 = 允許但會向 AI 顯示警告」。
+> - 依 `claude-code-progress.md` 的審計，這個說法過度簡化。
+> - 真正「跟 AI 溝通」的可靠管道是 exit 2 和 JSON stdout channel，不要把 exit 1 當成對 AI 溝通的機制。
 
 ---
+## 5. 關鍵 lifecycle events
 
-## 2. 關鍵生命週期事件
-## 最常用（12 個）
+### 5.1 最常用（12 個）
 
-這批覆蓋絕大多數自動化場景：護欄、格式化、審計、上下文注入。
+這批覆蓋絕大多數自動化場景：護欄、格式化、審計、context 注入。
 
 | 事件 | 觸發時機 | 能否阻擋 | 典型用途 |
 |---|---|---|---|
@@ -123,7 +172,8 @@ Example — 實作自動檢查點、歷史備份與危險指令攔截:
 | `PreCompact` | 壓縮前 | ✅ 阻擋壓縮 | 保存紀錄、標記檢查點 |
 | `PostCompact` | 壓縮完成後 | ❌ | 重新注入專案規則、刷新待辦狀態 |
 
-## 沒有這麼常用（19 個）
+---
+### 5.2 沒有這麼常用（19 個）
 
 多為進階場景：權限細節、子代理／agent team、worktree、MCP elicitation、環境觀測。
 
@@ -150,27 +200,22 @@ Example — 實作自動檢查點、歷史備份與危險指令攔截:
 | `ElicitationResult` | 使用者回應後、送回 server 前 | ✅ 變成 decline | 回應內容覆寫與稽核 |
 
 ---
+## 6. 實戰範例與應用
 
-## 3. 實戰範例與應用
-
-Hooks 讓專案管理變得更加專業且安全：
-
-- **安全護欄**：使用 `PreToolUse` 鉤子來否決危險的指令（如 `rm -rf /`）或在代碼寫入前掃描敏感金鑰。
-- **自動化流程**：設定 `PostToolUse` 在 Claude 修改檔案後自動執行 `prettier --write`，確保代碼始終符合規範。
-- **提示詞加固**：利用 `UserPromptSubmit` 在每個提示詞前自動加上專案特定的安全準則。
-- **反饋機制**：最新的更新允許 `Stop` 和 `SubagentStop` 鉤子返回 `additionalContext` 給 Claude，讓 AI 能根據 Hook 的結果繼續工作而不會被視為錯誤。
+- **安全護欄**：用 `PreToolUse` 否決危險的指令（如 `rm -rf /`），或在程式碼寫入前掃描敏感金鑰。
+- **自動化流程**：設定 `PostToolUse`，在 Claude 修改檔案後自動執行 `prettier --write`，確保程式碼始終符合規範。
+- **Prompt 加固**：用 `UserPromptSubmit` 在每個 prompt 前自動加上專案特定的安全準則。
+- **回饋機制**：`Stop` 和 `SubagentStop` hook 可以回傳 `additionalContext` 給 Claude，讓 AI 根據 hook 的結果繼續工作，而不會被視為錯誤。
 
 ---
+## 7. 管理與檢查
 
-## 4. 管理與檢查
-
-你可以隨時使用斜槓指令 **`/hooks`** 來檢查當前會話中生效的鉤子配置。
+隨時用 slash command **`/hooks`** 檢查當前 session 中生效的 hook 設定。
 
 ---
+## 8. 例子解析：同一個 matcher 掛三支 script
 
-# 例子解析
-
-```
+```json
 "PostToolUse": [
       {
         "matcher": "Write|Edit",
@@ -188,13 +233,14 @@ Hooks 讓專案管理變得更加專業且安全：
             "type": "command",
             "command": "uv run python .claude/hooks/audit_log.py"
           }
-        ] 
+        ]
       }
     ]
 ```
-- 每當 Claude 用完 Write 或 Edit 工具之後，幫我跑這三支 script。
 
-- 同時跑這3個script
+- 意思是：每當 Claude 用完 `Write` 或 `Edit` 之後，跑這三支 script。
+- 三支是**同時**跑的：
+
 ```
 ├─ format_file.py   ┐
 ├─ lint_file.py     ├─ 三支「同時」發車，不等彼此

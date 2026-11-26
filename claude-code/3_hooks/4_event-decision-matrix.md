@@ -1,14 +1,28 @@
 ---
+title: Claude Code — Hook Exit Code × JSON 語意矩陣（逐 Event 版）
+aliases: [hook decision matrix, exit code per event]
+tags: [claude-code, hooks]
+created: 2026-08-10
 type: mechanism
 status: draft
 prerequisites: [3_hooks/1_hook-config-schema, 3_hooks/2_exit-code-vs-json-decision-channel]
-related: [3_hooks/3a_session-start-reload-skills]
+related:
+  - "[[2_exit-code-vs-json-decision-channel]]"
+  - "[[3a_session-start-reload-skills]]"
 last_reviewed: 2026-08-10
 checked_against_version: "code.claude.com/docs/en/hooks (fetched 2026-08-10)"
 ---
 
-# Exit Code × JSON 語意矩陣(逐 Event 版)
+# Exit Code × JSON 語意矩陣（逐 Event 版）
 
+> [!summary] TL;DR
+> - **Exit 0**：stdout 被解析（只有 `UserPromptSubmit`、`UserPromptExpansion`、`SessionStart` 會把 stdout 當 context 加給 Claude），stderr 只進 debug log。
+> - **Exit 2**：stdout（含 JSON）被完全忽略，stderr 回饋給 Claude；效果依 event 而定，`PostToolUse` 這類事後 event 擋不了已經發生的動作。
+> - **Exit 1 等其他非 0**：不阻擋，stderr 第一行以 `hook error` 顯示在 transcript。
+> - `WorktreeCreate` 是唯一例外：任何非零 exit code 都會讓建立失敗。
+> - 每個 event 的決策欄位不同：`PreToolUse` 用 `permissionDecision`，`PostToolUse` / `Stop` 用頂層 `decision: "block"`；不要套錯 schema。
+
+---
 ## 是什麼
 
 `3_hooks/2_exit-code-vs-json-decision-channel.md` 已經解釋了 exit code(0/2/其他)與 JSON stdout 兩條通道各自的基本語意,但沒有把「同一個 exit code,在不同 event 下實際效果不同」攤開成表——這正是 gap-analysis 1.6 要的矩陣。本篇對照官方文件(`code.claude.com/docs/en/hooks`,2026-08-10 查證)整理如下,並用它解決兩篇 P0 筆記留下的 [VERIFY] 標記。
@@ -38,6 +52,7 @@ checked_against_version: "code.claude.com/docs/en/hooks (fetched 2026-08-10)"
 
 `WorktreeCreate` 是唯一「非 2 也算阻擋」的例外,寫這個 hook 時不能沿用「只有 2 才擋」的預設心智模型。
 
+---
 ## JSON Stdout 通用欄位(所有 event 共用)
 
 ```json
@@ -57,6 +72,7 @@ checked_against_version: "code.claude.com/docs/en/hooks (fetched 2026-08-10)"
 - `terminalSequence`:OSC escape sequence,用於終端通知
 - `additionalContext`:頂層也有這個欄位,但多數 event 實際上是透過 `hookSpecificOutput.additionalContext` 傳遞,語意上兩者不是同一件事,寫的時候要看清楚是哪個層級
 
+---
 ## 各 Event 專屬的 `hookSpecificOutput` 決策欄位
 
 | Event | 決策欄位 |
@@ -77,15 +93,18 @@ checked_against_version: "code.claude.com/docs/en/hooks (fetched 2026-08-10)"
 
 `hookSpecificOutput.hookEventName` 是使用 `hookSpecificOutput` 時的必要欄位,值等於觸發這次 hook 的 event 名稱(例如 `"PreToolUse"`)。
 
+---
 ## 選用判準
 
 延續 `3_hooks/2_exit-code-vs-json-decision-channel.md` 的判準(二元用 exit code、三態或需要理由用 JSON),本篇補上的判準是:**同一個 event,決策欄位是固定的**,不能把 `PreToolUse` 的 `permissionDecision` 語法套用到 `PostToolUse`——後者用的是頂層 `decision: "block"`,不是 `permissionDecision`。寫 hook 前先查上表對應的 event 用哪組欄位,不要假設所有 event 共用同一套決策 schema。
 
+---
 ## Context 成本
 
 - Exit code 與頂層 `continue`/`suppressOutput` 等控制欄位不佔 token。
 - `additionalContext`、`systemMessage`、`stopReason`、`reason`、exit 2 的 stderr、exit 1 顯示在 transcript 的第一行 stderr——這些字串內容都會進入 Claude 或使用者看到的畫面,字數即成本,與既有 `3_hooks/2_exit-code-vs-json-decision-channel.md` 的成本論述一致。
 
+---
 ## 失效模式
 
 **症狀**:在 `PostToolUse` hook 裡輸出 `hookSpecificOutput.permissionDecision`,期待它能像 `PreToolUse` 一樣擋下動作,結果毫無效果。
@@ -94,6 +113,7 @@ checked_against_version: "code.claude.com/docs/en/hooks (fetched 2026-08-10)"
 
 **Debug 路徑**:對照上面「各 Event 專屬的 `hookSpecificOutput` 決策欄位」表,確認你寫的欄位名稱與值域是否對應正確的 event;用 `/hooks` 或官方文件列出的 debug log(`claude --debug`)檢查 hook 實際被記錄的 exit code 與輸出。
 
+---
 ## References
 - 官方文件:`code.claude.com/docs/en/hooks`(fetched 2026-08-10,完整 exit code / JSON schema 表格出處)
 - `3_hooks/1_hook-config-schema.md`、`3_hooks/2_exit-code-vs-json-decision-channel.md`(P0 既有筆記,部分 [VERIFY] 已被本篇的官方文件查證結果解決,但 P0 檔案本身未回頭修改)

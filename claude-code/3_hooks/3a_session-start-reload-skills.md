@@ -1,15 +1,30 @@
 ---
+title: Claude Code — SessionStart hook 能做什麼
+aliases: [SessionStart, reloadSkills, additionalContext]
+tags: [claude-code, hooks, session-start]
+created: 2026-08-11
 type: mechanism
 status: draft
 prerequisites: [3_hooks/1_hook-config-schema]
-related: [3_hooks/4_event-decision-matrix, 4_skills/1_skill-md-frontmatter]
+related:
+  - "[[4_event-decision-matrix]]"
+  - "[[1_skill-md-frontmatter]]"
+  - "[[3b_session-start-columns]]"
 last_reviewed: 2026-08-10
 checked_against_version: "code.claude.com/docs/en/hooks (fetched 2026-08-10)"
 ---
 
 # SessionStart 的 `reloadSkills` 與其他特例輸出欄位
 
+> [!summary] TL;DR
+> - `SessionStart` 沒有阻擋能力：觸發時還沒有任何「待決定的動作」，沒東西可擋。
+> - 它的兩種用途：
+>     - 印 JSON 的 `additionalContext` 注入 context，例如目前分支、未提交檔案、進行中的 issue。
+>     - 做一次性的 side effect，例如記 log、清理暫存檔；這種不回任何 JSON。
+
+---
 ## 1. `SessionStart`沒有**阻擋/決策控制能力**
+
 ### SessionStart沒有東西可以擋，因為它發生的時機根本沒有「待決定的動作」。
 ```
 SessionStart 觸發
@@ -19,6 +34,7 @@ SessionStart 觸發
 你的 hook 就算喊「擋！」——要擋什麼？沒東西可擋。
 ```
 
+---
 ### 對比「能阻擋」的 event
 ```
 PreToolUse   → 工具「還沒跑」    → 擋得住（不讓它跑）
@@ -27,7 +43,6 @@ UserPromptSubmit → 提示「還沒處理」→ 擋得住（丟掉這個提示�
 ```
 
 ---
-
 ## 2. 用來注入 context 
 - 有回話（print json 給 Claude 看）
 
@@ -50,6 +65,7 @@ print(json.dumps(output))
 
 其他你可以做的例子
 - 讓 SessionStart 自動注入「上次的 progress.md 摘要」或「目前 RAG pipeline 改到哪」，這樣每次開工 Claude 都無縫接軌，不用你每次重講一遍脈絡。
+
 ---
 ## 3. 做一次性的 side effect(記錄、清理)
 
@@ -69,5 +85,4 @@ sys.exit(0)   # 什麼都不回，做完就走
 ```
 
 這支 hook **不注入任何 context、也不回 JSON**——它純粹是「趁 session 開場，順手做件雜事」。這就是 side effect。
-
 
