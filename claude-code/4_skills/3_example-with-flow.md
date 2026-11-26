@@ -1,4 +1,21 @@
-# Example
+---
+title: Claude Code — Skill 例子：PDF 填表的完整流程
+aliases: [skill example, pdf-form-filling]
+tags: [claude-code, skills, example]
+created: 2026-08-11
+related:
+  - "[[0_concept]]"
+  - "[[2_auto-invocation]]"
+---
+
+# Skill 例子：PDF 填表的完整流程
+
+> [!summary] TL;DR
+> - `pdf-forms/` 只有 `SKILL.md` 和兩支 script：`analyze_form.py`（掃出欄位）、`fill_form.py`（填值）。
+> - 使用者只說「幫我把這份租約 PDF 填好」，Claude 就：① 依 description 觸發 skill → ② 讀 workflow → ③ 自己跑 `analyze_form.py` → ④ 把資料對上欄位再跑 `fill_form.py`。
+> - `analyze_form.py` 這個名字只存在於 `SKILL.md`，從頭到尾沒出現在對話裡，但已經被執行過了。
+
+---
 ## Structure
 ```
 pdf-forms/
@@ -7,6 +24,7 @@ pdf-forms/
     ├── analyze_form.py    # 掃出 PDF 有哪些欄位
     └── fill_form.py       # 把值填進欄位
 ```
+
 ---
 ## SKILL.md
 ```
@@ -34,6 +52,7 @@ Step 2: Match the user's data to those fields, then fill
 ## Lifecycle
 You Type: `幫我把這份租約 PDF 填好,承租人寫「陳大文」,月租 12000。`
 
+---
 ###  Claude 背後自動發生的事
 
 **① 觸發 Skill**
