@@ -3,25 +3,39 @@
 > Originally split from a single `claude-concept.md` export, since reorganized into numbered topic folders (`0_`–`8_`) plus a few un-numbered folders. Status of each batch lives in [progress.md](progress.md) (P0–P2 generated notes) and [plan.md](plan.md) (current gap list).
 
 ---
-
 ## 0_summary/ — Cross-topic quick references
 
 - [0_summary/loading-method-compare.md](0_summary/loading-method-compare.md) — When and how CLAUDE.md, rules, skills, subagents, plugins, MCP and hooks get loaded, side by side
 - [0_summary/slash-cmd.md](0_summary/slash-cmd.md) — Slash command reference table by category (context/session, delegation, loops, review, reporting, your own skills)
 
 ---
+## 1_basic/ — Basic terms, tools and workflows
 
-## 1_basic-term-explanation/
-
-- [1_basic-term-explanation/basic.md](1_basic-term-explanation/basic.md) — Basic terms: harness, stdin, and similar vocabulary used across the notes
+- [1_basic/basic-term-explanation.md](1_basic/basic-term-explanation.md) — Basic terms: harness, stdin, and similar vocabulary used across the notes
+- [1_basic/session-and-context-storage.md](1_basic/session-and-context-storage.md) — Where chat history lives, what happens on `/resume`, minimizing context loss on restart
 
 ---
+### tools/
 
+- [1_basic/tools/0_concept.md](1_basic/tools/0_concept.md) — Built-in tools grouped by capability
+- [1_basic/tools/1_all-tools.md](1_basic/tools/1_all-tools.md) — Every built-in tool explained one by one
+- [1_basic/tools/2_ToolName-format.md](1_basic/tools/2_ToolName-format.md) — The `ToolName(specifier)` format across permissions, hooks, skills and agents
+
+---
+### workflows/
+
+- [1_basic/workflows/0_long-session-best-practices.md](1_basic/workflows/0_long-session-best-practices.md) — Branch isolation, checkpoint commits, PreCompact backup hook, TodoWrite as short-term memory
+- [1_basic/workflows/1_prompt-engineering-fundamentals.md](1_basic/workflows/1_prompt-engineering-fundamentals.md) — Build Cycle, prompt structure, scope, file references, constraints, output format
+- [1_basic/workflows/2_plan-mode-prompting.md](1_basic/workflows/2_plan-mode-prompting.md) — Why Plan Mode matters, plus a full worked example prompt
+- `workflows/3_study-plan.md` — 7-module Claude Code mastery curriculum (⚠️ file no longer exists in this folder)
+
+---
 ## 2_context-and-cost/ — Context window, cache and CLAUDE.md
 
 - [2_context-and-cost/0_prompt-cache-invalidation.md](2_context-and-cost/0_prompt-cache-invalidation.md) — What invalidates the prompt cache (draft, mostly inference)
 - [2_context-and-cost/1_compaction-threshold.md](2_context-and-cost/1_compaction-threshold.md) — Compaction trigger threshold and what survives compaction
 
+---
 ### claude-md/ — CLAUDE.md deep-dive series
 
 Read in order; each file ends with a hands-on Verify exercise built on a shared `/tmp/walk-lab` directory tree.
@@ -38,7 +52,6 @@ Read in order; each file ends with a hands-on Verify exercise built on a shared 
 - [08-debugging-playbook.md](2_context-and-cost/claude-md/08-debugging-playbook.md) — Ordered debugging checklist, symptom → cause table
 
 ---
-
 ## 3_hooks/ — Hooks
 
 - [3_hooks/0_basic.md](3_hooks/0_basic.md) — Hook mechanism, where hooks are written, exit codes, lifecycle events, examples
@@ -51,7 +64,6 @@ Read in order; each file ends with a hands-on Verify exercise built on a shared 
 - [3_hooks/6_only-subfolder.md](3_hooks/6_only-subfolder.md) — Making a `SessionStart` hook fire only when working in one subfolder
 
 ---
-
 ## 4_skills/ — Skills
 
 - [4_skills/0_concept.md](4_skills/0_concept.md) — What a Skill is, progressive disclosure, structure
@@ -63,7 +75,6 @@ Read in order; each file ends with a hands-on Verify exercise built on a shared 
 - [4_skills/5_claude-code-asist.md](4_skills/5_claude-code-asist.md) — Checklist of what to provide when asking Claude Code to write a skill
 
 ---
-
 ## 5_plugins/ — Plugins
 
 - [5_plugins/0_concept.md](5_plugins/0_concept.md) — What a plugin is, installation scopes, and when it takes effect
@@ -74,16 +85,15 @@ Read in order; each file ends with a hands-on Verify exercise built on a shared 
 - [5_plugins/plugin-progress.md](5_plugins/plugin-progress.md) — Learning map and status for the plugin sub-topics
 
 ---
-
 ## 6_session-branching/ — /branch, /fork and /subtask
 
 - [6_session-branching/1_branch-vs-fork-vs-subtask.md](6_session-branching/1_branch-vs-fork-vs-subtask.md) — `/branch` vs `/fork` vs `/subtask` vs `--fork-session` comparison, `/fork` version history, naming and `/rewind` pitfalls
 - [6_session-branching/2_isolation-guards.md](6_session-branching/2_isolation-guards.md) — Background-session isolation guard, official exceptions, `worktree.bgIsolation` and its risks
+- [6_session-branching/3_agent-view.md](6_session-branching/3_agent-view.md) — Agent view basics: listing, peeking and attaching to sessions
 - [6_session-branching/fork/1_fork-in-practice.md](6_session-branching/fork/1_fork-in-practice.md) — Case study: parallel transcription forks in `video-to-notes`, directive template, CPU contention, troubleshooting
 - [6_session-branching/fork/2_operation.md](6_session-branching/fork/2_operation.md) — Screenshots: switching between forked sessions in agent view
 
 ---
-
 ## 7_worktree-with-claude/ — `claude --worktree`
 
 See [7_worktree-with-claude/README.md](7_worktree-with-claude/README.md) for its own index.
@@ -92,17 +102,19 @@ See [7_worktree-with-claude/README.md](7_worktree-with-claude/README.md) for its
 - [7_worktree-with-claude/2_lifecycle.md](7_worktree-with-claude/2_lifecycle.md) — Exit cleanup decision, `-p` leftovers and manual cleanup, resume, name reuse/reset, sweep
 - [7_worktree-with-claude/3_practical-usage.md](7_worktree-with-claude/3_practical-usage.md) — One-time setup, parallel sessions, PR review, `--tmux`, subagent `isolation: worktree`, merging back
 - [7_worktree-with-claude/4_pitfalls.md](7_worktree-with-claude/4_pitfalls.md) — Symptom → cause table: missing commits, untracked `CLAUDE.md`, LFS, `Refusing to use`, blocked Bash
+- [7_worktree-with-claude/self-notes/discovery.md](7_worktree-with-claude/self-notes/discovery.md) — Self-notes: recovering a stopped worktree session; worktree vs session storage
+- [7_worktree-with-claude/self-notes/merge.md](7_worktree-with-claude/self-notes/merge.md) — Self-notes: merging worktree work back to main and cleaning up
+- [7_worktree-with-claude/self-notes/operation-guide.md](7_worktree-with-claude/self-notes/operation-guide.md) — Self-notes: opening, listing and force-deleting `claude -w` worktrees
 
 ---
-
 ## 8_plan-mode/ — Plan mode
 
 - [8_plan-mode/0_concept.md](8_plan-mode/0_concept.md) — Where `plan` sits among permission modes, entering/leaving (`Shift+Tab` cycle, `/plan`, `--permission-mode plan`), the approval options, `Ctrl+G`, when to use it
 - [8_plan-mode/1_bash-and-enforcement.md](8_plan-mode/1_bash-and-enforcement.md) — How shell commands are handled during planning, where plan mode's blocks are and aren't enforced, protected/critical paths
 - [8_plan-mode/2_settings-and-model.md](8_plan-mode/2_settings-and-model.md) — `defaultMode`, `plansDirectory`, `showClearContextOnPlanAccept`, `useAutoModeDuringPlan`, per-interface defaults, the `opusplan` alias, removed `/ultraplan`
+- [8_plan-mode/3_use-cases.md](8_plan-mode/3_use-cases.md) — Six practical uses of plan mode beyond read-only
 
 ---
-
 ## 9_background-session/ — Background sessions, agent view and /resume
 
 Status and open items: [9_background-session/progress.md](9_background-session/progress.md). Agent view basics live in `6_session-branching/3_agent-view.md`.
@@ -113,7 +125,6 @@ Status and open items: [9_background-session/progress.md](9_background-session/p
 - [9_background-session/3_when-and-how.md](9_background-session/3_when-and-how.md) — When backgrounding pays off, plus the attach / detach / logs / stop / rm commands
 
 ---
-
 ## Un-numbered topic folders
 
 ### permissions/
@@ -121,23 +132,20 @@ Status and open items: [9_background-session/progress.md](9_background-session/p
 - [permissions/0_concept.md](permissions/0_concept.md) — Permission evaluation (deny > ask > allow), permission modes, rule syntax, precedence tree (truncated export — incomplete)
 - [permissions/1_sandbox-and-dangerous-skip.md](permissions/1_sandbox-and-dangerous-skip.md) — Sandbox vs. `--dangerously-skip-permissions`: two different risk boundaries
 
+---
 ### subagents/
 
 - [subagents/0_context-isolation.md](subagents/0_context-isolation.md) — A subagent inherits zero conversation memory
 - [subagents/1_custom-agent-frontmatter.md](subagents/1_custom-agent-frontmatter.md) — Custom agent frontmatter fields (draft, several [VERIFY])
 - [subagents/2_foreground-vs-background.md](subagents/2_foreground-vs-background.md) — Foreground vs. background execution of the three delegation commands
 
+---
 ### mcp/
 
 - [mcp/0_transport-and-config-location.md](mcp/0_transport-and-config-location.md) — MCP transports and where server config lives (draft, mostly [VERIFY])
 - [mcp/1_permission-namespacing.md](mcp/1_permission-namespacing.md) — `mcp__<server>__<tool>` permission namespacing
 
-### tools/
-
-- [tools/0_concept.md](tools/0_concept.md) — Built-in tools grouped by capability
-- [tools/1_all-tools.md](tools/1_all-tools.md) — Every built-in tool explained one by one
-- [tools/2_ToolName-format.md](tools/2_ToolName-format.md) — The `ToolName(specifier)` format across permissions, hooks, skills and agents
-
+---
 ### decisions/
 
 - [decisions/0_mcp-trust-boundary.md](decisions/0_mcp-trust-boundary.md) — What to ask before installing a new MCP server
@@ -146,32 +154,25 @@ Status and open items: [9_background-session/progress.md](9_background-session/p
 - [decisions/3_skill-vs-plugin-distribution.md](decisions/3_skill-vs-plugin-distribution.md) — Solo skill vs. plugin packaging for team distribution
 - [decisions/4_subagent-vs-solo.md](decisions/4_subagent-vs-solo.md) — When delegating to a subagent pays off
 
+---
 ### pitfalls/
 
 - [pitfalls/0_permissions-deny-bypass.md](pitfalls/0_permissions-deny-bypass.md) — Literal-match bypasses of `permissions.deny`
 - [pitfalls/1_subagent-correction-loop.md](pitfalls/1_subagent-correction-loop.md) — Three common failure modes when delegating to subagents
 - [pitfalls/2_worktree-definition-corrected.md](pitfalls/2_worktree-definition-corrected.md) — Correction record for a wrong worktree definition elsewhere in the vault
 
-### session-and-context-storage/
+---
+### _questions/
 
-- [session-and-context-storage/concept.md](session-and-context-storage/concept.md) — Where chat history lives, what happens on `/resume`, minimizing context loss on restart
-
-### workflows/
-
-- [workflows/0_long-session-best-practices.md](workflows/0_long-session-best-practices.md) — Branch isolation, checkpoint commits, PreCompact backup hook, TodoWrite as short-term memory
-- [workflows/1_prompt-engineering-fundamentals.md](workflows/1_prompt-engineering-fundamentals.md) — Build Cycle, prompt structure, scope, file references, constraints, output format
-- [workflows/2_plan-mode-prompting.md](workflows/2_plan-mode-prompting.md) — Why Plan Mode matters, plus a full worked example prompt
-- [workflows/3_study-plan.md](workflows/3_study-plan.md) — 7-module Claude Code mastery curriculum
+- [_questions/consist-conversation.md](_questions/consist-conversation.md) — Keeping Claude Code context and settings consistent across machines
 
 ---
-
 ## Video / audio notes
 
-- [parallel-claude-code.md](parallel-claude-code.md) — Parallel Claude Code + git worktrees playbook: five pillars, port/DB/token/PR-pileup problems
-- [videoplayback.md](videoplayback.md) — Treating Claude Code as an AI employee: seven systems + 7-day setup
+- [7_worktree-with-claude/utube_parallel-claude-code.md](7_worktree-with-claude/utube_parallel-claude-code.md) — Parallel Claude Code + git worktrees playbook: five pillars, port/DB/token/PR-pileup problems
+- `videoplayback.md` — Treating Claude Code as an AI employee: seven systems + 7-day setup (⚠️ file no longer exists in this folder)
 
 ---
-
 ## Planning and status
 
 - [plan.md](plan.md) — Current gap list and priority order (2026-09-29)
