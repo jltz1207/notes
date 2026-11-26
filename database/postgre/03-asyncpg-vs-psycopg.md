@@ -535,6 +535,26 @@ flowchart TD
 
 ---
 
+### 6.3 psycopg 3 能取代 asyncpg 嗎
+
+原則上可以，psycopg 3 也有 async。要改多少，看你怎麼用 asyncpg：
+
+- **透過 SQLAlchemy**：基本上只要把 URL 的 `+asyncpg` 改成 `+psycopg`。
+    - `text()`、`select()`、`AsyncSession` 不用改，SQLAlchemy 會依 driver 編譯成 `%(id)s` 或 `$1`（實測，見 <u>Section 4</u>）。
+- **直接呼叫 asyncpg**：要改 code。
+    - placeholder 從 `$1` 改成 `%s`。
+    - `conn.fetch()`、`fetchrow()`、`copy_records_to_table()` 要改成 psycopg 的 cursor、`execute()`、`fetchall()`、`copy()`。
+
+換之前要注意：
+
+- **效能**：「asyncpg 快 2–3 倍」未實測。效能是選 asyncpg 的理由的話，先跑 <u>Section 5.2</u> 的 benchmark。
+- **連線參數**：asyncpg 的 `ssl=` 要改回 libpq 的 `sslmode=`，見 [01-connection-url.md](01-connection-url.md) <u>Section 4.2</u>。
+- **Windows**：psycopg 的 async 模式不支援預設的 `ProactorEventLoop`，要改用 `SelectorEventLoop`（引自 psycopg 文件，未實測）。
+
+> 新專案直接選 psycopg 3；已經透過 SQLAlchemy 用 asyncpg 的專案，換過去的成本很低。
+
+---
+
 ## Self-Test
 
 1. psycopg 和 asyncpg 都送出同一種 wire protocol，差別在哪一層？

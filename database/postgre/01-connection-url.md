@@ -69,24 +69,22 @@ postgresql://[user[:password]@][host][:port][/dbname][?param1=value1&...]
 - port 預設是 `5432`
 - dbname 預設等於 user
 
+---
+**例子**
+
 本篇用同一個例子貫穿：`loginapi_db` 的 app 帳號，密碼是 `S3cr@t#9`。
 
-```mermaid
-flowchart LR
-    A["postgresql://"] --> B["app"]
-    B --> C["S3cr%40t%239"]
-    C --> D["localhost"]
-    D --> E["5432"]
-    E --> F["loginapi_db"]
-    F --> G["?sslmode=verify-full"]
-    A -.- A1["scheme：postgresql 或 postgres"]
-    B -.- B1["user"]
-    C -.- C1["password（已 encode）"]
-    D -.- D1["host"]
-    E -.- E1["port"]
-    F -.- F1["dbname"]
-    G -.- G1["query string：libpq 參數"]
-```
+> postgresql://app:S3cr%40t%239@localhost:5432/loginapi_db?sslmode=verify-full
+
+| URL 的那一段 | 是什麼 | 說明 |
+|---|---|---|
+| `postgresql://` | scheme | 也可以寫 `postgres://`，libpq 只認這兩種 |
+| `app` | user | 登入 PostgreSQL 的帳號 |
+| `S3cr%40t%239` | password（已 encode） | 原本是 `S3cr@t#9`。`@` 編成 `%40`，`#` 編成 `%23` |
+| `localhost` | host | server 在哪台機器 |
+| `5432` | port | PostgreSQL 的預設 port |
+| `loginapi_db` | dbname | 要連哪個 database |
+| `?sslmode=verify-full` | query string | 附加的 libpq 參數，這裡要求 SSL 並驗證憑證 |
 
 - 分隔符號依序是 `://`、`:`、`@`、`:`、`/`、`?`。這幾個字元一旦出現在密碼裡，parser 就分不清楚了，見 <u>Section 2</u>。
 
@@ -158,7 +156,7 @@ postgresql://admin:secret_key@db-instance.cluster-xyz.us-east-1.rds.amazonaws.co
 - **Docker Compose**：app container 裡的 `localhost` 指的是 app container 自己。
     - 要連 db container，host 要寫 compose 的 **service 名稱**（例如 `db`）（推論：依 Docker 網路的運作方式，本篇未實測）。
 
-> **Unix socket 是什麼**：同一台機器上兩個程式之間的通訊管道。它是檔案系統上的一個特殊檔案，不經過網路，也就不經過 TCP/IP。
+> **Unix socket 是什麼**：**同一台機器上**兩個程式之間的通訊管道。它是檔案系統上的一個特殊檔案，不經過網路，也就不經過 TCP/IP。
 >
 > - 透過 TCP 連線：`localhost:5432` → 網路 stack → PostgreSQL
 > - 透過 Unix socket 連線：`/var/run/postgresql/.s.PGSQL.5432` 這個檔案 → PostgreSQL
@@ -216,6 +214,31 @@ flowchart TB
 - 不 encode 時，libpq **不會報 parse error**。
     - 密碼和 host 會一起解析錯，等到連線時才失敗，而且**錯誤看起來像是 host 的問題**。
 - 差別只在 `@` 變成 `%40`、`#` 變成 `%23`。
+
+<br/>
+
+> **`quote_plus` 是什麼**：Python 標準庫 `urllib.parse` 的函式，把特殊字元換成 `%XX`（percent-encode）。它只負責 encode，decode 用 `unquote_plus`。
+>
+> 它是照 query string 的規則設計的，所以空白會變成 `+`，不是 `%20`。`urllib.parse` 裡有兩組函式：
+>
+> | encode | decode | 空白 | 用在哪 |
+> |---|---|---|---|
+> | `quote_plus` | `unquote_plus` | `+` | query string，例如 `?q=my+pass` |
+> | `quote` | `unquote` | `%20` | URL 的其他部分，例如路徑、密碼 |
+>
+> 密碼不屬於 query string，libpq 解碼密碼時不會把 `+` 換回空白。實測（離線，Python 3.14.4、psycopg 3.3.9）：
+>
+> ```python
+> quote_plus("my pass/1")       # -> 'my+pass%2F1'
+> quote("my pass/1", safe="")   # -> 'my%20pass%2F1'
+>
+> # 兩種 encode 結果放進 URL，libpq 解析出的 password：
+> # quote_plus    -> 'my+pass/1'   ❌ 空白變成 +
+> # quote safe="" -> 'my pass/1'   ✅
+> ```
+>
+> - 本篇的 `S3cr@t#9` 沒有空白，兩個函式的結果都是 `S3cr%40t%239`。
+> - 密碼可能有空白時，改用 `quote(pw, safe="")`。`safe=""` 是讓 `/` 也被編碼，`quote` 預設不編 `/`。
 
 ---
 
