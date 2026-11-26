@@ -15,6 +15,7 @@
 
 | 檔案 | 狀態 |
 |---|---|
+| 00-calling-async-drivers.md | ✅ 完成（2026-11-26 新增）；呼叫方式離線實測 |
 | 01-connection-url.md | ✅ 完成；URL 解析已離線實測 |
 | 02-psql-and-pgadmin.md | ✅ 完成；全部未實測 |
 | 03-asyncpg-vs-psycopg.md | ✅ 完成；benchmark 未跑 |
