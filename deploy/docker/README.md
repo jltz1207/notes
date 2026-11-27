@@ -3,6 +3,7 @@
 從一份 `docker.md` export 拆出來，2026-10-29 依學習順序重新編號：folder 前綴 `01`–`06` 就是建議的閱讀順序。原本只在截圖裡的 code、指令、表格都已轉成文字；剩下的架構示意圖以 base64 inline。
 
 - [gap-analysis.md](gap-analysis.md)：以 AsistAi 容器化為目標的缺口分析與後續學習路徑
+- [cheatsheet.md](cheatsheet.md)：常用指令速查（image、registry、container、檢查、volume、network、Compose、清理），每組附原筆記連結
 
 ---
 ## 學習路線（Roadmap）

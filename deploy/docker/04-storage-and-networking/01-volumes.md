@@ -245,7 +245,7 @@ local     my-agent_db_data
 > 在 yaml 寫 `db_data`，`docker volume ls` 卻找不到同名的 volume，通常就是因為這個前綴。
 
 ---
-## 3. Named Volume
+## 3. Named Volume & Anonymous Volume
 
 > 本節引自官方文件，未實測，查證日期 2026-11-04。
 
@@ -281,7 +281,7 @@ local     3f9a1c7e2b...        ← anonymous（64 碼 hash）
 - `docker run postgres` 沒加 `-v` 時，Docker 會自動建一個 anonymous volume 存資料。
 - 每跑一次就多一個，`docker volume ls` 堆滿 hash；這也是 `docker volume prune`（<u>Section 2.3</u>）常能清出大量空間的原因。
 
-> 三種 mount：named volume（有名字，Docker 管）、anonymous volume（沒名字，Docker 管）、bind mount（host 路徑，自己管）。
+> `三種 mount`：named volume（有名字，Docker 管）、anonymous volume（沒名字，Docker 管）、bind mount（host 路徑，自己管）。
 
 ---
 ### 3.1 例子: Compose 裡的 named volume

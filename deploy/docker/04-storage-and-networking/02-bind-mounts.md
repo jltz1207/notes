@@ -9,7 +9,7 @@ updated: 2026-11-05
 
 Bind mount 不經過 Docker 管理的區域（volume 見 [01-volumes.md](01-volumes.md)），而是把你電腦上一個看得到、摸得到的真實資料夾路徑（例如 `C:\Users\Jason\projects\my-agent`），直接塞進 container 內的某個目錄。
 
-- **特點**：兩邊完全同步，是雙向鏡面。
+- **特點**：兩邊完全同步，是`雙向鏡面`。
     - 在本機用 VS Code 改一行 code，container 內部的檔案在同一毫秒內同步改變。
 - **最佳場景（Development）**：本地開發與熱重載（hot-reloading）。
     - 不需要因為改了一行 prompt 就跑去重新 build。
