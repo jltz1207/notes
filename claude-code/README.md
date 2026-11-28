@@ -114,6 +114,12 @@ Status and open items: [9_background-session/progress.md](9_background-session/p
 
 ---
 
+## 10_environment/ — Environment
+
+- [10_environment/concept.md](10_environment/concept.md) — Desktop Code tab environments: Local / Cloud / SSH / WSL, where to pick and create them, and how they affect Remote Control
+
+---
+
 ## Un-numbered topic folders
 
 ### permissions/
