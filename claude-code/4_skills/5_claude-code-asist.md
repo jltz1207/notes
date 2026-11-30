@@ -1,4 +1,21 @@
-## 你需要提供的東西(清單)
+---
+title: Claude Code — 請 Claude Code 幫你寫 Skill 時要提供什麼
+aliases: [write a skill, skill authoring]
+tags: [claude-code, skills]
+created: 2026-08-11
+related:
+  - "[[2_auto-invocation]]"
+  - "[[4_more-examples]]"
+---
+
+# 請 Claude Code 幫你寫 Skill 時要提供什麼
+
+> [!summary] TL;DR
+> - 五類資訊：① 觸發情境（決定 description，最關鍵）② 只有你知道的領域知識與慣例 ③ 固定的步驟順序 ④ 範例輸入 / 輸出 ⑤ 現成的腳本。
+> - 沒講清楚觸發詞，Skill 寫得再好也不會被啟動。
+
+---
+## 你需要提供的東西（清單）
 
 要 Claude Code 寫出能用的 Skill,你得餵它這幾類資訊:
 

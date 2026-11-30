@@ -1,5 +1,22 @@
+---
+title: Claude Code — Slash commands quick reference
+aliases: [slash commands, slash-cmd]
+tags: [claude-code, slash-command, cheatsheet]
+created: 2026-08-04
+related:
+  - "[[3_marketplace-lifecycle]]"
+  - "[[1_skill-md-frontmatter]]"
+---
 
+# Claude Code — Slash commands quick reference
 
+> [!summary] TL;DR
+> - Context: `/compact` to free room on the same task, `/clear` to switch tasks, `/cd` to change project without losing the prompt cache.
+> - Delegation: `/plan` before big changes, `/branch` / `/fork` to try another direction, `/subtask` for summarized side exploration, `/batch` for codebase-wide migrations in parallel worktrees.
+> - Background: `/loop` polls on an interval, `/background` detaches the whole session, `/autofix-pr` babysits CI in the cloud.
+> - Your own skills take free text through `$ARGUMENTS`, positional `$N`, or named `arguments:` frontmatter.
+
+---
 ## Index
 
 - [Context and session](#context-and-session)
@@ -12,6 +29,7 @@
 - [Your own skills](#your-own-skills)
 - [Takes no arguments](#takes-no-arguments)
 
+---
 ## Context and session
 
 | Syntax | What it does | When to reach for it | Example |
@@ -23,6 +41,7 @@
 | `/add-dir <path>` | Grants file access to an extra directory for this session; `.claude/` config isn't discovered there, but its skills are | Backend session that needs to read the frontend repo | `/add-dir ../asistai-frontend` |
 | `/cd <path>` | Moves the session to a new working directory, preserving the prompt cache by appending the new `CLAUDE.md` rather than rebuilding the system prompt | Changing project without losing the conversation | `/cd ~/projects/asistai/backend` |
 
+---
 ## Direction and delegation
 
 | Syntax | What it does | When to reach for it | Example |
@@ -36,6 +55,7 @@
 | `/subtask` | Hands a side task to a subagent that reports back into this conversation | Exploration you want summarized, not dumped into context | `/subtask find every call site of get_vectorstore()` |
 | `/batch <instruction>` | Decomposes a large change into 5–30 independent units, then spawns one background subagent per unit in its own git worktree; each implements, tests, and opens a PR | Codebase-wide migrations and mechanical pattern application | `/batch migrate all sync SQLAlchemy queries in app/ to async` |
 
+---
 ## Loops and background work
 
 | Syntax | What it does | When to reach for it | Example |
@@ -43,6 +63,7 @@
 | `/loop [interval] [prompt]` | Runs a prompt repeatedly while the session stays open; omit the interval and Claude self-paces | Polling something external, or a check you want after every edit | `/loop 10m check if the nightly ingestion job finished and summarize failures` |
 | `/autofix-pr [prompt]` | Spawns a cloud session watching the current branch's PR, pushing fixes when CI fails or reviewers comment; a prompt narrows its remit | You've opened the PR and don't want to babysit CI | `/autofix-pr only fix lint and type errors, don't touch test assertions` |
 
+---
 ## Investigation and generation
 
 | Syntax | What it does | When to reach for it | Example |
@@ -52,6 +73,7 @@
 | `/dataviz [request]` | Chart and dashboard design guidance, with colorblind-safety and contrast validation | Turning eval numbers into something readable | `/dataviz chart recall@k across three chunking strategies` |
 | `/design-sync [hint]` | Converts your repo's React design system and uploads it to Claude Design; the hint names it | Once per design system, then again when it changes | `/design-sync AsistAi DS` |
 
+---
 ## Review
 
 | Syntax | What it does | When to reach for it | Example |
@@ -62,6 +84,7 @@
 | `/code-review [level] <pr#> [--comment]` | Multi-agent review of a PR; `--comment` posts findings as inline GitHub comments | Reviewing someone else's PR properly | `/code-review high 412 --comment` |
 | `/code-review ultra` | Deep multi-agent review in the cloud | Before shipping something you can't easily roll back | `/code-review ultra` |
 
+---
 ## Reporting
 
 | Syntax | What it does | When to reach for it | Example |
@@ -69,6 +92,7 @@
 | `/bug [report]` | Reports a bug; you choose how much session history to include and confirm on a consent screen | Reproducible misbehavior worth Anthropic seeing | `/bug the /context grid double-counts skill descriptions after compaction` |
 | `/feedback [report]` | Sends product feedback through the same dialog and consent step | Feature gaps rather than defects | `/feedback I want /compact to accept a token budget, not just focus instructions` |
 
+---
 ## Semi-structured (constrained values, not free prose)
 
 | Syntax | What it does | When to reach for it | Example |
@@ -80,6 +104,7 @@
 | `/plugin <subcommand>` | Acts on plugins directly: `list`, `install`, `enable`, `disable` | Installing from a marketplace | `/plugin install skill-creator@claude-plugins-official` |
 | `/copy [N]` | Copies the Nth-latest response; with code blocks, opens a picker (`w` writes to a file) | Grabbing one snippet, especially over SSH | `/copy 2` |
 
+---
 ## Your own skills
 
 Every custom skill takes free text through `$ARGUMENTS`.
@@ -102,6 +127,7 @@ argument-hint: [issue-number]
 Fix GitHub issue $ARGUMENTS following our coding standards.
 ```
 
+---
 ## Takes no arguments
 
 `/help`, `/context [all]`, `/diff`, `/init`, `/memory`, `/permissions`, `/hooks`, `/skills`, `/doctor`, `/usage`, `/tasks`, `/status`, `/insights`, `/recap`, `/rewind`, `/resume`, `/teleport`, `/remote-control`, `/simplify`, `/security-review`, `/review`, `/verify`, `/run`, `/focus`, `/vim`, `/exit` — plus the fixed-enum ones (`/effort low|medium|high|xhigh|max|ultracode|auto`, `/color red|blue|…|default`, `/fast on|off`).

@@ -1,8 +1,26 @@
+---
+title: CLAUDE.md 02 — Scopes and Locations（層級與存放位置）
+aliases: [CLAUDE.md scope, CLAUDE.local.md, claudeMdExcludes, /init]
+tags: [claude-code, claude-md, settings]
+created: 2026-08-04
+related:
+  - "[[01-loading-mode]]"
+  - "[[03-imports]]"
+source: https://code.claude.com/docs/en/memory
+---
+
 # 02 · Scopes and Locations（層級與存放位置）
 
 > **Source:** https://code.claude.com/docs/en/memory
 > **Checked:** 2026-08-04
 > **Prereq:** `01-loading-mode.md`
+
+> [!summary] TL;DR
+> - 四個位置：Managed policy（全組織）、User `~/.claude/CLAUDE.md`（只有你，處處生效）、Project `./CLAUDE.md` 或 `./.claude/CLAUDE.md`（團隊，靠版控）、Local `./CLAUDE.local.md`（只有你、只在此專案，要 gitignore）。
+> - 決定放哪裡只問：還有誰需要這條規則？它在別人機器上會不會是錯的？最常見的錯誤是把個人偏好塞進已 commit 的 project 檔。
+> - `/init` 從 codebase 產生草稿，已有 CLAUDE.md 時只提建議不覆寫；推導不出來的坑和決策理由要自己補。
+> - Worktree 陷阱：`CLAUDE.local.md` 被 gitignore，不會出現在新 worktree；解法是在 `CLAUDE.md` 用 `@~/.claude/...` 指向 home 底下的單一檔案。
+> - `claudeMdExcludes` 用絕對路徑 glob 排除 walk-up 撈到的檔案，跨層 merge；managed policy CLAUDE.md 無法排除，`claudeMd` 內嵌內容只在 managed settings 有效。
 
 **本篇地圖：**
 - 四個位置（Managed / User / Project / Local）該怎麼選
@@ -12,7 +30,6 @@
 - 排除不想要的檔案、不用檔案的 managed 內容
 
 ---
-
 ## 四個位置（The four slots）
 
 依 load order 排列，範圍由大到小。但真正決定「東西該放哪」的，是**最後一欄 — 誰看得到**，
@@ -28,7 +45,6 @@
 Project 指令會排在 user 指令**之後**進入 context。那是 load order，不是 override — 見 `00`。
 
 ---
-
 ## 怎麼選（Choosing a slot）
 
 只問一個問題：**還有誰需要這條規則？它在別人機器上會不會是錯的？**
@@ -43,7 +59,6 @@ Project 指令會排在 user 指令**之後**進入 context。那是 load order�
 最常見的錯誤：把個人偏好塞進已 commit 的 project 檔案，等於偷偷強加給整個團隊。
 
 ---
-
 ## `./CLAUDE.md` 與 `./.claude/CLAUDE.md`
 
 **`./CLAUDE.md`（位於專案根目錄）：**
@@ -64,7 +79,6 @@ Claude Code CLI 在初始化專案 Context 時，程式碼內建了固定的搜�
 2. ./.claude/CLAUDE.md
 
 ---
-
 ## `/init` — 產生第一版草稿
 
 ```
@@ -91,7 +105,6 @@ CLAUDE_CODE_NEW_INIT=1
 來的東西** — 踩過的坑、決策理由，以及與工具預設不同的慣例。
 
 ---
-
 ## Worktree 陷阱
 
 ### worktree 是什麼
@@ -105,6 +118,7 @@ CLAUDE_CODE_NEW_INIT=1
 
 好處是不用 stash 就能平行處理多條線。你在 hotfix 那邊改 bug，main 那邊的 dev server 照跑不受影響。
 
+---
 ### 陷阱在哪
 Git 只同步**被追蹤的檔案**。`CLAUDE.md` 有 commit，所以每個 worktree 都拿得到。但 `CLAUDE.local.md` 你刻意放進 `.gitignore` 了（因為裡面是你的 sandbox URL、測試帳號那類東西），git 完全不管它。
 
@@ -117,6 +131,7 @@ Git 只同步**被追蹤的檔案**。`CLAUDE.md` 有 commit，所以每個 work
 
 它不是壞掉，是**根本沒被複製過去**。而且失敗方式很安靜 —— Claude Code 不會報錯，只是你的個人指令突然不生效了，你可能要 debug 一陣才想到是這個原因。
 
+---
 ### 解法的原理
 
 `CLAUDE.local.md` 被 gitignore，因此**只存在於你建立它的那個 worktree**。同一個 repo 再開一個
@@ -135,7 +150,6 @@ worktree，你的個人指令就無聲無息消失了。
 `CLAUDE.md` 本身會被 git 帶到每個 worktree，而 `~/.claude/my-project-instructions.md` 是 home 底下的單一實體檔案。內容改一次，三個 worktree 同步生效。
 
 ---
-
 ## 排除不想要的檔案
 
 在大型 monorepo 裡，往上走的 walk 會撈到其他團隊的檔案。用路徑或 glob 略過它們：
@@ -156,7 +170,6 @@ worktree，你的個人指令就無聲無息消失了。
 - **Managed policy CLAUDE.md 無法被排除。** 這正是它存在的意義。
 
 ---
-
 ## 不用檔案的 managed 內容
 
 組織也可以把內容直接內嵌在 `managed-settings.json`，不必另外派送檔案：

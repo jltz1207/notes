@@ -1,14 +1,27 @@
 ---
+title: Claude Code — MCP 的 Transport 類型與設定位置
+aliases: [MCP, .mcp.json, claude mcp add, MCP scope]
+tags: [claude-code, mcp, settings]
+created: 2026-08-07
 type: mechanism
 status: draft
 prerequisites: []
-related: [mcp/1_permission-namespacing, decisions/0_mcp-trust-boundary]
+related:
+  - "[[1_permission-namespacing]]"
+  - "[[0_mcp-trust-boundary]]"
 last_reviewed: 2026-09-29
 checked_against_version: 2.1.285
 ---
 
-# MCP:Transport 類型與設定位置
+# MCP：Transport 類型與設定位置
 
+> [!summary] TL;DR
+> - `claude mcp add --scope <project|local|user> [--transport <stdio|http|sse>]` 新增 server；transport 由 server 決定（本機用 `stdio`，遠端用 `http` / `sse`）。
+> - 寫入位置（實測，2.1.285）：`project` → repo 的 `.mcp.json`（會進 git）；`local` → `~/.claude.json` 的 `projects["<repo>"]`；`user` → `~/.claude.json` 頂層。三者都**不在** `settings.json`。
+> - 從 repo 帶進來的 project scope server 不會自動啟用，第一次開 `claude` 要核准。
+> - `claude mcp list` 逐一 health check 並印出失敗原因；中途斷線用 `/mcp reconnect <server>`。
+
+---
 ## 是什麼
 
 MCP(Model Context Protocol)是 Claude Code 動態擴充工具集的機制——透過連接一個 MCP server,Claude 可以取得原本不存在的工具(例如連接資料庫、GitHub API、Google Drive),見 `tools/0_concept.md` 的 tool 分類表(「外部」一列)。本篇要補的是這句話背後的實際組態機制。
@@ -17,6 +30,7 @@ MCP(Model Context Protocol)是 Claude Code 動態擴充工具集的機制——�
 
 **斷線重連**:vault 既有 `0_summary/slash-cmd.md` 記載 `/mcp reconnect <server>` 指令,可在某個已連線的 server 中途斷線時單獨重連它,不需要重開整個對話框。
 
+---
 ### 實測:transport 與三種 scope 各寫到哪裡
 
 > 查證日期:2026-09-29;Claude Code 2.1.285;WSL2 Linux。
@@ -53,14 +67,17 @@ File modified: <cfg>/.claude.json
 - 正常情況 `<cfg>` 就是 `~`,也就是 user / local 都寫在 `~/.claude.json`。**推論**:依 `CLAUDE_CONFIG_DIR` 的作用推得,本次沒有直接寫入真實 `~/.claude.json` 驗證。
 - **未實測**:`sse` 是否已被官方標為不建議使用、`managed` scope 的位置。
 
+---
 ## 選用判準
 
 這篇談的是「MCP server 定義在哪、怎麼連」的機制本身,不是「該不該裝這個 server」——後者是 `decisions/0_mcp-trust-boundary.md` 的範圍。本篇內部的選用判準是 scope:要跟團隊共用、隨 repo 走 → `project`(`.mcp.json`,對方第一次開 `claude` 要核准);只有自己在這個 repo 用 → `local`;自己所有專案都要 → `user`。transport 則由 server 本身決定(本機程式用 `stdio`,遠端服務用 `http` / `sse`),不是讀者可以自由選的。
 
+---
 ## Context 成本
 
 > [VERIFY]: 一個 MCP server 提供的工具定義,是否會像內建工具一樣佔用 system prompt 的固定前綴(進而影響 `2_context-and-cost/0_prompt-cache-invalidation.md` 提到的 cache 失效風險)——這是本篇與該篇共同留下、尚未驗證的交集問題,不在此重複展開。連線的 server 數量與工具數量是否有上限或建議值,同樣未查證。
 
+---
 ## 失效模式
 
 **症狀**:`/mcp reconnect` 需要用到——即某個 server 連線中途斷掉。
@@ -71,6 +88,7 @@ File modified: <cfg>/.claude.json
 
 > [VERIFY]: 斷線的常見成因與更完整的診斷路徑待查證。
 
+---
 ## References
 - MCP 官方文件(URL 待查證)
 - 既有筆記:`tools/0_concept.md`、`workflows/3_study-plan.md:65`、`0_summary/slash-cmd.md`(`/mcp reconnect`)

@@ -1,8 +1,26 @@
+---
+title: CLAUDE.md 01 — The Resolution Walk（目錄樹搜尋）
+aliases: [walk-up, eager loading, lazy loading, CLAUDE.md loading order]
+tags: [claude-code, claude-md, context]
+created: 2026-08-05
+related:
+  - "[[02-scopes-and-locations]]"
+  - "[[06-when-to-load]]"
+source: https://code.claude.com/docs/en/memory
+---
+
 # 01 · The Resolution Walk（目錄樹搜尋）
 
 > **Source:** https://code.claude.com/docs/en/memory
 > **Checked:** 2026-08-04
 > **Prereq:** `00-basic.md`
+
+> [!summary] TL;DR
+> - **Eager**：cwd 以上（含 cwd）每層的 `CLAUDE.md` / `CLAUDE.local.md` 啟動時全讀；walk-up 只走主幹，不橫移到旁支。`~/.claude/CLAUDE.md`、user rules、managed policy、`MEMORY.md` 是 fixed location，也在啟動時載入。
+> - **Lazy**：cwd 以下子目錄的 `CLAUDE.md` 要等 Claude 讀到該目錄的檔案才載入；path-scoped rules、memory topic files、skills 也是 lazy。
+> - **順序**：從 root 串接到 cwd，同一層 `CLAUDE.md` 在前、`CLAUDE.local.md` 在後。排在後面只是 soft weighting，不是 override；解衝突要刪掉矛盾，不是搬位置。
+> - `settings.json`、hooks、agents、commands 不進 context，只有 user 與專案根兩個 scope，中間層不會被 traverse。
+> - `--add-dir` 預設不載入該目錄的 CLAUDE.md，要設 `CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1`；block-level HTML comment 注入前會被剝除，不耗 token。
 
 **本篇地圖**（兩個機制，各自獨立回答不同問題）：
 - **Part 1 · Loading Mode** — 啟動時到底要不要讀這個檔案？（Eager / Lazy）
@@ -11,7 +29,6 @@
 - 結尾：Verify 動手驗證
 
 ---
-
 ## 總覽：兩大機制一覽表
 
 | 機制 | 解決的問題 | 運作邏輯 |
@@ -20,13 +37,13 @@
 | **Ordering**<br>(Root $\rightarrow$ cwd) | **排版（Sort）**<br>讀進來的檔案，要按什麼順序塞給 LLM？ | • **跨目錄：** 從最外層 (Root) 排到最內層 (cwd)。<br>• **同目錄：** Standard 排前，`.local` 排後。 |
 
 ---
-
 ## Part 1 · Loading Mode（兩種載入模式）
 
 - Eager / Lazy 講的是**何時**載入。
 - 至於**如何找到**檔案，有兩條獨立的路徑：<br>
 walk-up（沿 cwd 往上爬）與 fixed location（寫死的位置）。兩者都是 eager。
 
+---
 ### cwd 是什麼
 
 * `cwd` (Current Working Directory) 就是你目前在 Terminal（終端機）打開並執行 Claude Code 的那一個資料夾。
@@ -36,7 +53,6 @@ cwd 就會是： /Users/alex/projects/my-app
 ```
 
 ---
-
 ### Eager Loading（急切載入 / 啟動時就載入）
 
 > #### `(A) Walk-up` —— 方向：往上走（祖先資料夾），包含 cwd 本身
@@ -96,7 +112,6 @@ cwd 就會是： /Users/alex/projects/my-app
 | Linux / WSL | `/home/jthlee` | `$HOME` |
 
 ---
-
 ### Lazy Loading（延遲載入 / 用到才載入）
 
 * **方向：往下走（子資料夾），或條件觸發**
@@ -111,7 +126,6 @@ cwd 就會是： /Users/alex/projects/my-app
   要等下次讀到該目錄的檔案才重新載入。
 
 ---
-
 ### 不屬於這兩種模式
 
 `settings.json`、hooks、agents、commands 不是「載入 context」，而是啟動時 merge 的
@@ -120,7 +134,6 @@ cwd 就會是： /Users/alex/projects/my-app
 （monorepo 常見伏位。）
 
 ---
-
 ## Part 2 · Ordering（排序邏輯）
 
 ### 兩條規則
@@ -132,6 +145,7 @@ cwd 就會是： /Users/alex/projects/my-app
 **2. 同一目錄內 — 同一層裏，(1) CLAUDE.md → (2) CLAUDE.local.md** <br>
 `.local` 排最後。
 
+---
 ### 實例演練
 
 從 `foo/bar/` 啟動，兩層都有檔案：
@@ -163,7 +177,6 @@ Session 啟動時，它會依序檢查以下每一個資料夾裡有沒有 `CLAU
 6. `/Users/alex/Desktop/my-project/app` *(你的 cwd)*
 
 ---
-
 ### Soft Weighting 陷阱
 
 ```
@@ -185,7 +198,6 @@ LLM 不是硬性的程式編譯器，它處理文字使用的是 注意力機制
 - 當 LLM 看到前後互相矛盾的指令時，它可能會困惑、隨機抽樣，或者偶爾聽前者的、偶爾聽後者的。
 
 ---
-
 ## 從目錄樹之外載入
 
 `--add-dir` 可以讓 Claude 存取 working directory 以外的目錄，但**預設不會**載入那些目錄的
@@ -199,7 +211,6 @@ CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1 claude --add-dir ../shared-config
 `CLAUDE.local.md`。若你在 `--setting-sources` 中排除了 `local`，則 `CLAUDE.local.md` 會被略過。
 
 ---
-
 ## 一個值得知道的細節：HTML 註解會被剝除
 
 CLAUDE.md 裡的 **block-level HTML comment** 會在**注入前被剝除**：
@@ -212,7 +223,6 @@ CLAUDE.md 裡的 **block-level HTML comment** 會在**注入前被剝除**：
 - 拿來寫給「人類維護者」看、而非寫給 Claude 看的備註很好用
 
 ---
-
 ## Verify（動手驗證）
 
 建一棵拋棄式目錄樹 — 這是**整個資料夾共用的實驗場**，`03`、`04`、`06` 都會沿用。

@@ -20,7 +20,7 @@ related:
 > [!info] 查證
 > - 查證日期：2026-09-29；Claude Code 2.1.284、git 2.53.0。
 > - 來源：官方文件 <https://code.claude.com/docs/en/worktrees>、`claude --help`。
-> - §1 `.worktreeinclude` 和 §5 merge 有實測。§3 PR（demo repo 沒有 GitHub remote）和 §4 `--tmux`（需要互動式 terminal）**未實測**。
+> - <u>Section 1</u> `.worktreeinclude` 和 <u>Section 6</u> merge 有實測。<u>Section 3</u> PR（demo repo 沒有 GitHub remote）和 <u>Section 4</u> `--tmux`（需要互動式 terminal）**未實測**。
 
 ---
 ## 1. 一次性設定
@@ -47,6 +47,7 @@ flowchart LR
 3. **Workspace trust**：互動模式下，沒接受過 trust 的目錄會直接報錯退出。`-p` 模式不檢查 trust。
 4. **Dependencies**：worktree 是全新 checkout，`node_modules`、`.venv` 都不會有。可以請 Claude 在 worktree 裡安裝，或自己進 `.claude/worktrees/<name>/` 跑 setup。
 
+---
 ## 2. 場景 A：平行做 feature 和 bugfix
 
 ```mermaid
@@ -66,6 +67,7 @@ sequenceDiagram
 - 兩個 worktree 的 commit 都在同一個 `.git` 裡，所以不用 push/fetch，就能在另一邊 `merge` 或 `cherry-pick`（見 [git worktree remark](../../git/advanced-concept/worktree/3_remark.md)）。
 - 想讓兩個 session 互傳發現，可以搭配 cross-session messaging（本 vault 尚未寫）。
 
+---
 ## 3. 場景 B：Review 一個 PR
 
 ```bash
@@ -83,8 +85,9 @@ claude --worktree https://gitlab.com/group/repo/-/merge_requests/123
 | 其他（GHE、自架 GitLab） | 先試 `pull/<n>/head`，再試 `merge-requests/<n>/head` |
 
 - Worktree 會建在 `.claude/worktrees/pr-<n>`。
-- PR 形式的 name **重用時不會 reset**，會停在舊 tip（見 [2_lifecycle.md](2_lifecycle.md) §5）。
+- PR 形式的 name **重用時不會 reset**，會停在舊 tip（見 [2_lifecycle.md](2_lifecycle.md) <u>Section 6</u>）。
 
+---
 ## 4. 場景 C：`--tmux`
 
 ```bash
@@ -95,6 +98,7 @@ claude -w feature-auth --tmux=classic   # 強制用傳統 tmux
 - 必須搭配 `--worktree` 使用（`claude --help`：「Create a tmux session for the worktree (requires --worktree)」）。
 - 適合一次開好幾個 worktree session，再用 tmux 切換。**未實測**。
 
+---
 ## 5. 場景 D：讓 subagent 各自在 worktree 裡改
 
 大量機械式修改（例如 rename、改 import）拆給多個 subagent 平行做時，每個 subagent 各用一個 worktree 就不會互相衝突。
@@ -111,8 +115,9 @@ and report the results.
 ```
 
 - 臨時用也可以，直接對 Claude 說「use worktrees for your agents」。
-- Subagent worktree 使用同一個 `worktree.baseRef`。如果 subagent 要基於**進行中、還沒 push** 的工作，要設 `"baseRef": "head"`，否則它看不到你本地的 commit（對照 [1_concept.md](1_concept.md) §2 的實測）。
+- Subagent worktree 使用同一個 `worktree.baseRef`。如果 subagent 要基於**進行中、還沒 push** 的工作，要設 `"baseRef": "head"`，否則它看不到你本地的 commit（對照 [1_concept.md](1_concept.md) <u>Section 2</u> 的實測）。
 
+---
 ## 6. 收尾：把成果帶回 main
 
 **實測**：`demo-a` 從 `18bf82d` 開出來後 commit 了 `f4e3252`，這段期間 main 前進到 `a9323fd`。在 main checkout 執行：
@@ -141,9 +146,10 @@ $ git log --oneline --graph -5
 | `git cherry-pick <sha>` | main checkout | 只要其中幾個 commit |
 | `git push -u origin worktree-<name>` 後開 PR | worktree 裡（可以請 Claude 做） | 團隊流程 |
 
-- merge 完之後，離開 session 選 remove，或手動 `unlock` + `remove` + `git branch -d`（見 [2_lifecycle.md](2_lifecycle.md) §3）。
-- **不要**在 worktree session 裡請 Claude 對 main checkout 執行 merge，會被 git redirect check 擋下（[1_concept.md](1_concept.md) §3）。要自己在 main 執行。
+- merge 完之後，離開 session 選 remove，或手動 `unlock` + `remove` + `git branch -d`（見 [2_lifecycle.md](2_lifecycle.md) <u>Section 3</u>、<u>Section 4.3</u>）。
+- **不要**在 worktree session 裡請 Claude 對 main checkout 執行 merge，會被 git redirect check 擋下（[1_concept.md](1_concept.md) <u>Section 3</u>）。要自己在 main 執行。
 
+---
 ## 7. 什麼時候改用 `git worktree add` 自己建
 
 `claude -w` 做不到以下兩件事：
@@ -156,6 +162,6 @@ git worktree add ../project-bugfix fix-issue-456   # 既有 branch
 cd ../project-bugfix && claude
 ```
 
-- 這樣建的 worktree 仍然共用 plugins、permission approvals、skills read-through（[1_concept.md](1_concept.md) §4）。
+- 這樣建的 worktree 仍然共用 plugins、permission approvals、skills read-through（[1_concept.md](1_concept.md) <u>Section 4</u>）。
 - 但它**沒有** Claude marker，所以 sweep 永遠不會清它，要你自己 `git worktree remove`。
 - Non-git 的 VCS（SVN、Perforce 等）可以用 `WorktreeCreate` / `WorktreeRemove` hook 取代預設邏輯，本 vault 尚未寫。

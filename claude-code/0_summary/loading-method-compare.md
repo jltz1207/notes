@@ -1,4 +1,24 @@
-# 1. 主表：loading method（六種機制）
+---
+title: Claude Code — 六種 loading method 對照（CLAUDE.md / Rules / Memory / Skill / Hook / Plugin）
+aliases: [loading method, 載入機制對照]
+tags: [claude-code, context, claude-md, skills, hooks, plugins]
+created: 2026-08-12
+related:
+  - "[[01-loading-mode]]"
+  - "[[0b_loading-method]]"
+  - "[[1_context-cost]]"
+---
+
+# Claude Code — 六種 loading method 對照
+
+> [!summary] TL;DR
+> - CLAUDE.md、Rules、Memory、Skill 都是 **guidance**，會進 context；Hook 是 **enforcement**，config 本身不進 context（只有輸出會進）；Plugin 是 **packaging**，載入規則依各 component 而定。
+> - token 成本：CLAUDE.md 全程常駐最貴；Skill 只常駐 metadata，body 按需；Hook config 成本為 0。
+> - CLAUDE.md / Rules / Skill 會沿目錄 walk-up 疊加；**Hook 完全不 walk-up**，在子目錄啟動時 parent 的 project hooks 根本不載入。
+> - compaction 後：project-root CLAUDE.md 重新注入；nested CLAUDE.md 和 path-scoped rule 要再讀到對應檔案才回；skill body 有 budget（每個 ≤5k、總 ≤25k tokens），超過丟最舊的。
+
+---
+## 1. 主表：loading method（六種機制）
 
 | 維度 | CLAUDE.md | Rules (unscoped = global) | Memory（auto） | Skill | Hook | Plugin |
 |---|---|---|---|---|---|---|
@@ -8,7 +28,7 @@
 | **load 去哪** | context | context | context（對話起始） | context | config 本身**不進 context**（dispatcher）；但 hook **輸出**會進 | 分派到各自目的地 |
 | **誰決定 load** | runtime 自動 | runtime 自動（glob 決定 path-scoped 何時進） | runtime 載入 index；**內容由 Claude 自己寫**，topic 由 Claude 決定何時讀 | ①自動 ②③模型 | dispatcher，deterministic | user 安裝；component 依各自規則 |
 | **token 成本** | 全程常駐，最貴 | unscoped 常駐；path-scoped 觸發才花 | index 常駐（有上限）；topic 按需 | metadata 常駐、body 按需 | config **0**；hook stdout / deny reason 有成本 | 視 component 而定 |
-| **walk-up** | ✅ 走到根目錄<br>✅ root + 各層全 concat | ⚠️ `~/.claude/rules/` → project rules 是 **scope 疊加**；目錄 walk-up 行為以 `/context` 為準 | ❌ 目錄由 git repo 決定，所有 worktree / 子目錄共用同一個 | ✅ 啟動目錄往上到 repo root 每層 `.claude/skills/` | ❌ **完全不 walk-up**（見下方 §2） |（依 component） |
+| **walk-up** | ✅ 走到根目錄<br>✅ root + 各層全 concat | ⚠️ `~/.claude/rules/` → project rules 是 **scope 疊加**；目錄 walk-up 行為以 `/context` 為準 | ❌ 目錄由 git repo 決定，所有 worktree / 子目錄共用同一個 | ✅ 啟動目錄往上到 repo root 每層 `.claude/skills/` | ❌ **完全不 walk-up**（見 <u>Section 2</u>） |（依 component） |
 | **巢狀目錄合併**(父+子，同 project) | **concat 疊加**<br>每層都讀，子目錄 lazy | **concat 疊加**，非 override；nested `.claude/rules/` 屬 on-demand 載入 | ❌ 無此概念（單一 project memory 目錄） | **union 併清單**<br>父子都併入，nested lazy，同名→qualified variant | ❌ 不合併也不 override：**parent 的根本不載入** | 依 component（skill union / hook shadow…） |
 | **子目錄 lazy** | ✅ | ✅（path-scoped = glob 版；nested rules dir = 目錄版） | ❌ | ✅ | ❌ |（依 component） |
 | **live reload** | 一般 snapshot | 一般 snapshot | Claude session 中即時讀寫；啟動注入的 index 是 snapshot | `SKILL.md` 改動免重啟 | ✅ **免重啟**，並觸發 `ConfigChange` hook | skill 即時；其餘 `/reload-plugins`（待查） |
@@ -18,8 +38,7 @@
 | **本質** | guidance | guidance（path-scoped 版） | guidance（self-authored） | guidance（結構化 prompt） | **enforcement**（只能收緊，不能放寬） | packaging |
 
 ---
-
-# 2. Hook 的 scope 模型（跟其他五種不同軸）
+## 2. Hook 的 scope 模型（跟其他五種不同軸）
 
 Hooks 不做目錄 walk-up，它跟著 **settings 的固定 scope**：
 
@@ -30,12 +49,17 @@ Hooks 不做目錄 walk-up，它跟著 **settings 的固定 scope**：
 | Project | repo 的 `.claude/settings.json`，**從 session 執行的目錄讀** |
 | Local | `.claude/settings.local.json`，v2.1.211 起在 **git repo root**（經 worktree 解析），涵蓋任何子目錄啟動的 session |
 
-推論：`parent/.claude/settings.json` + `parent/sub/.claude/settings.json`，在 `sub/` 啟動 → 只有 `sub` 那份算 project scope，parent 的 hooks 不存在。**這跟 CLAUDE.md / rules / skills 的 walk-up 直覺相反，是最容易踩的坑。**
+**推論**（依上表的 Project scope 定義）：
+- 有 `parent/.claude/settings.json` 和 `parent/sub/.claude/settings.json` 兩份
+- 在 `sub/` 啟動 → 只有 `sub` 那份算 project scope
+- parent 的 hooks 不存在
+
+> [!warning] 這跟 CLAUDE.md / rules / skills 的 walk-up 直覺相反，是最容易踩的坑。
 
 ---
-# 3. Context window 的位置
+## 3. Context window 的位置
 
-| 東西 | 落在 context 的哪裏 | compaction 後 |
+| 東西 | 落在 context 的哪裡 | compaction 後 |
 |---|---|---|
 | **CC 自身指令 + tool definitions** | system prompt(frozen prefix) | ✅ 不動——prefix 凍結,永遠 cache-hit |
 | **CLAUDE.md(project-root)** | system prompt **之後的第一則 user message**(project context) | ✅ 啟動時從 disk 讀入,compaction 後重新注入 |

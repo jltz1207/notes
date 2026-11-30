@@ -15,7 +15,6 @@ source: https://code.claude.com/docs/en/settings-reference
 > - `/ultraplan` 已經移除，改用一般的 plan mode。
 
 ---
-
 ## 1. 設定一覽
 
 | Setting | 作用 | Type / 預設 | Scope |
@@ -41,7 +40,6 @@ source: https://code.claude.com/docs/en/settings-reference
 > [!note] `plansDirectory` 在官方文件中的預設值是「unset」。上面範例裡的 `~/.claude/plans` 只是官方文件的示範值，**不代表**沒設定時計畫會寫到那裡。沒設定時計畫存在哪裡，我還沒實際驗證。
 
 ---
-
 ## 2. 設 plan mode 為預設：不同介面有不同規則
 
 | 介面 | 怎麼設定 | 注意 |
@@ -52,7 +50,6 @@ source: https://code.claude.com/docs/en/settings-reference
 | Cloud session | dropdown 中有 Plan | 可選的 mode 有 Accept edits、Plan、Auto |
 
 ---
-
 ## 3. `opusplan` model alias
 
 | 階段 | 用的 model |
@@ -65,11 +62,11 @@ source: https://code.claude.com/docs/en/settings-reference
 - 官方文件同一段提到「Haiku session 在 plan mode 通常會升級到 Sonnet」。這表示**不用 `opusplan` 時，plan mode 也可能自動換 model**。這個行為我還沒實際驗證，先記下來。
 
 ---
-
 ## 4. 已移除：`/ultraplan`
 
 `/ultraplan <prompt>` 以前會把規劃任務送到 cloud session，讓你在瀏覽器中審核。**現在已經移除**，官方文件要你改用一般的 plan mode。
 
+---
 ## References
 
 - 官方文件：[Settings reference](https://code.claude.com/docs/en/settings-reference)、[Model config → opusplan](https://code.claude.com/docs/en/model-config)、[Commands](https://code.claude.com/docs/en/commands)、[Permission modes → Switch permission modes](https://code.claude.com/docs/en/permission-modes#switch-permission-modes)

@@ -24,7 +24,6 @@ related:
 > - agent view 基本概念另見 [../6_session-branching/3_agent-view.md](../6_session-branching/3_agent-view.md)，本篇不重複。
 
 ---
-
 ## 1. 兩條路各自在做什麼
 
 ```mermaid
@@ -49,6 +48,7 @@ flowchart LR
 | 被 `claude rm` 刪掉的 | 仍找得到 | 不再列出 |
 | 從未進背景的普通 session | 找得到 | 不會出現 |
 
+---
 ## 2. 列表裏到底有哪些 session
 
 實測 `claude agents --json` 與 `--json --all` 的差別：
@@ -61,6 +61,7 @@ flowchart LR
 - 「在列表裏」≠「session 未關閉」。已經 `done` / `failed` 的 background session 也在列表。
 - 判斷標準是**有沒有進過背景**（有沒有 `~/.claude/jobs/<id>/`），不是有沒有結束。
 
+---
 ## 3. stop / rm 之後怎麼找回來
 
 來自 `claude stop --help` 與 `claude rm --help`：
@@ -77,39 +78,3 @@ flowchart TD
 - `stop`：`Its conversation is kept; resume it later with claude attach <id>.`
 - `rm`：`Delete a background session and its worktree. Unlike stop, works on already-exited sessions.`
 - `--bg` 搭配 `--resume <session-id>`：可以把一段舊對話**以背景方式**繼續（help：`continues that session in the background under the same ID, or starts a copy and says so`）。本篇沒有實測這條。
-
----
-
-## Self-Test
-
-1. 我昨天開了一個普通 session，做完直接 `/exit`。今天在 agent view 找不到它，為什麼？要怎麼找？
-
-<details><summary>答案</summary>
-
-agent view 只列 background session，那個 session 從來沒進過背景。用 `/resume` 或 `claude --resume` 從 transcript 找回。
-
-</details>
-
-2. agent view 裏看到的 session，都是還沒關閉的嗎？
-
-<details><summary>答案</summary>
-
-不是。`done` / `failed` 的 background session 也會留在 Completed 組。要用 `claude rm` 或 `Ctrl+X` 兩次才會從列表消失。
-
-</details>
-
-3. `claude attach <id>` 和 `claude --resume <id>` 的分別？
-
-<details><summary>答案</summary>
-
-`attach` 連到 daemon 管理中的那個 background session，切走後它繼續跑。`--resume` 讀 transcript，在目前終端機開一段前景對話繼續。
-
-</details>
-
-4. 用 `claude rm` 刪掉一個 background session 之後，對話內容還在嗎？
-
-<details><summary>答案</summary>
-
-在。transcript 不會被刪，`claude --resume` 仍然找得到。被刪掉的是列表項目，以及 Claude 為它建立的 worktree。
-
-</details>
