@@ -65,6 +65,7 @@ Top-level folders are subject areas: `ai/`, `claude-code/`, `code/python/`, `dat
   - **Open with a bold lead line** naming the question or topic (`> **Distance 和 similarity 怎麼換算**：`).
   - **Wrap the entire block**, including tables, code blocks and bullets: prefix every line with `> `, and write blank lines inside it as a bare `>`.
   - **Separate two adjacent blockquotes with `<br/>`**: a blank line alone leaves no visible gap, so the two read as one block. Pattern: `> ...last line` → blank line → `<br/>` → blank line → `> **Next lead**：...`.
+  - **Put `<br/>` above a supplement of 3 or more lines**, even when the line before it is body text, not another blockquote: a long detour then starts visibly apart from the main flow. Pattern: `body text` → blank line → `<br/>` → blank line → `> **Lead**：...`. A 1–2 line blockquote needs no `<br/>` above it.
   - **The main flow must still read without it.** If the content is part of the argument itself, it is not a supplement; keep it in the body.
   - **Not a substitute for callouts or takeaways**: `> [!warning]` / `> [!note]` keep their meanings (see "Use callouts for consequences"), and a one-line `>` takeaway stays a single line. A supplement may end with its own takeaway line inside the same blockquote.
   - The 實測 / 推論 / 示意 labels still apply inside the blockquote.
