@@ -139,6 +139,17 @@ Status and open items: [9_background-session/progress.md](9_background-session/p
 - [memory/1_dotfiles-junction.md](memory/1_dotfiles-junction.md) — Worked example: junctioning `memory/` into a dotfiles repo with `setup.py`, sandbox tests for writes and safe removal
 
 ---
+### session/
+
+Read in order; complements [1_basic/session-and-context-storage.md](1_basic/session-and-context-storage.md).
+
+- [session/0_cli-vs-desktop.md](session/0_cli-vs-desktop.md) — What CLI and desktop each write for a session: shared transcript vs. per-account sidebar metadata, `entrypoint` counts
+- [session/1_transcript.md](session/1_transcript.md) — `.jsonl` location, event types, `entrypoint`, and the `session-owner` account record inside transcripts
+- [session/2_desktop-metadata.md](session/2_desktop-metadata.md) — `local_*.json` fields, how it points at the transcript, no account field, telling the current account
+- [session/3_account-switching.md](session/3_account-switching.md) — Why switching Claude accounts hides old sessions in the desktop sidebar, plus a dry-run of the fix
+- [session/4_sync-scenarios.md](session/4_sync-scenarios.md) — Which sync method fits: account switch, WSL ↔ Windows, other Windows user, other machine
+
+---
 ### subagents/
 
 - [subagents/0_context-isolation.md](subagents/0_context-isolation.md) — A subagent inherits zero conversation memory

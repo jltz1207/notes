@@ -31,6 +31,8 @@ Claude Code 的所有狀態資訊和聊天紀錄，預設存在你的**使用者
 - **對話紀錄（transcript）**：每個 session 一個 JSONL 檔，放在 `~/.claude/projects/<project-slug>/<session-id>.jsonl`。
     - `<project-slug>` 是啟動時的 cwd 把 `/` 和 `.` 都換成 `-`。
     - 例如 cwd `/mnt/c/Users/me/notes/.claude/worktrees/x` → `-mnt-c-Users-me-notes--claude-worktrees-x`（**實測**，2026-09-29，Claude Code 2.1.285）。
+    - 更完整的規則是**所有非英數字元**都換成 `-`（Windows 的 `:`、`\` 也是），見 [../memory/0_concept.md](../memory/0_concept.md) <u>Section 1.2</u>。
+    - CLI 和 desktop 的 session 各存了什麼、換帳號的影響，見 [../session/0_cli-vs-desktop.md](../session/0_cli-vs-desktop.md)。
 - **自動記憶（Auto-Memory）**：如果啟用了記憶功能，跨 session 的個人筆記和專案紀錄會存放在：
     - **`~/.claude/projects/<workspace-slug>/memory/`**
 - **本地保存期限**：這些對話紀錄預設保留 **30 天**。
