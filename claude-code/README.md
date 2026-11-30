@@ -133,6 +133,12 @@ Status and open items: [9_background-session/progress.md](9_background-session/p
 - [permissions/1_sandbox-and-dangerous-skip.md](permissions/1_sandbox-and-dangerous-skip.md) — Sandbox vs. `--dangerously-skip-permissions`: two different risk boundaries
 
 ---
+### memory/
+
+- [memory/0_concept.md](memory/0_concept.md) — Where per-project memory lives, the path-encoding rule, why memory follows the git repo (not cwd), when `MEMORY.md` loads
+- [memory/1_dotfiles-junction.md](memory/1_dotfiles-junction.md) — Worked example: junctioning `memory/` into a dotfiles repo with `setup.py`, sandbox tests for writes and safe removal
+
+---
 ### subagents/
 
 - [subagents/0_context-isolation.md](subagents/0_context-isolation.md) — A subagent inherits zero conversation memory
