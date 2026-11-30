@@ -139,6 +139,18 @@ Status and open items: [9_background-session/progress.md](9_background-session/p
 - [memory/1_dotfiles-junction.md](memory/1_dotfiles-junction.md) — Worked example: junctioning `memory/` into a dotfiles repo with `setup.py`, sandbox tests for writes and safe removal
 
 ---
+### claude2.0/
+
+What video creators call "Claude 2.0": recent desktop Code-tab features. Status and open items: [claude2.0/progress.md](claude2.0/progress.md).
+
+- [claude2.0/0_overview.md](claude2.0/0_overview.md) — What "Claude 2.0" means, feature table by source, remote control / cloud Projects / Cowork in brief
+- [claude2.0/1_nested-sessions.md](claude2.0/1_nested-sessions.md) — A main session dispatching and reading other sessions, vs. subagents; sidebar pin / rename / groups
+- [claude2.0/2_side-chat-and-split-view.md](claude2.0/2_side-chat-and-split-view.md) — `/btw` side chat that leaves the main context alone (stored as its own session), split view shortcuts
+- [claude2.0/3_context-and-cost.md](claude2.0/3_context-and-cost.md) — Context card and `/context`, `/advisor` model escalation, `/insights`
+- [claude2.0/4_slash-commands-and-mods.md](claude2.0/4_slash-commands-and-mods.md) — Output style, `/doctor` vs `claude doctor`, `/skill-doctor`, mods and their version requirements
+- [claude2.0/5_artifacts.md](claude2.0/5_artifacts.md) — Artifact types per the video vs. the 7 types this account has, AI-powered artifacts, plans
+
+---
 ### session/
 
 Read in order; complements [1_basic/session-and-context-storage.md](1_basic/session-and-context-storage.md).
