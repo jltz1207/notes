@@ -1,5 +1,20 @@
-# Usecases
+---
+title: Claude Code — Skill 的 10 個用途
+aliases: [skill use cases]
+tags: [claude-code, skills]
+created: 2026-08-11
+related:
+  - "[[0_concept]]"
+  - "[[5_claude-code-asist]]"
+---
 
+# Skill 的用途
+
+> [!summary] TL;DR
+> - 不用自訂：Anthropic 預建的 PowerPoint、Excel、Word、PDF skill，環境裡有就自動使用。
+> - 需要自訂：凡是牽涉**你自己的**私有知識都要自己寫 `SKILL.md`，例如內部資料查詢、house style、commit 慣例、審查流程、高風險操作 SOP、研究方法論。
+
+---
 ## 不用自訂(Anthropic 預建,開箱即用)
 
 | # | 用途 | 說明 |
@@ -10,7 +25,6 @@
 這兩個本質是同一批預建 Skill——預建 Agent Skill 在 claude.ai、Claude API、AWS 上的 Claude Platform、Microsoft Foundry 都可用。你什麼都不用做,叫它做投影片、整理 Excel、填 PDF 就會觸發。
 
 ---
-
 ## 需要自訂(得自己寫 SKILL.md)
 
 | # | 用途 | 為何必須自訂 |

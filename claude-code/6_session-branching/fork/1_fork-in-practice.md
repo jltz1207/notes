@@ -24,7 +24,6 @@ related:
 > - 標 **未查證／推論** 的部分沒有官方出處，也還沒實測。
 
 ---
-
 ## 1. 整體分工
 
 ```mermaid
@@ -39,15 +38,15 @@ flowchart TD
 | 工作類型 | 放在哪裏 | 原因 |
 |---|---|---|
 | 轉錄（耗時、log 多、無需介入） | fork | 主線不被佔用，context 保持乾淨 |
-| 寫 note、review draft | 主線 | 需要審閱，而且 fork 寫檔會被隔離守衛擋住（見 §5.3） |
+| 寫 note、review draft | 主線 | 需要審閱，而且 fork 寫檔會被隔離守衛擋住（見 <u>Section 5.1</u>） |
 
 ---
-
 ## 2. 開多個 fork
 
 - 可以開多個，在主線連續輸入 `/fork` 即可，每個都在 agent view 裡自己一列。
 - 背景 session **可以**再 `/fork`。「最多三層」的深度上限屬於 fork **subagent**（`subagent_type: "fork"`），不是 `/fork` 這個指令（**未查證**）。
 
+---
 ### Directive 範本
 
 ```
@@ -59,6 +58,7 @@ flowchart TD
 | 「只處理 dayX」 | `transcribe.py audio` 會處理整個 `audio/` 資料夾，不限定範圍就會重複轉錄，或同時寫入同一個檔案 |
 | 「先確認 python 路徑」 | 預防 exit code 127 |
 
+---
 ### CPU contention
 
 ```mermaid
@@ -74,7 +74,6 @@ flowchart LR
 - 並行最有效的組合，是兩件互不相干、不搶同一資源的工作，例如一個轉錄、一個整理舊 note。
 
 ---
-
 ## 3. 主線跑 vs fork 跑
 
 | | 主線 | `/fork` |
@@ -87,7 +86,6 @@ flowchart LR
 > day9、day10 在主線失敗，是因為中途 interrupt 加上 exit code 127，並不是主線不能跑。
 
 ---
-
 ## 4. 查看 fork 狀態
 
 ```mermaid
@@ -101,6 +99,7 @@ flowchart TD
 
 peek panel 與 attach 的完整按鍵見 [2_operation.md](2_operation.md)。
 
+---
 ### 4.1 fork 內部的 background shell
 
 attach 進 fork 之後，fork 用來跑 `transcribe.py` 的 background Bash 指令有自己的詳情畫面（Shell details）。這是**指令**的畫面，不是 agent view 的 session 列。
@@ -120,17 +119,43 @@ attach 進 fork 之後，fork 用來跑 `transcribe.py` 的 background Bash 指�
 
 檢查方法：看 `transcripts/` 有沒有新檔案，或在工作管理員看 `python.exe` 的 CPU 使用率。
 
+---
 ### 4.2 `/clear` 的時機
 
 - 右下角提示「`/clear to save 611k tokens`」時，**先等所有 fork 完成**再 `/clear`——但理由不是「等結果回來」。副本是獨立 session，`/clear` 停不掉它，它的輸出也從來不會自動回到這裡。
 - 真正的代價在主線這一側：`/clear` 清掉的是你對「每個 fork 被交代了什麼」的追蹤脈絡，之後要驗收 `transcripts/` 就少了對照依據。
 - 建議順序：fork 全部完成 → 確認 `transcripts/` 齊全 → `/clear` → 開始新任務。
 
+---
+## 5. 疑難排解
 
+### 5.1 Fork 寫 note 被隔離守衛擋住
 
-### 5.3 
+**症狀**：fork 用 `Write` / `Edit` 寫 `notes_draft/Day7/...md`，被擋下，要求先搬進 git worktree。
 
-### 5.4 git 顯示中文檔名為亂碼
+```mermaid
+flowchart LR
+    A["轉錄 fork 跑 transcribe.py<br/>（經 shell 寫 transcripts/）"] -->|"沒被擋"| OK["寫入成功"]
+    B["Fork 用 Write / Edit 寫<br/>notes_draft/Day7/...md"] -->|"❌ 目標在共用 checkout"| G["隔離守衛：須先搬進 git worktree"]
+```
+
+- 守衛只管 `Edit` / `Write` tool 寫共用 checkout。
+    - 轉錄 fork 沒被擋，是因為檔案由 Python script 經 shell 寫入。
+    - 「shell 寫入筆記檔也不會被擋」這半句**未實測**。
+- 把 `worktree.bgIsolation` 設成 `"none"` 後，**已經在跑的 fork 守衛不會解除**，只有之後新開的 fork / background session 生效（實測，claude 2.1.283）。
+
+**處理方式**（本篇採用 A）：
+
+| 方法 | 做法 |
+|---|---|
+| **A. 回主線寫 note** | 在主線輸入「從 day7 Part C 開始寫 note」 |
+| B. 讓 fork 進 worktree | 回答 fork「好，開 git worktree」，寫完 merge 回 main |
+| C. 關掉守衛 | 設 `worktree.bgIsolation: "none"` 後**另開** fork |
+
+> 本節是 [2_isolation-guards.md](../2_isolation-guards.md) <u>Section 0</u> 實測紀錄的摘要（2026-09-29 補寫）；守衛的例外條件、關掉的風險見該篇 <u>Section 2</u>、<u>Section 5.1</u>。
+
+---
+### 5.2 git 顯示中文檔名為亂碼
 
 - `\351\201\270...` 是 git 把非 ASCII 檔名以八進制 escape 顯示，檔案本身沒問題。
 
@@ -139,7 +164,6 @@ git config --global core.quotepath false
 ```
 
 ---
-
 ## 6. Checklist
 
 - [ ] directive 寫明處理範圍，只處理指定的 day

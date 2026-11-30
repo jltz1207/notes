@@ -21,7 +21,7 @@ related:
 > - 查證日期：2026-09-29；Claude Code 2.1.284。
 > - 已對照官方 Agent view 文件：`/fork` 行為與版本分界、快捷鍵、peek panel 內容、row 命名、`worktree.bgIsolation`。
 > - 已對照官方 Subagents 文件：`/subtask`（forked subagent）的 context、結果去向、panel 按鍵、permission、巢狀限制、`CLAUDE_CODE_FORK_SUBAGENT`。
-> - §4 的 CHANGELOG 版本號沿用原筆記，這次**未逐一重新核對**。
+> - <u>Section 4</u> 的 CHANGELOG 版本號沿用原筆記，這次**未逐一重新核對**。
 
 > [!note] `/fork` 的版本演變
 > 官方文件：v2.1.212 以上，`/fork` 把目前對話複製到新的 background session；v2.1.161 到 v2.1.211，以及 agent view 被關閉時，`/fork` 改為啟動 forked subagent。
@@ -39,7 +39,6 @@ related:
 > 舊行為現在由 `/subtask` 負責——但 **agent view 關閉時 `/subtask` 不能用**，`/fork` 也維持 forked subagent 的行為。網路上有些 guide 把 `/fork` 講成「複製到新 session，再用 `/resume` 切回主 session」——這不是官方文件現在的描述，也無法確認那是哪一版的行為，建議別照它操作。
 
 ---
-
 ## 1. 四種「複製」方式總覽
 
 ```mermaid
@@ -51,6 +50,7 @@ flowchart TD
     Q -->|"在 session 內<br/>交辦支線任務，結果要回來"| ST["/subtask [task]"]
 ```
 
+---
 ### 1.1 CLI：`--fork-session`
 
 ```bash
@@ -81,7 +81,6 @@ flowchart LR
 ```
 
 ---
-
 ## 2. `/branch` vs `/fork` vs `/subtask` 完整比較
 
 | 項目 | `/branch [name]` | `/fork [prompt]` | `/subtask [task]` |
@@ -108,6 +107,7 @@ flowchart LR
 > [!warning] 兩套 panel、兩套按鍵
 > `/fork` 在 **agent view** 用 `Ctrl+X` 停止（兩秒內再按一次刪除）；`/subtask` 在 **prompt 下方的 panel** 用 plain `x` 停止或移除。別混用。
 
+---
 ### 2.1 `/subtask` vs `/fork` vs 一般 subagent
 
 | | 一般 subagent | `/subtask`（forked subagent） | `/fork` |
@@ -120,6 +120,7 @@ flowchart LR
 
 所以「要繼承脈絡」有兩個選項，差別在**結果要不要自動回來**：要回來用 `/subtask`，不要回來（自己另開一條線、之後可能長期接手）用 `/fork`。
 
+---
 ### 2.2 `/subtask` 的其他細節
 
 - 打開 fork 的 transcript 時，追加的訊息和 skill 會送到那個 fork，但 built-in 指令仍在主對話執行。
@@ -136,7 +137,6 @@ flowchart LR
 ```
 
 ---
-
 ## 3. 原 session 會記錄 fork 的哪些內容？
 
 ```mermaid
@@ -162,7 +162,6 @@ sequenceDiagram
 > 需要副本的產出時：peek panel 看結果摘要，attach 過去追問細節，或在 fork 的 prompt 裡就要求它把結論寫到某個固定路徑。
 
 ---
-
 ## 4. 版本要求
 
 | 版本 | `/fork` 行為 |
@@ -180,7 +179,6 @@ sequenceDiagram
 - 用 `claude --version` 確認版本。
 
 ---
-
 ## 5. Good Practice
 
 ### 5.1 為 fork 或 branch 命名
@@ -197,11 +195,13 @@ sequenceDiagram
 /branch payment-refactor-strategy      # name at creation
 ```
 
+---
 ### 5.2 `/rewind` 不是 fork
 
 - `/rewind` 雖然提示「The conversation will be forked」，但 bug report（#55347）指出它會**直接修改原 session**，原 session 會從 `/resume` 消失。該 issue 已以 **closed as not planned** 結案；現行 checkpointing 文件也只把 `/rewind` 描述成 restore / truncate，不再承諾 fork。
 - 想保留原對話，應用 `/branch` 或 `--fork-session`。
 
+---
 ### 5.3 何時用哪個
 
 | 情境 | 選擇 |
@@ -214,11 +214,11 @@ sequenceDiagram
 | 需要邊做邊審閱或指示的工作 | 主線 |
 
 ---
-
 ## 6. 其他
 
 - `anthropics/claude-code` 這個 GitHub repo 主要用於 issue 追蹤和 plugin，沒有公開完整原始碼，fork repo 無法得到 Claude Code 本身。
 
+---
 ## References
 
 - 官方：Claude Code docs → [Agent view](https://code.claude.com/docs/en/agent-view)（*Fork the current conversation*、快捷鍵、peek panel、worktree isolation）；[Subagents](https://code.claude.com/docs/en/sub-agents)（`/subtask`、forked subagent、`CLAUDE_CODE_FORK_SUBAGENT`）；Sessions → *Branch a session*；Commands

@@ -62,11 +62,4 @@ class Multiplier:
 double = Multiplier(2)
 print(double(5))   # 10  → 等同於 double.__call__(5)
 
-<<<<<<< HEAD
 ```
-=======
-# __call__ method will be called
-e()
-```
-
->>>>>>> origin/main

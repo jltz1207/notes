@@ -146,7 +146,7 @@ graph.astream_events(...)
 
 不用等一個晚上。在 app 拿到 connection 之後，從另一條 connection 用 `pg_terminate_backend()` 把它砍掉，就可以模擬「被 server 切斷」。
 
-- 這個方法在 sync 的 pool 上實測過，見 [../concept/connections-and-sessions/03-connection-pooling.md](../concept/connections-and-sessions/03-connection-pooling.md) <u>Section 5.3</u>。
+- 這個方法在 sync 的 pool 上實測過，見 [../concept/01-connections-and-sessions/03-connection-pooling.md](../concept/01-connections-and-sessions/03-connection-pooling.md) <u>Section 5.3</u>。
 - 那裡得到的錯誤是 `AdminShutdown: terminating connection due to administrator command`，和原專案的 `server closed the connection unexpectedly` 不同。
 - 錯誤訊息取決於 connection 是**怎麼被切斷的**：
     - server 主動結束：server 會先送出一個 FATAL 訊息，所以是 `AdminShutdown`
@@ -266,7 +266,7 @@ async def checkpointer_lifespan():
 - `max_idle`、`max_lifetime` 的預設值是 600 和 3600（實測 signature）。設成 300 / 1800 是示意，要依 proxy 的實際 timeout 調整。
 
 > [!warning] 少了 `kwargs` 會發生什麼
-> 少了 `autocommit=True`：`setup()` 裡的 `CREATE INDEX CONCURRENTLY` 不能在 transaction 裡執行，會失敗（見 [../concept/connections-and-sessions/02-transactions-and-autocommit.md](../concept/connections-and-sessions/02-transactions-and-autocommit.md)）。少了 `row_factory=dict_row`：saver 會用 `row["..."]` 讀 tuple，也會出錯。以上是推論：依 `Conn` 的型別要求 `DictRow`，以及 02 篇的實測。
+> 少了 `autocommit=True`：`setup()` 裡的 `CREATE INDEX CONCURRENTLY` 不能在 transaction 裡執行，會失敗（見 [../concept/01-connections-and-sessions/02-transactions-and-autocommit.md](../concept/01-connections-and-sessions/02-transactions-and-autocommit.md)）。少了 `row_factory=dict_row`：saver 會用 `row["..."]` 讀 tuple，也會出錯。以上是推論：依 `Conn` 的型別要求 `DictRow`，以及 02 篇的實測。
 
 ---
 
@@ -325,7 +325,7 @@ postgresql://app:...@db:5432/loginapi_db?keepalives=1&keepalives_idle=30&keepali
 
 上表是推論，依各修法的機制整理，未實測。
 
-- 只有 pool 同時解決「死掉的 connection」和「所有 request 擠在一條 connection 上」這兩個問題。後者見 [../concept/connections-and-sessions/03-connection-pooling.md](../concept/connections-and-sessions/03-connection-pooling.md) <u>Section 2</u>。
+- 只有 pool 同時解決「死掉的 connection」和「所有 request 擠在一條 connection 上」這兩個問題。後者見 [../concept/01-connections-and-sessions/03-connection-pooling.md](../concept/01-connections-and-sessions/03-connection-pooling.md) <u>Section 2</u>。
 
 ---
 

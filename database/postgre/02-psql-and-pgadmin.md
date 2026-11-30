@@ -326,7 +326,7 @@ flowchart LR
 ```
 
 - 預設行為下，CI 會以為 script 成功了，但資料只寫了一半。
-- 想要「全部成功，否則全部不寫」，再加上 `--single-transaction`（`-1`），讓整個檔案在一個 transaction 裡執行。transaction 的概念見 [../concept/connections-and-sessions/02-transactions-and-autocommit.md](../concept/connections-and-sessions/02-transactions-and-autocommit.md)。
+- 想要「全部成功，否則全部不寫」，再加上 `--single-transaction`（`-1`），讓整個檔案在一個 transaction 裡執行。transaction 的概念見 [../concept/01-connections-and-sessions/02-transactions-and-autocommit.md](../concept/01-connections-and-sessions/02-transactions-and-autocommit.md)。
 
 ---
 
@@ -412,7 +412,7 @@ Query Tool 是 pgAdmin 裡打 SQL 的地方：選好 database 後開啟，打 SQ
 - **meta-command 不能用**：`\dt`、`\d users` 在 Query Tool 裡會報 syntax error，因為 Query Tool 把整段直接送給 server，沒有 psql 幫你翻譯，見 <u>Section 2.1</u>。
     - 要看結構，用左邊的 Object Explorer，或直接查 `information_schema` / `pg_catalog`。
     - 新版 pgAdmin 另有 **PSQL Tool**，在瀏覽器裡開一個真正的 psql，裡面才能用 meta-command。
-- **預設是 auto-commit**：每句 SQL 執行完就 commit。要先試再決定，關掉 auto-commit 或自己包 `BEGIN` … `ROLLBACK`。transaction 的概念見 [../concept/connections-and-sessions/02-transactions-and-autocommit.md](../concept/connections-and-sessions/02-transactions-and-autocommit.md)。
+- **預設是 auto-commit**：每句 SQL 執行完就 commit。要先試再決定，關掉 auto-commit 或自己包 `BEGIN` … `ROLLBACK`。transaction 的概念見 [../concept/01-connections-and-sessions/02-transactions-and-autocommit.md](../concept/01-connections-and-sessions/02-transactions-and-autocommit.md)。
 
 ---
 

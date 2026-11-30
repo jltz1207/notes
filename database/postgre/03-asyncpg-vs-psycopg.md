@@ -387,7 +387,7 @@ async def get_email() -> str:
 engine = create_async_engine("postgresql+asyncpg://app:x@localhost:5432/loginapi_db")
 ```
 
-ORM 寫法也一樣不用改，例如 `select(User.email).where(User.id == 42)`；`Session` / `AsyncSession` 的用法見 [../concept/connections-and-sessions/04-sqlalchemy-session.md](../concept/connections-and-sessions/04-sqlalchemy-session.md)。
+ORM 寫法也一樣不用改，例如 `select(User.email).where(User.id == 42)`；`Session` / `AsyncSession` 的用法見 [../concept/01-connections-and-sessions/04-sqlalchemy-session.md](../concept/01-connections-and-sessions/04-sqlalchemy-session.md)。
 
 **SQLAlchemy 幫你換參數符號**：三段程式都寫 `:id`，SQLAlchemy 依 driver 編譯成不同的 SQL。實測（離線，`stmt.compile(dialect=engine.dialect)`）：
 

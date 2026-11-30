@@ -1,8 +1,34 @@
+---
+title: Claude Code — Plugin 概念、安裝範圍與生效時機
+aliases: [plugin, plugins, installation scope]
+tags: [claude-code, plugins, settings]
+created: 2026-08-04
+related:
+  - "[[1_context-cost]]"
+  - "[[2_setting-format]]"
+  - "[[3_marketplace-lifecycle]]"
+  - "[[4_plugin-manifest-schema]]"
+---
 
-## 1. 什麽是Plugins
-**Plugin 是 Claude Code 的擴充打包單位** —— 把原本要一個個手動放進 `.claude/` 的元件，包成一個可安裝、可分享、可版控的整體。
+# Claude Code — Plugin 概念、安裝範圍與生效時機
 
-它可以包含 custom slash commands、specialized agents、hooks 與 MCP servers，並且能跨專案與團隊共用，提供一致的工具鏈與 workflow。實際上目前可貢獻的元件比這更多：
+> [!summary] TL;DR
+> - **Plugin 是 Claude Code 的擴充打包單位**：把 commands、skills、agents、hooks、MCP servers、LSP、output styles 等元件包成可安裝、可分享、可版控的整體。
+> - plugin 的實體檔案一律在 `~/.claude/plugins/`；installation scope（User / Project / Local / Managed）只決定啟用狀態寫進哪份 `settings.json`。
+> - 各 scope 的設定取聯集；同一把 key 衝突時，優先序由低到高是 `Plugin defaults → User → Project → Local → Managed`。
+>     - 注意 Project 蓋過 User：要在個人端停用專案啟用的 plugin，得寫進 `.claude/settings.local.json`。
+> - 安裝後不一定立即生效：看安裝摘要，必要時跑 `/reload-plugins`；用 shell 的 `claude plugin install` 安裝的一律要 reload 或重啟。
+
+---
+## 1. 什麼是 Plugin
+
+**Plugin 是 Claude Code 的擴充打包單位**：把原本要一個個手動放進 `.claude/` 的元件，包成一個整體。
+- 可安裝
+- 可分享：跨專案、跨團隊共用，提供一致的工具鏈與 workflow
+- 可版控
+
+常見的說法是它包含 custom slash commands、specialized agents、hooks 與 MCP servers。
+實際上目前可貢獻的元件比這更多：
 
 | 元件 | 作用 |
 | --- | --- |
@@ -15,23 +41,29 @@
 | output styles / themes | 改變 Claude 的回應風格或介面 |
 
 ---
+### 1.1 為什麼需要它
 
-## 為什麼需要它
+沒有 plugin 之前，要讓團隊共用一組 hook + agent + MCP 配置：
+- 只能各自複製檔案
+- 各自維護
 
-沒有 plugin 之前，要讓團隊共用一組 hook + agent + MCP 配置，只能各自複製檔案、各自維護。Plugin 把這些變成**有版本、有來源、可一鍵安裝／停用**的單位：
+Plugin 把這些變成**有版本、有來源、可一鍵安裝／停用**的單位：
 
 ```shell
 /plugin install github@claude-plugins-official
 ```
 
+---
+## 2. 安裝與加載範圍
+
+### 2.1 Plugin 檔案
+
+無論怎麼設定，plugin 檔案都在各人的 `~/.claude/plugins/cache/`。
+- 這點沒有選項可以改，也不該想改
+- 能改的話，等於把外部程式碼 commit 進你的 repo
 
 ---
-
-## 2. 安裝與加載範圍
-### 📌 Plugin 檔案
-無論怎麼設定，plugin 檔案都在各人的 `~/.claude/plugins/cache/`。這點沒有選項可以改，也不該想改——那等於把外部程式碼 commit 進你的 repo。
-
-## 三種分享方式
+### 2.2 三種分享方式
 
 | 方式 | 對方要做什麼 | 適合 |
 | --- | --- | --- |
@@ -40,9 +72,10 @@
 | **C. Managed settings** | 什麼都不用做 | 組織部署 |
 
 ---
-### 📌settings.json
-安裝 plugin 時 Claude Code 會要求選擇一個 **installation scope（安裝範圍）**，
-- 決定該 plugin 的啟用狀態被寫進哪一份 `settings.json`：
+### 2.3 Installation scope 與 settings.json
+
+安裝 plugin 時，Claude Code 會要求選擇一個 **installation scope（安裝範圍）**。
+- 它決定該 plugin 的啟用狀態寫進哪一份 `settings.json`
 
 | Scope | 中文 | 狀態寫入檔案 | 生效範圍 | 版控 | 優先序 | 典型用途 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -52,25 +85,32 @@
 | **Managed** | 受管級 | `managed-settings.json` | 組織全體 | 由管理員下發 | 最高 | 政策強制，使用者無法修改或停用，且在 marketplace 中隱藏 |
 
 > **優先序**：`Plugin defaults → User → Project → Local → Managed`，Managed 為最終裁決。
-> 注意 **Project 蓋過 User** —— 在 `~/.claude/settings.json` 設 `false` 無法停用專案啟用的 plugin，
-> 需改寫入 `.claude/settings.local.json`。
+>
+> 注意 **Project 蓋過 User**：
+> - 在 `~/.claude/settings.json` 設 `false`，無法停用專案啟用的 plugin
+> - 要停用，得改寫入 `.claude/settings.local.json`
 
-**檔案實體 vs 啟用狀態**：無論選哪個 scope，plugin 的實體檔案一律放在
-`~/.claude/plugins/`（marketplace 的 git clone 與 cache 皆在此），scope 只影響
-啟用狀態的落點。這也是為什麼 skill 沒出現時，慣用修法是
-`rm -rf ~/.claude/plugins/cache` 後重啟並重裝。
+**檔案實體 vs 啟用狀態**：
+- 無論選哪個 scope，plugin 的實體檔案一律放在 `~/.claude/plugins/`
+    - marketplace 的 git clone 與 cache 都在這裡
+- scope 只影響啟用狀態寫在哪裡
+
+> 所以 skill 沒出現時，慣用修法是 `rm -rf ~/.claude/plugins/cache` 後重啟並重裝。
 
 ---
-### 加載優先序
+### 2.4 加載優先序
 
-各層級的設定會合併，優先序由`低到高`為：
+各層級的設定會合併，優先序由**低到高**為：
 
 ```
 Plugin defaults → User → Project → Local → Managed
 ```
 
-#### ⭐當四層都有內容時，最終結果是四份的聯集；只有同一把 key 在多層出現，才輪到優先序上場
-```
+**當四層都有內容時**：
+- 最終結果是四份的聯集
+- 只有同一把 key 在多層出現，才輪到優先序上場
+
+```jsonc
 // ~/.claude/settings.json (User)
 { "enabledPlugins": {
     "pyright-lsp@claude-plugins-official": true,
@@ -84,12 +124,15 @@ Plugin defaults → User → Project → Local → Managed
 }}
 ```
 
-
+合併結果（**推論**，依上面的聯集 + 優先序規則，未實測）：
+- `pyright-lsp`：`true`，只有 User 有
+- `commit-commands`：`true`，兩層都有，Project 蓋過 User 的 `false`
+- `security-guidance`：`true`，只有 Project 有
 
 ---
-## 4. 生效時機
+## 3. 生效時機
 
-安裝或啟用後不一定立即生效，需看安裝摘要的回報：
+安裝或啟用後不一定立即生效，要看安裝摘要的回報：
 
 | 摘要訊息 | 意義 |
 | --- | --- |
@@ -97,12 +140,10 @@ Plugin defaults → User → Project → Local → Managed
 | `Run /reload-plugins to activate.` | 需手動 reload；若會使 prompt cache 失效，須改用 `/reload-plugins --force` |
 | 載入失敗 | 詳情見 `/plugin` 的 **Errors** 分頁 |
 
-透過 shell 的 `claude plugin install` 安裝時不在 session 內執行，
-因此一律要等下次啟動或執行 `/reload-plugins` 才會載入。
-可用 `--scope` 指定範圍，未指定時預設安裝到 user scope：
+透過 shell 的 `claude plugin install` 安裝時：
+- 它不在 session 內執行，所以一律要等下次啟動或執行 `/reload-plugins` 才會載入
+- 可用 `--scope` 指定範圍；未指定時預設安裝到 user scope
 
 ```shell
 claude plugin install formatter@your-org --scope project
 ```
-
-

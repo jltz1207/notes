@@ -41,6 +41,7 @@ flowchart LR
     D --> E["Session cwd = worktree<br/>開始強制隔離"]
 ```
 
+---
 ### 這一行等於幫你做了這些事：
 
 ```bash
@@ -48,6 +49,7 @@ git worktree add .claude/worktrees/feature-auth -b worktree-feature-auth origin/
 cd .claude/worktrees/feature-auth
 claude
 ```
+
 ---
 ## 1b. `claude -p --worktree demo-a`: 在隔離的 worktree 裡一次性執行
 - `-p（--print）`：非互動模式。Claude 接收一個 prompt，執行完後把結果印到 stdout 就結束，不會進入對話介面。常用在 script、CI 或 pipe 裡
@@ -82,12 +84,14 @@ flowchart LR
 ```
 > 綁定是在 session 啟動時就建立的，不需要做任何設定。Session 的工作目錄一開始就在 worktree 裡，Claude Code 會記住這個 session 屬於哪個 worktree。
 
+---
 ### 綁定的效果
 
 1. **隔離立即生效**：四道 check（檔案編輯、cwd、git redirect、command shape）從第一個 tool call 就開始套用，subagent 也一樣受限。
 2. **Resume 會自動回到 worktree**：你筆記裡的實測就是證據，從 main 執行 `claude -p --resume <id>` 後，`pwd` 落在 `.claude/worktrees/demo-r`。
 3. **Transcript 記錄在 worktree 底下**：`/desktop` 和 `--resume` 都能找到（v2.1.198+）。
 
+---
 ### 綁定什麼時候會解除
 
 | 情況 | 綁定 |
@@ -99,9 +103,9 @@ flowchart LR
 | Resume 時驗證失敗（例如 worktree 的 git metadata 指回 main） | 依錯誤類型保留或清除綁定，本次不進入 worktree |
 | `--fork-session` | 新 session 沒有綁定，原 session 的綁定不受影響 |
 
-
+---
 ### 不只 `-w` 會綁定
-Session 中途用 `EnterWorktree` 進入的 worktree 也會綁定，行為相同。差別只在 `CLAUDE_PROJECT_DIR`：用 `-w` 啟動時它指向 worktree，中途進入時則仍指向 main（你筆記 §5.2 的實測）。
+Session 中途用 `EnterWorktree` 進入的 worktree 也會綁定，行為相同。差別只在 `CLAUDE_PROJECT_DIR`：用 `-w` 啟動時它指向 worktree，中途進入時則仍指向 main（你筆記 <u>Section 5.2</u> 的實測）。
 
 ---
 ## 1.d 找出 worktree session 的方式
@@ -115,11 +119,13 @@ Session 中途用 `EnterWorktree` 進入的 worktree 也會綁定，行為相同
 
 在 picker 選中 worktree 的 session 後，會**原地 resume**，也就是回到那個 worktree，綁定和隔離都跟著恢復。如果那個 worktree 已經被刪除，就會在目前的目錄繼續，而且不再隔離。
 
+---
 ### 注意：`-p` session 永遠不會出現在 picker
 
 不論是否放寬範圍，用 `claude -p` 建立的 session 都不會列在 picker 裡，`claude --continue` 也會跳過它們。你筆記裡的 `demo-*` 都是用 `-p` 跑的，所以用 `Ctrl+W` 也找不到，只能用 `claude --resume <session-id>` 回去。
 
 如果這個 `-p` session 從未命名，`--resume <name>` 也行不通：直接用 `claude -p` 執行的 session 不會自動產生標題。
+
 ---
 ## 2. Base branch：`fresh` vs `head`
 
@@ -201,7 +207,7 @@ flowchart TD
 ---
 ### 2.6 限制
 
-- `baseRef` **只能**填 `"fresh"` 或 `"head"`，不能填 branch 名稱。要從某個既有 branch 開始，就自己用 `git worktree add`（見 [3_practical-usage.md](3_practical-usage.md) §7）。
+- `baseRef` **只能**填 `"fresh"` 或 `"head"`，不能填 branch 名稱。要從某個既有 branch 開始，就自己用 `git worktree add`（見 [3_practical-usage.md](3_practical-usage.md) <u>Section 7</u>）。
 - 在 worktree **裡面**再開 worktree（例如 worktree session 裡 spawn 的 subagent）時，`"head"` 指的是**所在那個 worktree 的 HEAD**，不是 main checkout 的 HEAD。
 
 ---
@@ -369,6 +375,7 @@ flowchart TD
 
 一句話總結：**找 script 用 `CLAUDE_PROJECT_DIR`，找程式碼用 `cwd`。**
 
+---
 ## 6. 三種進入 worktree 的方式
 
 | 方式 | 觸發 | 生命週期 | 適合 |
@@ -377,5 +384,5 @@ flowchart TD
 | 對 Claude 說「work in a worktree」 | Claude 在 session 中呼叫 `EnterWorktree` | 同上；可用 `ExitWorktree` 離開 | 做到一半才決定要隔離 |
 | Subagent `isolation: worktree` | subagent frontmatter，或對 Claude 說「use worktrees for your agents」 | 沒有改動就自動刪；有改動就留著等 sweep | 大量平行 subagent 改檔 |
 
-- `EnterWorktree` 的細節（`path` 形式、`.claude/worktrees/` 以外的路徑需要核准）見 [Tools 總覽](../tools/1_all-tools.md) 的 `EnterWorktree` 段。
+- `EnterWorktree` 的細節（`path` 形式、`.claude/worktrees/` 以外的路徑需要核准）見 [Tools 總覽](../1_basic/tools/1_all-tools.md) 的 `EnterWorktree` 段。
 - 用 `EnterWorktree` 切到另一個 worktree 時，前一個會原封不動留在磁碟上。

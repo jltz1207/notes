@@ -1,12 +1,22 @@
 ---
+title: Parallel Claude Code + Git Worktrees：10x AI Coding 的 Playbook（影片筆記）
+aliases: [parallel claude code, five pillars, Cole Medin worktree]
 source_audio: parallel-claude-code.mp3
 duration: 23:53
 created: 2026-09-29
 tags: [claude-code, parallel-agents, git-worktree, code-review, neon, database-branching, ai-coding-workflow]
+related:
+  - "[[1_concept]]"
+  - "[[3_practical-usage]]"
 status: draft
 ---
 
 # Parallel Claude Code + Git Worktrees：10x AI Coding 的 Playbook
+
+> [!summary] TL;DR
+> - **五大支柱**：① issue 就是 spec（輸入是 issue、輸出是 PR）② 每個 issue 一個 Git worktree ③ 每個 agent 在自己的 worktree 走 plan → build → 開 PR ④ 在全新的 context window 做 review（`/clear` + `/review-pr`，可再加 `/codex:adversarial-review`）⑤ self-healing layer：發現 bug 時修正讓它能發生的 rules / skills / workflows。
+> - **Parallel end-to-end validation 的五個問題**：port conflict（依 worktree 名稱分配 port）、dependencies（setup script 預先安裝 `node_modules`）、database 衝突（Neon branching 或每個 worktree 一個 SQLite）、token blowout（依任務切換到 Haiku / Sonnet）、PR pileup（靠 self-healing layer 減輕人工 review）。
+> - 講者的經驗：5 個 PR 經 Claude review 後 1 個直接通過、3 個小改、1 個有 critical issue；再經 Codex review，4 個被標記 needs attention。
 ![Alternative Text][1790740188027]
 
 講者 Cole Medin 分享他每天同時跑多個 Claude Code session 的系統。內容分成兩部分：
@@ -16,6 +26,7 @@ status: draft
 
 > 錄音是英文，筆記內文以繁體中文撰寫，technical terms 保留英文。示範用的 repo 是講者為這支影片做的 **GitHub issue triager dashboard**（幫 repo 分類 GitHub issues，後端是 Neon 上的 Postgres，存 issues、plans、classifications），開了 5 個 issue 讓 5 個 agent 平行處理。講者說整個 repo（commands、scripts、參考文件）連結在影片描述中，建議直接讓 coding agent 去讀、把概念搬進你自己的系統。
 
+---
 ## 為什麼要 10x 而不是 2x (00:00)
 
 - 只開一個 coding agent session 是好的開始，大約能 **2x** 產出；講者主張要追求 parallel agents 帶來的 **10x 甚至更多**。
@@ -31,6 +42,7 @@ status: draft
 
 → 需要一個**以 worktree 為中心**的系統。
 
+---
 ## 影片結構與 Archon (01:46)
 
 - **Part 1 — 五大支柱**：簡單易懂，大量圍繞 Git worktree。
@@ -44,6 +56,7 @@ status: draft
 ![Alternative Text][1790740250605]
 ![Alternative Text][1790742007524]
 
+---
 ## Pillar 1：Issue 就是 Spec (03:11)
 
 - 講者所有 agentic coding 的**實作輸入**永遠是一個 **GitHub issue**；若用 Linear、Jira 之類的 task management 平台，就是那張 ticket。
@@ -65,10 +78,12 @@ flowchart LR
 2. 先用**一個** coding agent session 幫忙把這批工作拆成多個 GitHub issues（批次建立）。
 3. 再把這些 issues **同時**發給多個 agent 去實作。
 
+---
 ## Pillar 2 & 3：Git Worktrees + Plan / Build (04:52)
 
 Issue scope 好之後，每個 agent 都走 **planning → building → validating**，但**每個 agent 在自己的 local copy 上工作**，互不覆寫——這就是 **Git worktree** 提供的東西。
 
+---
 ### Claude Code 原生的 worktree 支援
 
 ```bash
@@ -81,6 +96,7 @@ claude --worktree issue-10   # 或 claude -w issue-10
 
 > 講者口誤：他說 "worktrees are supported natively in GitHub"，以及稍後說 "even ones that don't support it natively, like Claude Code"。依上下文，原意是 **Claude Code 原生支援**，其他 agent 不一定支援。
 
+---
 ### 示範流程
 
 講者事先（off camera）建好 5 個 worktree。他用的不是單純的 `claude -w`，而是自訂 script，順便**預先安裝 dependencies、建立 database branch**（見 Part 2）。
@@ -95,15 +111,18 @@ claude --worktree issue-10   # 或 claude -w issue-10
 - Plan 回來後，對每個 session 下：「go with what you recommend and implement all the way to a pull request」。因為 codebase 彼此隔離，可以同時實作。
 - **重點：實作的 output 必須是一個 pull request**。結果 5 個 issue 各自開出一個 PR。
 
+---
 ## Pillar 4：在新的 Context Window 做 Validation (09:21)
 
 Pillar 4、5 不直接關於「parallel」，而是關於 **validation 的可靠度**。原因：如果系統本身沒有足夠的 validation，**你自己會變成 bottleneck**，就沒辦法同時跑很多 agent。
 
+---
 ### 核心原則：Reviewer 永遠不該看到 Writer 的對話
 
 - Agent 在同一個 conversation 裡會累積大量 bias。在同一個 context window 裡叫它 review 自己的 code，就像**叫小孩自己改作業**，它會把問題掃到地毯下，說「看起來很好」。
 - 做法：**開全新的 context window 做 review**。
 
+---
 ### 講者的 `/review-pr` command
 
 在同一個 worktree session 裡：
@@ -125,6 +144,7 @@ Pillar 4、5 不直接關於「parallel」，而是關於 **validation 的可靠
 
 講者強調：**合併到 production 之前，一定要先讓 coding agent review，然後自己再 review 一次。**
 
+---
 ### 用另一個 Agent 做 Cross-Review：Codex Plugin
 
 - **Codex plugin for Claude Code**（OpenAI 官方的 `openai/codex-plugin-cc`，可透過 plugin marketplace 安裝）。
@@ -141,6 +161,7 @@ Pillar 4、5 不直接關於「parallel」，而是關於 **validation 的可靠
 >>```
 >
 
+---
 ### 一個 batch 的完整 loop
 
 ```mermaid
@@ -155,6 +176,7 @@ flowchart TD
   H --> A
 ```
 
+---
 ## Pillar 5：Self-Healing Layer (13:29)
 
 **Mental model**：在 PR 裡發現 bug 時，不是修完 bug 就往下走，而是**修正讓這個 bug 能發生的底層系統**。
@@ -171,6 +193,7 @@ flowchart TD
 - 以 Claude Code 為例，要改的通常在 `.claude/` 層（commands、skills）或 `CLAUDE.md`。
 - 效果：不只 codebase 在演進，**coding agent 的可靠度也在演進**，你當 bottleneck 的程度也會隨時間下降。
 
+---
 ### 回頭比對 Issue 與 PR (15:13)
 
 因為輸入是 issue、輸出是 PR，兩者可以直接比對：
@@ -179,6 +202,7 @@ flowchart TD
 - Agent 從 planning 到 implementation 若有任何**偏離（deviation）**，比對後會一目了然。這種偏離很常見。
 - 建議在**一批 PR 完成後**做這個回顧，看流程哪裡需要調整。這也是講者喜歡用 issue 和 PR 當驅動所有 AI coding 的 artifacts 的另一個原因。
 
+---
 ## Part 2：Parallel End-to-End Validation 的五個問題 (16:12)
 ![Alternative Text][1790742063116]
 
@@ -196,6 +220,7 @@ flowchart TD
 
 > 錄音在介紹問題 2 的地方有一小段 ASR 缺漏，「每個 worktree 都是新的 local copy，怎麼讓它變快」是依上下文與後面的解法補回的。
 
+---
 ## Worktree Setup Script：預先安裝 Dependencies + Neon Database Branching (18:14)
 
 講者不是單純跑 `claude -w`，而是用自己的 script：`w.sh`（Windows 用 `w.ps1`），它會執行一個 **worktree setup command**，一次處理前三個問題中的兩個：
@@ -206,6 +231,7 @@ flowchart TD
    - 讓 agent 保持專注，實際執行時也更快
 3. **建立 Neon branch**
 
+---
 ### Neon Database Branching
 
 - 講者說多數 database 都支援類似功能，但 **Neon** 做得特別好。
@@ -236,6 +262,7 @@ flowchart LR
 
 **額外好處**：這個 script 在**任何 coding agent** 都能用。沒有內建 worktree 支援的 agent，也能靠它自動獲得 worktree 能力。
 
+---
 ## Startup Command：依 Worktree 名稱分配獨立 Port (20:21)
 
 - 講者另有一個 **startup command** 負責啟動應用。
@@ -251,6 +278,7 @@ flowchart LR
 - 瀏覽器裡可以同時開著：main 上的應用，以及各 worktree 在不同 port 上的 instance。**Agents 可以平行啟動、平行測試。**
 - 例如其中一個 instance 顯示 "class pending" [VERIFY]（ASR 原文；推測是 classification pending 之類的狀態），這是該 PR 實作的新功能，main 上還沒有。
 
+---
 ## Token Blowout：依任務切換 Model (21:25)
 
 - Agent 要可靠，就要給它完整的 end-to-end 流程，包括大量 validation 與 review，所以一定會花更多 tokens。
@@ -263,12 +291,14 @@ flowchart LR
   - 呼叫 **skills 與 sub-agents** 時也可以指定 model，例如：「use Haiku for a sub-agent and do research for X」
 - 講者強烈建議在長 workflow 裡大量這樣做，來控制 token 用量。
 
+---
 ## PR Pileup：減少人成為 Bottleneck (22:43)
 
 - 關鍵是**減少你自己這個 human bottleneck**。
 - 判斷訊號：當你覺得 code review 拖慢你、想趕快進入下一批 issue，或者某些問題讓你花很多時間修，**這就是該做 self-healing layer 的訊號**。
 - 在 AI layer 加入更多 validation 或其他機制，減輕你 review 和修 code 的負擔。
 
+---
 ## 總結 (23:16)
 
 - 這就是用 parallel agents 10x AI coding 的 playbook。

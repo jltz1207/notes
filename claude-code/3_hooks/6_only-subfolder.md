@@ -1,5 +1,22 @@
-## 如何讓 SessionStart hook 只在個別 subfolder 工作時才啟動？
+---
+title: Claude Code — 讓 SessionStart hook 只在特定 subfolder 啟動
+aliases: [hook subfolder, cwd guard]
+tags: [claude-code, hooks, session-start]
+created: 2026-08-11
+related:
+  - "[[3b_session-start-columns]]"
+  - "[[loading-method-compare]]"
+---
 
+# 如何讓 SessionStart hook 只在個別 subfolder 工作時才啟動？
+
+> [!summary] TL;DR
+> - 方法一：把 hook 設定移到 subfolder 的 `.claude/settings.json`，從那個目錄啟動才會載入。
+> - 方法二：在 script 裡用 stdin payload 的 `cwd` 判斷，不在目標資料夾就 `sys.exit(0)` 早退。
+> - 方法三：把方法二的判斷抽成共用函式。
+> - 建議方法一 + 方法二一起用：cwd 守衛當保險絲，以防 settings 的多層載入行為跟預期不同。
+
+---
 ## 方法一（最推薦）:把設定檔放進那個 subfolder
 
 這是最乾淨、最符合 Claude Code 設計的做法。Claude Code 會依**你啟動時所在的目錄**去找 `.claude/settings.json`——所以你只要把這個 hook 設定**移到 subfolder 專屬的位置**就好。
@@ -20,6 +37,11 @@ notes/
 
 > ⚠️ 這裡有個**我必須讓你查證**的點:Claude Code「往上層走(walk-up)找 settings、以及多層 settings 如何疊加/覆蓋」的精確行為,正是官方會調整、我記憶不保證跟得上現行版的東西。上層 `notes/.claude/settings.json` 的 hook **會不會**在你進 subfolder 時「連同」子層一起生效(疊加),還是「只用最近那層」,這會直接影響你要不要清掉上層那段。強烈建議照你的老習慣核一次官方 settings 文件的 precedence 規則。要我幫你查可以直接說。
 
+<br/>
+
+> **相關的既有推論**：[loading-method-compare.md](../0_summary/loading-method-compare.md) <u>Section 2</u> 依 Project scope 的定義推論：hooks 完全不 walk-up，從 `sub/` 啟動時只有 `sub` 那份 `.claude/settings.json` 算 project scope，parent 的 hooks 不會載入。這也是推論，未實測。
+
+---
 ## 方法二:在 script 內部自己判斷 cwd(最保險、跨層級都可控)
 
 如果你不想動設定檔結構,或想要「無論設定檔放哪都只在 claude-code 生效」,就讓 **script 自己看當前目錄,不對就早退**。
@@ -48,6 +70,7 @@ if "claude-code" not in os.path.normpath(cwd).split(os.sep):
 
 兩支 script(`progress` 和 `log`)都各加這段守衛,就能保證只在 `claude-code` 底下才真正動作。
 
+---
 ## 方法三:合併判斷 + 讓路徑可維護
 
 如果你覺得兩支 script 各寫一次守衛很重複,可以抽成一個小函式共用:
@@ -71,6 +94,7 @@ if not in_target_folder(payload.get("cwd", "")):
 # ↓ 原本邏輯
 ```
 
+---
 ## 三個方法怎麼選
 
 | 方法 | 原理 | 適合時機 | 缺點 |

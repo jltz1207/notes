@@ -21,10 +21,9 @@ related:
 > - 查證日期：2026-10-16；Claude Code 2.1.301。
 > - `claude attach` 的行為來自本機 `claude attach --help`。
 > - agent view 內的按鍵（`↑`/`↓`、`Enter`/`→`、`Alt+1..9`、`Ctrl+X`）來自官方文件搜尋摘要，未逐一實測。
-> - §1 的使用情境是經驗建議，不是官方說法。
+> - <u>Section 1</u> 的使用情境是經驗建議，不是官方說法。
 
 ---
-
 ## 1. 什麼時候適合
 
 ```mermaid
@@ -50,6 +49,7 @@ flowchart TD
 - 很短的問答：直接在前景問。
 - 多個 session 同時改同一批檔案：容易互相覆蓋。真要平行改，讓每個 session 用自己的 worktree；repo 在 `/mnt/c` 時記得用 `--relative-paths`（見 [../7_worktree-with-claude/3_practical-usage.md](../7_worktree-with-claude/3_practical-usage.md)）。
 
+---
 ## 2. 如何 attach / detach
 
 ```mermaid
@@ -76,31 +76,3 @@ sequenceDiagram
 | 停止 / 刪除 | `claude stop <id>` / `claude rm <id>`；列表中 `Ctrl+X`（再按一次刪除） |
 
 id 可以從 `claude agents --json` 的 `id` 欄位取得（8 碼，例如 `3c2af9fa`）。
-
----
-
-## Self-Test
-
-1. 想同時讓三個 session 各自改 AsistAi 的不同模組，最需要注意什麼？
-
-<details><summary>答案</summary>
-
-避免改到同一批檔案；要平行改同一個 repo，讓每個 session 用自己的 git worktree（`/mnt/c` 下記得 `--relative-paths`）。
-
-</details>
-
-2. attach 進一個 bg session 後，按 `←` 和按 `Ctrl+Z` 有什麼不同？
-
-<details><summary>答案</summary>
-
-`←`（空白 prompt）回到 agent view；`Ctrl+Z` 回到 shell。兩者 session 都繼續跑。
-
-</details>
-
-3. 不想 attach，只想看一眼某個 bg session 跑到哪，用什麼？
-
-<details><summary>答案</summary>
-
-`claude logs <id|name>`，印出該 session 最近的終端機輸出；或看 `claude agents` 每列的狀態與 `detail` 摘要。
-
-</details>

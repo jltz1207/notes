@@ -1,17 +1,35 @@
+---
+title: CLAUDE.md 08 — Debugging Playbook（除錯手冊）
+aliases: [CLAUDE.md debugging, Claude 不理我的規則]
+tags: [claude-code, claude-md, debugging]
+created: 2026-08-04
+related:
+  - "[[07-enforcement]]"
+  - "[[01-loading-mode]]"
+  - "[[06-when-to-load]]"
+source: https://code.claude.com/docs/en/memory
+---
+
 # 08 · Debugging Playbook（除錯手冊）
 
 > **Source:** https://code.claude.com/docs/en/memory
 > **Checked:** 2026-08-04
 > **Prereq:** `00`–`07` 全部
 
+> [!summary] TL;DR
+> - 照順序檢查：① `/context` 看有沒有載入 → ② 位置會不會被載入 → ③ `/memory` 打開來看 → ④ `InstructionsLoaded` hook 取得完整載入軌跡 → ⑤ 找跨層矛盾 → ⑥ 才動措辭 → ⑦ 是不是機制選錯了。
+> - 大部分「Claude 不理我的規則」在第 ① 步就結案：檔案不在 `/context` 裡，Claude 就看不到。
+> - 精簡 CLAUDE.md 的有效程度：path-scoped rules（唯一真正減少啟動 context）> 刪掉能從 codebase 推導的內容 > imports（只整理、不省）；`/doctor`（v2.1.206+）會給精簡建議。
+> - `/memory` 回答「可能載入什麼」，`/context` 回答「此刻實際載入了什麼」。
+
 工作用的一篇。其他都在講機制，這一篇負責讓你脫困。
 
 ---
-
 ## 依序檢查清單
 
 **永遠照這個順序。** 多數人從第 5 步開始，然後浪費一小時。
 
+---
 ### 1 · 到底有沒有載入？
 
 ```
@@ -21,12 +39,14 @@
 檢查 **Memory files** 清單。**如果檔案不在裡面，Claude 就看不到它** — 此時檔案怎麼寫完全不重要。
 大部分「Claude 不理我的規則」的回報，在這一步就結案了。
 
+---
 ### 2 · 它所在的位置會被載入嗎？
 
 如果不在清單裡，對照 `02` 檢查：它在 cwd 之上還是之下？它是不是一條正在等待符合檔案被讀取的
 path-scoped rule？你啟動的目錄是不是剛好跳過了它（`01`）？你是不是拒絕過 external-import 對話框
 （`03`）？
 
+---
 ### 3 · 打開來看
 
 ```
@@ -39,6 +59,7 @@ path-scoped rule？你啟動的目錄是不是剛好跳過了它（`01`）？你
 VS Code 這類 GUI 編輯器會另開視窗，你可以繼續使用 session；Vim 這類終端編輯器則會佔用終端直到
 你離開。*(在 v2.1.216 之前，`/memory` 會等你關閉檔案才回應。)*
 
+---
 ### 4 · 取得完整載入軌跡
 
 ```
@@ -48,6 +69,7 @@ InstructionsLoaded hook
 記錄**確切有哪些指令檔案被載入、何時載入、為什麼載入**。專為除錯 path-scoped rules 與延遲載入的
 子目錄檔案而設 — 這兩種情況下，某一瞬間的 `/context` 並不能說明全貌。
 
+---
 ### 5 · 找矛盾
 
 如果它載入了卻仍不被遵守，掃過每一層 — project CLAUDE.md、巢狀 CLAUDE.md、`.claude/rules/`、
@@ -55,6 +77,7 @@ user 檔案 — 找互相拉扯的指令。**矛盾產生的是任意選擇，�
 
 在 monorepo 裡，用 `claudeMdExcludes`（`02`）把其他團隊不相關的檔案排掉。
 
+---
 ### 6 · 把措辭寫緊
 
 **到這一步才動措辭。** 寫到具體可驗證：
@@ -65,12 +88,12 @@ user 檔案 — 找互相拉扯的指令。**矛盾產生的是任意選擇，�
 | Test your changes | Run `npm test` before committing |
 | Keep files organised | API handlers live in `src/api/handlers/` |
 
+---
 ### 7 · 是不是機制選錯了？
 
 如果它必須在特定時刻發生、或絕對不能發生，**停止修改指令**，回到 `07`。
 
 ---
-
 ## 症狀 → 成因
 
 | 症狀 | 可能成因 | 筆記 |
@@ -88,7 +111,6 @@ user 檔案 — 找互相拉扯的指令。**矛盾產生的是任意選擇，�
 | 檔案越長、遵守度越差 | 檔案太長 — 目標控制在 200 行以內 | 見下 |
 
 ---
-
 ## 大小與精簡
 
 CLAUDE.md **不論多長都會完整載入**，但超過約 200 行會消耗更多 context 並可能降低遵守度。
@@ -110,7 +132,6 @@ CLAUDE.md **不論多長都會完整載入**，但超過約 200 行會消耗更�
 **如果 Claude 讀 repo 就能學到，它就不該放在 CLAUDE.md。**
 
 ---
-
 ## 兩個指令，兩個問題
 
 | 指令 | 回答 |
@@ -121,7 +142,6 @@ CLAUDE.md **不論多長都會完整載入**，但超過約 200 行會消耗更�
 把這個區別內化，上面一半的問題都會變成五秒鐘的檢查。
 
 ---
-
 ## Related docs
 
 - Debug your configuration — `/docs/en/debug-your-config`

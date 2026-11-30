@@ -1,11 +1,29 @@
+---
+title: CLAUDE.md 05 — Auto Memory
+aliases: [auto memory, MEMORY.md, topic file]
+tags: [claude-code, claude-md, memory]
+created: 2026-08-04
+related:
+  - "[[01-loading-mode]]"
+  - "[[06-when-to-load]]"
+source: https://code.claude.com/docs/en/memory
+---
+
 # 05 · Auto Memory
 
 > **Source:** https://code.claude.com/docs/en/memory
 > **Checked:** 2026-08-04
 > **Prereq:** `00-basic.md`（兩套系統對照表）
 
----
+> [!summary] TL;DR
+> - Auto memory 是 Claude 自己寫給自己的筆記，預設開啟，存在 `~/.claude/projects/<project>/memory/`；同一個 git repo 的所有 worktree 共用，只在本機、不 commit。
+> - `MEMORY.md` 是索引，只有前 200 行或前 25KB（先到者為準）在啟動時載入；超過時寫入仍成功但會回錯誤要求重寫。
+> - Topic file（如 `debugging.md`）是被 200 行上限逼出來的細節層：啟動時不載入、沒有大小限制，Claude 需要時才 Read。
+> - 開關：`/memory` 的 toggle、專案 settings 的 `autoMemoryEnabled: false`、`CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`；`autoMemoryDirectory` 改位置。
+> - 有 frontmatter 的 memory 檔會被自動補上 `modified` 時間戳（v2.1.214+）；subagent 不繼承主對話的 auto memory（fork 例外）。
+> - 叫 Claude「記住」會存進 auto memory（本機私有）；團隊慣例要明講「add this to CLAUDE.md」。
 
+---
 ## 它是什麼
 
 **Claude 自己寫給自己的**那一半 memory。工作過程中，Claude 會存下筆記：build commands、
@@ -20,7 +38,6 @@
 自己摸索出來、寫在便利貼上的事。**
 
 ---
-
 ## 存放位置
 
 ```
@@ -38,7 +55,6 @@ auto memory 目錄**。不在 git repo 內時，改用 project root。
 開發者，auto memory 完全各自獨立。
 
 ---
-
 ## Topic File
 
 ### 誰建立、何時建立
@@ -48,7 +64,6 @@ Claude 自己建,而且是**被 200 行上限逼出來的**。
 流程是這樣:一開始所有筆記都塞在 `MEMORY.md`。寫著寫著接近上限,Claude Code 量測後提醒 Claude 精簡。Claude 的處理方式就是把細節搬到新檔案,`MEMORY.md` 只留一行指標。
 
 ---
-
 ### 內容長什麼樣
 
 `MEMORY.md`(索引層):
@@ -70,7 +85,6 @@ port 保持 LISTEN 狀態。用 --reload-dir 限制監看範圍可緩解。
 一句話總結分工:**索引回答「有沒有這回事」,topic file 回答「細節是什麼」。**
 
 ---
-
 ### 三個關鍵性質
 
 1. **啟動時不載入。** 一個字都不進 context,直到 Claude 主動 Read 它。
@@ -80,7 +94,6 @@ port 保持 LISTEN 狀態。用 --reload-dir 限制監看範圍可緩解。
 3. **純 markdown,可直接編輯。** `/memory` 選 auto memory 資料夾就能開來改或刪。Claude 下次讀到的就是你改過的版本。
 
 ---
-
 ## 最快的診斷 （有沒有開auto-memory）
 
 Session 裡直接跑:
@@ -94,7 +107,6 @@ Session 裡直接跑:
 同時看 `/memory` 裡的 auto memory toggle 是不是開著。
 
 ---
-
 ## 想主動記在Memory
 
 跟 Claude 講「記住這個」,例如:
@@ -105,13 +117,13 @@ Session 裡直接跑:
 
 然後看介面有沒有出現 "Saved 1 memory"。有的話再回去看資料夾,應該就有 `MEMORY.md` 了。沒有的話就是被關掉了。
 
-#### > 實測例子
+**實測例子**
 
 ![Alternative Text][1785987579660]
 
 ![Alternative Text][1785987272130]
----
 
+---
 ## 200 行規則
 
 `MEMORY.md` 只有**前 200 行或前 25KB（先到者為準）**會在啟動時載入,超出部分不會進 context。
@@ -135,8 +147,8 @@ Memory
 - Windows 上 uvicorn --reload 有 shutdown 問題 → debugging.md
 - ChromaDB client 用 lru_cache singleton → architecture.md
 ```
----
 
+---
 ## 設定
 
 | 目的 | 做法 |
@@ -152,7 +164,6 @@ Memory
 hooks 的是同一道關卡。
 
 ---
-
 ## Memory 檔案的「保鮮期標記」
 
 當 Claude 寫入一個以 YAML frontmatter 開頭的 memory 檔案時，Claude Code 會在 `modified` 欄位
@@ -176,7 +187,6 @@ hooks 的是同一道關卡。
 - 所以這功能是**選擇性加入**的。你想要某個檔案有時間戳,自己在開頭加個空的 frontmatter 就行
 
 ---
-
 ## Subagents
 
 主對話的 auto memory **不會**載入 subagents — 它們使用聚焦的 context，而非繼承全部。例外是
@@ -185,7 +195,6 @@ hooks 的是同一道關卡。
 Subagent 可透過 `memory` 欄位維護**自己的** auto memory，那是另一個獨立目錄。
 
 ---
-
 ## 檢視
 
 全部都是純 markdown，可讀、可改、可刪。
@@ -200,7 +209,6 @@ Subagent 可透過 `memory` 欄位維護**自己的** auto memory，那是另一
 養成定期檢查的習慣，尤其在一次 refactor 讓 Claude 學到的舊結構失效之後。
 
 ---
-
 ## 刻意把東西放進去
 
 用自然語言講就好：
@@ -215,7 +223,6 @@ Claude 會把這些存進 **auto memory**。
 CLAUDE.md，否則隊友永遠拿不到。**
 
 ---
-
 ## Verify（動手驗證）
 
 1. `/memory` → 打開 auto memory 資料夾，讀讀看累積了什麼。若這是你第一次檢視一個活躍專案，
@@ -224,7 +231,6 @@ CLAUDE.md，否則隊友永遠拿不到。**
 3. 驗證 repo-scoping：從同一 repo 的兩個 worktree 啟動，確認兩邊指向同一個 memory 目錄。
 4. 手動把 `MEMORY.md` 灌超過 200 行，重啟，確認尾端沒有載入。
 5. 設 `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`，確認 memory 相關項目從 `/context` 消失。
-
 
 
 [1785987136174]: images/1785987136174.png
