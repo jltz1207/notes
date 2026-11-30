@@ -8,17 +8,18 @@ related: ["[[Connection and Session]]", "[[Transactions and Autocommit]]", "[[SQ
 
 # Connection Pooling
 
-> 查證日期：2026-09-18 ｜ PostgreSQL 16.2、Python 3.14.4、psycopg 3.3.5、psycopg-pool 3.3.1、SQLAlchemy 2.0.54（本機 `127.0.0.1`，trust auth，無 SSL）
+> [!summary] TL;DR
+> - **connection pool** 預先開好一批 connection，借出、歸還、重用，省掉每次建立 connection 的成本。本機實測：新建約 **3.6 ms**，從 pool 借約 **0.008 ms**。
+> - 為什麼不共用一條 connection：同一條 connection 上的 query 會**排隊**，而且**transaction 是共用的**（B 的 rollback 會吃掉 A 的寫入）。
+> - pool 借出的是**同一個 backend、同一個 session**，不會產生新的 PID。所以 `SET` 過的 session state 會**殘留給下一個借用者**。
+> - pool 滿了會**等待**，超過 `timeout` 才報錯。connection 可能已經失效，用 `pool_pre_ping` / `check=` 在借出前檢查。
+> - 每個 process 一個 pool，在 app 啟動時建立、關閉時 `close()` / `dispose()`。
 
-## TL;DR
-- **connection pool** 預先開好一批 connection，借出、歸還、重用，省掉每次建立 connection 的成本。本機實測：新建約 **3.6 ms**，從 pool 借約 **0.008 ms**。
-- 為什麼不共用一條 connection：同一條 connection 上的 query 會**排隊**，而且**transaction 是共用的**（B 的 rollback 會吃掉 A 的寫入）。
-- pool 借出的是**同一個 backend、同一個 session**，不會產生新的 PID。所以 `SET` 過的 session state 會**殘留給下一個借用者**。
-- pool 滿了會**等待**，超過 `timeout` 才報錯。connection 可能已經失效，用 `pool_pre_ping` / `check=` 在借出前檢查。
-- 每個 process 一個 pool，在 app 啟動時建立、關閉時 `close()` / `dispose()`。
+> [!info] 查證
+> - 查證日期：2026-09-18 ｜ PostgreSQL 16.2、Python 3.14.4、psycopg 3.3.5、psycopg-pool 3.3.1、SQLAlchemy 2.0.54（本機 `127.0.0.1`，trust auth，無 SSL）
+> - <u>Section 3</u> 圖中的 commit / rollback：2026-11-10 查 psycopg-pool 3.3.1 原始碼
 
 ---
-
 ## 1. 沒有 pool：每次都要重建 connection
 
 ```mermaid
@@ -32,7 +33,7 @@ sequenceDiagram
     end
 ```
 
-每次都要走一遍 [01](01-connection-and-session.md) 第 3 節的建立流程。實測 50 次取平均：
+每次都要走一遍 [01](01-connection-and-session.md) <u>Section 3</u> 的建立流程。實測 50 次取平均：
 
 | 方式 | 平均耗時 |
 |---|---|
@@ -42,7 +43,6 @@ sequenceDiagram
 這是本機、無 SSL、trust auth 的最好情況。跨網路再加上 TLS 與 SCRAM，差距只會更大（推論，未實測）。
 
 ---
-
 ## 2. 為什麼不共用一條 connection？
 
 ### 2.1 同一條 connection 一次只能跑一個 query
@@ -58,9 +58,10 @@ conn = psycopg.connect(DSN, autocommit=True)
 
 psycopg 3 在同一條 connection 上會把並行的 query 序列化，所以沒有報錯，只是變慢。原筆記說「會 throw connection in use」，這個說法在 psycopg 3 上不成立。其他 driver（例如 asyncpg）的行為本篇沒有實測。
 
+---
 ### 2.2 transaction 是共用的
 
-transaction 狀態屬於 connection（見 [01](01-connection-and-session.md)），所以兩個 request 共用一條 connection 時會互相干擾：
+transaction 狀態屬於 connection（見 [01](01-connection-and-session.md) <u>Section 4</u>），所以兩個 request 共用一條 connection 時會互相干擾：
 
 ```python
 shared = psycopg.connect(DSN)                              # autocommit=False
@@ -72,16 +73,17 @@ shared.commit()                                            # request A commit
 
 這比「變慢」嚴重得多：資料會**靜默地遺失**。
 
+---
 ### 2.3 一條 connection 斷了，全部 request 一起失敗
 
-共用的那條 connection 一斷，所有 request 都會失敗。pool 則可以丟掉壞的 connection，另外建一條新的（見第 5 節）。
+共用的那條 connection 一斷，所有 request 都會失敗。pool 則可以丟掉壞的 connection，另外建一條新的（見 <u>Section 5.3</u>）。
 
+---
 ### 2.4 async 程式更需要 pool
 
 LangGraph 或 FastAPI 的 async 程式裡，一個 event loop 會同時推進很多個 task。如果共用一條 connection，所有 `await` DB 的 task 都會卡在同一條 connection 前排隊。async pool 的用法見 [06-async-engine-and-pool.md](06-async-engine-and-pool.md)。
 
 ---
-
 ## 3. Pool 怎麼運作
 
 ```mermaid
@@ -97,10 +99,14 @@ sequenceDiagram
     P-->>U2: 借出 #43360
     U1->>DB: query
     U2->>DB: query
-    U1->>P: 歸還（未 commit 則 rollback）
-    U2->>P: 歸還
+    U1->>P: 正常離開 with：COMMIT，然後歸還
+    U2->>P: 有 exception 離開 with：ROLLBACK，然後歸還
     Note over P: connection 不關閉，留給下一個 request
 ```
+
+- 看最後兩個箭頭：`pool.connection()` 離開 `with` 時，正常就 commit，有 exception 就 rollback。
+    - 依據是 psycopg-pool 3.3.1 原始碼，`connection()` 用 `with conn:` 包住 `yield`。exception 這條路徑本篇沒有實測。
+- SQLAlchemy 的 pool 不同，歸還時預設 `ROLLBACK`，見 <u>Section 4</u>。
 
 實測：
 
@@ -119,11 +125,11 @@ with ConnectionPool(DSN, min_size=2, max_size=2) as pool:
 
 4 次借用只出現 2 個 PID。**從 pool 借 connection 不會產生新的 backend，也不會產生新的 database session**。
 
-> [!note] pool 是 singleton 嗎？
+> **pool 是 singleton 嗎？**
+>
 > 原筆記寫「Singleton object」。比較精確的說法是：**每個 process 共用一個 pool**，在啟動時建立（例如 FastAPI 的 lifespan）。多個 uvicorn / gunicorn worker 是多個 process，每個 process 各有自己的 pool。
 
 ---
-
 ## 4. 陷阱：session state 會殘留給下一個借用者
 
 因為借到的是同一個 session，上一個借用者的 `SET` 會留下來：
@@ -164,7 +170,6 @@ pool = ConnectionPool(DSN, kwargs={"options": "-c timezone=UTC"})
 SQLAlchemy 的 pool 歸還時預設會 `ROLLBACK`。實測：**沒 commit** 的 `SET` 會被 rollback 掉，**commit 過** 的 `SET` 一樣會殘留（同一個 PID `43472` 連續兩次借用都是 `America/New_York`）。commit 過的 temp table 也一樣：下一個 `Session` 借到同一個 PID 時，`to_regclass('pg_temp.leftover')` 仍然存在。
 
 ---
-
 ## 5. Pool 參數與失敗情境
 
 ### 5.1 參數對照
@@ -193,6 +198,7 @@ engine = create_engine(
 
 `pool_recycle` 與 overflow connection「歸還後關閉」的行為依 SQLAlchemy 文件，本篇沒有實測。
 
+---
 ### 5.2 pool 滿了：等待，然後 timeout
 
 ```python
@@ -208,6 +214,7 @@ pool.getconn()
 
 pool 滿了不會立刻報錯，而是排隊等別人歸還，超過 timeout 才失敗。
 
+---
 ### 5.3 connection 已經死了
 
 用 `pg_terminate_backend()` 模擬 DB 重啟或被防火牆斷線：
@@ -222,18 +229,17 @@ pool 滿了不會立刻報錯，而是排隊等別人歸還，超過 timeout 才
 原筆記說「沒有 pool 時一條 connection 死掉，整個 app 就 crash」。實際上是**用到那條 connection 的 request 會失敗**。pool 的價值在於死掉的 connection 會被換掉；搭配 pre-ping / check，連第一個 request 都不會失敗。
 
 ---
-
 ## 6. Pool 要開多大？
 
 以下是推論，未實測。
 
 - 需要的 connection 數 ≈ **同一時間正在用 DB 的 request 數**，而不是線上使用者數。
 - 估算方式（Little's law）：`每秒 request 數 × 每個 request 佔用 connection 的秒數`。例如 500 req/s × 0.02 s ≈ 10 條。
-- 原筆記的例子是 10,000 名線上使用者，同一瞬間只有約 50 人在寫入，所以 60 條就夠。pool 滿時多出來的 request 會排隊（5.2 節），而不是直接失敗。
-- 上限檢查：`worker process 數 × 每個 pool 的最大 connection 數` 要小於 server 的 `max_connections`（實測預設 100，見 [01](01-connection-and-session.md)）。例如 4 個 worker × SQLAlchemy 預設 15 = 60。
+- 原筆記的例子是 10,000 名線上使用者，同一瞬間只有約 50 人在寫入，所以 60 條就夠。pool 滿時多出來的 request 會排隊（<u>Section 5.2</u>），而不是直接失敗。
+- 上限檢查：`worker process 數 × 每個 pool 的最大 connection 數` 要小於 server 的 `max_connections`（實測預設 100，見 [01](01-connection-and-session.md) <u>Section 2</u>）。例如 4 個 worker × SQLAlchemy 預設 15 = 60。
+- 同一個 process 裡有兩個 pool（例如 SQLAlchemy + LangGraph）時要加總，見 [07-sharing-db-with-langgraph.md](07-sharing-db-with-langgraph.md) <u>Section 2.2</u>。
 
 ---
-
 ## 7. ⚠️ 用完要關 pool
 
 ```python
@@ -273,7 +279,6 @@ async def lifespan(app):
 FastAPI 的 lifespan 寫法沒有在本篇實測。
 
 ---
-
 ## Self-Test
 
 1. 從 pool 借同一條 connection 兩次，`pg_backend_pid()` 會一樣嗎？代表什麼？

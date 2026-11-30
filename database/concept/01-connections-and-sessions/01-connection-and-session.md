@@ -3,23 +3,25 @@ title: Connection and Session
 aliases: [database connection, database session, backend process, pg_backend_pid]
 tags: [database, postgresql, connection, session]
 created: 2026-09-18
-related: ["[[Transactions and Autocommit]]", "[[Connection Pooling]]", "[[SQLAlchemy Session]]"]
+related: ["[[Transactions and Autocommit]]", "[[Connection Pooling]]", "[[SQLAlchemy Session]]", "[[MVCC and Snapshots]]", "[[Row Locking]]"]
 ---
 
 # Connection 與 Session
 
-> 查證日期：2026-09-18 ｜ PostgreSQL 16.2、Python 3.14.4、psycopg 3.3.5（本機 `127.0.0.1`，trust auth，無 SSL）
+> [!summary] TL;DR
+> - **connection** 是 client 與 database server 之間的一條通道（TCP / Unix socket）。
+> - **database session** 是這條 connection 上累積的 state：`SET` 過的設定、temp table、目前的 transaction 狀態等。
+> - 在 PostgreSQL，**1 條 connection = 1 個 session = 1 個 backend process**。這是同一件事的三個觀察角度，所以一定是 1:1。
+> - session state 只屬於自己那條 connection。A 設 `timezone = 'UTC'` 不影響 B，A 的 temp table B 也看不到。
+> - ⚠️ SQLAlchemy 的 `Session` **不是** database session，而是 ORM 層的 unit of work。見 [04-sqlalchemy-session.md](04-sqlalchemy-session.md)。
+> - 四者的關係：**pool** 管理多條 **connection**；每條 connection 對應一個 **session**；一個 session 會先後執行很多個 **transaction**，但同一時間最多只有 1 個。見 <u>Section 5</u>。
+> - 原筆記的「Process Manager」三點裡，PostgreSQL **沒有 undo log**，row lock 也不是記在 session 的記憶體裡。見 <u>Section 6</u>。
 
-## TL;DR
-- **connection** 是 client 與 database server 之間的一條通道（TCP / Unix socket）。
-- **database session** 是這條 connection 上累積的 state：`SET` 過的設定、temp table、目前的 transaction 狀態等。
-- 在 PostgreSQL，**1 條 connection = 1 個 session = 1 個 backend process**。這是同一件事的三個觀察角度，所以一定是 1:1。
-- session state 只屬於自己那條 connection。A 設 `timezone = 'UTC'` 不影響 B，A 的 temp table B 也看不到。
-- ⚠️ SQLAlchemy 的 `Session` **不是** database session，而是 ORM 層的 unit of work。見 [04-sqlalchemy-session.md](04-sqlalchemy-session.md)。
-- 四者的關係：**pool** 管理多條 **connection**；每條 connection 對應一個 **session**；一個 session 會先後執行很多個 **transaction**，但同一時間最多只有 1 個。見第 5 節。
+> [!info] 查證
+> - 查證日期：2026-09-18 ｜ PostgreSQL 16.2、Python 3.14.4、psycopg 3.3.5（本機 `127.0.0.1`，trust auth，無 SSL）
+> - <u>Section 6</u>（2026-11-06 補寫）沒有實測，依 PostgreSQL 16 官方文件整理。
 
 ---
-
 ## 1. 三個角度看同一件事
 
 ```mermaid
@@ -43,10 +45,14 @@ graph LR
 | OS | 一個 postgres backend process | `SELECT pg_backend_pid()`、`ps` |
 | 邏輯 | 一份 session state | `SHOW timezone`、`pg_stat_activity.state` |
 
-原筆記說「connection 是水管，session 是水管裡的對話」，比喻本身沒錯。但在 PostgreSQL 裡，兩者的生命週期完全重疊：connection 建立時 session 開始，connection 關閉時 session 結束。所以不存在「一條 connection 換另一個 session」的情況。
+原筆記說「connection 是水管，session 是水管裡的對話」，比喻本身沒錯。但在 PostgreSQL 裡，兩者的生命週期完全重疊：
+
+- connection 建立時，session 開始。
+- connection 關閉時，session 結束。
+
+> 所以不存在「一條 connection 換另一個 session」的情況。
 
 ---
-
 ## 2. 實測：每條 connection 各自一個 backend、各自一份 state
 
 ```python
@@ -89,6 +95,7 @@ max_connections: 100
 
 `max_connections` 預設是 100。每條 connection 都佔一個 process，所以 server 能同時接受的 connection 數量有上限。這是需要 [connection pool](03-connection-pooling.md) 的原因之一。
 
+---
 ### 用 `ps` 驗證「一條 connection 一個 process」
 
 開 3 條 connection 後查 OS process（postmaster 的 PID 是 `43290`）：
@@ -105,7 +112,6 @@ max_connections: 100
 - 狀態是 `idle in transaction`，因為這 3 條是 `autocommit=False` 的 connection，執行 `SELECT` 之後 transaction 還沒結束。原因見 [02-transactions-and-autocommit.md](02-transactions-and-autocommit.md)。
 
 ---
-
 ## 3. 建立一條 connection 時發生什麼（PostgreSQL）
 
 ```mermaid
@@ -133,28 +139,26 @@ sequenceDiagram
 > 原筆記描述的是 SQL Server 模型：Connection Manager 把 connection 交給 **worker thread**，並產生 **SPID**。PostgreSQL 不是這樣，它是 **process-per-connection**，識別碼就是 backend 的 OS PID。SQL Server 的部分本篇沒有實測。
 
 ---
-
 ## 4. Session 裡存了哪些 state
 
 | state | 例子 | 生命週期 | 本篇是否實測 |
 |---|---|---|---|
 | 設定（GUC） | `SET timezone`、`SET search_path` | 到 session 結束（或 `RESET`） | ✅ `timezone` |
-| 交易內設定 | `SET LOCAL timezone ...` | 到目前 transaction 結束 | ✅（見 [03](03-connection-pooling.md)） |
+| 交易內設定 | `SET LOCAL timezone ...` | 到目前 transaction 結束 | ✅（見 [03](03-connection-pooling.md) <u>Section 4</u>） |
 | temp table | `CREATE TEMP TABLE` | 到 session 結束 | ✅ |
-| transaction 狀態 | `IDLE` / `INTRANS` / `INERROR` | 到 `COMMIT` / `ROLLBACK` | ✅（見 [02](02-transactions-and-autocommit.md)） |
+| transaction 狀態 | `IDLE` / `INTRANS` / `INERROR` | 到 `COMMIT` / `ROLLBACK` | ✅（見 [02](02-transactions-and-autocommit.md) <u>Section 3</u>） |
 | prepared statement、session-level advisory lock | `PREPARE`、`pg_advisory_lock()` | 到 session 結束 | ❌ 依官方文件 |
 
 幾個相關的 server 預設值（實測 `SHOW`）：
 
-- `default_transaction_isolation` = `read committed`
+- `default_transaction_isolation` = `read committed`：這個 level 下 snapshot 怎麼運作，見 [../02-concurrency/01-mvcc-and-snapshots.md](../02-concurrency/01-mvcc-and-snapshots.md) <u>Section 2.2</u>
 - `work_mem` = `4MB`：每個 sort / hash 操作可用的記憶體上限，是 per-operation 而不是 per-session
 - `timezone` = `Asia/Hong_Kong`：`initdb` 時取自系統時區，所以每台機器不一定一樣
 
 > [!warning] session state 會跟著 connection 走
-> connection 被 pool 重用時，上一個使用者 `SET` 並 commit 過的設定**還在**。實測與解法見 [03-connection-pooling.md](03-connection-pooling.md) 第 4 節。
+> connection 被 pool 重用時，上一個使用者 `SET` 並 commit 過的設定**還在**。實測與解法見 [03-connection-pooling.md](03-connection-pooling.md) <u>Section 4</u>。
 
 ---
-
 ## 5. Connection、Session、Transaction、Connection Pool 的關係
 
 ### 5.1 結構：誰包含誰
@@ -190,12 +194,13 @@ graph LR
 
 | 關係 | 數量 | 依據 |
 |---|---|---|
-| pool → connection | 1 : N（`min_size` ~ `max_size`） | [03](03-connection-pooling.md)：`min_size=2` 的 pool 開了 2 個 backend |
-| connection ↔ session ↔ backend process | 1 : 1 : 1 | 本篇第 2 節的 `pg_backend_pid()` 與 `ps` |
-| session → transaction | 1 : 多個（依序執行，同一時間最多 1 個） | [02](02-transactions-and-autocommit.md)：transaction 中再呼叫 `conn.transaction()`，只會變成 `SAVEPOINT`，不會開第二個 transaction |
-| transaction → statement | 1 : 多個 | [02](02-transactions-and-autocommit.md) 第 1 節 |
+| pool → connection | 1 : N（`min_size` ~ `max_size`） | [03](03-connection-pooling.md) <u>Section 3</u>：`min_size=2` 的 pool 開了 2 個 backend |
+| connection ↔ session ↔ backend process | 1 : 1 : 1 | 本篇 <u>Section 2</u> 的 `pg_backend_pid()` 與 `ps` |
+| session → transaction | 1 : 多個（依序執行，同一時間最多 1 個） | [02](02-transactions-and-autocommit.md) <u>Section 2</u>：transaction 中再呼叫 `conn.transaction()`，只會變成 `SAVEPOINT`，不會開第二個 transaction |
+| transaction → statement | 1 : 多個 | [02](02-transactions-and-autocommit.md) <u>Section 1</u> |
 | request → connection | 借用期間 1 : 1，歸還後給別的 request 使用 | [03](03-connection-pooling.md)、[05](05-request-lifecycle.md) |
 
+---
 ### 5.2 時間：connection 和 session 長壽，transaction 短命
 
 ```mermaid
@@ -213,7 +218,41 @@ graph LR
 - SQLAlchemy 的 `Session` 物件在這之上多加一層，生命週期跟 request 差不多。見 [04](04-sqlalchemy-session.md)。
 
 ---
+## 6. 原筆記的 Isolation Rule 與 Process Manager
 
+以下由原本的 `architecture/database-fundamentals.md` 併入，**沒有實測**，依 PostgreSQL 16 官方文件與本篇的實測推導。
+
+---
+### 6.1 為什麼每條 connection 都要有自己的 session
+
+原筆記：「database creates a new session for every connection to ensure concurrency」。這和 <u>Section 2</u> 的實測一致：每條 connection 各自一個 backend、各自一份 state。
+
+原筆記給的兩個理由，對應到 PostgreSQL 的機制：
+
+- **Privacy**：A 寫到一半的 10 頁報告，B 不能進來刪掉第 5 頁。
+    - 對應：A 還沒 commit 的變更，B 在任何 isolation level 都看不到。見 [../02-concurrency/01-mvcc-and-snapshots.md](../02-concurrency/01-mvcc-and-snapshots.md) <u>Section 2.4</u>。
+    - B 想改 A 正在改的同一個 row，要等 A 結束。見 [../02-concurrency/02-row-locking.md](../02-concurrency/02-row-locking.md) <u>Section 1.3</u>。
+- **Safety**：rollback 只撤銷一個人的工作，不會撤銷整台 server 上所有人的工作。
+    - 對應：transaction 屬於 session，`ROLLBACK` 只影響自己那條 connection 上的 transaction。見 [02-transactions-and-autocommit.md](02-transactions-and-autocommit.md) <u>Section 3</u>。
+    - 反例：兩個 request 共用一條 connection，B 的 rollback 就會吃掉 A 的寫入。見 [03-connection-pooling.md](03-connection-pooling.md) <u>Section 2.2</u>（實測）。
+
+> session 隔離的是 **state 與 transaction**；資料本身的可見性和寫入衝突，由 MVCC 和 row lock 處理。
+
+---
+### 6.2 Process Manager 的三點，哪些在 PostgreSQL 成立
+
+原筆記描述 app 連上 database 時，「Process Manager」做的三件事：
+
+| 原筆記 | PostgreSQL 的實際情況 | 見 |
+|---|---|---|
+| ① 分配一個唯一的 Process ID（PID），這就是你的 session | ✅ 成立。postmaster fork 一個 backend process，`pg_backend_pid()` 就是它的 OS PID（實測） | <u>Section 2</u>、<u>Section 3</u> |
+| ② 配置一小塊 RAM，放 session 的變數與「Undo logs」 | ⚠️ 一半成立。每個 backend 有自己的記憶體放 session state；但 PostgreSQL **沒有 undo log**，舊版本 row 留在 table 裡 | <u>Section 4</u>、[../02-concurrency/01-mvcc-and-snapshots.md](../02-concurrency/01-mvcc-and-snapshots.md) <u>Section 1.2</u> |
+| ③ session 開始改一個 row 時，在 row 上貼便利貼：「Session #123 正在改，其他人請等」 | ⚠️ 行為成立，位置不對。row lock 記在 **row 本身的 header**，不是 session 的記憶體；而且只擋其他寫入，不擋一般 `SELECT` | [../02-concurrency/02-row-locking.md](../02-concurrency/02-row-locking.md) <u>Section 1.3</u> |
+
+- 「Process Manager」不是 PostgreSQL 的元件名稱。對應的是 **postmaster**（<u>Section 3</u>）。
+- 推論：原筆記 ② 的 undo log 描述比較接近 Oracle / MySQL InnoDB 的設計，和 <u>Section 3</u> 的 SQL Server 描述一樣，是把別的 database 的模型套到 PostgreSQL 上。
+
+---
 ## Self-Test
 
 1. 在 PostgreSQL，一條 connection 可以同時承載兩個 session 嗎？為什麼？
@@ -222,6 +261,7 @@ graph LR
 4. `max_connections = 100` 跟 connection pool 有什麼關係？
 5. 原筆記的 SPID / worker thread 描述，放在 PostgreSQL 上哪裡不對？
 6. 一個 session 可以同時有兩個進行中的 transaction 嗎？pool 裡的一條 connection 一生會經歷幾個 transaction？
+7. 原筆記說 database 為每個 session 配置記憶體放「Undo logs」，在 PostgreSQL 哪裡不對？
 
 <details>
 <summary>答案</summary>
@@ -232,5 +272,6 @@ graph LR
 4. 每條 connection 佔一個 backend process，server 同時能接受的數量有上限。pool 用少量長壽的 connection 服務大量 request，避免撞到上限，也省下每次建立 connection 的成本。
 5. PostgreSQL 是 process-per-connection：postmaster 為每條 connection fork 一個 backend process，識別碼是 OS PID，而不是從 thread pool 分配 worker thread 再產生 SPID。
 6. 不行，同一時間最多 1 個；在 transaction 中再開只會變成 savepoint。pool 裡的 connection 很長壽，會依序服務很多個 request，所以會經歷很多個 transaction。
+7. PostgreSQL 沒有 undo log。`UPDATE` 會寫一個新版本，舊版本留在 table（heap）裡供其他 snapshot 讀取，之後由 `VACUUM` 回收。
 
 </details>

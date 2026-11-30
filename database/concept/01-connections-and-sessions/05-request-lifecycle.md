@@ -8,17 +8,18 @@ related: ["[[Connection and Session]]", "[[Transactions and Autocommit]]", "[[Co
 
 # 一個 Request 的完整生命週期
 
-> 查證日期：2026-09-18 ｜ PostgreSQL 16.2、Python 3.14.4、SQLAlchemy 2.0.54、psycopg 3.3.5
+> [!summary] TL;DR
+> - **database session 比 request 活得久**：它在 pool 建立 connection 時誕生，在 pool 關閉或汰換 connection 時結束，中間服務很多個 request。
+> - 一個 request 裡真正「開始 → 結束」的是：**SQLAlchemy `Session` 物件**、**connection 的借出 → 歸還**、**transaction 的 `BEGIN` → `COMMIT` / `ROLLBACK`**。
+> - 實測兩個連續的下單 request 都由同一個 backend（PID `43682`）處理：第一個 `COMMIT`，第二個因為庫存不足 `ROLLBACK`。
+
+> [!info] 查證
+> - 查證日期：2026-09-18 ｜ PostgreSQL 16.2、Python 3.14.4、SQLAlchemy 2.0.54、psycopg 3.3.5
+> - <u>Section 3</u> 的 `DEALLOCATE ALL`：2026-11-10 查 psycopg 3.3.5 原始碼
 
 把前 4 篇串起來：線上書店「下單」request 從進來到回應，connection、database session、transaction、SQLAlchemy `Session` 各自在什麼時候出現、什麼時候結束。
 
-## TL;DR
-- **database session 比 request 活得久**：它在 pool 建立 connection 時誕生，在 pool 關閉或汰換 connection 時結束，中間服務很多個 request。
-- 一個 request 裡真正「開始 → 結束」的是：**SQLAlchemy `Session` 物件**、**connection 的借出 → 歸還**、**transaction 的 `BEGIN` → `COMMIT` / `ROLLBACK`**。
-- 實測兩個連續的下單 request 都由同一個 backend（PID `43682`）處理：第一個 `COMMIT`，第二個因為庫存不足 `ROLLBACK`。
-
 ---
-
 ## 1. 兩條時間軸：app 的一生 vs 一個 request
 
 ```mermaid
@@ -42,10 +43,9 @@ sequenceDiagram
     Note over BE: database session 結束
 ```
 
-原筆記的流程圖把 `START OF DATABASE SESSION` 畫在「從 pool 拿到 connection 之後」，`END OF DATABASE SESSION` 畫在 commit 之後。在有 pool 的架構下，這兩個時間點其實是**借出**與**歸還**，database session 本身沒有開始或結束（見 [03](03-connection-pooling.md) 的 PID 實測）。
+原筆記的流程圖把 `START OF DATABASE SESSION` 畫在「從 pool 拿到 connection 之後」，`END OF DATABASE SESSION` 畫在 commit 之後。在有 pool 的架構下，這兩個時間點其實是**借出**與**歸還**，database session 本身沒有開始或結束（見 [03](03-connection-pooling.md) <u>Section 3</u> 的 PID 實測）。
 
 ---
-
 ## 2. 下單 request 的流程
 
 ```mermaid
@@ -79,7 +79,6 @@ sequenceDiagram
 - 借出與歸還 → [03-connection-pooling.md](03-connection-pooling.md)
 
 ---
-
 ## 3. 實測：server 實際收到的 SQL
 
 ```python
@@ -147,24 +146,25 @@ server log（`log_statement = 'all'`，方括號是 backend PID）：
 觀察：
 1. 兩個 request 的 PID 都是 `43682`：同一個 database session 服務了兩個 request。
 2. request 2 的 `INSERT INTO orders2` 已經執行，但因為 `UPDATE` 失敗而整個 rollback。最後 `orders` 只有 1 筆，沒有「有訂單、沒扣庫存」的半套資料。
+    - 這裡兩個 request 是**先後**執行。兩個 request **同時**扣同一本書的庫存時會怎樣，見 [../02-concurrency/02-row-locking.md](../02-concurrency/02-row-locking.md) <u>Section 2</u>（未實測）。
 3. `execute <unnamed>` 表示 psycopg 用 extended query protocol 送出帶參數的 statement，參數不會直接拼進 SQL 字串。
-4. 最後的 `DEALLOCATE ALL` 只出現在失敗的 request 之後。推論是 psycopg 在 transaction 失敗後清除 prepared statement 快取，**未查證**。
+4. 最後的 `DEALLOCATE ALL` 只出現在失敗的 request 之後，因為 `COMMIT` 不會觸發它。
+    - 依 psycopg 3.3.5 原始碼，`rollback()` 送出 `ROLLBACK` 後會清空 prepared statement 快取。
+    - 只有快取不是空的才會送 `DEALLOCATE ALL`。這個例子的快取裡有哪些 statement，沒有追查。
 
 ---
-
 ## 4. 原流程圖的修正清單
 
 | 原筆記的說法 | 實測 / 修正 | 見 |
 |---|---|---|
-| 從 pool 拿到 connection 時 database session 開始 | session 在 pool 建立 connection 時就存在；拿到的是舊的 | [03](03-connection-pooling.md) |
-| `with Session(engine)` 一進入就借 connection | 第一次執行 SQL 才借 | [04](04-sqlalchemy-session.md) |
-| 借出時產生新的 SPID | PID 不變；PostgreSQL 也不叫 SPID | [01](01-connection-and-session.md) |
-| 借出時送「Cleaning Handshake」清掉 temp table | SQLAlchemy 在**歸還**時 rollback；commit 過的 `SET` 與 temp table **不會**被清掉（實測下一個借用者仍看得到） | [03](03-connection-pooling.md) |
-| 離開 `with Session(...)` 成功就 COMMIT | 只 close + rollback；要用 `begin()` 或明確 `commit()` | [04](04-sqlalchemy-session.md) |
-| Connection Manager 把 connection 分給 worker thread | PostgreSQL 為每條 connection fork 一個 backend process | [01](01-connection-and-session.md) |
+| 從 pool 拿到 connection 時 database session 開始 | session 在 pool 建立 connection 時就存在；拿到的是舊的 | [03](03-connection-pooling.md) <u>Section 3</u> |
+| `with Session(engine)` 一進入就借 connection | 第一次執行 SQL 才借 | [04](04-sqlalchemy-session.md) <u>Section 2</u> |
+| 借出時產生新的 SPID | PID 不變；PostgreSQL 也不叫 SPID | [01](01-connection-and-session.md) <u>Section 3</u> |
+| 借出時送「Cleaning Handshake」清掉 temp table | SQLAlchemy 在**歸還**時 rollback；commit 過的 `SET` 與 temp table **不會**被清掉（實測下一個借用者仍看得到） | [03](03-connection-pooling.md) <u>Section 4</u> |
+| 離開 `with Session(...)` 成功就 COMMIT | 只 close，不 commit（有借 connection 才 rollback）；要用 `begin()` 或明確 `commit()` | [04](04-sqlalchemy-session.md) <u>Section 3</u> |
+| Connection Manager 把 connection 分給 worker thread | PostgreSQL 為每條 connection fork 一個 backend process | [01](01-connection-and-session.md) <u>Section 3</u> |
 
 ---
-
 ## Self-Test
 
 1. 在有 pool 的 FastAPI app 裡，database session 什麼時候誕生、什麼時候結束？

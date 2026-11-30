@@ -384,7 +384,7 @@ with engine.connect() as conn:
     # 預期：('loginapi_db', 'app')（未實測：沒有 PostgreSQL）
 ```
 
-- `create_engine()` 不會馬上連線，第一次 `engine.connect()` 時才真的連，見 [../concept/connections-and-sessions/04-sqlalchemy-session.md](../concept/connections-and-sessions/04-sqlalchemy-session.md) <u>Section 2</u>。
+- `create_engine()` 不會馬上連線，第一次 `engine.connect()` 時才真的連，見 [../concept/01-connections-and-sessions/04-sqlalchemy-session.md](../concept/01-connections-and-sessions/04-sqlalchemy-session.md) <u>Section 2</u>。
     - 所以 URL 寫錯，要到第一個 query 才會報錯。
 - 想把 URL 印出來除錯時，直接印 `engine.url`，密碼會被遮住。實測：`repr(engine.url)` 是 `'postgresql+psycopg://app:***@localhost:5432/loginapi_db'`。
 - 不用 pydantic-settings 的話，可以用 python-dotenv 的 `load_dotenv()`，再 `os.getenv("DATABASE_URL")`。實測讀到的字串相同。
@@ -624,7 +624,7 @@ await asyncpg.connect("postgresql://u:p@127.0.0.1:1/db", sslmode="require")
 | `options` | 連線建立時就設定 session 參數 | `options=-c%20timezone%3DUTC` |
 | `keepalives_idle` | TCP 閒置幾秒後開始送 keepalive | `keepalives_idle=30` |
 
-- `options` 的用法和「為什麼要在連線時就固定」見 [../concept/connections-and-sessions/03-connection-pooling.md](../concept/connections-and-sessions/03-connection-pooling.md) <u>Section 4</u>。
+- `options` 的用法和「為什麼要在連線時就固定」見 [../concept/01-connections-and-sessions/03-connection-pooling.md](../concept/01-connections-and-sessions/03-connection-pooling.md) <u>Section 4</u>。
 - keepalive 和閒置連線被切斷的關係見 [05-stale-singleton-connection.md](05-stale-singleton-connection.md) <u>Section 4.3</u>。
 
 ---
