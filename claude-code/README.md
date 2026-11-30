@@ -114,6 +114,27 @@ Status and open items: [9_background-session/progress.md](9_background-session/p
 
 ---
 
+## 10_environment/ — Environment
+
+- [10_environment/concept.md](10_environment/concept.md) — Desktop Code tab environments: Local / Cloud / SSH / WSL, where to pick and create them, and how they affect Remote Control
+
+---
+
+## 11_remote-control/ — Remote Control
+
+- [11_remote-control/concept.md](11_remote-control/concept.md) — Driving a local session from claude.ai/code or the phone: what runs where, the three ways to start it, `claude remote-control` server mode (`--spawn`, `--capacity`, `-c`), limits
+- [11_remote-control/usecases.md](11_remote-control/usecases.md) — Seven use cases: continuing from the phone, local DB / VPN, your own MCP and hooks, an always-on home server, reattaching with `-c`, push notifications, and when not to use it
+- [11_remote-control/network-and-offline.md](11_remote-control/network-and-offline.md) — How traffic flows (both sides outbound only, relayed by Anthropic, no inbound port), what passes through Anthropic, and what happens when the app is closed or the PC sleeps
+
+---
+
+## 12_cloud/ — Cloud sessions
+
+- [12_cloud/concept.md](12_cloud/concept.md) — Sessions on Anthropic's cloud: vs. Remote Control, when to pick which, `--cloud` / `--environment` / `--teleport`, Continue in → Cloud (summary only)
+- [12_cloud/usecases.md](12_cloud/usecases.md) — Eight use cases: overnight long tasks, repos you haven't cloned, parallel attempts, `/autofix-pr`, `ultrareview`, scheduled routines, cloud → local via `--teleport`, and when not to use cloud
+
+---
+
 ## Un-numbered topic folders
 
 ### permissions/
