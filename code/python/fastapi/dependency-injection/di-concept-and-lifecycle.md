@@ -37,7 +37,7 @@ This is the most important part for a backend engineer. By default, FastAPI uses
   **C# Comparison:** This is exactly like a **Scoped Service** in ASP.NET Core. The "cache" ensures that `get_settings()` behaves like a singleton *within a single request* but stays isolated from other users.
 
 (DAG)  
-![][image16]
+![DAG 範例：a 指向 b、c、d、e；b 指向 d；c 指向 d、e；d 指向 e，沒有循環](../images/image16.png)
 
 ---
 
@@ -49,5 +49,3 @@ This is the most important part for a backend engineer. By default, FastAPI uses
 | **Lifetime: Singleton** | AddSingleton\<T\> | app.state or Global module variables |
 
 ---
-
-[image16]: ../images/image16.png

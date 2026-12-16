@@ -68,7 +68,7 @@ class AsyncDatabaseConnection:
 
 ---
 
-![][image85]
+![get_graph() 在 async with get_graph_checkpointer() 裡 yield compiled_graph：執行先暫停並把 graph 交給 caller，caller 用完才恢復，之後 context manager 才安全關閉](../../images/image85.png)
 
 - if using “return” in this block, the return line will end the lifecycle of checkpointer.  
 - the graph will become a zombie (without checkpointer)
@@ -181,11 +181,7 @@ async def transactional_context(session_factory):
 
 # complicated flow demo
 
-![][image90]  
+![巢狀 lifespan 的執行順序（手寫編號 1 到 9）：先依序進入 lifespan 和 checkpointer_lifespan 的 aenter()，在 yield 交出控制權、server 開始運行；關閉時再逐層執行 aexit()](../../images/image90.png)  
 ---
 
-![][image91]
-
-[image85]: ../../images/image85.png
-[image90]: ../../images/image90.png
-[image91]: ../../images/image91.png
+![@asynccontextmanager 的 checkpointer_lifespan()：yield 之前的 code 等於 __aenter__()，yield 之後的 code 等於 __aexit__()](../../images/image91.png)

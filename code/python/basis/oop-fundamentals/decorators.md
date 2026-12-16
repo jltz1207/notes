@@ -399,7 +399,7 @@ Two Main Scenario
 
 In caching, the ultimate goal is a high **Hit Rate** (the percentage of times the system finds what it needs in the cache instead of recalculating or querying the database). 
 
-### ![][image76]
+### ![Cache size 與 hit rate 的折線圖：size 16 時約 75%，到 128 時約 96%，之後加到 1024 只升到約 99%](../images/image76.png)
 
 If `maxsize` is too small (e.g., `1`):
 You risk **Cache Thrashing**. If your code rotates between processing three different accounts (`101`, `202`, `303`), a cache size of `1` means every single call evicts the previous one. You end up paying the CPU overhead of managing the cache, but you get a **0% hit rate**. The app runs slower than it would without `@lru_cache`.
@@ -415,6 +415,4 @@ As shown in the graph above, once your cache is large enough to hold your active
 
 ### 
 
-### 
-
-[image76]: ../images/image76.png
+###

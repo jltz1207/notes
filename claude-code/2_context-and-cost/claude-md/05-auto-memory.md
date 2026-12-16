@@ -119,9 +119,9 @@ Session 裡直接跑:
 
 **實測例子**
 
-![Alternative Text][1785987579660]
+![輸入「記住這個專案 要用中文去回答」後，Claude 顯示 Recalled 1 memory, wrote 2 memories，並確認之後都用繁體中文回覆](images/1785987579660.png)
 
-![Alternative Text][1785987272130]
+![memory 資料夾裡新增的兩個檔案：feedback_respond_in_chinese.md（2 KB）和 MEMORY.md（1 KB）](images/1785987272130.png)
 
 ---
 ## 200 行規則
@@ -231,10 +231,3 @@ CLAUDE.md，否則隊友永遠拿不到。**
 3. 驗證 repo-scoping：從同一 repo 的兩個 worktree 啟動，確認兩邊指向同一個 memory 目錄。
 4. 手動把 `MEMORY.md` 灌超過 200 行，重啟，確認尾端沒有載入。
 5. 設 `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`，確認 memory 相關項目從 `/context` 消失。
-
-
-[1785987136174]: images/1785987136174.png
-
-[1785987272130]: images/1785987272130.png
-
-[1785987579660]: images/1785987579660.png

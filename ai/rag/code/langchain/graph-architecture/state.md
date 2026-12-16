@@ -2,7 +2,7 @@
 
 # 1  \- Knowledge Base Project
 
-![][image97]
+![企業級 LangGraph RAG 架構：API tier（FastAPI）→ orchestration layer（State Manager、由 Routing、Query Rewrite、Retrieval、Relevance Grader、Generation、Hallucination Guard 組成的 cyclic graph、PostgreSQL checkpointer）→ component tier（Retriever、LLM Service、Graders 等），右側 data tier 是 Postgres 和 ChromaDB](../images/image97.png)
 
 ```
 src/app/
@@ -65,5 +65,3 @@ class AgentState(TypedDict):
     grade: str         # e.g., "relevant" or "irrelevant"
     loop_count: int    # Prevents infinite cycles in self-correcting states
 ```
-
-[image97]: ../images/image97.png

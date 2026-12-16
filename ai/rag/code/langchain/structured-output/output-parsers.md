@@ -2,7 +2,7 @@
 
 # OutputParser
 
-![][image73]
+![BaseOutputParser（繼承自 Runnable，支援 LCEL）分兩類：純文字／標記類有 StrOutputParser、JsonOutputParser、MarkdownListOutputParser；結構化／物件類有 PydanticOutputParser、SimpleJsonOutputParser、EnumOutputParser](../images/image73.png)
 
 - 繼承了 `Runnable` , all of these has **invoke()**, **stream()** etc.  
 - 它們可以無縫地放在 LCEL 鏈的最後端
@@ -71,6 +71,4 @@ print(result.is_urgent)  # 輸出: True (可以直接用點運算子呼叫屬性
 ## C) JsonOutputParser 
 
 - 與 `PydanticOutputParser` 類似，但它不強制綁定特定的 Pydantic 類別，而是直接回傳一個 Python **`dict`**   
-- 支援**串流Streaming。**能在線上即時解析出已經完整的 JSON 片段，這在構建有前端 UI 的即時儀表板時非常強大。 
-
-[image73]: ../images/image73.png
+- 支援**串流Streaming。**能在線上即時解析出已經完整的 JSON 片段，這在構建有前端 UI 的即時儀表板時非常強大。

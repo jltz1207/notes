@@ -39,6 +39,4 @@ class AsistantKnowledgeBase(Base):
     created_dt: Mapped[Optional[datetime]] = mapped_column(
 ```
 
-![][image28]
-
-[image28]: images/image28.png
+![資料表查詢結果：status 欄的型別是 statusenum，6 筆資料的值都是 ACTIVE](images/image28.png)

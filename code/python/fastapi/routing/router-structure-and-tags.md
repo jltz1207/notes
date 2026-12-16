@@ -79,7 +79,7 @@ Think of Tags as your "Folder Dividers" and Metadata as the "Labels and Descript
 
 - group related endpoints together  
 - visual difference  
-  ![][image28]
+  ![Swagger UI 的 Users 區塊：GET /api/v1/users/（Get Users）和 GET /api/v1/users/info（Getinfo）](../images/image28.png)
 
 ```python
 # app/api/v1/endpoints/users.py
@@ -118,8 +118,5 @@ app = FastAPI(openapi_tags=tags_metadata)
 ```
 
 **Visual Difference:**  
-**![][image32]**  
+**![Swagger UI 的 AI tag：旁邊有描述 Powerful AI processing endpoints. 和連結 Learn more about our AI Model](../images/image32.png)**  
 ---
-
-[image28]: ../images/image28.png
-[image32]: ../images/image32.png
