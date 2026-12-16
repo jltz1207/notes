@@ -20,7 +20,7 @@
   - `prompt-caching/radix-tries-and-caching.md` → `01-...`；`langchain-example.md` → `02-...`
 - **格式**：frontmatter → TL;DR → 查證 callout → 編號章節（`##` 底下分 `###`）→ Self-Test（`<details>` 答案）；每個 heading 上方放 `---`。
 - **內文改成繁體中文**，技術術語保留英文；code identifier / string 保持英文。
-- **原筆記的 ASCII 圖改成 mermaid**；legacy 圖 `images/image100.png` 保留，另外加一張含「遞迴」的 mermaid。2026-10-19 改成 base64 inline 嵌進 `chunking/02-adaptive-splitter.md`，`images/` 資料夾已刪除。
+- **原筆記的 ASCII 圖改成 mermaid**；legacy 圖 `images/image100.png` 保留，另外加一張含「遞迴」的 mermaid。2026-10-19 改成 base64 inline 嵌進 `chunking/02-adaptive-splitter.md`，`images/` 資料夾已刪除。2026-12-16 再改成圖片檔 `chunking/images/adaptive-splitter-flow.png`（GitHub 不顯示 base64 圖片）。
 - **圖解改成用具體例子畫**（2026-10-16 第二輪）：每張 mermaid 圖都改用該篇的實際例子和實測數字（例如 ACME / Globex 的 BM25 2.21 同分），不再畫抽象方框；先畫問題再畫解法，圖下方用 bullet 說明要看哪裡。全部 44 張圖用 `mermaid.parse()`（mermaid 11.4.1 + jsdom）驗證過語法。寫法規則已加進 vault 的 `CLAUDE.md`。
 - **查證方式**：所有 demo 在拋棄式 venv 執行（Python 3.14.4、LangChain 1.x）。需要 OpenAI / Anthropic API 的地方用 `FakeListChatModel`、手寫輸出或 local embedding（fastembed）代替，並在 callout 標明。
 

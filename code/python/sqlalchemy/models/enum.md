@@ -41,4 +41,4 @@ class AsistantKnowledgeBase(Base):
 
 ![][image28]
 
-[image28]: ../images/image28.png
+[image28]: images/image28.png
