@@ -20,7 +20,7 @@ LangChain 宣告式的元件串接方式，用 pipe 運算子 `|` 串接多個 `
 [最終結果: String/JSON]
 ```
 
-![][image39]
+![LCEL 的資料流：chain = prompt | model | parser，prompt 的輸出是 model 的 input，model 的輸出是 parser 的 input，最後由 parser 產生 output](../images/image39.png)
 
 ## 範例
 
@@ -54,5 +54,3 @@ print(result)
 | 設定 | `.bind()`、`.with_config()`、`configurable_*` | [runnable-binding.md](runnable-binding.md)、[runnable-configurable.md](runnable-configurable.md) |
 
 選用判準與共通陷阱見 [README.md](README.md)。
-
-[image39]: ../images/image39.png

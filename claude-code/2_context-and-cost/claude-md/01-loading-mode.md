@@ -236,11 +236,11 @@ echo '# LEAF: prefer 2 spaces'        > mid/leaf/CLAUDE.md
 ```
 - see usage diff in memory context
 
-- - ![Alternative Text][1785917663903]
+- - ![/context 的輸出：共用 35.8k / 967k tokens（4%），箭頭標示 Memory files 有 2 個檔案、共 2.7k tokens](images/1785917663903.png)
 
 - get loaded claude.md
 
-- - ![Alternative Text][1785917642162]
+- - ![問 Claude「which claude.md did you load?」，回答載入了兩個：user 層的 ~/.claude/CLAUDE.md 和專案根目錄的 notes/CLAUDE.md](images/1785917642162.png)
 
 接著開三個 session，每次都記錄 `/context` → **Memory files**：
 
@@ -252,8 +252,3 @@ echo '# LEAF: prefer 2 spaces'        > mid/leaf/CLAUDE.md
 
 然後在 `/tmp/walk-lab` 下，請 Claude 讀 `mid/leaf/some-file.py`，再跑一次 `/context`。看著
 LEAF 在 session 中途冒出來 — 這就是親眼看到 eager / lazy 的分界。
-
-
-[1785917642162]: images/1785917642162.png
-
-[1785917663903]: images/1785917663903.png

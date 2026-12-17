@@ -21,7 +21,7 @@ In LangChain, the "Retriever" blueprint only says one thing
 
 **A Local File Retriever:** You can have a retriever that simply opens a **local `notes.txt` file**, loops through the lines using basic Python string matching, and returns the sentences that match.
 
-![][image16]
+![BaseRetriever 是統一介面：LLM application 同樣呼叫 retriever.invoke(query)，背後可以是 vector database、search engine、SQL database 或 local file，最後都回傳 LangChain documents 的 list](../images/image16.png)
 
 ---
 
@@ -105,5 +105,3 @@ query \= "Tell me about the 401k match."
 docs \= retriever.invoke(query) 
 
 ---
-
-[image16]: ../images/image16.png

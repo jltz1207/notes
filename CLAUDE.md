@@ -14,9 +14,13 @@ Top-level folders are subject areas: `ai/`, `claude-code/`, `code/python/`, `dat
 
 - **A `README.md` per topic folder acts as an index**, linking to every file below it with a one-line description of what it covers (e.g. `claude-code/README.md`, `ai/graph/README.md`, `code/python/fastapi/README.md`). When adding a new note file, add a corresponding line to its folder's `README.md` index — don't leave new files undiscoverable.
 - **Subtopics get their own folder**, not just a longer filename (e.g. `code/python/fastapi/dependency-injection/`, `ai/graph/state-management/`). A folder typically holds several narrowly-scoped `.md` files rather than one long one.
-- **Images are inlined as base64 data URIs**, not saved as separate files: `![short description](data:image/png;base64,iVBORw0...)`, with the MIME type matching the actual format (`image/png`, `image/jpeg`, `image/gif`, `image/webp`). Always give a meaningful alt text — it's the only readable part of the line. Put each image on its own line, right where it's discussed.
-  - Existing `images/` folders (from older export splits, where images were pulled out into `image1.png`, `image2.png`, ...) are legacy. Leave them and their relative links alone unless explicitly asked to convert a note; when converting, replace each link with the base64 form, then delete the image file only if no other note still references it.
-  - If you're ever asked to split up a big export file: one file per topic, keep images inline as base64 inside the topic file they belong to, and write a `README.md` index describing what landed where (see `ai/graph/README.md` and `code/python/fastapi/README.md` for the exact tone/format to match).
+- **Images are saved as files in an `images/` folder next to the note**, linked by relative path: `![short description](images/langgraph-state-flow.png)`. Never embed base64 (`data:` URIs), inline or reference-style: GitHub does not render them, so the images are invisible on the web and on mobile.
+  - **File name**: lowercase English kebab-case describing the content (`docker-workflow.png`), unique within that `images/` folder, with the extension matching the actual format. No spaces, no timestamps.
+  - **Alt text**: always meaningful, in 繁體中文. Put each image on its own line, right where it's discussed.
+  - **Link syntax**: standard Markdown only, not Obsidian `![[...]]` wikilinks, which GitHub does not render.
+  - **Moving a note**: move its images with it (`git mv`) and re-check the links. Delete an image file only if no other note still references it.
+  - Legacy `images/` folders from older export splits (`image1.png`, `image2.png`, ...) keep their file names; don't rename them unless asked.
+  - If you're ever asked to split up a big export file: one file per topic, extract its images into the `images/` folder next to the topic files, and write a `README.md` index describing what landed where (see `ai/graph/README.md` and `code/python/fastapi/README.md` for the exact tone/format to match).
 - Files named `concept.md`, `overview.md`, or `cmd.md` inside a single-topic folder (e.g. `claude-code/hooks/concept.md`) are the note itself — the folder exists to keep future related files on that topic nearby.
 
 ## Content conventions

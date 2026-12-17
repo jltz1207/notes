@@ -2,3 +2,7 @@
 /.claude/logs/
 /*/.claude/worktrees/
 /*/.claude/logs/
+
+# Obsidian: keep only the shared attachment settings
+/.obsidian/*
+!/.obsidian/app.json

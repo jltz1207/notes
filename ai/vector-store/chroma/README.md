@@ -1,6 +1,6 @@
 # ChromaDB Notes — Index
 
-> Split from a single `vector store (Chroma).md` export into per-topic files. Most of the original screenshots were transcribed into text/code — the two that are genuine diagrams (Tenant → Database → Collection hierarchy, and the Document-object architecture diagram) are kept as inline base64 images in [concept/01-core-data-modeling.md](concept/01-core-data-modeling.md).
+> Split from a single `vector store (Chroma).md` export into per-topic files. Most of the original screenshots were transcribed into text/code — the two that are genuine diagrams (Tenant → Database → Collection hierarchy, and the Document-object architecture diagram) are kept as image files in [concept/images/](concept/images/) and shown in [concept/01-core-data-modeling.md](concept/01-core-data-modeling.md).
 
 ## Concept
 
