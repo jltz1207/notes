@@ -78,12 +78,9 @@ Read in order; each file ends with a hands-on Verify exercise built on a shared 
 ## 5_plugins/ — Plugins
 
 - [5_plugins/0_concept.md](5_plugins/0_concept.md) — What a plugin is, installation scopes, and when it takes effect
-- [5_plugins/1_context-cost.md](5_plugins/1_context-cost.md) — Always-on vs. on-invoke context cost of plugin components; "Not used recently"
-- [5_plugins/2_setting-format.md](5_plugins/2_setting-format.md) — Marketplace and plugin settings format (`enabledPlugins`, `extraKnownMarketplaces`)
-- [5_plugins/3_marketplace-lifecycle.md](5_plugins/3_marketplace-lifecycle.md) — Adding a marketplace, installing, updating, uninstalling
-- [5_plugins/4_plugin-manifest-schema.md](5_plugins/4_plugin-manifest-schema.md) — Full `plugin.json` schema
-- [5_plugins/5_install-step-by-step.md](5_plugins/5_install-step-by-step.md) — Step by step: installing plugins one at a time from `jason-plugins`, installing a single skill, avoiding duplicates
-- [5_plugins/plugin-progress.md](5_plugins/plugin-progress.md) — Learning map and status for the plugin sub-topics
+- [5_plugins/1_plugin-essentials.md](5_plugins/1_plugin-essentials.md) — The essentials: marketplace/plugin structure, settings keys, commands, `plugin.json`, context cost
+- [5_plugins/2_install-step-by-step.md](5_plugins/2_install-step-by-step.md) — Step by step: installing plugins one at a time from `jason-plugins`, installing a single skill, avoiding duplicates
+- [5_plugins/3_auto-update.md](5_plugins/3_auto-update.md) — Does a push auto-update installed plugins? The three conditions, the flow, and a troubleshooting checklist
 
 ---
 ## 6_session-branching/ — /branch, /fork and /subtask

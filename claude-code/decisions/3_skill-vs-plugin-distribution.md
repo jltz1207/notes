@@ -8,7 +8,7 @@ status: draft
 prerequisites: [5_plugins/0_concept, decisions/2_skill-vs-claude-md]
 related:
   - "[[2_skill-vs-claude-md]]"
-  - "[[3_marketplace-lifecycle]]"
+  - "[[1_plugin-essentials]]"
 last_reviewed: 2026-08-06
 checked_against_version: null
 ---
@@ -25,7 +25,7 @@ checked_against_version: null
 
 單人使用一個 skill,只需要把 `SKILL.md` 放進 `.claude/skills/`(見 `4_skills/1_skill-md-frontmatter.md`)——檔案本身就是完整的單位,你自己的 Claude Code 會直接掃描到它,不需要任何額外的打包、發布、安裝步驟。
 
-跨團隊分發解決的是不同問題:**如何讓其他人的機器上也出現這個 skill**,而且未來你更新它時,其他人也能拿到更新,而不是每個人各自維護一份複製貼上的檔案。這就是 `5_plugins/0_concept.md` 打包機制與 `5_plugins/3_marketplace-lifecycle.md` 的安裝/版本管理存在的理由——它們解決的是「分發」跟「同步更新」,不是「這個 skill 能不能用」。
+跨團隊分發解決的是不同問題:**如何讓其他人的機器上也出現這個 skill**,而且未來你更新它時,其他人也能拿到更新,而不是每個人各自維護一份複製貼上的檔案。這就是 `5_plugins/0_concept.md` 打包機制與 `5_plugins/2_install-step-by-step.md`、`5_plugins/3_auto-update.md` 的安裝/版本管理存在的理由——它們解決的是「分發」跟「同步更新」,不是「這個 skill 能不能用」。
 
 ---
 ## 決策測試
@@ -46,5 +46,5 @@ checked_against_version: null
 
 ---
 ## References
-- `5_plugins/0_concept.md`、`5_plugins/3_marketplace-lifecycle.md`
+- `5_plugins/0_concept.md`、`5_plugins/2_install-step-by-step.md`、`5_plugins/3_auto-update.md`
 - `decisions/2_skill-vs-claude-md.md`(同一系列的「這個機制解決什麼問題」比較邏輯)

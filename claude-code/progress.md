@@ -33,7 +33,7 @@
 | 7.4 MCP 信任邊界 | `decisions/0_mcp-trust-boundary.md` | ✅ draft |
 | 1.4 deny 繞過陷阱 | `pitfalls/0_permissions-deny-bypass.md` | ✅ draft |
 | 8.1+8.2+8.5 Plugin 結構/manifest/scope | `plugins/plugin-anatomy.md`(已刪除,由 `5_plugins/` 取代) | ✅ draft |
-| 8.3+8.4 Marketplace/版本生命週期 | `5_plugins/3_marketplace-lifecycle.md` | ✅ draft |
+| 8.3+8.4 Marketplace/版本生命週期 | `5_plugins/1_plugin-essentials.md`、`5_plugins/3_auto-update.md` | ✅ draft |
 | 8.6 skill 需 plugin 包裝的原因 | `decisions/3_skill-vs-plugin-distribution.md` | ✅ draft |
 
 **P1 已全數生成完畢。**
@@ -47,12 +47,12 @@
 | 1.9 Sandbox 隔離與 `--dangerously-skip-permissions` 風險邊界 | `permissions/1_sandbox-and-dangerous-skip.md` | ✅ draft |
 | 10.4 Plan Mode vs 緊的 CLAUDE.md | `decisions/1_plan-mode-vs-tight-claude-md.md` | ✅ draft |
 | 11.2 Compaction 觸發閾值 | `2_context-and-cost/1_compaction-threshold.md` | ✅ draft |
-| 8.2 Plugin manifest 格式細節 | `5_plugins/4_plugin-manifest-schema.md` | ✅ draft |
+| 8.2 Plugin manifest 格式細節 | `5_plugins/1_plugin-essentials.md` | ✅ draft |
 
 **P2 已全數生成完畢,且與 P0/P1 不同,這批直接查證了官方文件(`code.claude.com/docs`,2026-08-10 fetch),`checked_against_version` 不是 `null`。** 副作用:查證過程順帶解掉了幾個 P0/P1 遺留的 [VERIFY]——
 
 - `3_hooks/2_exit-code-vs-json-decision-channel.md:22` 的 exit-1 語意 [VERIFY] → 由 `3_hooks/4_event-decision-matrix.md` 用官方文件確認(結論與舊筆記推論有出入,細節見該篇)
-- `plugins/plugin-anatomy.md:27` 的 project-level 路徑猜測(`.claude/plugins/`)→ 由 `5_plugins/4_plugin-manifest-schema.md` 證實**猜錯**,實際是 scope 對應到不同 settings 檔案的 `enabledPlugins`,程式碼本身另外存在 `~/.claude/plugins/cache`
+- `plugins/plugin-anatomy.md:27` 的 project-level 路徑猜測(`.claude/plugins/`)→ 由 `5_plugins/4_plugin-manifest-schema.md`(已濃縮進 `1_plugin-essentials.md`)證實**猜錯**,實際是 scope 對應到不同 settings 檔案的 `enabledPlugins`,程式碼本身另外存在 `~/.claude/plugins/cache`
 - gap-analysis 11.2 提問本身預設的「~92% 閾值」前提 → 由 `2_context-and-cost/1_compaction-threshold.md` 證實**不成立**,官方文件沒有這個固定數字
 - 額外發現一個之前全庫都沒記載的事實:compaction 後 skill description 索引不會重新注入,只有已呼叫過的 skill body 會
 

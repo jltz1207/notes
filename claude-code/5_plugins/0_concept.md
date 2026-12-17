@@ -4,10 +4,9 @@ aliases: [plugin, plugins, installation scope]
 tags: [claude-code, plugins, settings]
 created: 2026-08-04
 related:
-  - "[[1_context-cost]]"
-  - "[[2_setting-format]]"
-  - "[[3_marketplace-lifecycle]]"
-  - "[[4_plugin-manifest-schema]]"
+  - "[[1_plugin-essentials]]"
+  - "[[2_install-step-by-step]]"
+  - "[[3_auto-update]]"
 ---
 
 # Claude Code — Plugin 概念、安裝範圍與生效時機

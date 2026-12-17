@@ -4,7 +4,7 @@ aliases: [slash commands, slash-cmd]
 tags: [claude-code, slash-command, cheatsheet]
 created: 2026-08-04
 related:
-  - "[[3_marketplace-lifecycle]]"
+  - "[[1_plugin-essentials]]"
   - "[[1_skill-md-frontmatter]]"
 ---
 

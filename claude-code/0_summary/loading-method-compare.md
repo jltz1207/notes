@@ -6,7 +6,7 @@ created: 2026-08-12
 related:
   - "[[01-loading-mode]]"
   - "[[0b_loading-method]]"
-  - "[[1_context-cost]]"
+  - "[[1_plugin-essentials]]"
 ---
 
 # Claude Code — 六種 loading method 對照

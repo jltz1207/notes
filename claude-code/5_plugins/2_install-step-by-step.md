@@ -5,7 +5,8 @@ tags: [claude-code, plugins, skills, marketplace, how-to]
 created: 2026-12-17
 related:
   - "[[0_concept]]"
-  - "[[3_marketplace-lifecycle]]"
+  - "[[1_plugin-essentials]]"
+  - "[[3_auto-update]]"
   - "[[3_skill-vs-plugin-distribution]]"
 ---
 
@@ -40,7 +41,7 @@ flowchart TD
 ---
 ## 2. 逐個安裝 plugin
 
-以下在 PowerShell 執行。在 session 內也可以用 `/plugin ...`，見 [3_marketplace-lifecycle.md](3_marketplace-lifecycle.md) <u>Section 5</u>。
+以下在 PowerShell 執行。在 session 內也可以用 `/plugin ...`，見 [1_plugin-essentials.md](1_plugin-essentials.md) <u>Section 3</u>。
 
 ---
 ### 2.1 第一步：加入 marketplace（每台裝置一次）
@@ -101,7 +102,7 @@ claude plugin install sql-tools@jason-plugins
 /reload-plugins
 ```
 
-或直接開新 session。詳見 [3_marketplace-lifecycle.md](3_marketplace-lifecycle.md) <u>Section 7</u>。這一步這次未實測。
+或直接開新 session。詳見 [0_concept.md](0_concept.md) <u>Section 3</u>。這一步這次未實測。
 
 > [!note] 實測：desktop app 沒有 reload 也出現了
 > 這次在 desktop app 的 session 裡用 shell 安裝，沒有跑 `/reload-plugins`，新 skill 之後也出現在同一個 session 的清單。
