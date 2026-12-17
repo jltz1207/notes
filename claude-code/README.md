@@ -82,6 +82,7 @@ Read in order; each file ends with a hands-on Verify exercise built on a shared 
 - [5_plugins/2_setting-format.md](5_plugins/2_setting-format.md) — Marketplace and plugin settings format (`enabledPlugins`, `extraKnownMarketplaces`)
 - [5_plugins/3_marketplace-lifecycle.md](5_plugins/3_marketplace-lifecycle.md) — Adding a marketplace, installing, updating, uninstalling
 - [5_plugins/4_plugin-manifest-schema.md](5_plugins/4_plugin-manifest-schema.md) — Full `plugin.json` schema
+- [5_plugins/5_install-step-by-step.md](5_plugins/5_install-step-by-step.md) — Step by step: installing plugins one at a time from `jason-plugins`, installing a single skill, avoiding duplicates
 - [5_plugins/plugin-progress.md](5_plugins/plugin-progress.md) — Learning map and status for the plugin sub-topics
 
 ---
