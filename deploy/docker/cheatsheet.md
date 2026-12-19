@@ -200,6 +200,10 @@ flowchart LR
     - 實際名稱會加專案前綴：`db_data` → `my-agent_db_data`。
 - Anonymous volume：`down` 再 `up` 會換新的空 volume，舊的變孤兒 → **資料庫不要用**。
 - `docker volume prune`：清掉沒被使用的 volume。
+- Non-root user 寫 named volume：
+    - Volume 第一次建立時沿用 image 裡那個目錄的**擁有者**，所以要在 Dockerfile 先 `mkdir` + `chown`。
+    - Image 裡沒有那個目錄 → volume 屬於 root → `Permission denied`。
+    - Docker Desktop 上 Windows 資料夾的 bind mount 是 `root` + `777`，寫得進去。
 
 ---
 ### 4.2 [02-bind-mounts.md](04-storage-and-networking/02-bind-mounts.md)
@@ -211,6 +215,8 @@ flowchart LR
     - `uvicorn ... --reload`：程式重新載入（要覆蓋 `CMD` 加上）。
 - `.venv` 陷阱：`.:/app` 會讓 host 的 Windows 版 `.venv` 蓋掉 container 的 Linux 版。
     - 解法：多加一行 anonymous volume `- /app/.venv/`。
+    - 副作用：`up` 重建 container 時沿用舊的 `.venv`，改了依賴要加 **`-V`**（`--renew-anon-volumes`）。
+- 巢狀 mount：比較精確的路徑優先；`/app` 是 bind mount、`/app/chroma_data` 是 volume 時，host 的 `chroma_data/` 看不到。
 - `--mount` vs `-v`：結果相同；唯一行為差異是 bind mount 路徑不存在時，`--mount` 報錯、`-v` 默默建空資料夾。
 
 ---
@@ -270,6 +276,10 @@ flowchart LR
     - 找不到 `.env` 不報錯，沒定義的 `${VAR}` 變空字串並警告。
 - 換檔：`docker compose --env-file .env.prod up -d`。
 - `environment:` 的 list（`- KEY=VALUE`）和 map（`KEY: VALUE`）寫法效果一樣。
+- `env_file`、`environment:`、`${VAR}`：
+    - `env_file` **不會**用來替換 `${VAR}`。
+    - 同名變數 `environment:` 優先；`KEY: ${KEY}` 讀不到 `.env` 時變空字串，**蓋掉** `env_file` 的值。
+- Host 和 container 各一份 env 檔：`DATABASE_URL` 在 host 用 `localhost`，在 container 用 service 名稱（如 `.env.dev` / `.env.docker`）。
 - **`depends_on` 只保證啟動順序（Running），不保證 Ready**。
     - 解法 A：程式加 retry loop。
     - 解法 B：`condition: service_healthy` + 被依賴的 service 定義 `healthcheck`。

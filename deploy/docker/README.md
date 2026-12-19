@@ -80,8 +80,8 @@ Container 本質上是短暫的，container 死掉，裡面的資料也一起消
 ---
 ## 04-storage-and-networking：資料與網路
 
-- [04-storage-and-networking/01-volumes.md](04-storage-and-networking/01-volumes.md)：volume 是什麼、Windows 上存在哪、要不要先 create、`docker volume` CLI、Compose 的兩個 `volumes:` 與專案前綴、named vs anonymous volume
-- [04-storage-and-networking/02-bind-mounts.md](04-storage-and-networking/02-bind-mounts.md)：bind mount 熱重載、雙向同步與覆蓋、`.venv` 被覆蓋的陷阱、`--mount` vs `-v`
+- [04-storage-and-networking/01-volumes.md](04-storage-and-networking/01-volumes.md)：volume 是什麼、Windows 上存在哪、要不要先 create、`docker volume` CLI、Compose 的兩個 `volumes:` 與專案前綴、named vs anonymous volume、non-root user 與 volume 擁有者
+- [04-storage-and-networking/02-bind-mounts.md](04-storage-and-networking/02-bind-mounts.md)：bind mount 熱重載、雙向同步與覆蓋、`.venv` 被覆蓋的陷阱、依賴更新後 `.venv` 仍是舊的（`-V`）、巢狀 mount、`--mount` vs `-v`
 - [04-storage-and-networking/03-what-to-store.md](04-storage-and-networking/03-what-to-store.md)：code 不該放進 volume（改了 code 卻沒生效的例子）、該放進 volume 的四種資料
 - [04-storage-and-networking/04-networking.md](04-storage-and-networking/04-networking.md)：default / user-defined bridge、container 名稱當 DNS、`docker network` CLI、Host 模式與 port 衝突、None 模式
 
@@ -89,7 +89,7 @@ Container 本質上是短暫的，container 死掉，裡面的資料也一起消
 ## 05-compose：多 container 編排
 
 - [05-compose/01-compose-file.md](05-compose/01-compose-file.md)：為什麼要 Compose、`services` / `volumes` / `networks`、AI agent + Postgres 完整例子、top-level 宣告規則、常用 CLI
-- [05-compose/02-env-and-depends-on.md](05-compose/02-env-and-depends-on.md)：`.env` 與 `${VAR}`、`--env-file`、`depends_on` 的限制、retry loop vs `condition: service_healthy`
+- [05-compose/02-env-and-depends-on.md](05-compose/02-env-and-depends-on.md)：`.env` 與 `${VAR}`、`--env-file`、`env_file` vs `environment:` vs `${VAR}`、host 與 container 各一份 env 檔、`depends_on` 的限制、retry loop vs `condition: service_healthy`
 - [05-compose/03-healthcheck.md](05-compose/03-healthcheck.md)：`HEALTHCHECK` 狀態與 exit code、`interval` / `timeout` / `retries` / `start_period`、`/healthz`、unhealthy 之後（含 restart policy 的查證）
 - [05-compose/04-operations.md](05-compose/04-operations.md)：`up -d` 背後的步驟、`down -v`、`--scale` 與 port 衝突
 - [05-compose/05-examples.md](05-compose/05-examples.md)：langchain-academy（Redis + Postgres + LangGraph API）、PostgreSQL 範例、環境變數怎麼生效與檢查

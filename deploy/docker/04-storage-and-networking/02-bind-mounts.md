@@ -1,7 +1,7 @@
 ---
 tags: [docker, bind-mount, persistence]
 created: 2026-08-04
-updated: 2026-11-05
+updated: 2026-12-20
 ---
 # Bind Mount：實體路徑直接對綁
 
@@ -123,6 +123,100 @@ volumes:
 > `- /app/.venv/` 等於在 container 內插上一塊「請勿改動」的保護牌：專案依賴的 `.venv` 保持 Linux 版本，兩邊互不干涉。
 
 第二行只寫 container 路徑、沒有名字，所以是 anonymous volume，見 [01-volumes.md](01-volumes.md) <u>Section 3</u>。
+
+---
+### 1.5 陷阱二：依賴更新了，`.venv` 卻還是舊的
+
+> [!note] 查證
+> 本節與 <u>Section 1.6</u> 實測日期 2026-12-20，Docker 29.6.2、Docker Compose v5.3.1（Docker Desktop on Windows），image `alpine:3.21`。`<lab>` 代表 scratchpad 裡的拋棄式資料夾。
+
+<u>Section 1.4</u> 的 `- /app/.venv/` 解決了覆蓋問題，但帶來另一個問題：
+- `docker compose up` **重建 container 時會沿用舊的 anonymous volume**（[01-volumes.md](01-volumes.md) <u>Section 3.2</u>）。
+- 所以改了 `requirements.txt` / `uv.lock`、重新 build image 之後，container 用的仍是**舊 image 的 `.venv`**，新套件 import 不到。
+
+**實測**：用一個 marker 檔代表 `.venv` 的版本，image 裡寫 `deps v1`，rebuild 後改成 `deps v2`：
+
+```dockerfile
+FROM alpine:3.21
+ARG DEPS=v1
+RUN mkdir -p /app/.venv && echo "deps $DEPS" > /app/.venv/marker
+WORKDIR /app
+```
+
+```yaml
+services:
+  app:
+    build:
+      context: .
+      args:
+        DEPS: ${DEPS:-v1}
+    image: mountlab-app
+    volumes:
+      - .:/app
+      - /app/.venv/
+      - chroma:/app/chroma_data
+    command: sleep infinity
+volumes:
+  chroma:
+```
+
+```text
+### 1) 第一次 up（image v1）
+deps v1
+
+### 2) DEPS=v2 重新 build；image 裡的 marker
+deps v2
+
+### 3) DEPS=v2 docker compose up -d（Container mountlab-app-1 Recreated）
+deps v1        ← container 重建了，.venv 仍是舊的
+
+### 4) DEPS=v2 docker compose up -d -V（Container mountlab-app-1 Recreated）
+deps v2
+```
+
+- 步驟 3 的 container 確實是用新 image 重建的，但 anonymous volume 被接到新 container 上，蓋住了 image 裡的新 `.venv`。
+- `-V`（`--renew-anon-volumes`）建立新的 anonymous volume，才會重新從 image 複製內容。
+
+```powershell
+docker compose up -d --build -V
+```
+
+- 合成一行也實測過：`DEPS=v3 docker compose up -d --build -V` 之後，marker 是 `deps v3`。
+
+> 改了依賴就加 `-V`；只改 `.py` 不用，bind mount 會直接同步。
+
+---
+### 1.6 巢狀 mount：比較精確的路徑優先
+
+一個 container 可以掛很多個 mount，每個 mount 只佔檔案樹上的一個路徑。路徑互相包含時，**比較深、比較精確的那個會蓋過外層**。
+
+同一個 <u>Section 1.5</u> 的 compose：`/app` 是 bind mount，`/app/chroma_data` 是 named volume。host 上的 `<lab>/chroma_data/` 裡放了一個 `host.txt`：
+
+```text
+/app:
+.venv
+Dockerfile
+chroma_data
+compose.yaml
+main.py
+/app/chroma_data:
+(end)
+```
+
+- `/app` 看到的是 host 的檔案（`main.py`、`compose.yaml`），來自 bind mount。
+- `/app/chroma_data` 是空的：它是 named volume，host 的 `chroma_data/host.txt` **看不到**。
+
+```mermaid
+flowchart TD
+    H["host：./<br>main.py、chroma_data/host.txt"] -->|"bind mount .:/app"| A["container /app<br>看到 main.py"]
+    V["named volume chroma<br>（空的）"] -->|"chroma:/app/chroma_data"| C["container /app/chroma_data<br>空的，看不到 host.txt"]
+    A -.->|"較精確的路徑優先"| C
+```
+
+> [!warning] host 上的同名資料夾不會被用到
+> 專案資料夾裡如果本來就有 `chroma_data/` 或 `storages/`，掛了 named volume 之後，container 讀寫的都是 volume，host 那份資料不會同步，也不會被讀到。要搬資料進 volume，得另外複製。
+
+- `.venv` 也是同一個原理：`/app/.venv/` 比 `/app` 精確，所以 anonymous volume 蓋過了 bind mount。
 
 ---
 ## 2. `--mount` vs `-v`

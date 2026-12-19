@@ -1,7 +1,7 @@
 ---
 tags: [docker, volume, persistence]
 created: 2026-08-04
-updated: 2026-11-05
+updated: 2026-12-20
 ---
 # Volume：Docker 管理的獨立硬碟
 
@@ -10,6 +10,10 @@ updated: 2026-11-05
 > 本節的圖未實測，查證日期 2026-11-05：路徑與自動建立規則引自官方文件與 <u>Section 2</u>、<u>Section 2.2</u>。
 
 1 -> **兩種 mount：資料都是雙向同步**
+
+>`bind mount:` 我指定的 host 路徑 → container 的資料夾（不複製，直接蓋住）
+>
+>`named volume:` 一個名字，實際位置由 Docker 管（Docker Desktop 上在 docker-desktop distro 裡）→ container 的資料夾（空的時候先複製 image 的內容）
 
 同一個 `my-agent` image，log 寫到 container 的 `/app/logs`，分別用 volume 和 bind mount 接出來：
 
@@ -243,6 +247,52 @@ local     my-agent_db_data
 - 用 `docker run` 建的 volume（<u>Section 2.1</u>）沒有前綴，就叫 `db_data`。
 
 > 在 yaml 寫 `db_data`，`docker volume ls` 卻找不到同名的 volume，通常就是因為這個前綴。
+
+---
+### 2.5 Non-root user 寫得進 volume 嗎：看 image 裡那個目錄的擁有者
+
+> [!note] 查證
+> 實測日期 2026-12-20，Docker 29.6.2（Docker Desktop on Windows，WSL2），image `alpine:3.21`。原生 Linux 上的 bind mount 沒有實測。
+
+Container 改用 non-root user 執行時（[../06-production/04-security-hardening.md](../06-production/04-security-hardening.md) <u>Section 1</u>），它只能寫自己擁有的目錄。
+
+Named volume 第一次建立、還是空的時候，Docker 會把 image 裡那個目錄的內容**連同擁有者和權限**一起複製進去（內容的部分見 [03-what-to-store.md](03-what-to-store.md) <u>Section 1.2</u>）。所以要在 Dockerfile 先建好目錄並 `chown`：
+
+```dockerfile
+FROM alpine:3.21
+RUN addgroup -g 10001 app && adduser -D -u 10001 -G app app \
+    && mkdir -p /app/chroma_data && chown app:app /app/chroma_data
+USER app
+```
+
+用 uid 10001 執行，對三種掛載各寫一個檔案：
+
+```text
+### A: named volume，掛在 image 裡已 chown 的目錄（-v ownerlab_chroma:/app/chroma_data）
+10001
+drwxr-xr-x app app
+write OK
+
+### B: named volume，掛在 image 裡沒有的目錄（-v ownerlab_other:/app/other）
+10001
+drwxr-xr-x root root
+touch: /app/other/x.txt: Permission denied
+write FAILED
+
+### C: bind mount 一個 Windows 資料夾（-v <lab>\hostdir:/app/chroma_data）
+10001
+drwxrwxrwx root root
+write OK
+```
+
+- **A**：volume 沿用了 image 裡 `app:app` 的擁有者，寫得進去。
+- **B**：image 裡沒有這個目錄，volume 的根目錄屬於 `root`，non-root user **寫不進去**，而且 container 照樣會啟動，要到寫檔時才報錯。
+- **C**：Docker Desktop 把 Windows 資料夾掛成 `root` 擁有、權限 `777`，所以寫得進去。
+
+> [!note] 和常見說法的差異
+> 常見說法是「bind mount 沿用 host 的擁有者，container user 可能寫不進去」。在 Docker Desktop + Windows 的資料夾上不成立（上面的 C）。原生 Linux 上，bind mount 顯示的是 host 檔案真正的 uid，這時 uid 10001 才可能寫不進去（推論，未實測）。
+
+> named volume 要給 non-root user 寫，先在 image 裡建好那個目錄並 `chown`；volume 只在第一次建立時沿用，之後改 Dockerfile 不會影響已經存在的 volume（推論：依「有內容就不再複製」的規則）。
 
 ---
 ## 3. Named Volume & Anonymous Volume

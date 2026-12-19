@@ -1,7 +1,7 @@
 ---
 tags: [docker, security, non-root, trivy, secrets]
 created: 2026-08-04
-updated: 2026-10-29
+updated: 2026-12-20
 ---
 # 安全性硬化（Security Hardening）
 
@@ -41,6 +41,8 @@ CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
 ```
 
 > `addgroup -S` / `adduser -S -G` 是 Alpine（BusyBox）的語法；Debian 系的 `python:3.11-slim` 參數不同（例如 `groupadd -r` / `useradd -r -g`）（推論，未實測）。
+
+> 改用 non-root user 之後，要寫資料的目錄（掛 named volume 的地方）也要先在 image 裡建好並 `chown`，否則 volume 屬於 root、寫不進去，見 [../04-storage-and-networking/01-volumes.md](../04-storage-and-networking/01-volumes.md) <u>Section 2.5</u>。
 
 ---
 ## 2. 掃描 image 漏洞

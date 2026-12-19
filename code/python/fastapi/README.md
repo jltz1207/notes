@@ -16,7 +16,7 @@
 ## Configuration
 
 - [configuration/environments.md](configuration/environments.md) — `.env` files, `pydantic-settings`, Dev vs Prod
-- [configuration/pydantic-settings-deep-dive.md](configuration/pydantic-settings-deep-dive.md) — `core/config.py`, settings priority, `BaseSettings`
+- [configuration/pydantic-settings-deep-dive.md](configuration/pydantic-settings-deep-dive.md) — `core/config.py`, settings priority（環境變數優先於 `.env` 檔，含 Docker 實測）, `BaseSettings`
 
 ## Lifespan
 

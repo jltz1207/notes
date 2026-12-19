@@ -1,7 +1,7 @@
 ---
 tags: [docker, docker-compose, env, depends-on]
 created: 2026-08-04
-updated: 2026-10-29
+updated: 2026-12-20
 ---
 # 環境變數與啟動順序
 
@@ -124,6 +124,127 @@ environment:
 environment:
   POSTGRES_USER: ${POSTGRES_USER}
 ```
+
+---
+### 1.5 `env_file`、`environment:`、`${VAR}` 各管什麼
+
+> [!note] 查證
+> 實測日期 2026-12-20，Docker 29.6.2、Docker Compose v5.3.1（Docker Desktop on Windows），image `alpine:3.21`。`<lab>` 代表 scratchpad 裡的拋棄式資料夾。
+
+三個寫法看起來都在「設定環境變數」，但作用的時間點不同：
+- **`${VAR}`**：Compose 在 host 上、建立 container **之前**替換 YAML 的文字，值來自 shell 環境變數或專案目錄的 `.env`（<u>Section 1.2</u>）。
+- **`env_file:`**：建立 container 時，把檔案裡的每一行 `KEY=VALUE` 設成這個 container 的環境變數。
+- **`environment:`**：直接寫在 YAML 裡的 container 環境變數。
+
+兩條規則：
+- **`env_file` 不會用來替換 `${VAR}`**：只有 `.env`、`--env-file` 和 shell 環境變數會。
+- **同一個變數兩邊都有時，`environment:` 優先**，會蓋掉 `env_file` 的值。
+
+---
+**實測：`${VAR}` 變成空字串，蓋掉 `env_file`**
+
+`<lab>/.env.docker` 裡有 `DB_USER=from_env_docker`，專案目錄**沒有** `.env`：
+
+```yaml
+services:
+  only-env-file:
+    image: alpine:3.21
+    env_file: [.env.docker]
+    command: sh -c 'echo "DB_USER=[$$DB_USER]"'
+  env-file-plus-environment:
+    image: alpine:3.21
+    env_file: [.env.docker]
+    environment:
+      DB_USER: ${DB_USER}          # ← 想沿用 env_file 的值
+    command: sh -c 'echo "DB_USER=[$$DB_USER]"'
+```
+
+```text
+$ docker compose run --rm -q only-env-file
+level=warning msg="The \"DB_USER\" variable is not set. Defaulting to a blank string."
+DB_USER=[from_env_docker]
+
+$ docker compose run --rm -q env-file-plus-environment
+level=warning msg="The \"DB_USER\" variable is not set. Defaulting to a blank string."
+DB_USER=[]
+```
+
+`docker compose config` 印出替換後的設定，可以看到 `env_file` 被合併進 `environment`，而 `DB_USER` 是空字串：
+
+```yaml
+  env-file-plus-environment:
+    environment:
+      DB_PASS: s3cret          # 來自 env_file
+      DB_USER: ""              # environment 的 ${DB_USER} 替換成空字串，蓋掉 env_file
+```
+
+```mermaid
+flowchart LR
+    F["env_file：.env.docker<br>DB_USER=from_env_docker"] --> M["合併成 container 的環境變數"]
+    E["environment：DB_USER=${DB_USER}<br>沒有 .env → 替換成 空字串"] -->|"environment 優先"| M
+    M --> R1["❌ DB_USER=[]"]
+    F2["只留 env_file"] --> R2["✅ DB_USER=[from_env_docker]"]
+```
+
+- 只有一行 warning，container 照樣啟動；資料庫帳密這樣變成空的，要到連線失敗才會發現。
+
+同一個 service，換兩種方式讓 `${DB_USER}` 有值：
+
+```text
+$ docker compose --env-file .env.docker run --rm -q env-file-plus-environment
+DB_USER=[from_env_docker]
+
+$ DB_USER=from_shell docker compose run --rm -q env-file-plus-environment
+DB_USER=[from_shell]
+```
+
+**該怎麼寫**：
+- 變數已經在 `env_file` 裡 → **不要**再用 `environment: KEY: ${KEY}` 重寫一次，直接刪掉那一行。
+- 真的要在 YAML 裡用 `${VAR}`（例如拼字串、選 image tag）→ 值放 `.env`，或執行時加 `--env-file`。
+
+> [!warning] `variable is not set` 不是無害的 warning
+> 看到 `The "X" variable is not set. Defaulting to a blank string.`，就代表某個 `${X}` 已經被替換成空字串，container 照樣會啟動。用 `docker compose config` 找出是哪一行，再決定刪掉或補上值。
+
+---
+### 1.6 同一份 `.env` 不能同時給 host 和 container 用
+
+`DATABASE_URL` 的 host 要看程式**在哪裡跑**：
+- 在 host 直接跑（`uv run uvicorn`）：資料庫的 port 有對應到 host，寫 `@localhost:5432`。
+- 在 Compose 的 container 裡跑：`localhost` 是 container 自己，要寫資料庫的 **service 名稱**，例如 `@loginapi-postgres:5432`。
+
+**實測**（Docker 與 Compose 版本見 <u>Section 1.5</u>）：`web` 在 port 8000 提供網頁，`client` 分別用 `localhost` 和 service 名稱去連：
+
+```yaml
+services:
+  web:
+    image: busybox:1.37
+    command: sh -c 'echo hello-from-web > /index.html && httpd -f -p 8000 -h /'
+  client:
+    image: alpine:3.21
+    depends_on: [web]
+    command: >-
+      sh -c 'sleep 1;
+      echo "--- localhost:8000"; wget -qO- -T 3 http://localhost:8000/index.html 2>&1 || echo "FAILED (exit $$?)";
+      echo "--- web:8000"; wget -qO- -T 3 http://web:8000/index.html 2>&1'
+```
+
+```text
+client-1  | --- localhost:8000
+client-1  | wget: can't connect to remote host: Connection refused
+client-1  | FAILED (exit 1)
+client-1  | --- web:8000
+client-1  | hello-from-web
+```
+
+所以兩種跑法要各一份 env 檔，只差 `DATABASE_URL` 的 host：
+
+| 檔案 | 給誰用 | `DATABASE_URL` |
+|---|---|---|
+| `.env.dev` | host 上直接跑 | `postgresql+psycopg://...@localhost:5432/AsistAi` |
+| `.env.docker` | Compose 的 `env_file` | `postgresql+psycopg://...@loginapi-postgres:5432/AsistAi` |
+
+- `.env.docker` 也要加進 `.gitignore`。若 `.gitignore` 是逐個列出 `.env.dev`、`.env.prod`，新檔名**不會**自動被排除。
+- 資料庫 service 需要的 `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` 也放進 `.env.docker`，值和 `DATABASE_URL` 一致；它們只在資料 volume 是空的時候生效，見 [05-examples.md](05-examples.md) <u>Section 2.1</u>。
 
 ---
 ## 2. `depends_on`：控制啟動順序

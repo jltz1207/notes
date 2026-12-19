@@ -6,7 +6,7 @@
 - [claude-code_20261028.txt](claude-code/claude-code_20261028.txt)：Claude Code 筆記的卡片（Anki 文字匯入格式）
 
 **docker/**
-- [docker_20261220.txt](docker/docker_20261220.txt)：`deploy/docker/` 筆記的卡片，168 張，按資料夾分成 `Docker::01-fundamentals` 到 `Docker::06-production` 六個子牌組
+- [docker_20261220.txt](docker/docker_20261220.txt)：`deploy/docker/` 筆記的卡片，175 張，按資料夾分成 `Docker::01-fundamentals` 到 `Docker::06-production` 六個子牌組
 - [docker_20261220.apkg](docker/docker_20261220.apkg)：由 `docker_20261220.txt` 產生的牌組檔，手機可以直接匯入
 
 **共用**
