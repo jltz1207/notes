@@ -3,7 +3,7 @@
 > 目標：系統性學完 asyncio、event loop、worker thread。
 > 本檔記錄架構決策、已完成項目與待辦；note 清單與一行說明見 [README.md](README.md)。
 
-最後更新：2026-09-18
+最後更新：2026-12-20
 
 ---
 
@@ -106,7 +106,7 @@ uvicorn 相關內容放在 `code/python/fastapi/server/`（01 uvicorn 與 ASGI�
 |---|---|---|---|---|
 | 15 | `03-asyncio-core/06-async-iterators-and-generators.md` | `async for`、async generator、`aclosing`、streaming | LLM streaming、`StreamingResponse`、LangGraph `astream` 的底層；原本搜尋結果為 0 | ✅ |
 | 16 | `05-event-loop-meets-threads/04-debugging-blocked-loop.md` | asyncio debug mode、slow callback warning、常見錯誤訊息 | 從「不要 block」進一步到「block 了怎麼查」 | ⬜ |
-| 17 | `04-asyncio-api/06-as-completed-and-wait.md` | `asyncio.as_completed`、`asyncio.wait` | `gather`、`TaskGroup` 之外的第三種組合方式 | ⬜ |
+| 17 | `04-asyncio-api/07-as-completed-and-wait.md` | `asyncio.as_completed`、`asyncio.wait` | `gather`、`TaskGroup` 之外的第三種組合方式 | ⬜ |
 | 18 | 擴充 `06-scaling-and-ecosystem/01-aiohttp.md` → async HTTP client 專篇 | `httpx.AsyncClient` vs `aiohttp`、client 重複使用、pool 上限、timeout | 原本只有 19 行 | ⬜ |
 
 #### 可以補
@@ -115,7 +115,7 @@ uvicorn 相關內容放在 `code/python/fastapi/server/`（01 uvicorn 與 ASGI�
 |---|---|---|---|
 | 19 | AnyIO vs asyncio | FastAPI／Starlette 的底層；thread pool 40、`from_thread.run` 都來自它 | ⬜ |
 | 20 | `contextvars` 與 Task | 每個 Task 複製一份 context，request ID 能運作的原因 | ⬜ |
-| 21 | `asyncio.Event` / `Condition` | 只缺這兩個同步工具（`Lock`、`Semaphore` 已有） | ⬜ |
+| 21 | `asyncio.Event` / `Condition` | 只缺這兩個同步工具（`Lock`、`Semaphore` 已有）。Event 已完成：`04-asyncio-api/06-event.md`（2026-12-20）；`Condition` 未寫 | ⬜ |
 | 22 | 測試 async 程式碼 | `pytest-asyncio` / AnyIO pytest plugin；也可以放在 FastAPI 那邊 | ⬜ |
 
 不打算補：multiprocessing IPC 細節、free-threaded build 深入介紹、subinterpreters（離學習目標較遠）。

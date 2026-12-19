@@ -37,6 +37,7 @@
 - [04-asyncio-api/03-semaphore.md](04-asyncio-api/03-semaphore.md) — Limiting `gather` concurrency with `asyncio.Semaphore`
 - [04-asyncio-api/04-timeout-and-cancellation.md](04-asyncio-api/04-timeout-and-cancellation.md) — `asyncio.timeout`, `wait_for`, `CancelledError`
 - [04-asyncio-api/05-queue.md](04-asyncio-api/05-queue.md) — `asyncio.Queue`, producer-consumer, backpressure, `shutdown()`
+- [04-asyncio-api/06-event.md](04-asyncio-api/06-event.md) — `asyncio.Event`, set / clear / wait, `wait_for(ev.wait(), timeout)`, waking a background worker
 
 ## 05 Event Loop Meets Threads
 

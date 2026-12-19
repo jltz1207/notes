@@ -125,6 +125,8 @@ except TimeoutError:
 | 多個 `await` 共用一個 deadline | ✅ | ❌ 要自己算剩餘時間 |
 | 版本 | 3.11+ | 所有版本（3.12 起內部改用 `timeout()` 實作） |
 
+> **等訊號但最多等 N 秒**：`await asyncio.wait_for(ev.wait(), timeout=5)` 的三種結果（逾時 / 被 `set()` 叫醒 / 早已 `set()`），見 [06-event.md](06-event.md) <u>Section 4</u>。
+
 ---
 
 ## 4. `asyncio.shield()`：保護不被取消
