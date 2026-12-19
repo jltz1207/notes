@@ -113,6 +113,51 @@ sequenceDiagram
 > [!important] `create_task` 不會立刻執行
 > 它只是把 task 放進 event loop 的 ready queue。要等到目前的 coroutine 碰到 `await`、讓出控制權後，task 才會開始跑。
 
+<br/>
+
+> **「碰到 `await`」指的是哪一個 `await`？**
+>
+> 不一定要 `await` 這個 task 本身。任何 coroutine 裡、任何一個**真的需要等待**的 `await` 都算：
+> - `await asyncio.sleep()`
+> - `await db.commit()`
+> - uvicorn 內部等待連線的 `await`
+>
+> 只要有程式碼讓出 event loop，排隊中的 task 就有機會跑。
+>
+> 實測（Python 3.14.6）：
+>
+> ```python
+> async def worker():
+>     print("  [worker] starts")
+>
+> async def no_wait():
+>     return 1  # finishes without ever waiting
+>
+> async def main():
+>     asyncio.create_task(worker())
+>     print("[main] task created")
+>     time.sleep(1)                # blocks the thread, no await
+>     print("[main] after time.sleep(1)")
+>     await no_wait()              # await, but nothing to wait for
+>     print("[main] after await no_wait()")
+>     await asyncio.sleep(0)       # first await that really yields
+>     print("[main] after await asyncio.sleep(0)")
+> ```
+>
+> ```
+> [main] task created
+> [main] after time.sleep(1)
+> [main] after await no_wait()
+>   [worker] starts
+> [main] after await asyncio.sleep(0)
+> ```
+>
+> - `time.sleep(1)` 不是 `await`：整個 thread 停住，event loop 沒機會切換，worker 白等了 1 秒。
+> - `await no_wait()` 雖然有 `await`，但 `no_wait()` 沒等任何東西就 return，所以**沒有讓出** event loop。
+> - 到 `await asyncio.sleep(0)` 真的讓出，worker 才開始。整段程式都沒有 `await` worker 的 task。
+>
+> 實際例子：FastAPI lifespan 裡先 `create_task(worker_loop())` 再 `yield`。Worker 要等 uvicorn 開始 `await` 等待連線後才會開始跑（推論：自 AsistAI ingestion worker 的實測，`yield` 後約 20 ms worker 才第一次執行）。Lifespan 見 [lifespan-basics.md](../../../fastapi/lifespan/lifespan-basics.md)。
+
 `asyncio.gather(coro_a, coro_b)` 做的事，基本上就是替每個 coroutine 建立 Task，再等全部完成，見 [[asyncio.gather]]。
 
 ---
