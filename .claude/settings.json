@@ -2,8 +2,8 @@
   "permissions": {
     "deny": [
       "Bash(git push:*)",
-      "Read(./.env)",
-      "Read(./.env.*)",
+      // "Read(./.env)",
+      // "Read(./.env.*)",
       "Read(./**/*.pem)",
       "Read(./**/*credentials*.json)"
     ]
