@@ -185,3 +185,37 @@ async def transactional_context(session_factory):
 ---
 
 ![@asynccontextmanager 的 checkpointer_lifespan()：yield 之前的 code 等於 __aenter__()，yield 之後的 code 等於 __aexit__()](../../images/image91.png)
+
+# 帶 yield 的 function 何時結束？
+
+> 查證日期：2026-12-18｜Python 3.10.12
+
+在 `async with` 裡使用 `@asynccontextmanager` function 時，function 會**一直停在 `yield`**，等 `async with` 區塊執行完才繼續往下跑，最後才結束。
+
+```python
+@asynccontextmanager
+async def resource():
+    print("1. setup")
+    try:
+        yield "conn"              # 暫停，把 "conn" 交給 as 後面的變數
+    finally:
+        print("3. cleanup")       # 區塊結束後才會跑到這裡
+
+async def main():
+    async with resource() as r:
+        print("2. using", r)
+        await asyncio.sleep(0.1)  # 交還 event loop，但 resource() 仍停在 yield
+    print("4. after block")
+```
+
+實測輸出：
+
+```
+1. setup
+2. using conn
+3. cleanup
+4. after block
+```
+
+- **出錯時**：exception 會在 `yield` 那一行被丟回 function。沒有 `try/finally` 的話，`yield` 後面的 cleanup 不會執行（已實測）。
+- **只能 `yield` 一次**：`yield` 兩次會出現 `RuntimeError: generator didn't stop`（已實測）。
