@@ -2,6 +2,13 @@
 
 對應 slides §25 [Amazon VPC](<../../slides/Phase8 - Networking/[Phase8] - [25 Amazon VPC].pdf>)（完整版 p.700–777 = split 檔第 1–78 頁）。目前涵蓋基本元件，VPC Peering、Endpoints、VPN、Direct Connect 等待補。
 
+其他 VPC 元件各有獨立檔案：
+
+- [Internet-Gateway.md](Internet-Gateway.md)
+- [NAT-Gateway.md](NAT-Gateway.md)
+- [Route-Tables.md](Route-Tables.md)
+- [Security-Group-vs-NACL.md](Security-Group-vs-NACL.md)
+
 ---
 ## VPC 是什麼
 
@@ -38,6 +45,33 @@ flowchart LR
 - 每個 `/24` subnet 有 2^8 = 256 個 IP，但 AWS 會先拿走 5 個（見下面 §AWS 保留的 5 個 IP）。
 
 ---
+### 1.1 `/16` 和 `/24` 是指什麼？
+
+是指 IP **前面有多少個 bits 固定不變**。剩下的 bits 可以變，用來分配給機器。
+
+| 寫法 | 固定的部分 | 可以變的部分 | IP 數量 |
+|---|---|---|---|
+| `10.0.0.0/16` | 前 2 段：`10.0` | `10.0.x.x` | 2^(32−16) = 65,536 |
+| `10.0.3.0/24` | 前 3 段：`10.0.3` | `10.0.3.x` | 2^(32−24) = 256 |
+| `203.0.113.10/32` | 全部 | 無 | 1 |
+| `0.0.0.0/0` | 無 | 全部 | 所有 IP |
+
+> **數字越大，範圍越小**，因為固定的部分越多。
+
+- **VPC 用 `/16`**：範圍大，最多可以切成 256 個 `/24`（`10.0.0.0/24` 到 `10.0.255.0/24`）。
+- **Subnet 用 `/24`**：第 3 段用來分辨 subnet，例如 `10.0.1.x` 是 public，`10.0.3.x` 是 private。
+- **`/32` 和 `/0` 的用途**：
+  - `/32`：security group 只允許某一個 IP。
+  - `/0`：route table 的「其他所有位址」。
+- **不一定是 8 的倍數**：例如 `/20` 有 2^12 = 4,096 個 IP，只是不會剛好對齊每一段。
+
+
+>**有兩點要注意：**
+>
+>1. 10.0.x.x 只是這個例子的範圍。它是你建 VPC 時自己選的，也可以選 172.31.0.0/16 之類的網段。
+>
+>2. IP 開頭是 10.0 不代表一定在你的 VPC 裡。別人的 VPC 也可以用 10.0.0.0/16，兩個網路互相隔開，所以不會衝突。這也是 private IP 不能直接在網際網路上使用的原>因：同一個 IP 很多人都在用。
+---
 ## 2. Subnets
 
 VPC 涵蓋整個 Region。你把 VPC 的 CIDR 切成較小的區塊，稱為 **Subnets**，每個 subnet 綁定一個特定 **AZ**，以達成 high availability。
@@ -48,35 +82,25 @@ VPC 涵蓋整個 Region。你把 VPC 的 CIDR 切成較小的區塊，稱為 **S
 | 放什麼 | Web servers、Load balancers | 後端數據庫、內部 application servers |
 | 特性 | 可以直接收發公網流量 | 與外界隔離，提升安全 |
 
----
-## 3. Internet Gateway (IGW)
+<br/>
 
-Internet Gateway 是一個 horizontally scaled、redundant、highly available 的 VPC 元件，讓 VPC 內的資源可以和 Internet 通訊。它會為 public instances 執行 NAT（Network Address Translation）。
-
----
-## 4. NAT Gateway
-
-Private subnet 內的 EC2 需要從 Internet 下載軟件 patch 時，不能直接用 IGW。做法是在 **public** subnet 部署一個 **NAT Gateway**：
-
-```mermaid
-flowchart LR
-    APP["App Server<br>Private Subnet 10.0.3.0/24"] -->|"① 下載 patch 的 outbound 請求"| NAT["NAT Gateway<br>Public Subnet 10.0.1.0/24"]
-    NAT -->|"② 隱藏私有 IP 後轉出"| IGW["Internet Gateway"]
-    IGW --> NET["Internet"]
-    NET -.->|"❌ 不能主動發起 inbound 連線"| APP
-```
-
-- NAT Gateway 只放行由 private instance 主動發起的連線及其回應；Internet 無法主動連進來。
-
----
-## 5. Route Tables
-
-Route table 包含一組規則（routes），決定 subnet 或 gateway 的流量往哪裡走。VPC 內**每個 subnet 都必須關聯一個 route table**。
-
-| Route Table | 規則（見上面的圖） |
-|---|---|
-| Public RT | `0.0.0.0/0` → IGW |
-| Private RT | `0.0.0.0/0` → NAT GW |
+> **VPC 就是 private subnet 嗎**：不是。VPC 是整個私有網路，private subnet 只是它裡面的一小塊。一個 VPC 可以同時有 public 和 private subnet：
+>
+> ```
+> VPC 10.0.0.0/16
+> ├── Public subnet  10.0.1.0/24  ← NAT Gateway
+> └── Private subnet 10.0.3.0/24  ← App Server
+> ```
+>
+> 兩個 private 的意思不同：
+> - **VPC 的 private**：這個網路是你專用的，和其他 AWS 客戶隔開。
+> - **Private subnet 的 private**：這個 subnet 沒有直接通往 Internet 的路由。
+>
+> Subnet 是 public 還是 private，由 [route table](Route-Tables.md) 的 `0.0.0.0/0` 指向哪裡決定：
+> - **Public**：指向 Internet Gateway。
+> - **Private**：指向 NAT Gateway，或沒有這條路由。
+>
+> CloudFront 的「**VPC origin**」是功能名稱，意思是 CloudFront 可以連到 VPC 裡沒有公開的機器，不是指 VPC 等於 private subnet。例子見 [NAT-Gateway.md](NAT-Gateway.md) <u>Section 2</u>。
 
 ---
 ## AWS 保留的 5 個 IP
@@ -94,18 +118,3 @@ Route table 包含一組規則（routes），決定 subnet 或 gateway 的流量
 | `10.0.0.255` | Network broadcast address（AWS VPC 不支援傳統 broadcast，但這個位址仍保留） |
 
 - 所以一個 `/24` subnet 實際可用的是 256 − 5 = **251** 個 IP。
-
----
-## Security Group vs NACL
-
-| 特性 | **Security Group (SG)** | **Network ACL (NACL)** |
-|---|---|---|
-| **作用層級** | **Instance** 層級（EC2 的虛擬防火牆，實際綁在 ENI 上） | **Subnet** 層級（整個 subnet 的防火牆） |
-| **狀態** | **Stateful**：允許了 inbound 請求，outbound 回應自動被允許 | **Stateless**：inbound 和 outbound 都必須明確定義 |
-| **規則** | **只支援 Allow**（其他預設全部拒絕） | 支援 **Allow 和 Deny** |
-| **評估方式** | 所有規則都評估後才決定是否放行 | 按**規則編號由小到大**依序處理，第一條符合的規則生效 |
-
-Security Group 的細節見 [../EC2/Basics/Security-Groups.md](../EC2/Basics/Security-Groups.md)。
-
-> [!note] 和原筆記的差異
-> 原筆記寫 NACL 規則按 "chronological numerical order" 處理。NACL 是按**規則編號**的大小順序（lowest number first），和建立時間無關，所以這裡改成「按規則編號由小到大」。

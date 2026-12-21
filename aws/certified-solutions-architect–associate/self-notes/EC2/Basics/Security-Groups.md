@@ -34,7 +34,7 @@
 | **只有 Allow 規則（白名單）** | 無法像傳統防火牆寫「Deny 某某 IP」。沒有明確放行的流量會自動被阻擋 (Drop) |
 | **Stateful** | 允許了某 IP 的 Inbound 流量，EC2 回應該 IP 的 Outbound 流量會**自動被允許**，不需要另寫 outbound rule。防火牆會記住連線狀態 |
 
-和 NACL（stateless、可寫 Deny）的比較見 [../../VPC/VPC-Basics.md](../../VPC/VPC-Basics.md) §Security Group vs NACL。
+和 NACL（stateless、可寫 Deny）的比較見 [../../VPC/Security-Group-vs-NACL.md](../../VPC/Security-Group-vs-NACL.md)。
 
 ---
 ### Inbound vs Outbound
