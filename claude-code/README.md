@@ -81,6 +81,7 @@ Read in order; each file ends with a hands-on Verify exercise built on a shared 
 - [5_plugins/1_plugin-essentials.md](5_plugins/1_plugin-essentials.md) — The essentials: marketplace/plugin structure, settings keys, commands, `plugin.json`, context cost
 - [5_plugins/2_install-step-by-step.md](5_plugins/2_install-step-by-step.md) — Step by step: installing plugins one at a time from `jason-plugins`, installing a single skill, avoiding duplicates
 - [5_plugins/3_auto-update.md](5_plugins/3_auto-update.md) — Does a push auto-update installed plugins? The three conditions, the flow, and a troubleshooting checklist
+- [5_plugins/4_settings-keys.md](5_plugins/4_settings-keys.md) — `settings.json` plugin keys: `extraKnownMarketplaces` (source types, `autoUpdate`), `enabledPlugins` (precedence, user vs project auto-install), other plugin-related and managed-only keys
 
 ---
 ## 6_session-branching/ — /branch, /fork and /subtask
