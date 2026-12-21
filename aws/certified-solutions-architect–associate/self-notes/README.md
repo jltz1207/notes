@@ -23,6 +23,11 @@
   - [EC2/Instance-Storage/](EC2/Instance-Storage/README.md) — EBS、Snapshot、EBS Encryption、Instance Store、AMI、EFS
 
 ---
+## CloudFront
+
+- [CloudFront/CloudFront-Basics.md](CloudFront/CloudFront-Basics.md) — CDN 與 edge location、Distribution / Origin / Behavior、cache 與 invalidation
+
+---
 ## Serverless
 
 - [Serverless/Lambda-Concept.md](Serverless/Lambda-Concept.md) — Serverless 定義、你負責 vs AWS 負責、EC2 vs Lambda

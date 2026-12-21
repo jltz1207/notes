@@ -58,6 +58,8 @@ flowchart LR
     EC2 --> LLM["Gemini / Groq / Tavily"]
 ```
 
+CloudFront 的基本概念見 [CloudFront-Basics.md](../../certified-solutions-architect–associate/self-notes/CloudFront/CloudFront-Basics.md)。
+
 CloudFront 用 **behavior**（路徑規則）決定 request 送去哪個 **origin**（來源）。
 
 | Behavior | Origin | Cache | 設定重點 |

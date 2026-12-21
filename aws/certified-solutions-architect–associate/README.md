@@ -3,7 +3,7 @@
 AWS SAA-C03 備考資料：Stephane Maarek 課程 slides v49，加上自己的筆記。
 
 - [ROADMAP.md](ROADMAP.md) — 30 個 section 按 9 個 Phase 排列的學習路線、頁碼、份量分配、必做比較表
-- [self-notes/README.md](self-notes/README.md) — 自學筆記 index（按 topic 分：Getting-Started、IAM、EC2、Serverless、VPC）
+- [self-notes/README.md](self-notes/README.md) — 自學筆記 index（按 topic 分：Getting-Started、IAM、EC2、CloudFront、Serverless、VPC）
 - [slides/AWS Certified Solutions Architect Slides v49.pdf](<slides/AWS Certified Solutions Architect Slides v49.pdf>) — 完整版 slides（879 頁）
 
 ---
