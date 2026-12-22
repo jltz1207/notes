@@ -13,6 +13,8 @@ related: [frontend-and-aws-deployment-20261220.md]
 > - 標 **[文件]** 的說法對照過 AWS 官方文件，來源見 <u>Section 9</u>。其他是推論或一般做法。
 > - 全部還沒在 AWS 上實測。網域 `app.example.com` 是示意。
 
+---
+
 ## TL;DR
 
 - **CloudFront 是唯一入口**：網頁走 S3，`/api/*` 走 EC2。同一個網域，所以不用設 CORS。
