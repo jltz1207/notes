@@ -3,7 +3,7 @@ title: CloudFront 的 origin 類型
 aliases: [CloudFront origin, S3 origin, custom origin, VPC origin, OAC, origin group]
 tags: [aws, cloudfront, origin, networking]
 created: 2026-12-22
-related: [CloudFront-Basics.md, Caching.md, ../VPC/VPC-Basics.md]
+related: [CloudFront-Basics.md, Behaviors.md, Caching.md, ../VPC/VPC-Basics.md]
 ---
 
 # CloudFront 的 origin 類型
@@ -39,7 +39,7 @@ flowchart LR
 | 內容不見了 | 再去 origin 拿 | 真的沒有了 |
 | 更新內容時 | 等過期，或做 invalidation | 在這裡改 |
 
-- 一個 distribution 可以有多個 origin，由 **behavior** 決定哪個路徑送去哪個。例如 `/*` 去 S3，`/api/*` 去 EC2。
+- 一個 distribution 可以有多個 origin，由 **[behavior](Behaviors.md)** 決定哪個路徑送去哪個。例如 `/*` 去 S3，`/api/*` 去 EC2。
 
 > **不是 CORS 的 origin**：CORS 的 origin 是網址的「協定 + 網域 + port」，例如 `https://app.example.com`。
 

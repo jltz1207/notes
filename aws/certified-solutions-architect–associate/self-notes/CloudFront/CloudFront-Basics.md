@@ -3,7 +3,7 @@ title: CloudFront 基礎
 aliases: [CloudFront, CDN, Distribution, Behavior]
 tags: [aws, cloudfront, cdn, networking]
 created: 2026-12-21
-related: [Caching.md, Origins.md, ../VPC/VPC-Basics.md]
+related: [Behaviors.md, Caching.md, Origins.md, ../VPC/VPC-Basics.md]
 ---
 
 # CloudFront 基礎
@@ -39,7 +39,7 @@ flowchart LR
 |---|---|---|
 | **Distribution** | 你建立的一個 CloudFront 設定 | 整個 `app.example.com` |
 | **Origin** | 內容的真正來源 | S3、EC2 |
-| **Behavior** | 哪個路徑送去哪個 origin、要不要 cache | `/*`、`/api/*` |
+| **Behavior** | 哪個路徑送去哪個 origin、要不要 cache，見 [Behaviors.md](Behaviors.md) | `/*`、`/api/*` |
 
 **好處**：
 - **不用處理 CORS**：網頁和 API 在同一個網域。

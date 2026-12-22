@@ -3,7 +3,7 @@ title: CloudFront 的 cache
 aliases: [CloudFront caching, edge location, invalidation, TTL]
 tags: [aws, cloudfront, cdn, cache]
 created: 2026-12-22
-related: [CloudFront-Basics.md, Origins.md]
+related: [CloudFront-Basics.md, Behaviors.md, Origins.md]
 ---
 
 # CloudFront 的 cache
@@ -117,7 +117,7 @@ Age: 1145450
 - Origin 沒有送：用 Default TTL，預設是 **1 天**。
 
 > [!warning] `/api/*` 要明確關掉 cache
-> `GET /api/v1/knowledgeBases` 每個使用者的內容都不同。如果 cache 了，A 的列表可能送給 B。用 managed cache policy `CachingDisabled`。
+> `GET /api/v1/knowledgeBases` 每個使用者的內容都不同。如果 cache 了，A 的列表可能送給 B。用 managed cache policy `CachingDisabled`，詳見 [Behaviors.md](Behaviors.md) <u>Section 3</u>。
 
 ---
 
