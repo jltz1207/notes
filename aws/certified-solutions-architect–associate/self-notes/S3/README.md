@@ -7,8 +7,8 @@
 **部署會用到**
 
 - [01-S3-Basics.md](01-S3-Basics.md) — Bucket / object / key、為什麼沒有資料夾、大小限制、durability、S3 vs EBS vs EFS、不同用途分開 bucket
-- [02-Access-Control.md](02-Access-Control.md) — IAM policy vs bucket policy、同帳號與跨帳號、Block Public Access、為什麼檔案不存在也回 403
-- [03-Static-Website.md](03-Static-Website.md) — Website hosting vs CloudFront + OAC、上傳 React build、403 排查、CORS
+- [02-Access-Control.md](02-Access-Control.md) — IAM policy vs bucket policy、怎樣分開不同的 IAM user、同帳號與跨帳號、Block Public Access、為什麼檔案不存在也回 403
+- [03-Static-Website.md](03-Static-Website.md) — Static website hosting 是什麼、和 CloudFront + OAC 的比較、上傳 React build、403 排查、CORS
 
 **保護資料和省錢**
 

@@ -15,10 +15,35 @@ related: [01-S3-Basics.md, 02-Access-Control.md, ../CloudFront/Origins.md, ../Cl
 
 ## TL;DR
 
-- 有兩種做法：S3 自己的 **static website hosting**，或 **CloudFront + 不公開的 bucket**。
+- **Static website hosting** 是 bucket 的一個設定，讓 S3 直接當網站。
+- 放網站有兩種做法：用這個設定，或 **CloudFront + 不公開的 bucket**。
 - AsistAI 用 CloudFront，**不要開 static website hosting**：它沒有 HTTPS，而且 bucket 要公開。
 - 部署就是把 `dist/` 上傳，兩種檔案用不同的 `Cache-Control`。
 - 網頁經 CloudFront 用同一個網域，S3 **不用設 CORS**。
+
+---
+
+## Static website hosting 是什麼？
+
+**它是 S3 的一個 bucket 設定**。開了之後，bucket 會有一個網站網址，瀏覽器可以直接開，不用另外架伺服器：
+
+```text
+http://asistai-frontend.s3-website-us-east-1.amazonaws.com
+```
+
+普通 bucket 只按 key 給你檔案，開了之後多了一些「像網站」的行為 **[文件]**：
+
+| | 普通 bucket | 開了 static website hosting |
+|---|---|---|
+| 開 `/` | 列出 key，沒有權限就回 403 | 自動給 `index.html` |
+| 檔案不存在 | XML 錯誤 | HTML 錯誤網頁 |
+| Redirect（轉去另一個網址） | 沒有 | 有 |
+
+**Static** 的意思是原樣送出檔案，不在伺服器執行程式：
+- **可以放**：HTML、CSS、JS、圖片。React build 也可以，因為 React 在瀏覽器執行。
+- **不可以放**：FastAPI、PHP 等要在伺服器執行的程式。
+
+> **把網站檔案放在 S3，不等於要開 static website hosting**。AsistAI 的 S3 只負責存檔案，由 CloudFront 當網站入口。
 
 ---
 
