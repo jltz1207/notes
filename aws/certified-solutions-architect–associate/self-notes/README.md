@@ -23,6 +23,11 @@
   - [EC2/Instance-Storage/](EC2/Instance-Storage/README.md) — EBS、Snapshot、EBS Encryption、Instance Store、AMI、EFS
 
 ---
+## S3
+
+- [S3/README.md](S3/README.md) — Bucket / object / key、存取控制（bucket policy、Block Public Access）、靜態網站與 CORS、versioning、storage classes、加密、pre-signed URL、事件通知與效能
+
+---
 ## CloudFront
 
 - [CloudFront/README.md](CloudFront/README.md) — CDN 與入口的概念、behavior 路由、cache 與 invalidation、origin 類型（S3 / custom / VPC）

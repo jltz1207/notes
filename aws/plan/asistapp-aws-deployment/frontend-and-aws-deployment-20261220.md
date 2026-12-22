@@ -164,7 +164,21 @@ Chat 的 SSE 事件處理：
   1. 從 SSM Parameter Store 重新產生 `.env.prod`。只在開機時產生的話，換了金鑰，正在跑的 container 不會更新。
   2. `export IMAGE_TAG=<git SHA>`，`docker-compose.prod.yml` 的 image 要寫成 `<ECR repo>:${IMAGE_TAG}`。沒傳 tag 就拿不到新版。
   3. `docker compose -f docker-compose.prod.yml pull`，再 `docker compose -f docker-compose.prod.yml up -d`。
-- **前端**：`npm run build` → `aws s3 sync dist/ s3://<bucket> --delete` → CloudFront invalidation `/index.html`。
+- **前端**：`npm run build` 之後依序執行（未實測）：
+
+  ```bash
+  # Hashed files: safe to cache for one year
+  aws s3 sync dist/assets s3://<bucket>/assets --cache-control "max-age=31536000"
+
+  # index.html and other unhashed files: always revalidate
+  aws s3 sync dist s3://<bucket> --exclude "assets/*" --cache-control "no-cache"
+
+  aws cloudfront create-invalidation --distribution-id <ID> --paths "/index.html"
+  ```
+
+  - **先傳 `assets/`，後傳 `index.html`**：反過來的話，新的 `index.html` 會指向還沒上傳的 JS。
+  - **不用 `--delete`**：還開著舊網頁的使用者可能需要舊的 JS。舊檔會留在 bucket，太多時再清理。
+  - 原因見 [03-Static-Website.md](../../certified-solutions-architect–associate/self-notes/S3/03-Static-Website.md) <u>Section 3</u>。
 - **認證**：GitHub Actions 用 OIDC assume IAM role，trust policy 限定這個 repo 和 branch。
 
 ### Phase 4：上線後強化（有需要才做）
