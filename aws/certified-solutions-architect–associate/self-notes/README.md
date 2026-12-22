@@ -25,7 +25,7 @@
 ---
 ## CloudFront
 
-- [CloudFront/CloudFront-Basics.md](CloudFront/CloudFront-Basics.md) — CDN 與 edge location、Distribution / Origin / Behavior、cache 與 invalidation
+- [CloudFront/README.md](CloudFront/README.md) — CDN 與入口的概念、cache 與 invalidation、origin 類型（S3 / custom / VPC）
 
 ---
 ## Serverless

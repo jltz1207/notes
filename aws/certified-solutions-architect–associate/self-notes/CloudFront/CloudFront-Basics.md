@@ -1,45 +1,32 @@
 ---
 title: CloudFront 基礎
-aliases: [CloudFront, CDN]
+aliases: [CloudFront, CDN, Distribution, Behavior]
 tags: [aws, cloudfront, cdn, networking]
 created: 2026-12-21
-related: [../VPC/VPC-Basics.md, ../../../plan/asistapp-aws-deployment/aws-deployment-explained.md]
+related: [Caching.md, Origins.md, ../VPC/VPC-Basics.md]
 ---
 
 # CloudFront 基礎
 
-對應 slides §13 [CloudFront & Global Accelerator](<../../slides/Phase4 - S3 與 Content Delivery/[Phase4] - [13 CloudFront & Global Accelerator].pdf>)。目前只涵蓋基本概念，Global Accelerator、signed URL 等待補。
+> [!note] 查證日期：2026-12-22
+> - 標 **[文件]** 的說法對照過 AWS 官方文件，來源在文末。
+> - `app.example.com` 是示意，來自 [AsistAI 部署計劃](../../../plan/asistapp-aws-deployment/aws-deployment-explained.md)，還沒在 AWS 上實測。
 
-> [!note] 沒有在 AWS 上實測
-> 例子來自 [AsistAI 部署計劃](../../../plan/asistapp-aws-deployment/aws-deployment-explained.md)，網域 `app.example.com` 是示意。
+---
 
 ## TL;DR
 
 - **CloudFront** 是 AWS 的 CDN（Content Delivery Network，內容傳遞網路）。
-- 它做兩件事：在靠近使用者的地方 cache 檔案，以及當入口，把 request 轉到正確的地方。
-- 它是全球服務，**不在你的 VPC 裡面**。
+- 它做兩件事：
+  - 在靠近使用者的地方 **cache** 內容，見 [Caching.md](Caching.md)。
+  - 當**入口**，把 request 轉到正確的 origin，見 [Origins.md](Origins.md)。
+- 應用程式**不一定要放在 AWS**，也可以用 CloudFront。
 
 ---
 
-## 1. 香港使用者開網頁，檔案從哪裡來？
+## 1. 同一個網域，送去不同地方
 
-CloudFront 在世界各地有很多 **edge location**（節點）。使用者連到就近的節點，不是直接連到你的伺服器。
-
-```mermaid
-flowchart LR
-    U1["第 1 個香港使用者"] -->|"GET /index.html"| E["香港 edge location"]
-    E -->|"cache 沒有，去拿一次"| S3["S3：index.html"]
-    U2["第 2 個香港使用者"] -->|"GET /index.html"| E
-    E -.->|"cache 有，直接回傳"| U2
-```
-
-- 第 2 個使用者不用等 S3，速度較快，S3 的負擔也較少。
-
----
-
-## 2. 同一個網域，送去不同地方
-
-CloudFront 也是入口，按路徑把 request 轉走：
+使用者只看到 `app.example.com`，CloudFront 按路徑把 request 轉走：
 
 ```mermaid
 flowchart LR
@@ -61,12 +48,36 @@ flowchart LR
 
 ---
 
-## 3. 要注意什麼
+## 2. CloudFront 和 AWS 是什麼關係？
 
-- **更新前端後，使用者可能還看到舊版**，因為節點還有 cache。
-  - 部署後要做 **invalidation**，叫 CloudFront 丟掉舊的 `index.html`。
-- **API 不要 cache**，否則 A 的回應可能送給 B。
-- **怎麼連到 VPC 裡的 EC2 要另外設計**，因為 CloudFront 在 VPC 外面。
-  - 兩個方案的比較見 [aws-deployment-explained.md](../../../plan/asistapp-aws-deployment/aws-deployment-explained.md) <u>Section 4</u>。
+CloudFront 是 AWS 的其中一項服務，和 EC2、S3 一樣，用同一個 AWS 帳號和帳單。
 
-> S3、`Authorization` header、SSE timeout 的設定細節，見同一篇的 <u>Section 2</u>、<u>Section 3</u>、<u>Section 7</u>。
+| 問題 | 答案 |
+|---|---|
+| 應用程式一定要在 AWS 嗎？ | 不用，origin 可以是其他地方的伺服器 **[文件]** |
+| 使用者要有 AWS 帳號嗎？ | 不用，他們只是開一個普通網址 |
+| 用 AWS 一定要用 CloudFront 嗎？ | 不用，使用者也可以直接連 EC2 |
+| 要選 region 嗎？ | 不用，它的節點分佈在世界各地 |
+
+> CloudFront **不在你的 VPC 裡面**：VPC 屬於某一個 region，CloudFront 是全球網路。所以它怎麼連到 VPC 裡的 EC2 要另外設計，見 [Origins.md](Origins.md) <u>Section 2</u>。
+
+<br/>
+
+> **CloudFront 會自動加速所有網站嗎**：不會，要符合兩個條件。
+> - 網站的擁有者建立了 distribution，並指定 origin。
+> - Request 經過這個 distribution 的網域。直接連 EC2 的 IP，就不經過 CloudFront。
+>
+> 其他公司也有同類的 CDN，例如 Cloudflare、Akamai、Fastly。
+
+---
+
+## 3. 在 AsistAI 部署裡的設定
+
+這些坑和 CloudFront 有關，細節在 [aws-deployment-explained.md](../../../plan/asistapp-aws-deployment/aws-deployment-explained.md)：
+
+- 轉發 `Authorization` header：<u>Section 2</u>
+- SPA 路由不要用 custom error response：<u>Section 3</u>
+- CloudFront 怎麼連到 EC2：<u>Section 4</u>
+- SSE 的 30 秒 timeout：<u>Section 7</u>
+
+> **官方文件來源**：[Various origins](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/DownloadDistS3AndCustomOrigins.html)
