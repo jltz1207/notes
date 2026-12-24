@@ -1,11 +1,11 @@
-# \_\_name\_\_ and "\_\_main\_\_"
+# `__name__` 和 "`__main__`"
 
-- \_\_name\_\_ is a built in attribute  
-- if called it in entry point, it will be “\_\_main\_\_”  
-- If called it in other python like, setup.py, then will be “setup”
+- `__name__` 是內建的 attribute
+- 在 entry point 裡，它的值是 "`__main__`"
+- 在其他被 import 的檔案裡（例如 setup.py），它的值是 "setup"
 
 ---
-## Usage
+## 用途
 
-- ensure certain code only runs if the file is executed in [main.py](http://main.py)  
-- allow being used in other modules without running any script-level code automatically
+- 確保某些 code 只在直接執行該檔案（例如 [main.py](http://main.py)）時才跑
+- 讓其他 module 可以 import 它，不會自動執行 script 層級的 code

@@ -117,6 +117,9 @@ flowchart LR
     N -->|"OUTER APPLY"| K["保留，txn_id = NULL"]
 ```
 
+- 101 和 102 在兩種 APPLY 的結果都一樣，因為右邊有配對到 txn。
+- 差別只在 103 這種沒有配對的列：`CROSS APPLY` 剔除，`OUTER APPLY` 保留並補 NULL。
+
 > [!warning] `WHERE` 用到右邊欄位，`OUTER APPLY` 就變回 `CROSS APPLY`
 > 加上 `WHERE t.cre_dt > @patchDt` 後，103 又消失了（實測），因為 `NULL > ...` 不是 true。
 > 這和 `LEFT JOIN` 的陷阱一樣：右邊的條件要寫在 subquery **裏面**。

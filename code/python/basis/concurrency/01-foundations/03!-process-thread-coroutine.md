@@ -10,7 +10,7 @@ related: ["[[Concurrency vs Parallelism]]", "[[GIL]]", "[[Python asyncio]]", "[[
 
 ## TL;DR
 - **process**：OS 分配的獨立執行單位，擁有**自己的 memory 空間**；彼此隔離，溝通要靠 IPC。
-- **thread**：process 內的執行單位，**共享 process 的 memory**；由 OS **搶佔式（preemptive）**排程。
+- **thread**：process 內的執行單位，**共享 process 的 memory**；由 OS **搶佔式**（preemptive）排程。
 - **coroutine**：一條 thread 內、由 event loop 管理的可暫停函式；只在 `await` 時**主動讓出（cooperative）**。
 - 由重到輕：process ⊃ thread ⊃ coroutine。
 
@@ -90,6 +90,9 @@ sequenceDiagram
     OS->>T1: resume
 ```
 
+- T1、T2 沒有主動讓出，是 OS 在任意一行把它們停下來。
+- 所以共用的資料可能改到一半就被切走，需要 lock。
+
 ```mermaid
 sequenceDiagram
     participant L as Event loop
@@ -102,6 +105,9 @@ sequenceDiagram
     B-->>L: await（自願讓出）
     L->>A: resume
 ```
+
+- 每次切換都是 coroutine 自己 `await` 之後才發生。
+- 反過來說，不 `await` 就不會讓出，會卡住整個 event loop。
 
 | | preemptive（thread） | cooperative（coroutine） |
 |---|---|---|

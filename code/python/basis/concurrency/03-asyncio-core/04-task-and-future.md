@@ -46,6 +46,9 @@ classDiagram
     Future <|-- Task
 ```
 
+- Task 是 Future 的一種，所以 `result()`、`cancel()` 等方法 Task 都有。
+- 三者都是 Awaitable，所以都可以 `await`；差別是 coroutine 本身還沒排程。
+
 | | coroutine | Task | Future |
 |---|---|---|---|
 | 怎麼來 | 呼叫 `async def` 函式 | `asyncio.create_task(coro)` | `loop.create_future()`（很少直接用） |
@@ -109,6 +112,9 @@ sequenceDiagram
     L->>B: resume → return
     L->>M: resume，rb = "B"
 ```
+
+- 兩個 task 到 main 第一次 `await` 時才開始跑，`create_task` 當下只是排隊。
+- `await ta` 等待期間 B 也在前進，所以輪到 `await tb` 時不用重新等。
 
 > [!important] `create_task` 不會立刻執行
 > 它只是把 task 放進 event loop 的 ready queue。要等到目前的 coroutine 碰到 `await`、讓出控制權後，task 才會開始跑。

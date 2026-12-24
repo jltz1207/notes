@@ -1,10 +1,10 @@
-## 1. What is `None` in Python?
+## 1. Python 的 `None` 是什麼？
 
-`None` is a special constant in Python used to signify the **absence of a value** or a **null value**.
+`None` 是 Python 的特殊常數，代表**沒有值**，也就是 **null**。
 
-* **It is an object:** `None` is the sole instance of the `NoneType` class.
-* **It is a singleton:** Every time you use `None`, you are referencing the exact same object in memory.
-* **It evaluates to `False`:** In a boolean context (like an `if` statement), `None` is falsy.
+* **它是一個 object**：`None` 是 `NoneType` class 唯一的 instance。
+* **它是 singleton**：每次用 `None`，都是指向記憶體裡同一個 object。
+* **它等同 `False`**：在布林判斷裡（例如 `if`），`None` 是 falsy。
 
 ```python
 result = None
@@ -14,11 +14,11 @@ print(type(None))  # Output: <class 'NoneType'>
 ```
 
 ---
-## 2. Why doesn't Python have `null`?
+## 2. 為什麼 Python 沒有 `null`？
 
-It’s purely a language design choice by Python's creator, Guido van Rossum. Many programming languages use `null` or `nil`, but Python chose `None` to align with its philosophy of readable, English-like code.
+這純粹是 Python 作者 Guido van Rossum 的語言設計選擇。很多語言用 `null` 或 `nil`，Python 選了 `None`，因為它重視好讀、接近英文的 code。
 
-If you try to use `null` in Python, you will get a `NameError`:
+在 Python 用 `null`，會得到 `NameError`：
 
 ```python
 # This will crash!

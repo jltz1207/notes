@@ -2,16 +2,18 @@
 
 ## …
 
-The `...` is Python's built-in `Ellipsis` object — it's FastAPI's way of saying **"this field is required, no default."** 
+`...` 是 Python 內建的 `Ellipsis` object。在 FastAPI 裡的意思是 **「這個欄位必填，沒有預設值」**。
 
 ---
 
-Content-Type: application/json → BaseModel / Body()   
-Content-Type: multipart/form-data → Form() \+ File()   
-Content-Type: application/x-www-form-urlencoded → Form() (no files) 
+## Content-Type 對應的寫法
+
+- Content-Type: application/json → BaseModel / Body()
+- Content-Type: multipart/form-data → Form() + File()
+- Content-Type: application/x-www-form-urlencoded → Form()（不能有檔案）
 
 ---
-### Example
+### 例子
 
 ```python
 @router.post("/upload")

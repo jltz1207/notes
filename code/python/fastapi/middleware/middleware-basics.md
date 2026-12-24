@@ -3,20 +3,20 @@
 ---
 # Middleware
 
-- is a function that runs for every single request beforereaching path operation
+- 是一個 function，每個 request 到達 path operation 之前都會執行
 
 ---
-## Lifecycle
+## 生命週期
 
-When a request hits your FastAPI server, it follows this exact sequence:
+Request 進到 FastAPI server 時，依這個順序執行：
 
-1. **Request Phase:** The middleware receives the raw request. It can modify headers, check for specific cookies, or log the incoming IP address.
-2. **Next Call:** The middleware calls `call_next(request)`. This passes the request deeper into the app (either to the next middleware or to your actual route logic).
-3. **Processing:** Your route function (e.g., `@app.get("/")`) does its work and generates a response.
-4. **Response Phase:** The response travels back *through* the middleware. The middleware can now modify the response (like adding custom security headers or timing the execution) before the user sees it.
+1. **Request 階段**：middleware 收到原始的 request。可以修改 header、檢查 cookie，或記錄來源 IP。
+2. **呼叫下一層**：middleware 呼叫 `call_next(request)`，把 request 往裡面傳（下一個 middleware，或真正的 route 邏輯）。
+3. **處理**：route function（例如 `@app.get("/")`）執行，產生 response。
+4. **Response 階段**：response *經過* middleware 往回傳。使用者看到之前，middleware 可以修改 response（例如加上自訂的安全 header，或計算執行時間）。
 
 ---
-## Structure
+## 結構
 
 ```python
 import time
@@ -40,19 +40,19 @@ async def add_process_time_header(request: Request, call_next):
 ```
 
 ---
-## Middleware vs. Dependencies
+## Middleware vs dependencies
 
-| Feature | Middleware | Dependencies (`Depends`) |
+| 項目 | Middleware | Dependencies（`Depends`） |
 | --- | --- | --- |
-| **Scope** | Runs for **every** request. | Runs only for **specific** routes. |
-| **Control** | Global and broad. | Granular and specific. |
-| **Complexity** | Harder to access DB or specific route logic. | Easy access to DB, Auth, and path parameters. |
-| **Response** | Can easily modify the outgoing Response object. | Not designed to modify the Response object directly. |
+| **範圍** | **每個** request 都執行 | 只在**特定**的 route 執行 |
+| **控制** | 全域、範圍廣 | 細部、針對性 |
+| **複雜度** | 較難存取 DB 或特定 route 的邏輯 | 容易存取 DB、auth 和 path parameter |
+| **Response** | 容易修改送出的 Response object | 不是設計來直接修改 Response object |
 
 ---
-## CORS Middleware
+## CORS middleware
 
-- predefined by fastapi
+- FastAPI 已經內建
 
 ```python
 from fastapi.middleware.cors import CORSMiddleware
@@ -72,4 +72,3 @@ app.add_middleware(
     allow_headers=["*"],
 )
 ```
-

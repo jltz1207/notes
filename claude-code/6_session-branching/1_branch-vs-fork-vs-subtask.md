@@ -50,6 +50,9 @@ flowchart TD
     Q -->|"在 session 內<br/>交辦支線任務，結果要回來"| ST["/subtask [task]"]
 ```
 
+- 先看你在 session 裡面還是外面：外面用 CLI 的 `--fork-session`。
+- 在 session 裡再看結果要不要回來：要回來用 `/subtask`，不用回來用 `/fork`，自己想切過去試用 `/branch`。
+
 ---
 ### 1.1 CLI：`--fork-session`
 
@@ -79,6 +82,9 @@ flowchart LR
         S1 -->|"只有最終結果<br/>以訊息回來"| S0
     end
 ```
+
+- 看「你人在哪裡」：`/branch` 會把你切換過去，`/fork` 和 `/subtask` 你都留在原 session。
+- 看「結果會不會回來」：只有 `/subtask` 會把最終結果送回原 session。
 
 ---
 ## 2. `/branch` vs `/fork` vs `/subtask` 完整比較
@@ -149,6 +155,9 @@ sequenceDiagram
     M->>M: 你留在原 session 繼續工作
     Note over M: 沒有任何結果自動回來
 ```
+
+- 原 session 只記錄 `/fork` 這個指令，副本後來做的事都只在副本自己的 transcript。
+- 想知道結果要自己去看，沒有任何訊息會自動回來。
 
 | 內容 | 在原 session？ |
 |---|---|

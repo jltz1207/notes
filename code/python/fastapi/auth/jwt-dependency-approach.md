@@ -1,9 +1,9 @@
 # JWT (Dependency Approach)
 
-## First Approach: Security Dependencies
+## 做法一：Security dependencies
 
-- dependencies approach  
-- **Cons:** need pass dependencies in every request
+- 用 dependency 的做法
+- **缺點**：每個 request 都要傳入 dependency
 
 ```python
 from fastapi import Depends, HTTPException, status
@@ -34,10 +34,10 @@ def read_user_me(current_user: str = Depends(get_current_user)):
 
 # Setup
 
-## 1\. uv add "python-jose\[cryptography\]"
+## 1. uv add "python-jose[cryptography]"
 
 ---
-## 2\. createToken function (jwtService)
+## 2. createToken function（jwtService）
 
 ```python
 from datetime import datetime, timedelta, timezone
@@ -57,13 +57,13 @@ jwt_service = JwtService()
 ```
 
 ---
-## 3\. get\_current\_user function
+## 3. get_current_user function
 
-- handles subsequent request after login  
-- extract token from request header
+- 處理登入之後的 request
+- 從 request header 取出 token
 
 ---
-### **First Approach: Security Dependencies (RECOMMEND)**
+### **做法一：Security dependencies（建議，RECOMMEND）**
 
 ```python
 from datetime import datetime, timedelta, timezone
@@ -98,19 +98,19 @@ async def get_current_user(token: str = Depends(oauth2_scheme), db:Session = Dep
     return user
 ```
 
-- dependencies approach  
-- **2. It creates the "Lock" Icon in Swagger Docs**
+- 用 dependency 的做法
+- **2. 它會在 Swagger docs 產生「鎖頭」圖示**
 
-  The `tokenUrl="token"` part is specifically for the interactive documentation (`/docs`).
-  - **The "Authorize" Button:** It adds a button at the top of your Swagger page.
-  - **The Login Flow:** When you click that button and enter a username/password, the browser will send a `POST` request to the URL you defined (`/token`) to get the JWT.
-  - **Automatic Storage:** Once you "log in" through the docs, Swagger will automatically attach that token to every future request you make through the UI.
-- **oauth2\_scheme**: Whenever a route uses this dependency, look at the incoming request's headers. Find the one named `Authorization`, make sure it starts with `Bearer` , and give me the string that comes after it.	  
-* **Input**: Authorization: Bearer abc123xyz  
-* **Output**: abc123xyz
+  `tokenUrl="token"` 專門給互動式文件（`/docs`）使用。
+  - **「Authorize」按鈕**：在 Swagger 頁面上方加一個按鈕。
+  - **登入流程**：按下按鈕並輸入 username / password 後，瀏覽器會對你定義的 URL（`/token`）送出 `POST` request，取得 JWT。
+  - **自動保存**：在 docs「登入」之後，Swagger 會把 token 自動附加到之後從 UI 送出的每個 request。
+- **oauth2_scheme**：route 用了這個 dependency 時，它會檢查 request 的 header：找到 `Authorization`，確認開頭是 `Bearer`，再回傳後面的字串。
+* **輸入**：Authorization: Bearer abc123xyz
+* **輸出**：abc123xyz
 
 ---
-## 4\. Routes
+## 4. Routes
 
 ```python
 from datetime import datetime, timedelta, timezone
@@ -142,6 +142,3 @@ async def read_users_me(current_user: dict = Depends(get_current_user)):
     """
     return {"message": "Success!", "user": current_user}
 ```
-
----
-

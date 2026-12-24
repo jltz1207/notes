@@ -117,6 +117,8 @@ flowchart LR
     end
 ```
 
+- 三者是包含關係，不是取代：prompt 在 context 裡面，context 又在 harness 裡面。
+
 | | 研究甚麼 | 具體內容 |
 |---|---|---|
 | Prompt Engineering | **怎麼問問題** | 組織 Prompt，把話說得更清楚準確，讓模型理解真實意圖 |
@@ -150,6 +152,8 @@ flowchart LR
 flowchart LR
     A["上下文管理<br>讓 Agent 拿到足夠資訊"] --> B["驗證與反饋<br>讓 Agent 自己驗證成果"] --> C["技術債清理<br>防止代碼庫腐化"]
 ```
+
+- 順序由左到右：先讓 agent 拿到資訊，再讓它自己驗證，最後處理累積下來的壞模式。
 
 ---
 ### 一、上下文管理 (10:48)
@@ -203,6 +207,9 @@ flowchart LR
     D --> B
     B -->|"全部規則與測試通過"| E["得到符合架構要求的代碼"]
 ```
+
+- 不合規時會自己繞回去修改，整個 loop 不需要人介入。
+- 能不能閉環，取決於 Linter 和測試能不能給出清楚的報錯。
 
 ---
 ### 三、技術債清理 (15:44)
@@ -309,6 +316,9 @@ sequenceDiagram
     end
 ```
 
+- 有兩個內層 loop：先談好「怎樣才算完成」，再反覆修改到通過。
+- Generator 不評估自己的成果，由另一個 agent 負責。
+
 ---
 ### Solo 對比 Full Harness (24:51)
 
@@ -361,6 +371,8 @@ timeline
     3月10日 : LangChain 發表 The Anatomy of an Agent Harness，給出 Agent = Model + Harness
     3月24日 : Anthropic 發表 Planner / Generator / Evaluator 架構文章
 ```
+
+- 從命名到各家都發文只花了不到兩個月，引爆點是 2 月 11 日 OpenAI 的文章。
 
 | 日期 | 事件 | 要點 |
 |---|---|---|

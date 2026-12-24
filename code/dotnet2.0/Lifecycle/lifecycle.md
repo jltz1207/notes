@@ -49,6 +49,10 @@ flowchart TD
     style SVS fill:#cce5ff,stroke:#004085
 ```
 
+- 首次 GET 和 postback 只在兩個地方分岔：`LoadViewState` / `LoadPostData` 只有 postback 會跑，`initializeVariables` / `initializeControls` 只有首次會跑。
+- 狀態在 `Page_Load` 之前就還原，button 事件在 `Page_Load` 之後才觸發。
+- 最後一定會 Unload，Page 物件每次都銷毀。
+
 ---
 
 ## 2. 兩條通道：狀態怎麼回到 Server
@@ -232,3 +236,5 @@ flowchart TD
     style E2 fill:#f8d7da
     style E3 fill:#f8d7da
 ```
+
+- 三個 bug 的共同原因：忘了每次 request 都是全新的 Page 物件。

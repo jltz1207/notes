@@ -1,6 +1,6 @@
 # Chunking (Notebooklm)
 
-adaptive splitter  
+adaptive splitter
 
 ---
 
@@ -8,7 +8,7 @@ Context Retrieval
 
 ---
 
-Hybrid search \+ reranking
+Hybrid search + reranking
 
 ```
 [User Query] ──┬──> [Dense Vector Search]  ─┐
@@ -17,58 +17,58 @@ Hybrid search \+ reranking
 
 ---
 
-Strict Source Grounding & Citation Mapping 
+嚴格依據來源（strict source grounding）與 citation mapping
 
-- **Attribution Metadata Pipeline:** During parsing, assign every chunk explicit metadata: `{ document_id, page_number, line_start, line_end, section_heading }`.  
-- **Citation Constraints in Prompting:** Force the LLM to output structured inline tags (e.g., `[Doc 1, Page 3]`) for every factual claim.  
-- **Post-Generation Fact-Checking:** Run a secondary verification step (or LLM call) that verifies if every generated citation actually supports the claim in the response text.
+- **來源 metadata pipeline**：parsing 時，替每個 chunk 加上明確的 metadata：`{ document_id, page_number, line_start, line_end, section_heading }`。
+- **在 prompt 裡限制 citation**：強制 LLM 對每個事實性的說法輸出固定格式的行內標記（例如 `[Doc 1, Page 3]`）。
+- **生成後查核**：再跑一次驗證（或再呼叫一次 LLM），確認每個 citation 真的支持回答裡的說法。
 
+**Studio / Artifact 生成**：用 background worker 把檢索到的 context 轉成有用的格式，例如 **Markdown 學習指南**、**重點摘要**、**FAQ** 或 **Audio Overview**（用 text-to-speech tool）。
 
-  
-**Studio / Artifact Generation:** Build background workers that transform retrieved context into useful formats—such as generating **Markdown Study Guides**, **Key Takeaway Summaries**, **FAQs**, or **Audio Overviews** (via text-to-speech tools). 
+**RAG 評估框架**：用 **RAGAS** 或 **TruLens** 做持續的自動化測試，持續追蹤：
 
-**RAG Evaluation Framework:** Implement continuous automated testing using frameworks like **RAGAS** or **TruLens**. Continuously track:
+1. *Faithfulness*：答案是不是*只*來自檢索到的 context？
+2. *Answer Relevance*：LLM 有沒有回答到使用者的意圖？
+3. *Context Recall*：檢索有沒有拿到正確的 chunk？
 
-1. *Faithfulness:* Is the answer derived *only* from the retrieved context?  
-2. *Answer Relevance:* Did the LLM answer the user's intent?  
-3. *Context Recall:* Did retrieval pull the correct chunks?
-
-**Query Routing / Agentic RAG:** Implement an intent router. Simple lookups use standard RAG, complex reasoning triggers multi-step agents, and general conversation bypasses retrieval entirely.
-
----
-
-**Prefix / Prompt Caching Integration:**
-
-* Leverage LLM provider prompt caching (e.g., Anthropic, Gemini). Store pre-parsed document text or high-value summaries in the cache key.  
-* Subsequent Q\&A queries against the same notebook hit cached tokens, dropping Time-to-First-Token (TTFT) by up to 80% and drastically reducing inference costs.
+**Query routing / Agentic RAG**：實作一個 intent router。
+- 簡單查詢 → 標準 RAG
+- 複雜推理 → 多步驟 agent
+- 一般對話 → 完全不檢索
 
 ---
 
-**Context Density Management:**
+**Prefix / Prompt caching：**
 
-* Compress retrieved chunks into dense Markdown structures (strip boilerplate, standardize headers) before feeding them into the prompt to maximize token efficiency.
+* 利用 LLM provider 的 prompt caching（例如 Anthropic、Gemini），把解析好的文件文字或高價值的摘要放進 cache key。
+* 之後對同一個 notebook 的 Q&A 會命中 cached tokens，Time-to-First-Token（TTFT）最多降低 80%，推論成本也大幅下降。
+
+---
+
+**Context 密度管理：**
+
+* 檢索到的 chunk 放進 prompt 之前，先壓縮成緊湊的 Markdown（去掉樣板文字、統一標題），讓 token 用得更有效率。
 
 ---
 
 ## **Multi-Level Indexing (Global vs. Local Retrieval)**
 
-Standard vector search excels at needle-in-a-haystack lookups ("What was the Q3 revenue in Doc A?") but fails catastrophically at broad synthesis ("Compare the main arguments across all uploaded PDFs").
+標準的 vector search 擅長找特定細節（「What was the Q3 revenue in Doc A?」），但碰到大範圍的綜合問題就會嚴重失敗（「Compare the main arguments across all uploaded PDFs」）。
 
-* **Hierarchical / Summary Indexing:**  
-  * During ingestion, generate and store **Document-Level Summaries**, **Section Executive Summaries**, and **Entity Maps** alongside standard chunks.  
-  * Route thematic or cross-document queries to these macro-summaries first rather than pulling 20 fragmented micro-chunks.
-
+* **階層式 / 摘要 index：**
+  * Ingestion 時，除了標準 chunk，也產生並儲存**文件層級摘要**、**章節摘要**和 **entity map**。
+  * 主題式或跨文件的 query 先送去查這些大範圍摘要，不要撈 20 個零碎的小 chunk。
 
 ---
 
 ## **Active-Source Vector Filtering (Metadata Filtering)**
 
-When a workspace contains dozens of uploaded documents, running a similarity search across the entire database is wasteful and risks retrieving irrelevant information from unselected files.
+Workspace 裡有幾十份文件時，對整個 database 做 similarity search 很浪費，也可能撈到沒勾選的檔案裡的不相關資訊。
 
-Instead of searching everything and filtering results later, vector databases (e.g., Pinecone, Weaviate, Qdrant, PGVector) perform **pre-filtering** using metadata attached to each text chunk during the indexing process.
+Vector database（例如 Pinecone、Weaviate、Qdrant、PGVector）不是全部搜完再過濾，而是用 indexing 時附在每個 chunk 上的 metadata 做 **pre-filtering**。
 
-* **At Ingestion Time:** Every vector chunk generated from a document is tagged with metadata, including its parent `document_id`.  
-* **At Query Time:** When the user toggles a subset of documents ON, the system constructs a metadata payload alongside the user's vector query:
+* **Ingestion 時**：文件產生的每個 vector chunk 都標上 metadata，包括所屬的 `document_id`。
+* **Query 時**：使用者勾選部分文件後，系統把 metadata payload 和 vector query 一起送出：
 
 ```json
 {
@@ -77,19 +77,20 @@ Instead of searching everything and filtering results later, vector databases (e
   }
 }
 ```
-*(only get the vector of these two documents)*
+
+*（只取這兩份文件的 vector）*
 
 ---
 
-**State-Aware Context Allocation:**
+**依狀態分配 context：**
 
-* Adjust token budget allocations based on active sources. If a user selects 1 document, allocate more tokens per chunk; if 10 documents are active, restrict to top-ranked parent chunks.
+* 依目前勾選的來源調整 token 預算。選 1 份文件時，每個 chunk 多分一點 token；10 份文件時，只取排名最前的 parent chunk。
 
-1. **Parent-Child Retrieval:**
-   - **1 Document Active:** Retrieve the matching child chunk *plus* its full parent chunk (or full section) to give the LLM deep, continuous context.
-   - **10 Documents Active:** Retrieve only the top 1 or 2 most relevant child chunks per active document, dropping the parent contexts to fit everything into the token budget.
-2. **Dynamic Top-K Scaling:**
-   - Adjust the number of retrieved vectors (K) dynamically based on document count (e.g., K = 5 for single doc vs. K = 20 spread across 10 docs).
+1. **Parent-child retrieval：**
+   - **勾選 1 份文件**：取回符合的 child chunk，*加上*完整的 parent chunk（或整節），讓 LLM 有連續、深入的 context。
+   - **勾選 10 份文件**：每份文件只取最相關的 1 或 2 個 child chunk，不帶 parent，才放得進 token 預算。
+2. **動態調整 top-K：**
+   - 依文件數調整取回的 vector 數（K），例如單一文件 K = 5，10 份文件共 K = 20。
 
 ```
 [User Toggles Docs]
@@ -104,40 +105,40 @@ Instead of searching everything and filtering results later, vector databases (e
 [LLM Prompt Payload]      ──> Highly tailored, optimal-density context window
 ```
 
-| Active Document Count | Problem | Allocation Strategy | Chunk Granularity |
+| 勾選的文件數 | 問題 | 分配策略 | Chunk 粒度 |
 | :---- | :---- | :---- | :---- |
-| **Focused (1–2 Docs)** | The context budget is underutilized if you only pull small snippets. | **High Depth:** Allocate more tokens per chunk. Pull larger text blocks, parent paragraphs, or full sections. | **Parent Chunks** (Detailed, exhaustive context) |
-| **Broad (10+ Docs)** | The context budget will overflow if you pull large text blocks from every source. | **High Breadth:** Restrict retrieval to top-ranked parent chunks or smaller child snippets. Maximize source variety. | **Child Chunks / Summaries** (High-precision, concise context) |
+| **集中（1–2 份）** | 只取小片段，context 預算會用不完 | **重深度**：每個 chunk 多分 token，取較大的文字區塊、parent 段落或整節 | **Parent chunk**（詳細、完整的 context） |
+| **廣泛（10+ 份）** | 每個來源都取大區塊，context 預算會爆 | **重廣度**：只取排名最前的 parent chunk 或較小的 child 片段，盡量涵蓋更多來源 | **Child chunk / 摘要**（精準、簡潔的 context） |
 
 ---
 
-Query Transformation : **Query Rewriting & HyDE (Hypothetical Document Embeddings):**
+Query transformation：**Query rewriting 與 HyDE（Hypothetical Document Embeddings）**
 
-* Generate a hypothetical answer first, then embed that answer to retrieve similar real chunks.
-
----
-
-**Sub-Query Decomposition:**
-
-* If a user asks a complex question involving multiple entities, split it into parallel sub-queries, execute vector searches concurrently, and merge the retrieved contexts before final synthesis.
+* 先生成一個假設的答案，再 embed 這個答案，去找相似的真實 chunk。
 
 ---
 
-* **Asynchronous Verification Updates:**  
-  * Stream the LLM response and inline citations immediately. Run post-generation fact-checking in a secondary background task and visually badge/highlight verified citations in real-time as the check completes.
+**Sub-query decomposition：**
+
+* 使用者問了牽涉多個對象的複雜問題時，拆成平行的 sub-query，同時執行 vector search，合併檢索到的 context，再做最後的綜合。
+
+---
+
+* **非同步更新查核結果：**
+  * 先立刻串流 LLM 的回答和行內 citation。生成後的查核放在背景 task 執行，完成後即時在畫面上標示通過查核的 citation。
 
 ---
 
 ## **Conversation Memory vs. Source Context Isolation**
 
-Multi-turn chat within a document notebook easily degenerates when prior chat turns get mixed up with raw source content.
+在文件 notebook 裡多輪對話，如果把之前的對話和原始來源混在一起，品質很容易變差。
 
-**Dual Memory Buffer:**
+**兩個分開的 memory buffer：**
 
-* Maintain two separate context streams in your prompt payload:  
-  1. **Source Context:** Clean, immutable retrieved chunks/documents.  
-  2. **Chat History:** Compacted summary of previous turns \+ last N raw message pairs.  
-* Never let chat turn history contaminate the vector query string during retrieval—always rewrite the search query using a standalone query transformer.
+* 在 prompt payload 裡維持兩條獨立的 context：
+  1. **來源 context**：乾淨、不會變動的檢索 chunk / 文件。
+  2. **對話歷史**：之前對話的壓縮摘要 + 最近 N 組原始訊息。
+* 檢索時不要讓對話歷史污染 vector query 字串：一律先用 standalone query transformer 改寫 query。
 
 ---
 # architect
@@ -165,19 +166,23 @@ Fetch Child ->  Fetch Child ->  Fetch Child ONLY /
 Expand to Parents  Fetch Paragraphs  Summary Chunks
 ```
 
-Since users upload documents incrementally (1 today, 5 tomorrow, up to the system limit), your ingestion engine **cannot depend on knowing the final document count upfront**.  
-To handle this gracefully without re-indexing old files or breaking performance, software architects decouple **Data Ingestion** (static, write once) from **Retrieval Execution** (dynamic, query time).  
-Here is the architectural blueprint for managing dynamic document uploads:
+使用者會陸續上傳文件（今天 1 份、明天 5 份，直到系統上限），所以 ingestion 引擎**不能假設事先知道最後有幾份文件**。
+
+要處理這種情況，又不用重新 index 舊檔案或影響效能，做法是把兩件事分開：
+- **資料 ingestion**：靜態，只寫一次
+- **執行檢索**：動態，在 query time 決定
+
+以下是管理動態上傳的架構：
 
 ---
-## **1\. At Ingestion Time: Immutable & Standardized Chunking**
+## **1. At Ingestion Time: Immutable & Standardized Chunking**
 
-When a document is uploaded, process it independently of everything else. It doesn’t matter if it’s the 1st or 50th document.
+文件上傳時，獨立處理，不受其他文件影響。不管是第 1 份還是第 50 份都一樣。
 
 ---
 ### **A. Tag Every Vector with Universal Metadata**
 
-Store every vector with a standard schema that allows for multi-tenant and multi-file filtering.
+每個 vector 都用同一套 schema 儲存，才能依 tenant 和多個檔案過濾。
 
 ```jsonc
 {
@@ -197,26 +202,26 @@ Store every vector with a standard schema that allows for multi-tenant and multi
 ---
 ### **B. Index Hierarchically (Parent-Child Strategy)**
 
-Don't just store one chunk size. At upload time, store documents at **multiple resolutions**:
+不要只存一種 chunk size。上傳時，用**多種解析度**儲存文件：
 
-* **Child Vectors:** Small chunks (100–250 tokens) embedded in the Vector DB for high precision retrieval.  
-* **Parent Chunks:** Medium sections (500–1000 tokens) in a Document/KV Store for contextual depth.  
-* **Document Summaries:** A high-level summary chunk generated at upload time and tagged as chunk\_type: "summary".
+* **Child vectors**：小 chunk（100–250 tokens），embed 進 vector DB，用於精準檢索。
+* **Parent chunks**：中型段落（500–1000 tokens），存在 document / KV store，提供較深的 context。
+* **文件摘要**：上傳時產生的高層次摘要 chunk，標上 chunk_type: "summary"。
 
-**Key Rule:** Ingestion is **idempotent**. You write vectors once. You never re-embed or re-chunk existing documents when a user adds a new document.
+**關鍵規則**：Ingestion 是 **idempotent（冪等）** 的。Vector 只寫一次；使用者新增文件時，不會重新 embed 或重新切舊文件。
 
 ---
-## **2\. At Query Time: Dynamic Runtime Adaptation**
+## **2. At Query Time: Dynamic Runtime Adaptation**
 
-Since the index remains static, **the query pipeline is what adapts** based on the state of the user's notebook at the exact second they press "Enter".
+Index 不變，**會調整的是 query pipeline**：依使用者按下「Enter」那一刻 notebook 的狀態決定。
 
 ---
 ### **Step 1: Detect Notebook State**
 
-Read the front-end state:
+讀取前端的狀態：
 
-1. $N$ = How many sources are **currently checked ON** by the user.  
-2. $T$ = The current prompt token limit of your LLM (e.g., 128k or 1M context window).
+1. $N$ = 使用者**目前勾選**幾個來源。
+2. $T$ = LLM 目前的 prompt token 上限（例如 128k 或 1M context window）。
 
 ```python
 active_doc_ids = get_user_selected_doc_ids() # e.g., ["doc_1", "doc_5", "doc_12"]
@@ -226,13 +231,13 @@ active_doc_count = len(active_doc_ids)
 ---
 ### **Step 2: Dynamically Route Retrieval Strategy**
 
-Because you pre-indexed using hierarchical chunks, you can change retrieval strategies instantly at query time based on $N$:
+因為事先用階層式 chunk 建好 index，query time 可以依 $N$ 立刻換檢索策略：
 
-#### **Case A: Single Document Active ($N = 1$)**
+#### **Case A：勾選單一文件（$N = 1$）**
 
-* **Strategy:** High-depth retrieval.  
-* **Vector Target:** Retrieve top child chunks, but immediately swap them for their **Parent Chunks** or read full sections.  
-* **Query Payload:**  
+* **策略**：重深度的檢索。
+* **檢索目標**：先取排名最前的 child chunk，再立刻換成它們的 **parent chunk**，或讀整節。
+* **Query payload：**
 
 ```python
 filter = {"notebook_id": "nb_88", "document_id": active_doc_ids[0]}
@@ -240,11 +245,11 @@ top_k = 5
 # Fetch parent chunks for deep analysis
 ```
 
-#### **Case B: Moderate Documents Active ($N = 2 \text{ to } 10$)**
+#### **Case B：勾選中等數量（$N = 2 \text{ to } 10$）**
 
-* **Strategy:** Balanced precision RAG.  
-* **Vector Target:** Retrieve top child chunks, fetch adjacent surrounding paragraphs, and distribute budget proportionally ($Top\_K \text{ per doc} = \frac{\text{Total Context Budget}}{N}$).  
-* **Query Payload:**  
+* **策略**：平衡的精準 RAG。
+* **檢索目標**：取排名最前的 child chunk，再取前後相鄰的段落，並按比例分配預算（$Top\_K \text{ per doc} = \frac{\text{Total Context Budget}}{N}$）。
+* **Query payload：**
 
 ```python
 filter = {
@@ -255,11 +260,11 @@ filter = {
 top_k = 15 # Spread across active sources
 ```
 
-#### **Case C: Mass Active Documents ($N = 10 \text{ to } 50+$)**
+#### **Case C：勾選大量文件（$N = 10 \text{ to } 50+$）**
 
-* **Strategy:** High-breadth summary/snippet search.  
-* **Vector Target:** If $N$ is very large, retrieve **Document Summaries** first to identify which documents even matter, OR retrieve strictly small child snippets without parent expansion.  
-* **Query Payload:**  
+* **策略**：重廣度，搜尋摘要或片段。
+* **檢索目標**：$N$ 很大時，先取**文件摘要**，找出哪些文件相關；或只取小的 child 片段，不展開 parent。
+* **Query payload：**
 
 ```python
 # Optional Stage 1: Search ONLY summary chunks across all 50 docs
@@ -296,13 +301,7 @@ Fetch Child ->              Fetch Child ->              Fetch Child ONLY /
 Expand to Parents           Fetch Paragraphs            Summary Chunks
 ```
 
-By decoupling storage from execution:
+把儲存和執行分開之後：
 
-1. **Uploads are fast and cheap** because they don't care about the total number of files.  
-2. **Queries are accurate** because the token allocation logic adapts on the fly to however many files are active right now.
-
-
-
-
-
-
+1. **上傳又快又便宜**：不用管總共有幾個檔案。
+2. **Query 準確**：token 分配會依目前勾選的檔案數即時調整。

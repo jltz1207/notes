@@ -1,11 +1,14 @@
 # 2.0 Setup
 
-## Column vs mapped\_column
+## Column vs mapped_column
 
-The core difference is that Column is the legacy syntax used in SQLAlchemy 1.x, while mapped\_column is the modern syntax introduced in SQLAlchemy 2.0 to fully support modern Python type hinting, IDE autocomplete, and strict type checkers like Mypy
+核心差別：
+
+- Column：SQLAlchemy 1.x 的舊語法。
+- mapped_column：SQLAlchemy 2.0 的新語法，完整支援現代的 Python type hint、IDE autocomplete，以及 Mypy 之類嚴格的 type checker。
 
 ---
-### Column (old)
+### Column（舊）
 
 ```python
 from sqlalchemy import Column, Integer, String
@@ -17,10 +20,10 @@ class User(Base):
     username = Column(String(50), nullable=False)
 ```
 
-- The Problem: Your IDE (like VS Code or PyCharm) sees `id` and `username` as instances of the class `Column`. If you try to write code like `user.username.lower()`, your IDE will likely highlight it as an error or refuse to autocomplete it, because it doesn't understand that `user.username` will actually be a Python string at runtime.
+- **問題**：IDE（例如 VS Code 或 PyCharm）把 `id` 和 `username` 看成 `Column` class 的 instance。寫 `user.username.lower()` 時，IDE 可能標成錯誤，或不提供 autocomplete，因為它不知道 `user.username` 在 runtime 其實是 Python 字串。
 
 ---
-### `mapped_column` (new)
+### `mapped_column`（新）
 
 ```python
 from sqlalchemy import String
@@ -33,4 +36,4 @@ class User(Base):
     username: Mapped[str] = mapped_column(String(50))
 ```
 
-- The Solution: By combining `Mapped[str]` with `mapped_column()`, you explicitly tell Python, your IDE, and Pydantic: *"At runtime, this attribute is a real Python string."* Autocomplete, type verification, and refactoring tools now work perfectly.
+- **解法**：把 `Mapped[str]` 和 `mapped_column()` 合起來用，就是明確告訴 Python、IDE 和 Pydantic：*「在 runtime，這個 attribute 是真正的 Python 字串。」* Autocomplete、型別檢查和重構工具就都能正常運作。

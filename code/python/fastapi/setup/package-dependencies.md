@@ -1,54 +1,56 @@
 # Package Dependencies
 
-## The "Package Mapping"
+## Package 對照
 
-### C\# & Python
+### C# & Python
 
-| Feature | .NET / C\# | Python (Modern 2026\) |
+| 項目 | .NET / C# | Python（2026 的做法） |
 | :---- | :---- | :---- |
-| **Package Repository** | NuGet.org | **PyPI** (Python Package Index) |
-| **Project File** | MyProject.csproj | **pyproject.toml** |
-| **Lock File** | packages.lock.json | **uv.lock** or poetry.lock |
-| **CLI Tool** | dotnet add package | **uv add** or pip install |
-| **Isolation** | Global Assembly Cache / Local | **Virtual Environments (.venv)** |
+| **Package repository** | NuGet.org | **PyPI**（Python Package Index） |
+| **專案檔** | MyProject.csproj | **pyproject.toml** |
+| **Lock file** | packages.lock.json | **uv.lock** 或 poetry.lock |
+| **CLI tool** | dotnet add package | **uv add** 或 pip install |
+| **隔離** | Global Assembly Cache / Local | **Virtual environment（.venv）** |
 
 ---
 ### Javascript & Python
 
-| Feature | Node.js (JS) | FastAPI (Modern Python) |
+| 項目 | Node.js（JS） | FastAPI（現代的 Python） |
 | :---- | :---- | :---- |
-| **Project Manifest** | package.json | **pyproject.toml** |
-| **Lock File** | package-lock.json | **uv.lock** (or poetry.lock) |
-| **Dependencies** | "dependencies": { ... } | dependencies \= \[ ... \] |
-| **Dev Dependencies** | "devDependencies": { ... } | dev-dependencies \= \[ ... \] |
-| **Scripts** | "scripts": { "start": "..." } | \[tool.uv.scripts\] |
+| **專案 manifest** | package.json | **pyproject.toml** |
+| **Lock file** | package-lock.json | **uv.lock**（或 poetry.lock） |
+| **Dependencies** | "dependencies": { ... } | dependencies = [ ... ] |
+| **Dev dependencies** | "devDependencies": { ... } | dev-dependencies = [ ... ] |
+| **Scripts** | "scripts": { "start": "..." } | [tool.uv.scripts] |
 
 ---
 
-## why Lock File?
+## 為什麼需要 lock file？
 
-**1. The Problem: "It Works on My Machine"**
+**1. 問題：「我的電腦可以跑」**
 
-In a standard manifest file, you might define a dependency like this:
+標準的 manifest 可能這樣定義 dependency：
 
-`fastapi >= 0.115.0` — Manifest provides range
+`fastapi >= 0.115.0`，manifest 給的是範圍。
 
-If you install this today, you might get version **0.115.1**. If your colleague in Hong Kong installs it next week, they might get **0.116.0** because it's the "latest" version that fits your rule. If 0.116.0 has a bug, their app breaks while yours works perfectly.
+- 今天安裝，可能拿到 **0.115.1**。
+- 香港的同事下星期安裝，可能拿到 **0.116.0**，因為那是符合規則的「最新」版本。
+- 如果 0.116.0 有 bug，同事的 app 會壞掉，你的卻完全正常。
 
-**2. The Solution: Deterministic Builds**
+**2. 解法：確定性的 build**
 
-The lock file solves this by recording the **exact version** and the **exact hash** of every single package and its sub-dependencies.
+Lock file 記錄每個 package 和 sub-dependency 的**確切版本**和**確切 hash**。
 
-| Feature | Project Manifest (`pyproject.toml`) | Lock File (`uv.lock`) |
+| 項目 | 專案 manifest（`pyproject.toml`） | Lock file（`uv.lock`） |
 | --- | --- | --- |
-| **Intent** | High-level (e.g., "I need a database driver"). | Low-level (e.g., "Use version 1.4.2"). |
-| **Flexibility** | Ranges allowed (e.g., `^1.0.0`). | **Zero flexibility. Frozen.** |
-| **Sub-deps** | Usually hidden. | Lists every "grandchild" dependency. |
-| **Security** | None. | Contains **Hashes** to prevent malicious code injection. |
+| **意圖** | 高階（例如「需要 database driver」） | 低階（例如「用 1.4.2 版」） |
+| **彈性** | 可以寫範圍（例如 `^1.0.0`） | **沒有彈性，完全固定** |
+| **Sub-dependency** | 通常看不到 | 列出每個間接的 dependency |
+| **安全** | 沒有 | 包含 **hash**，防止植入惡意 code |
 
 ---
 
-## The `pyproject.toml` (Your new `.csproj`)
+## `pyproject.toml`（相當於 `.csproj`）
 
 ```toml
 [project]
@@ -72,39 +74,39 @@ dev-dependencies = [
 
 ## uv (CLI)
 
-**3. The Tool You Must Use:** `uv` **(The "Dotnet CLI" of Python)**
+**3. 一定要用的工具：`uv`（Python 的「Dotnet CLI」）**
 
-As a C# dev, you will hate standard Python `pip` because it's slow and global. You want `uv`. It's written in Rust and is 10-100x faster than traditional tools.
+從 C# 過來的人不會喜歡標準的 `pip`，因為它慢，而且預設全域安裝。該用的是 `uv`：用 Rust 寫的，比傳統工具快 10-100x。
 
-- **Install a package:** Instead of `dotnet add package OpenAI`, you run:
+- **安裝 package**：相當於 `dotnet add package OpenAI`：
 
 ```bash
 uv add openai
 ```
 
-- **Restore packages:** Instead of `dotnet restore`, you run:
+- **還原 package**：相當於 `dotnet restore`：
 
 ```bash
 uv sync
 ```
 
-- **Run the app:** Instead of `dotnet run`, you run:
+- **執行 app**：相當於 `dotnet run`：
 
 ```bash
 uv run fastapi dev main.py
 ```
 
-1. **Stop using `pip install` globally:** It's like installing every NuGet package into your Windows System32 folder. Always use a `.venv`.
-2. **Commit your `uv.lock`:** Just like `packages.lock.json`, this ensures that every dev in your team (and your production server in HK) uses the exact same version of every library.
-3. **Use `uv`:** It provides the "tight" feedback loop you're used to in Visual Studio.
+1. **不要全域使用 `pip install`**：就像把每個 NuGet package 都裝進 Windows 的 System32。一律使用 `.venv`。
+2. **把 `uv.lock` 加進 commit**：和 `packages.lock.json` 一樣，確保團隊每個人（以及 production server）用的 library 版本完全相同。
+3. **用 `uv`**：它提供和 Visual Studio 一樣快速的開發回饋。
 
 ---
 
-.venv (Virtual Environment \~/bin)
+## .venv（virtual environment，類似 /bin）
 
-**4. Virtual Environments: The "Local Bin" Concept**
+**4. Virtual environment：相當於本地的 bin**
 
-In .NET, your dependencies are usually compiled into your `/bin` folder. In Python, we use a **Virtual Environment** (`.venv`).
+.NET 的 dependency 通常編譯到 `/bin` 資料夾；Python 用 **virtual environment**（`.venv`）。
 
-- **What it is:** A hidden folder in your project that contains a private copy of the Python interpreter and all your "NuGet" packages.
-- **Why:** This prevents "DLL Hell." Project A can use FastAPI 0.100 while Project B uses FastAPI 0.115 on the same machine without conflict.
+- **是什麼**：專案裡的隱藏資料夾，有自己的一份 Python interpreter 和所有 package。
+- **為什麼**：避免 "DLL Hell"。同一台電腦上，Project A 用 FastAPI 0.100，Project B 用 FastAPI 0.115，不會衝突。

@@ -1,22 +1,22 @@
-# \_\_init\_\_.py
+# `__init__.py`
 
-## Definition
+## 定義
 
-**\_\_init\_\_.py** is the "Passport" for your folders. It tells the Python interpreter: *"This folder isn't just a collection of random files; it is a **Package** that can be imported."*
-
----
-## What does it actually do?
-
-### A. The Package Marker (Primary Role)
-
-When you try to run `from app.api import users`, Python first looks into the `app` folder. If it doesn't find `__init__.py`, it might treat the folder as a "Namespace Package" (which has different rules) or refuse to see it as an importable module entirely.
-
-> **Rule of Thumb:** Every folder in your `app/` directory should have an `__init__.py` file (even if it's empty) to ensure your imports work consistently.
+**`__init__.py`** 告訴 Python interpreter：*「這個資料夾不是一堆隨意的檔案，而是可以 import 的 **package**。」*
 
 ---
-### B. The Initialization Script
+## 它實際上做什麼？
 
-The code inside `__init__.py` runs **automatically** the very first time anyone imports that package.
+### A. 標記 package（主要作用）
 
-* **C\# Analogy:** It’s like a **Static Constructor** for an entire folder.  
-* **Use Case:** If you have a `db/` folder, you might put a `print("Database Layer Initialized")` in its `__init__.py`.
+執行 `from app.api import users` 時，Python 先看 `app` 資料夾。沒有 `__init__.py` 時，可能把資料夾當成 "Namespace Package"（規則不同），或完全不當成可以 import 的 module。
+
+> **經驗法則**：`app/` 目錄裡的每個資料夾都應該有 `__init__.py`（空的也可以），import 才會一致。
+
+---
+### B. 初始化 script
+
+第一次有人 import 這個 package 時，`__init__.py` 裡的 code 會**自動**執行。
+
+* **對照 C#**：像是整個資料夾的 **static constructor**。
+* **用途**：例如 `db/` 資料夾的 `__init__.py` 可以放 `print("Database Layer Initialized")`。

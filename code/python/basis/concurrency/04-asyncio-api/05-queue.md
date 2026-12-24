@@ -35,6 +35,9 @@ flowchart LR
     W1 & W2 & W3 --> R["呼叫 LLM / 寫 DB"]
 ```
 
+- Producer 和 worker 只透過 queue 溝通，worker 數量固定為 3。
+- `maxsize=100` 讓 producer 在 queue 滿時停下來等，memory 不會一直長大。
+
 ---
 
 ## 2. 基本模式：worker pool
@@ -82,6 +85,9 @@ sequenceDiagram
     Note over Q: 未完成計數歸零
     Q-->>P: await q.join() 返回
 ```
+
+- `put 2` 會暫停，因為 queue 已滿；worker 拿走之後才繼續。
+- `q.join()` 等的是每一項都呼叫過 `task_done()`，不是 queue 變空。
 
 ---
 

@@ -41,7 +41,7 @@ src/app/
             └── chat.py                 # Handles FastAPI stream requests, streams Graph events
 ```
 
-- base.py can be omitted
+- base.py 可以省略
 
 ```
 LangGraph Layer (graphs/)
@@ -55,10 +55,10 @@ LCEL Chain (chains/)     <── Processes Prompt | LLM | Parser natively
 
 ---
 
-## rewriter.py 
+## rewriter.py
 
-- used condense\_pipeline.invoke  
-- return state with "standalone\_question"
+- 使用 condense_pipeline.invoke
+- 回傳含有 "standalone_question" 的 state
 
 ```python
 from typing import Dict, Any
@@ -89,9 +89,9 @@ def rewrite_query(state: AgentState) -> Dict[str, Any]:
 
 generator.py
 
-- reused create\_citation\_chain  
-- return results from create\_citation\_chain  
-- query, use standalone question first, if no, then question
+- 重用 create_citation_chain
+- 回傳 create_citation_chain 的結果
+- query 先用 standalone question，沒有才用 question
 
 ```python
 from typing import Dict, Any
@@ -135,18 +135,15 @@ def execute_generation(state: AgentState) -> Dict[str, Any]:
 
 ## retrieval.py
 
-- don't even need to call `retrieval_chain.py` inside the node because a LangGraph node *is* a structural step 
-
-
-\_
+- 不需要在 node 裡面呼叫 `retrieval_chain.py`，因為 LangGraph 的 node *本身*就是一個結構上的步驟
 
 ---
 
 ## grader.py
 
-- document-relevance checking (for Corrective RAG)   
-- validation (for Self-RAG).   
-- use standard structured formatting targets via Pydantic to make grading bulletproof. 
+- 檢查文件相關性（給 Corrective RAG 用）
+- 驗證答案（給 Self-RAG 用）
+- 用 Pydantic 定義標準的 structured output 格式，讓評分結果穩定可靠
 
 ```python
 # Pydantic contracts for extraction guarantees
@@ -217,9 +214,9 @@ def grade_generation_grounding(state: AgentState) -> Dict[str, Any]:
 
 ## fallback.py
 
-- serves as a safety mitigation gate.   
-- self-healing loops hit structural iteration depth thresholds  
-- this node fires a clean response back rather than continuing to burn operational API costs or crashing.
+- 作為安全防線。
+- self-healing loop 的次數達到上限時，由這個 node 接手。
+- 它回傳一個正常的回應，不會繼續燒 API 費用，也不會 crash。
 
 ```python
 # src/app/agent/nodes/rewriter.py

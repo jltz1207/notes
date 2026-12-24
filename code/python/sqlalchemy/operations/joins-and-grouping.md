@@ -1,11 +1,11 @@
-## JOIN (inner join)
+## JOIN（inner join）
 
-- Relationship? Yes \=\> Default  
-- Relationship? No \=\>"Manual" Join Syntax
+- 有定義 relationship → 用預設寫法
+- 沒有 relationship → 自己寫 join 條件
 
-**"Manual" Join Syntax**
+**自己寫 join 條件**
 
-- Only User object
+- 只要 User object
 
 ```python
 from sqlalchemy import select
@@ -20,7 +20,8 @@ stmt = (
 users = db.execute(stmt).scalars().all()
 ```
 
-- Both User, Post, Department objects  
+- User、Post、Department object 都要
+
 ```python
 stmt = (
     select(User, Post, Department)
@@ -32,9 +33,10 @@ stmt = (
 results = db.execute(stmt).all()
 ```
 
-	access: results\[0\].user.username
+- 存取方式：results[0].user.username
 
-**\*\*\*Returning object (list of rows)**  
+**回傳的 object（一個 list 的 row）**
+
 ```python
 # results = [Row, Row, ...]
 [
@@ -60,15 +62,15 @@ results = db.execute(stmt).all()
 
 ## Grouping
 
-| Function | SQLAlchemy Syntax | Purpose |
+| Function | SQLAlchemy 語法 | 用途 |
 | :---- | :---- | :---- |
-| Count | `func.count(Model.id)` | Total number of rows/items. |
-| Sum | `func.sum(Model.price)` | The total addition of a numeric column. |
-| Average | `func.avg(Model.age)` | The mean value. |
-| Min/Max | `func.min()`, `func.max()` | The smallest or largest value. |
+| Count | `func.count(Model.id)` | row / 項目的總數 |
+| Sum | `func.sum(Model.price)` | 數字欄位的總和 |
+| Average | `func.avg(Model.age)` | 平均值 |
+| Min/Max | `func.min()`, `func.max()` | 最小值或最大值 |
 
 ---
-### Grouping \+ Count
+### Grouping + Count
 
 ```python
 stmt = (

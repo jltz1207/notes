@@ -63,6 +63,9 @@ flowchart LR
     P2 -->|unpickle| R2
 ```
 
+- 兩個 process 不共用 memory，所以參數和結果各要 pickle、unpickle 一次。
+- 傳的資料越大，這段來回的成本越高。
+
 | 代價 | 影響 | 對策 |
 |---|---|---|
 | pickle 參數與結果 | 大物件（DataFrame、大 list）傳送很慢 | 只傳必要資料，例如檔案路徑而不是檔案內容 |

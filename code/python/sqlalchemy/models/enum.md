@@ -2,12 +2,12 @@
 
 ## Enum
 
-Because you defined the column using `Enum(StatusEnum)`, SQLAlchemy will create a native **PostgreSQL ENUM type** when you run your database migrations.
+欄位用 `Enum(StatusEnum)` 定義，所以執行 database migration 時，SQLAlchemy 會建立原生的 **PostgreSQL ENUM type**。
 
-Instead of storing the integer values (`1`, `2`, `3`), SQLAlchemy by default uses the **names** of the enum keys as strings for PostgreSQL's custom type.
+SQLAlchemy 預設不是存整數值（`1`、`2`、`3`），而是把 enum key 的**名稱**當成字串，用在 PostgreSQL 的自訂 type。
 
-* In Python: You interact with it as `StatusEnum.ACTIVE`  
-* In PostgreSQL: It is stored as a custom enum type containing the labels `'ACTIVE'`, `'ARCHIVED'`, or `'DELETED'`.
+* 在 Python：用 `StatusEnum.ACTIVE`
+* 在 PostgreSQL：存成自訂的 enum type，包含 `'ACTIVE'`、`'ARCHIVED'`、`'DELETED'` 這些 label
 
 ```python
 from sqlalchemy import UUID, DateTime, Enum, String

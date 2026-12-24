@@ -1,9 +1,9 @@
-# Python Syntax
+# Python 語法
 
 ---
-# List Comprehensions (The Python Shortcut)
+# List comprehension（Python 的簡寫）
 
-## List Comprehensions
+## List comprehension
 
 ```python
 # The "Old" way
@@ -17,7 +17,7 @@ active_usernames = [u.username for u in users if u.is_active]
 ```
 
 ---
-## Complicated Example
+## 複雜的例子
 
 ```python
 shipping_tiers = [
@@ -37,7 +37,7 @@ print(shipping_tiers)
 ---
 # in
 
-## To check if a key is inside a dictionary
+## 檢查 key 在不在 dictionary 裡
 
 ```python
 my_dict = {"name": "Alice", "age": 25}
@@ -48,20 +48,20 @@ if "name" in my_dict:
 ---
 # getattr, get
 
-While both `getattr()` and `.get()` are used to retrieve values dynamically in Python, they are used for completely different data structures.
+`getattr()` 和 `.get()` 都是動態取值，但用在完全不同的資料結構。
 
-* Use **`getattr()`** when dealing with **Objects** (to read their fields, properties, or methods).  
-* Use **`.get()`** when dealing with **Dictionaries** (to read keys from key-value pairs).
+* **`getattr()`** 用在 **object**（讀取欄位、property 或 method）。
+* **`.get()`** 用在 **dictionary**（用 key 讀取 key-value）。
 
-| Feature | getattr(obj, attribute) | dict.get(key) |
+| 項目 | getattr(obj, attribute) | dict.get(key) |
 | :---- | :---- | :---- |
-| **Target Data Type** | **Objects** (Class instances, modules, functions) | **Dictionaries** (or dict-like data structures) |
-| **Access Syntax** | Equivalent to obj.attribute | Equivalent to dict\["key"\] |
-| **Missing Failure** | Raises an AttributeError (unless default given) | Returns None (unless default given) |
+| **對象** | **Object**（class instance、module、function） | **Dictionary**（或類似 dict 的結構） |
+| **相當於** | obj.attribute | dict["key"] |
+| **找不到時** | 拋出 AttributeError（除非有給預設值） | 回傳 None（除非有給預設值） |
 
 ---
 
-## Example
+## 例子
 
 ```python
 # ai_msg is an OBJECT
@@ -84,6 +84,7 @@ model_used = metadata_dict.get("model_name", "unknown-model")
 >>> list(enumerate(seasons))
 [(0, 'Spring'), (1, 'Summer'), (2, 'Fall'), (3, 'Winter')]
 ```
+
 ```python
 for page_idx, page in enumerate(reader.pages):
     page_text = (page.extract_text() or "").strip()
@@ -95,7 +96,7 @@ for page_idx, page in enumerate(reader.pages):
 ```
 
 ---
-### Example (with start argument）
+### 例子（使用 start 參數）
 
 ```python
 tasks = ["Write code", "Review PR", "Deploy to prod", "Drink coffee"]
@@ -109,7 +110,7 @@ for priority, task in enumerate(tasks, start=1):
 
 ## Zip
 
-- If result\["responses"\] has 3 items, but result\["response\_metadata"\] only has 2 items, the loop will only run 2 times. The 3rd memory will be completely ignored.
+- 如果 result["responses"] 有 3 個，result["response_metadata"] 只有 2 個，loop 只會跑 2 次，第 3 個 memory 會完全被忽略。
 
 ```python
 names = ["Alice", "Bob", "Charlie"]
@@ -120,24 +121,25 @@ paired = list(zip(names, scores))
 print(paired)
 # Output: [('Alice', 85), ('Bob', 92), ('Charlie', 78)]
 ```
+
 ```python
 for name, score in zip(names, scores):
     print(f"{name} got a score of {score}")
 ```
 
 ---
-# copy(), for dict, list, set
+# copy()：用於 dict、list、set
 
 ```python
 user = dict(username="jose", age=25)
 user = {"username": "jose", "age": 25}
 ```
 
-- py object to py dictionary
+- Python object 轉成 Python dictionary
 
 ```python
 user2 = user.copy()
 ```
 
-- create a shallow copy of most mutable built-in collections  
-- e.g. dict, list, set
+- 替大多數可變的內建 collection 建立 shallow copy
+- 例如 dict、list、set

@@ -42,6 +42,9 @@ flowchart LR
     W1 & W2 & W3 -->|set_result / set_exception| F["Future"]
 ```
 
+- 同時最多 3 個 task 在跑，task 4、5 在 queue 裡等 worker 空出來。
+- 結果和 exception 都放進 `Future`，呼叫端從那裡拿。
+
 ---
 
 ## 2. `submit` 與 `Future`

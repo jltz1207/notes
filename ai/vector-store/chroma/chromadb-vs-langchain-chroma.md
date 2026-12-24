@@ -1,14 +1,15 @@
 # chromadb vs. langchain-chroma
 
-## Which Should I Use?
+## 該用哪一個？
 
-If your project revolves around LangChain's ecosystem, use `langchain_chroma`. If you are building your own LLM orchestration logic or want total control over the database, stick to native `chromadb`.
+- 專案以 LangChain 生態系為主 → 用 `langchain_chroma`。
+- 自己寫 LLM orchestration 邏輯，或想完全控制 database → 用原生的 `chromadb`。
 
 ---
 
-## Should I Use Both?
+## 要不要兩個一起用？
 
-For 90% of use cases (especially local development), you just pass the database settings directly into LangChain, and it manages the connection perfectly.
+90% 的情況（尤其是本機開發）不需要：把 database 設定直接傳給 LangChain，它就能管理好連線。
 
 ```python
 from langchain_chroma import Chroma
@@ -22,39 +23,39 @@ vector_store = Chroma(
 ```
 
 ---
-### The Under-10% Use Case (chromadb for the Connection Separately)
+### 不到 10% 的情況（另外用 chromadb 建立連線）
 
-- Use native `chromadb` to create a client first.
-- Then pass that client into LangChain.
-- This gives you advanced connection management that LangChain's wrapper doesn't expose.
+- 先用原生 `chromadb` 建立 client。
+- 再把這個 client 傳給 LangChain。
+- 好處：可以用 LangChain wrapper 沒有開放的進階連線管理。
 
 ---
 
-## Difference
+## 差別
 
-- ChromaDB is the actual database, while `langchain.chroma` (now officially `langchain_chroma`) is just a bridge or "wrapper" that allows LangChain to talk to that database.
+- ChromaDB 是真正的 database；`langchain.chroma`（現在正式名稱是 `langchain_chroma`）只是讓 LangChain 和 database 溝通的 wrapper。
 
-| Feature | Native ChromaDB | LangChain Chroma Wrapper |
+| 項目 | 原生 ChromaDB | LangChain Chroma wrapper |
 | :--- | :--- | :--- |
-| **Philosophy** | "I am a database." | "I am a component in an AI pipeline." |
-| **Ease of Use** | Lower (requires manual ID/embedding management). | Higher (one-click integration with loaders). |
-| **Performance** | Maximum control over settings. | Slight overhead due to abstraction layers. |
-| **Flexibility** | Limited to Chroma-specific features. | High (works with all LangChain retrievers). |
-| **Level 3 Compatibility** | You'd have to code the Parent/Child logic manually. | Works natively with `ParentDocumentRetriever`. |
+| **定位** | 「我是 database。」 | 「我是 AI pipeline 裡的一個元件。」 |
+| **易用程度** | 較低（要自己管理 ID / embedding） | 較高（和 loader 直接整合） |
+| **效能** | 設定可以完全控制 | 多了抽象層，有少許 overhead |
+| **彈性** | 只有 Chroma 自己的功能 | 高（可用所有 LangChain retriever） |
+| **Level 3 相容性** | 要自己寫 parent / child 邏輯 | 直接支援 `ParentDocumentRetriever` |
 
 ---
 ### chromadb
 
-- Database structure (**Tenant → Database → Collection**).
+- Database 結構：**Tenant → Database → Collection**。
 
-When you talk about "ChromaDB" on its own, you are referring to the **Vector Database software**.
+單獨講「ChromaDB」時，指的是 **vector database 軟體本身**。
 
-- **Role:** It is the "vault" where the data actually lives. It manages the storage of vectors on your hard drive, the HNSW indexing (the math that makes search fast), and the metadata.
-- **API:** It has its own native Python client (`import chromadb`). If you use this, you have to manually handle things like IDs, embeddings, and querying.
-- **Control:** It gives you the "raw power" to manage collections and system settings directly.
+- **角色**：資料真正存放的地方。它管理硬碟上的 vector、HNSW index（讓搜尋變快的演算法）和 metadata。
+- **API**：有自己的 Python client（`import chromadb`）。用這個就要自己處理 ID、embedding、query。
+- **控制**：可以直接管理 collection 和系統設定。
 
 ---
-### langchain-chroma (The LangChain Wrapper)
+### langchain-chroma（LangChain 的 wrapper）
 
 ```python
 from langchain_chroma import Chroma
@@ -69,31 +70,26 @@ vector_store = Chroma(
 )
 ```
 
-When you use Chroma inside LangChain, you are using a **high-level wrapper** (an abstraction layer).
+在 LangChain 裡用 Chroma，用的是**高階的 wrapper**（抽象層）。
 
-- **Role:** It is the "translator" that makes Chroma work with the rest of the LangChain ecosystem.
-- **Convenience:** It automates the boring stuff. For example, if you give LangChain a list of PDF pages, it handles the ID generation and the embedding calls automatically behind the scenes.
-- **Interoperability:** Because it uses the LangChain standard interface, you can swap Chroma for another database (like Pinecone or FAISS) by changing just one line of code.
-
----
-
-## When to Use Each
-
-### Use chromadb
-
-**You aren't using LangChain:** If you are building an LLM app using raw OpenAI/Anthropic API calls, or tools like LlamaIndex or DSPy, you don't need LangChain's wrapper.
-
-**Advanced database management:** If you need to manage the database itself — like checking cluster heartbeats, resetting the database, or managing tenant/database namespaces.
-
-**Granular performance control:** If you want total control over your embedding functions, distance metrics, and raw metadata filtering without LangChain altering the schema.
-
-**Lightweight applications:** If you want to keep your application's dependencies minimal. Installing LangChain brings along a massive ecosystem of packages; `chromadb` is much lighter.
+- **角色**：讓 Chroma 能和 LangChain 生態系的其他部分一起運作。
+- **方便**：自動處理繁瑣的工作。例如給它一個 list 的 PDF 頁面，它會自動產生 ID、呼叫 embedding。
+- **互通**：因為用 LangChain 的標準 interface，要把 Chroma 換成別的 database（例如 Pinecone 或 FAISS），只要改一行 code。
 
 ---
-### Use langchain_chroma
 
-**You are building a RAG pipeline with LangChain:** If you are using LangChain's `Document` loaders, text splitters, and chains, using their Chroma wrapper is a no-brainer. It seamlessly accepts LangChain `Document` objects.
+## 什麼時候用哪一個
 
-**Swappable vector databases:** LangChain uses a standardized `VectorStore` interface. If you use `langchain_chroma` today, you can switch your entire codebase to Pinecone, Weaviate, or FAISS tomorrow by changing just *one line of code*.
+### 用 chromadb
 
-**Using LangChain retrievers:** If you want to use advanced retrieval techniques out of the box (like Self-Querying, Multi-Query Retrievers, or Contextual Compression), LangChain expects a LangChain `VectorStore` object.
+- **沒有用 LangChain**：直接呼叫 OpenAI / Anthropic API，或用 LlamaIndex、DSPy，就不需要 LangChain 的 wrapper。
+- **進階的 database 管理**：要管理 database 本身，例如檢查 cluster heartbeat、重設 database、管理 tenant / database namespace。
+- **細部的效能控制**：想完全控制 embedding function、distance metric 和 metadata filter，不讓 LangChain 改動 schema。
+- **輕量應用**：想讓 dependency 最少。安裝 LangChain 會帶進大量套件，`chromadb` 輕很多。
+
+---
+### 用 langchain_chroma
+
+- **用 LangChain 建 RAG pipeline**：已經用了 LangChain 的 `Document` loader、text splitter 和 chain，就直接用它的 Chroma wrapper，可以直接接收 LangChain `Document` object。
+- **可以更換 vector database**：LangChain 用標準的 `VectorStore` interface。今天用 `langchain_chroma`，以後要換成 Pinecone、Weaviate 或 FAISS，只要改*一行 code*。
+- **用 LangChain retriever**：想直接用進階檢索技巧（例如 Self-Querying、Multi-Query Retriever、Contextual Compression），LangChain 要的是 LangChain `VectorStore` object。

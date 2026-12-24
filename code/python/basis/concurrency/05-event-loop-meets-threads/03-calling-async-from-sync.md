@@ -29,6 +29,9 @@ flowchart TD
     Q -->|"有，但我在別的 thread"| R4["asyncio.run_coroutine_threadsafe(coro, loop)<br/>.result(timeout=...)"]
 ```
 
+- 第一個問題是「這條 thread 有沒有 loop 在跑」，沒有就用 `asyncio.run`。
+- 只有「就在 loop thread 上」這種情況無法同步等結果，因為一等就會卡住 loop 自己。
+
 ---
 
 ## 2. 沒有 loop：`asyncio.run`

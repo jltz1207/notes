@@ -1,16 +1,16 @@
 # Workflow
 
-## Core Workflow
+## 核心流程
 
-1. Create the migration environment (directories) in your project  
-- **\[ACTION\]** alembic init migrations
+1. 在專案裡建立 migration 環境（目錄）
+- **[動作]** alembic init migrations
 
-2. Tells alembic **where** the database lives  
-- **\[ACTION\]** open /alembic.ini look for sqlalchemy.url  (change to db link)
+2. 告訴 alembic database **在哪裡**
+- **[動作]** 打開 /alembic.ini，找到 sqlalchemy.url，改成 db 連結
 
-3. Tells Alembic to "autogenerate" a script, it compares your actual database to your SQLAlchemy models  
-- **\[ACTION\]** open `migrations/env.py` and look for the line `target_metadata = None`  
-- **\[ACTION\]** change to target\_metadata \= Base.metadata  
+3. 讓 Alembic 可以「autogenerate」script：它會比較實際的 database 和 SQLAlchemy model
+- **[動作]** 打開 `migrations/env.py`，找到 `target_metadata = None`
+- **[動作]** 改成 target_metadata = Base.metadata
 
 ```python
 # 1. Import your models' Base
@@ -21,14 +21,11 @@ from app.models import Base
 target_metadata = Base.metadata
 ```
 
-4. compares SLAlchemy models with the current database state (create a new migration file)  
-- **\[ACTION\]** alembic revision \--autogenerate \-m "message"
+4. 比較 SQLAlchemy model 和 database 目前的狀態（產生新的 migration 檔）
+- **[動作]** alembic revision --autogenerate -m "message"
 
+5. 套用變更（upgrade）
+- **[動作]** alembic upgrade head
 
-  
-
-5. Applying the change (Upgrade)  
-- **\[ACTION\]** alembic upgrade head
-
-6. Reverse the change to db  
-- alembic downgrade \-1
+6. 還原 db 的變更
+- alembic downgrade -1

@@ -34,6 +34,8 @@ flowchart LR
     end
 ```
 
+- S3 沒有真正的資料夾：`assets/index-a1b2.js` 整串就是一個 object 的 key。
+
 | 名詞 | 意思 | 例子 |
 |---|---|---|
 | **Bucket** | 放檔案的容器 | `asistai-frontend` |

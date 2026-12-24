@@ -1,12 +1,13 @@
 # yield
 
-It is is a keyword used inside a function to return a value to the caller and pause the function's execution while saving its entire state
+`yield` 是用在 function 裡的 keyword：把一個值回傳給呼叫端，並暫停 function 的執行，同時保存它的整個 state。
 
 ---
 
-## Features
+## 特點
 
-1) it turns regular function to a generator function  
+1) 把一般 function 變成 generator function
+
    ```python
    def gen_values():
        yield 1  # Not immediately run
@@ -15,18 +16,14 @@ It is is a keyword used inside a function to return a value to the caller and pa
 
    gen_values()
    ```
+
    ```
    <generator object gen_values at 0x790bb5e90ca0>
    ```
-   
-- Generator it knows how to produce values doesn’t produce values until asked
 
+- Generator 知道怎麼產生值，但有人要求時才真的產生
 
-   
-
-\- \- \- \- \- \- \- \- \- \- 
-
-2) giving one item at a time and "stays alive" to give you the next one later.
+2) 一次給一個值，並且「繼續活著」，等一下再給下一個
 
 	```python
 	def gen_values():
@@ -40,6 +37,7 @@ It is is a keyword used inside a function to return a value to the caller and pa
 	print(next(gen_values_obj))
 	print(next(gen_values_obj))
 	```
+
 	```
 	1
 	2
@@ -55,19 +53,20 @@ It is is a keyword used inside a function to return a value to the caller and pa
 	```
 
 ---
-## Comparison (return vs yield)
+## 比較（return vs yield）
 
-| Feature | `return` | `yield` |
+| 項目 | `return` | `yield` |
 | :---- | :---- | :---- |
-| **State** | The function "**dies**" immediately. | The function "**pauses**" and remembers where it was. |
-| **Data** | Sends back the **whole list** at once. | Sends back **one item at a time**. |
-| **Memory** | Uses **a lot of RAM** for big lists. | Uses **almost no RAM** (very efficient). |
+| **State** | function 立刻**結束** | function **暫停**，記得停在哪裡 |
+| **資料** | 一次回傳**整個 list** | 一次回傳**一個項目** |
+| **記憶體** | 大的 list 會用**很多 RAM** | **幾乎不用 RAM**（很有效率） |
 
 ---
 
-## Other usecase
+## 其他用法
 
-- with a for loop  
+- 搭配 for loop
+
   ```python
   def gen_values():
     yield 1
@@ -79,7 +78,8 @@ It is is a keyword used inside a function to return a value to the caller and pa
     print(value)
   ```
 
-- to save ram  
+- 節省 RAM
+
   ```python
   def get_primes_list(start, end):  # takes ram
     primes = []
@@ -98,6 +98,7 @@ It is is a keyword used inside a function to return a value to the caller and pa
   get_primes_list(50, 100)
   # [53, 59, 61, 67, 71, 73, 79, 83, 89, 97]
   ```
+
   ```python
   def gen_primes(start, end):
     for num in range(start, end + 1):
@@ -119,15 +120,13 @@ It is is a keyword used inside a function to return a value to the caller and pa
 
 ---
 
-## When to use
+## 什麼時候用
 
-**Large Files:** If you are reading a 10GB text file, don't `return` the lines (your RAM will explode). `yield` the lines one by one.
+**大檔案**：讀 10GB 的文字檔時，不要 `return` 所有行（RAM 會爆掉），改用 `yield` 一行一行給。
 
-**Infinite Sequences:** You can have a `while True: yield i` that goes on forever without crashing.
+**無限序列**：可以寫 `while True: yield i`，永遠跑下去也不會 crash。
 
-**Resource Management:** Like the database example above, where you need to "do something before" and "do something after".
-
-\- \- \- \- \- \- \-
+**資源管理**：像上面 database 的例子，需要「之前先做某件事」、「之後再做某件事」。
 
 ```python
 def fetch_lines(filename):
@@ -143,16 +142,17 @@ print(next(zen))
 print(next(zen))
 ```
 
-- zen is a generator (after assignation as above)  
+- zen 是一個 generator（如上面賦值之後）
+
   ```
   <generator object fetch_lines at 0x0000027551D1CF90>
   ```
 
 ---
 
-### Important Example (return vs yield)
+### 重要的例子（return vs yield）
 
-- SQLAlchemy: get db session
+- SQLAlchemy：取得 db session
 
 ```python
 def get_db():
@@ -165,8 +165,8 @@ def get_db():
 
 #### return
 
-- immediate dies  
-- http request can’t access the connection
+- 立刻結束
+- HTTP request 拿不到可用的連線
 
 ```python
 db_session = get_db()
@@ -176,16 +176,14 @@ db_session = get_db()
 db_session.execute(select(User))
 ```
 
-\- \- \- \- \- \- \- \-
-
 #### yield
 
-- The function opens the session, passes it to your code via `yield`, and **freezes in memory** without running the `finally` block.   
-- Once your endpoint returns the HTTP response, FastAPI closes the request frame. This wakes your generator back up, steps into the `finally:` block, executes `db.close()` safely, and **only then does the function officially die.** 
+- Function 打開 session，用 `yield` 交給你的 code，然後**停在記憶體裡**，還沒執行 `finally` block。
+- Endpoint 回傳 HTTP response 之後，FastAPI 結束這個 request。這時 generator 被喚醒，進入 `finally:` block，安全地執行 `db.close()`，**function 到這時才真正結束**。
 
 ---
 
-### Example 2 (The "Big Data" Streamer)
+### 例子 2（串流大量資料）
 
 ```python
 def process_huge_file(file_path):
@@ -197,7 +195,7 @@ def process_huge_file(file_path):
             yield clean_line  # "Pushes" one line out and pauses
 ```
 
-How you use it:
+使用方式：
 
 ```python
 # This loop will NEVER crash your RAM,
@@ -207,11 +205,11 @@ for row in process_huge_file("massive_data.csv"):
         print(f"Found an issue: {row}")
 ```
 
-- the server does not store the previous lines in RAM. Each time the loop hits a new line, the previous line is "discarded" and its memory is freed up for the next one.
+- Server 不會把之前的行留在 RAM。Loop 每次到新的一行，前一行就被丟棄，釋放記憶體給下一行。
 
 ---
 
-### Example 3 (Infinite sequences)
+### 例子 3（無限序列）
 
 ```python
 def infinite_counter():
@@ -227,4 +225,4 @@ print(next(counter)) # 2
 # ... you can keep doing this forever.
 ```
 
-- yield pauses the function instead of stopping it, you can create a function that never ends
+- yield 是暫停 function，不是結束它，所以可以寫出永遠不會結束的 function

@@ -1,3 +1,5 @@
+# 按下送出按鈕的完整流程
+
 ```mermaid
 sequenceDiagram
     autonumber
@@ -39,3 +41,7 @@ sequenceDiagram
     S-->>U: 新的 HTML
     end
 ```
+
+- 兩次 request 用的是**不同的** Page 物件：Request 1 結束就銷毀，Request 2 從空白開始。
+- 兩個值走不同的路回來：`lblBalance` 靠 `LoadViewState`，`txtReason` 靠 `LoadPostData`。
+- 兩者都在 `Page_Load` 和 `btnSubmit_Click` 之前還原，所以 event handler 裡讀得到。

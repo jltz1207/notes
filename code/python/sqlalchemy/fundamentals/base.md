@@ -2,7 +2,7 @@
 
 ## Base
 
-- the declarative base class that your ORM models inherit from
+- ORM model 要繼承的 declarative base class
 
 ```python
 from sqlalchemy.orm import declarative_base
@@ -14,6 +14,9 @@ class User(Base):
     id = Column(Integer, primary_key=True)
 ```
 
-| What it does: Collects model definitions like User, Post, etc. Stores metadata about tables and mappings Lets SQLAlchemy know these Python classes correspond to database tables Enables things like Base.metadata.create\_all(engine) |
-| :---- |
+**它做什麼：**
 
+- 收集 model 的定義，例如 User、Post 等。
+- 儲存 table 和 mapping 的 metadata。
+- 讓 SQLAlchemy 知道這些 Python class 對應到 database table。
+- 讓 `Base.metadata.create_all(engine)` 之類的功能可以使用。

@@ -1,8 +1,11 @@
 # flush vs commit
 
-**`flush()`** pushes your local Python changes (inserts, updates, deletes) to the database's memory. The database holds them in a **pending transaction**. Other database users cannot see these changes yet, and they aren't permanent.
+**`flush()`**：把你在 Python 的變更（insert、update、delete）送到 database。
+- Database 把它們放在**未完成的 transaction** 裡。
+- 其他 database 使用者還看不到，也還不是永久的。
 
-**`commit()`** tells the database, *"Everything looks good, make it permanent."* It automatically runs a `flush()` first, saves the transaction permanently, and closes the transaction block.
+**`commit()`**：告訴 database *「沒問題，永久保存。」*
+- 它會先自動執行 `flush()`，再永久保存 transaction，並結束 transaction block。
 
 ```text
 [ Python Objects ]  --( session.add / modify )-->  Items are sitting in your shopping cart.

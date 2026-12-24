@@ -51,6 +51,9 @@ graph TD
     T --> I
 ```
 
+- `autocommit` 只存在於 driver：它決定要不要自動送 `BEGIN`。
+- Server 只看有沒有收到 `BEGIN`，沒有就每個 statement 自己 commit。
+
 ---
 ### 實測：driver 實際送了什麼
 
@@ -121,6 +124,9 @@ stateDiagram-v2
     INTRANS --> INERROR: statement 出錯
     INERROR --> IDLE: rollback()
 ```
+
+- 第一個 statement 就會離開 IDLE，連 `SELECT` 也算。
+- 出錯後只有 `rollback()` 能回到 IDLE。
 
 > [!warning] `idle in transaction`
 > `autocommit=False` 下執行任何 statement（包括 `SELECT`）都會開 transaction。如果之後沒有 commit / rollback，connection 會停在 `idle in transaction`（[01](01-connection-and-session.md) <u>Section 2</u> 的 `ps` 輸出就是這個狀態），持續佔住 transaction 的資源。

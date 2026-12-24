@@ -53,6 +53,9 @@ sequenceDiagram
     Note over V: 兩次存款，結果只 +1
 ```
 
+- 問題出在 T1 讀完、還沒寫回時被切走，T2 讀到的也是 0。
+- 兩邊都寫 1，後寫的蓋掉先寫的，少算了一次存款。
+
 > [!note] 為什麼 demo 要加 `sleep`？
 > 在較新的 CPython（3.10+）上，tight loop 裡的 `counter += 1` 很少出錯：實測 4 條 thread 各加 100 萬次，結果仍是 4,000,000。
 > 這**不代表它是 thread-safe**。thread 切換點是 interpreter 的實作細節，版本、負載或 free-threaded build 都可能改變它。
@@ -103,6 +106,9 @@ sequenceDiagram
     Note over T2: read → 1, write 2
     T2->>L: release
 ```
+
+- T2 要等 T1 `release` 之後才能讀，所以讀到的是 1，不是 0。
+- Lock 保護的是「讀 + 寫」整段，不是只有寫。
 
 | 寫法 | 說明 |
 |---|---|

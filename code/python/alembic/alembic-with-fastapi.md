@@ -1,13 +1,11 @@
 # Alembic
 
-
-
-- similar to Entity framework  
-- is the "migration tool" that bridges the gap between your **Python models** and your **actual database schema**.  
-- **Without Alembic**, if you add a `phone_number` column to your `User` model, your app will crash because the database table doesn't have that column.
+- 類似 Entity Framework 的 migration
+- 是連接 **Python model** 和**實際 database schema** 的 migration tool
+- **沒有 Alembic 的話**：在 `User` model 加了 `phone_number` 欄位，但 database table 沒有這個欄位，應用程式就會 crash
 
 ---
-# With FastAPI
+# 搭配 FastAPI
 
 ## app/db/session.py
 

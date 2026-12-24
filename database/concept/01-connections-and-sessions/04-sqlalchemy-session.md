@@ -34,6 +34,9 @@ graph TD
     SM --> S2
 ```
 
+- 建立 `Session` 時還沒有 connection，第一次 execute 才向 pool 借。
+- Session A 歸還後，Session B 可能拿到同一條 connection #1。
+
 | | SQLAlchemy `Session` | database session |
 |---|---|---|
 | 在哪裡 | Python process 的記憶體 | PostgreSQL backend process |
@@ -160,6 +163,9 @@ flowchart LR
     F -- "沒有" --> C
     F -- "有" --> G["ROLLBACK"]
 ```
+
+- `with Session(engine)` 只保證 close，不會自動 commit；忘了 commit，寫入就消失。
+- `SessionLocal.begin()` 在 block 正常結束時自動 commit，有 exception 就 rollback。
 
 ---
 ## 4. FastAPI 的 `get_db()`

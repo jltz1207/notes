@@ -35,6 +35,9 @@ flowchart TD
     F1 & F2 & F3 -.->|"✗ 不自動回傳結果"| X["輸出只留在各自的 transcript<br/>要驗收就看 peek panel 或 transcripts/"]
 ```
 
+- 三個 fork 平行轉錄，各自處理兩天的內容，主 session 不會被佔用。
+- 虛線是重點：fork 不會自動回報，要自己去驗收。
+
 | 工作類型 | 放在哪裏 | 原因 |
 |---|---|---|
 | 轉錄（耗時、log 多、無需介入） | fork | 主線不被佔用，context 保持乾淨 |

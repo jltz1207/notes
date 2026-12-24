@@ -1,19 +1,18 @@
 # aiohttp
 
-`aiohttp` is an asynchronous HTTP client and server framework built specifically for Python's `asyncio`. 
+`aiohttp` 是專門為 Python 的 `asyncio` 寫的非同步 HTTP client 和 server framework。
 
-If `asyncio` is the infrastructure that allows Python to pause and resume tasks, `aiohttp` is the tool that uses that infrastructure to talk to the internet. 
+- `asyncio`：讓 Python 可以暫停和恢復 task 的基礎設施。
+- `aiohttp`：用這套基礎設施和網路溝通的工具。
 
-\- \- \- \- \- \- \-
+**它是 Python 內建的嗎？**
 
-**Is it part of Python?** 
+- 不是，是第三方 library（`pip install aiohttp`）。
 
-- No, it is a third-party library (`pip install aiohttp`).
+**沒有 `asyncio` 可以執行嗎？**
 
-**Can it run without `asyncio`?** 
+- 不行，它完全依賴 `asyncio` 管理底層的 network socket 和 event 執行。
 
-- No, it completely relies on `asyncio` to manage its underlying network sockets and event execution.
+**主要用途是什麼？**
 
-**What is its primary job?** 
-
-- To handle non-blocking web traffic (HTTP, APIs, WebSockets) so your single-threaded event loop never has to freeze while waiting for the internet.
+- 處理 non-blocking 的網路流量（HTTP、API、WebSocket），讓 single-thread 的 event loop 在等網路時不會卡住。

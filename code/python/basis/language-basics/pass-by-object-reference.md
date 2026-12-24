@@ -1,12 +1,12 @@
 # Pass by Object Reference
 
-## Core Rule
+## 核心規則
 
-When you pass a variable to a function, you are passing the **memory address** of the object. However, what happens next depends on whether that object is **Mutable** or **Immutable**.
+把變數傳給 function 時，傳的是 object 的 **reference（記憶體位址）**。接下來會怎樣，要看這個 object 是 **mutable** 還是 **immutable**。
 
-**Mutable Objects (Dictionaries, Lists, Sets)**
+**Mutable object（dictionary、list、set）**
 
-These are "changeable." If you pass a dictionary to a function and modify it, you are modifying the **exact same object** in memory that exists outside the function.
+可以改變。把 dictionary 傳進 function 再修改，改的就是 function 外面**同一個 object**。
 
 ```python
 def add_key(my_dict):
@@ -17,9 +17,9 @@ add_key(data)
 print(data) # Output: {'name': 'Jose', 'new_key': 'added'}
 ```
 
-**Immutable Objects (Strings, Integers, Tuples)**
+**Immutable object（string、integer、tuple）**
 
-These are "un-changeable." When you try to "modify" them inside a function, Python actually creates a **new object** in memory. The original outside the function remains untouched.
+不能改變。在 function 裡「修改」它時，Python 其實在記憶體建立**新的 object**，function 外面原本的不受影響。
 
 ```python
 def change_number(n):

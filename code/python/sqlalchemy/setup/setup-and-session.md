@@ -1,10 +1,10 @@
 # Setup
 
-## Initialize DBSession
+## 初始化 DBSession
 
-- set up orm object (table)  
-- create connectioon pool  
-- create DBSession **callable object** (object being accessed by function)
+- 設定 orm object（table）
+- 建立 connection pool
+- 建立 DBSession **callable object**（可以像 function 一樣呼叫的 object）
 
 ```python
 # 导入:
@@ -30,7 +30,7 @@ engine = create_engine('mysql+mysqlconnector://root:password@localhost:3306/test
 DBSession = sessionmaker(bind=engine)
 ```
 
-Init table with Base:
+用 Base 初始化 table：
 
 ```python
 class School(Base):
@@ -41,7 +41,7 @@ class School(Base):
 
 ---
 
-## Open session \=\> Run transaction \=\> Close session
+## 開 session → 執行 transaction → 關 session
 
 ```python
 # 创建Session:
@@ -57,7 +57,7 @@ session.close()
 
 ---
 
-## Create all Table in DB (in code)
+## 在 DB 建立所有 table（用 code）
 
 app/main.py
 
@@ -68,6 +68,5 @@ from app.models import Base  # Import to register models
 Base.metadata.create_all(bind=engine)
 ```
 
-- **Table Creation:** Base.metadata.create\_all() creates all tables defined in your models  
-- **Model Registration**: Importing Base ensures all models are registered
-
+- **建立 table**：Base.metadata.create_all() 建立 model 裡定義的所有 table
+- **註冊 model**：import Base 可以確保所有 model 都有註冊

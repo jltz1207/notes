@@ -32,6 +32,9 @@ flowchart LR
     D["直接連 EC2 的 public IP"] -->|"擋"| SG["EC2 的 security group"]
 ```
 
+- 四種壞 request 由四個不同的元件擋，少設定一個就多一個缺口。
+- 前三個都在 CloudFront 上；直接連 EC2 會繞過它們，只能靠 security group。
+
 | | 看什麼 | 要自己設定嗎 |
 |---|---|---|
 | **Shield Standard** | 網路層和傳輸層（layer 3、4）的流量 | 不用 |

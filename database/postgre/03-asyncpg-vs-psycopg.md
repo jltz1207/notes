@@ -112,6 +112,8 @@ sequenceDiagram
 >     LIB ==>|"TCP + wire protocol<br>只有這一段過網路"| PG
 > ```
 >
+> - 前三個箭頭都是同一個 process 裡的函式呼叫，只有 libpq 到 server 這一段過網路。
+>
 
 <br/>
 

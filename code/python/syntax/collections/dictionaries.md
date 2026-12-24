@@ -1,10 +1,10 @@
 # Dictionaries
 
-- key:value pairs
-- ordered — as of Python 3.7, dictionaries are ordered. In Python 3.6 and earlier, dictionaries are unordered.
-- changeable
-- not allow duplicates
-- any data type for value
+- key:value 的配對
+- 有順序：從 Python 3.7 開始，dictionary 有順序；Python 3.6 和更早的版本沒有順序
+- 可以修改
+- key 不能重複
+- value 可以是任何資料型別
 
 ```python
 thisdict = {
@@ -15,7 +15,7 @@ thisdict = {
 ```
 
 ---
-## Access Dictionary Items
+## 存取項目
 
 ```python
 x = thisdict["brand"]
@@ -31,35 +31,35 @@ thisdict = dict(name = "John", age = 36, country = "Norway")
 ```
 
 ---
-## Get Keys
+## 取得 key
 
 ```python
 x = thisdict.keys() # dict_keys(['brand', 'model', 'year'])
 ```
 
 ---
-## Get Values
+## 取得 value
 
 ```python
 x = thisdict.values() # dict_values(['Ford', 'Mustang', 1964])
 ```
 
 ---
-## Get Items
+## 取得 item
 
 ```python
 x = thisdict.items() # dict_items([('brand', 'Ford'), ('model', 'Mustang'), ('year', 1964)])
 ```
 
 ---
-## Check
+## 檢查
 
 ```python
 if "model" in thisdict: # check key
 ```
 
 ---
-## Change Value
+## 修改 value
 
 ```python
 thisdict["year"] = 2018
@@ -68,7 +68,7 @@ thisdict.update({"year": 2020})
 ```
 
 ---
-## Add
+## 新增
 
 ```python
 thisdict["color"] = "red" # new key
@@ -77,7 +77,7 @@ thisdict.update({"color": "red"})
 ```
 
 ---
-## Remove
+## 刪除
 
 ```python
 thisdict.pop("model") # with key
@@ -122,7 +122,7 @@ mydict = dict(thisdict)
 ```
 
 ---
-## Nested Dictionaries
+## 巢狀 dictionary
 
 ```python
 myfamily = {
@@ -160,7 +160,7 @@ myfamily = {
 ```
 
 ---
-### Access
+### 存取
 
 ```python
 print(myfamily["child2"]["name"])

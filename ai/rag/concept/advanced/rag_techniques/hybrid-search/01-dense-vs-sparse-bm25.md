@@ -283,6 +283,9 @@ flowchart LR
     B -->|"query 拆成 图 书 馆<br>3 個字都對得到"| SB["score 0.22 ✅"]
 ```
 
+- 同一個 query、同一份文件，只差在 tokenizer：預設 `split()` 得 0.0，改成逐字切得 0.22。
+- 預設會失敗，是因為中文沒有空白，整句變成 1 個 token，`图书馆` 對不到。
+
 > [!warning] 中文語料一定要換 `preprocess_func`
 > 預設設定下，中文 BM25 等於「整句完全相同才命中」。最簡單的修法是 `preprocess_func=list`（unigram），比較好的做法是用中文分詞器（例如 jieba，**未實測**）或 bigram。背景見 [chunking/01-cjk-basics.md](../chunking/01-cjk-basics.md) <u>Section 2</u>。
 
@@ -311,7 +314,7 @@ n=3: rank_bm25 raw=-0.847  lucene=0.357
 ---
 ### 4.4 分數全為 0 時仍會回傳 `k` 筆
 
-`get_top_n` 對分數做排序後直接取前 `k` 筆，不檢查分數是否 > 0。實測 query `snake`（文件裡只有 `Snakes`，對不到）時，BM25 仍回傳 `Snakes are limbless…` 排第一：所有分數都是 0，`argsort` 對同分取了索引最大的那份，剛好是它。**這是巧合，不是 BM25 找到的。**詳細輸出見 [03-hybrid-code-example.md](03-hybrid-code-example.md) <u>Section 2</u>。
+`get_top_n` 對分數做排序後直接取前 `k` 筆，不檢查分數是否 > 0。實測 query `snake`（文件裡只有 `Snakes`，對不到）時，BM25 仍回傳 `Snakes are limbless…` 排第一：所有分數都是 0，`argsort` 對同分取了索引最大的那份，剛好是它。**這是巧合，不是 BM25 找到的。** 詳細輸出見 [03-hybrid-code-example.md](03-hybrid-code-example.md) <u>Section 2</u>。
 
 ---
 ## Self-Test

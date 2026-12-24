@@ -1,56 +1,55 @@
 # context window
 
-The **Context Window** is the maximum capacity of tokens a model can hold in its brain at any single moment. 
+**Context window** 是模型在任何一刻能容納的 token 上限。
 
-Whenever you read about the **context window** or see a model limit like "128k tokens," **token always means the raw chunks/IDs produced by the tokenizer.**
+看到 **context window** 或「128k tokens」這類上限時，**token 指的都是 tokenizer 產生的片段 / ID**。
 
 ---
 
-## How the Context Window Limit works
+## Context window 的上限怎麼算
 
-Think of the Context Window like an empty dinner table with a strict weight limit. Both your inputs (the context) and your outputs (the food the AI brings) must fit on that same table together.
-
-For a single API call, your usage must follow this rule:
+輸入（context）和輸出（模型的回答）共用同一個上限。每次 API 呼叫都要符合：
 
 $$\text{Input Tokens} + \text{Output Tokens (including Reasoning)} \le \text{Context Window Limit}$$
 
-If you use a model with a **128,000 token context window** (like GPT-4o), your entire prompt history plus the model's generation cannot cross 128,000.
+使用 **128,000 tokens context window** 的模型（例如 GPT-4o）時，整段 prompt 歷史加上模型生成的內容，不能超過 128,000。
 
 ---
 
-## Example in cached tokens (context window)
+## 例子：cached tokens 也佔 context window
 
-When you pass 120,000 cached tokens into a 128,000 context window, you only have 7,500 tokens left for new instructions and the final output before the model crashes.
+在 128,000 的 context window 裡放入 120,000 個 cached tokens 和 500 tokens 的新問題，就只剩 7,500 tokens 給最終輸出，超過就會出錯。
 
-| Component of your Request | Token Count | Where it sits in memory |
+| Request 的組成 | Token 數 | 怎麼處理 |
 | :---- | :---- | :---- |
-| **Old Chat History** | **120,000 tokens** | ⚡ Read instantly from **Cache** |
-| **Your New Question** | **500 tokens** | 🆕 Processed as **Fresh Input** |
-| **Max Space Left for AI Answer** | **7,500 tokens** | 🏗️ Allocated for **Output & Reasoning** |
-| **Total Context Limit** | **128,000 tokens** | **The absolute ceiling** 🛑 |
+| **舊的對話歷史** | **120,000 tokens** | ⚡ 直接從 **cache** 讀 |
+| **你的新問題** | **500 tokens** | 🆕 當作**新輸入**處理 |
+| **留給 AI 回答的空間** | **7,500 tokens** | 🏗️ 分給 **output 和 reasoning** |
+| **Context 總上限** | **128,000 tokens** | **絕對的上限** 🛑 |
 
-| Takeaways Even though those 120,000 tokens are "cached" (making the request incredibly fast and much cheaper), they are not invisible to the model. They still represent real data that the model has to actively think about to understand your new question.  |
-| :---- |
-
----
-
-## LLM vs Application (context window)
-
-### **1. The LLM Definition: "Capacity in a single moment" (Stateless)**
-
-At the purely raw model layer, the context window means **exactly how much text the LLM can process simultaneously in one split-second execution.**
-
-The LLM itself is completely **stateless**. It has zero native memory. When you send a request to OpenAI or Anthropic, the model wakes up, looks at the pile of tokens you just handed it, generates an answer, and instantly forgets you ever existed. The size of that pile cannot exceed its context window limit.
-
-From the LLM's point of view, **nothing accumulates**. Every request is a clean slate.
+> 這 120,000 tokens 雖然「cached」（request 快很多、便宜很多），對模型來說仍然存在：模型要理解新問題時，還是要考慮這些資料。
 
 ---
 
-### **2. The Application Definition: "Accumulates over time" (Stateful)**
+## LLM vs 應用程式（context window）
 
-Because the LLM is stateless, we use framework tools like **LangGraph** to build the *illusion* of memory.
+### 1. LLM 的定義：「某一刻的容量」（stateless）
 
-LangGraph tracks your chat logs in a database table. Every time you type a new message, LangGraph intercepts it, grabs all the previous questions and answers from your history database, glues them all together into one massive text block, and feeds that whole history back to the LLM.
+在純模型這一層，context window 指的是 **LLM 在一次執行裡，能同時處理多少文字**。
 
-Because the history grows with each turn, the total number of tokens sent in your request **accumulates over time**.
+- LLM 本身完全是 **stateless**，沒有內建記憶。
+- 送 request 給 OpenAI 或 Anthropic 時，模型看你給的這堆 token，生成答案，然後就忘掉你。
+- 這堆 token 的大小不能超過 context window 上限。
 
+> 從 LLM 的角度，**沒有任何東西會累積**，每個 request 都從零開始。
+
+---
+
+### 2. 應用程式的定義：「隨時間累積」（stateful）
+
+因為 LLM 是 stateless，我們用 **LangGraph** 這類框架做出有記憶的*假象*。
+
+- LangGraph 把對話記錄存在 database table。
+- 每次輸入新訊息，LangGraph 先從歷史 database 取出之前所有的問答，接成一大段文字，再整段送給 LLM。
+
+歷史每一輪都變長，所以 request 送出的 token 總數會**隨時間累積**。

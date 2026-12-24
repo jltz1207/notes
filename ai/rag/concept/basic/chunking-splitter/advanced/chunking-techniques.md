@@ -1,4 +1,4 @@
-# 0\. Chunking Topics
+# 0. Chunking Topics
 
 ## Lookup
 
@@ -13,32 +13,33 @@
 
 ---
 
-# 1\. Fixed-Size Chunking (with Overlap)
+# 1. Fixed-Size Chunking (with Overlap)
 
 ## Fixed-Size Chunking
 
 ![Fixed-size chunking：每 500 字元硬切，會切在單字中間、失去 context；優點是簡單、快、大小可預測，只適合 quick prototype，不適合 production](images/fixed-size-chunking.png)
 
-This is the simplest way to "shred" a document. You decide on a fixed number of characters or tokens and cut the text exactly at that limit.
+最簡單的切法：決定固定的字元數或 token 數，到了就切。
 
-- **The Logic:** "Every 500 characters, create a new row in the database."
-- **The Risk:** It is "context blind." It might cut a sentence right in the middle:
-  - *Chunk 1:* "...the most important rule is that you should never"
-  - *Chunk 2:* "press the red button under any circumstances."
-- **Verdict:** Great for simple text, but dangerous for technical manuals.
-
----
-
-## Overlap Strategy
-
-To solve the "Mid-Sentence Cut" problem, we use **Overlap**. This means the end of Chunk 1 and the beginning of Chunk 2 share the same text.
-
-- **How it works:** * Chunk Size: 500 characters.
-  - Chunk Overlap: 100 characters.
-- **The Result:** The AI always has "peripheral vision." If a key fact is at the very end of a chunk, the next chunk carries that context forward so the meaning isn't lost.
+- **邏輯**：「每 500 個字元，在 database 新增一列。」
+- **風險**：它「看不到 context」，可能切在句子中間：
+  - *Chunk 1*："...the most important rule is that you should never"
+  - *Chunk 2*："press the red button under any circumstances."
+- **結論**：適合簡單的文字，用在技術手冊很危險。
 
 ---
-### Code Illustration
+
+## Overlap 策略
+
+為了解決「切在句子中間」的問題，我們用 **overlap**：Chunk 1 的結尾和 Chunk 2 的開頭共用同一段文字。
+
+- **設定**：
+  - Chunk size：500 個字元。
+  - Chunk overlap：100 個字元。
+- **結果**：關鍵事實剛好在 chunk 最後面時，下一個 chunk 也會帶著這段 context，意思不會斷掉。
+
+---
+### Code 說明
 
 ```python
 from langchain_text_splitters import CharacterTextSplitter
@@ -62,23 +63,23 @@ print(f"Sample Chunk: {chunks[0][:100]}...")
 
 ---
 
-## Tokenization vs. Characters (The "Model's Eye" View) 
+## Token vs 字元（模型看到的樣子）
 
-As an AI Engineer, you must stop thinking in "Characters" and start thinking in **"Tokens."**
+做 AI engineering 時，要從「字元」改成用 **token** 思考。
 
-- **Characters:** "Hello" is 5 characters.
-- **Tokens:** "Hello" is 1 token.
-- **The Problem:** LLMs like Gemini or GPT have a **Token Limit** (e.g., 8k, 32k, or 1M).
-- **The Pro Move:** When you chunk, you should use a **Token Counter** (like `tiktoken` for OpenAI or the Gemini tokenizer). This ensures that your chunk doesn't accidentally exceed the "memory capacity" of the embedding model.
+- **字元**："Hello" 是 5 個字元。
+- **Token**："Hello" 是 1 個 token。
+- **問題**：Gemini、GPT 等 LLM 有 **token 上限**（例如 8k、32k 或 1M）。
+- **做法**：切 chunk 時用 **token counter**（例如 OpenAI 的 `tiktoken` 或 Gemini 的 tokenizer），確保 chunk 不會意外超過 embedding model 的容量。
 
 ---
 
-## The "Level 1" Trap
+## Level 1 的陷阱
 
-The biggest mistake beginners make is setting the `chunk_size` too small (e.g., 100 characters).
+新手最常犯的錯，是把 `chunk_size` 設得太小（例如 100 個字元）。
 
-- **Why?** A vector needs enough "meat" to have a distinct meaning. If the chunk is just "The manager said," the vector is useless because that phrase could mean anything.
-- **The Sweet Spot:** Usually **500–1000 characters** for general notes, or **200–400 tokens** for technical documentation.
+- **為什麼？** Vector 需要足夠的內容才有清楚的意思。如果 chunk 只有 "The manager said,"，這個 vector 就沒有用，因為這句話什麼意思都可能。
+- **建議值**：一般筆記通常 **500–1000 個字元**，技術文件 **200–400 tokens**。
 
 ---
 # 2.1 Recursive Character Spliting
@@ -88,50 +89,50 @@ The biggest mistake beginners make is setting the `chunk_size` too small (e.g., 
 ![Recursive chunking：依序嘗試用段落、換行、句號、逗號、空白切，仍太大才往下一層，最後才切字元；圖中標為 recommended default](images/recursive-chunking.png)
 
 ---
-### Seperator
+### Separator
 
-- The splitter has a prioritized list of Separators  
-- works like a decision tree  
-- “rewind” search, look fallback if exceed
+- Splitter 有一份依優先順序排列的 separator 清單
+- 運作方式像 decision tree
+- 超過長度時「往回找」，再依序 fallback
 
-**Example**
+**例子**
 
-1. `"\n\n"` (Double Newline / Paragraphs)
-2. `"\n"` (Single Newline / Lines)
-3. `" "` (Space / Words)
-4. `""` (Individual Characters - The "Nuclear Option")
-
----
-### Example
-
-Chunk Size: 100 character
-
-**Step 1: Try Level 1 (`\n\n`)** The splitter looks for `\n\n`. It finds one in the middle.
-
-* *Part A:* "Python is a great language. It is used for AI." (**46 chars**) — **SUCCESS.** This is smaller than 100, so it becomes **Chunk 1**.  
-* *Part B:* "FastAPI is a modern web framework for Python. It is built on top of Starlette and Pydantic." (**91 chars**) — **SUCCESS.** This is also under 100, so it becomes **Chunk 2**.
-
-**Step 1(b):** If Part B **was too long** for the 100-character box, the **"Recursion"** kicks in:
-
-- Fallback to \\n: The splitter starts at your 100th character and **looks backward** for your highest-priority separator \["\\n\\n", "\\n", " "\]   
-- Fallback to Space: If there are no newlines at all, it looks for the last space (character 995\) so it doesn't cut a word in half.
+1. `"\n\n"`（兩個換行 / 段落）
+2. `"\n"`（一個換行 / 行）
+3. `" "`（空格 / 單字）
+4. `""`（單一字元，最後手段）
 
 ---
+### 例子
 
-### Overlap 
+Chunk size：100 個字元
 
-Best Practice: Aim for **10% – 20% overlap** (e.g., `chunk_size=500`, `chunk_overlap=50` to `100`). 
+**Step 1：先試 Level 1（`\n\n`）**。Splitter 找 `\n\n`，在中間找到一個。
 
-To ensure the AI doesn't lose the "vibe" between chunks, the recursive splitter pulls a bit of the end of Chunk 1 into the start of Chunk 2.
+* *Part A*："Python is a great language. It is used for AI."（**46 chars**）→ **成功**。小於 100，成為 **Chunk 1**。
+* *Part B*："FastAPI is a modern web framework for Python. It is built on top of Starlette and Pydantic."（**91 chars**）→ **成功**。也小於 100，成為 **Chunk 2**。
 
-- **Chunk 1:** "...It is used for AI."
-- **Chunk 2:** "(Overlap) It is used for AI. FastAPI is a modern..."
+**Step 1(b)**：如果 Part B **超過** 100 個字元，就開始「遞迴」：
 
-This ensures that the "Smart Vector" for Chunk 2 knows it is still talking about AI and Python.
+- Fallback 到 `\n`：splitter 從第 100 個字元開始**往回找**優先順序最高的 separator `["\n\n", "\n", " "]`
+- Fallback 到空格：完全沒有換行時，找最後一個空格（例如第 95 個字元），避免把單字切成兩半
 
-Concept: Pros (vs Fixed-Length) — It prevents the "Mid-Sentence Cut" from Level 1. It will "shrink" or "stretch" the chunk slightly to make sure it ends at a natural stop.
+---
 
-#### Example 
+### Overlap
+
+最佳做法：**10% – 20% overlap**（例如 `chunk_size=500`，`chunk_overlap=50` 到 `100`）。
+
+為了不讓 AI 在 chunk 之間失去上下文，recursive splitter 會把 Chunk 1 的結尾帶一點到 Chunk 2 的開頭。
+
+- **Chunk 1**："...It is used for AI."
+- **Chunk 2**："(Overlap) It is used for AI. FastAPI is a modern..."
+
+這樣 Chunk 2 的 vector 仍然知道它在講 AI 和 Python。
+
+相對於 fixed-length 的優點：避免 Level 1 切在句子中間的問題。它會稍微縮短或拉長 chunk，讓結尾落在自然的停頓處。
+
+#### 例子
 
 ```python
 splitter = RecursiveCharacterTextSplitter(chunk_size=500, chunk_overlap=200, separators=["\n\n", "\n", " ", ""])
@@ -147,7 +148,7 @@ Chunk 3:                                  |-- 200 overlap --|
                                           |============== 500 chars ==============|
 ```
 
-- 200 means 200 character (including space
+- 200 指 200 個字元（包含空格）
 
 ---
 ### Code
@@ -192,7 +193,7 @@ for i, chunk in enumerate(chunks):
 
 ---
 
-## specify for code & technical files
+## Code 和技術文件要另外設定
 
 ```python
 from langchain_text_splitters import Language, RecursiveCharacterTextSplitter
@@ -207,13 +208,13 @@ python_splitter = RecursiveCharacterTextSplitter.from_language(
 ---
 # 2.2 Markdown/Code
 
-## Markdown & Code Splitting 
+## 切 Markdown 和 code
 
-If you are building an assistant for your **Salary App** or your **LoginFastapi** code, you cannot treat Markdown or Python like plain text.
+替 **Salary App** 或 **LoginFastapi** 的 code 做助理時，不能把 Markdown 或 Python 當成純文字處理。
 
-- **The Logic:** The chunker looks for Markdown headers (`#`, `##`, `###`) or code block markers (` ``` `).
-- **The Goal:** To keep a "Function" or a "Policy Section" in one single chunk.
-- **Context Injection:** If you split a Markdown file, some advanced Level 2 splitters will even "carry over" the Title of the section into every chunk so the AI knows *which* policy it's reading.
+- **邏輯**：chunker 找 Markdown 標題（`#`、`##`、`###`）或 code block 標記（` ``` `）。
+- **目標**：把一個 function 或一節 policy 放在同一個 chunk。
+- **補上 context**：切 Markdown 時，有些進階的 Level 2 splitter 會把該節標題帶進每個 chunk，讓 AI 知道它讀的是*哪一條* policy。
 
 **Code**
 
@@ -246,85 +247,82 @@ for chunk in chunks:
 ```
 
 ---
-## Trap in Level 2
+## Level 2 的陷阱
 
-Even at Level 2, you can lose "Global Context." If a paragraph says "As mentioned in <u>Section 1</u>...", the AI won't know what <u>Section 1</u> said if it's in a different chunk. This is why we eventually need **Level 3**. 
+Level 2 仍然可能失去「全域 context」。段落寫 "As mentioned in <u>Section 1</u>..." 時，如果 <u>Section 1</u> 在另一個 chunk，AI 就不知道它說了什麼。所以最後需要 **Level 3**。
 
 ---
 # 2.3 Table Handling
 
-## Table Handling
+## 處理 table
 
-- It is one of the most difficult challenges in AI Engineering because tables are inherently **non-linear**. Humans read them by looking at row/column intersections, but standard chunkers read them as a flat stream of text.  
-- If you **split a table in the middle**, the AI loses the **"Headers,"** and the numbers in the second chunk become meaningless noise.
+- Table 是 AI engineering 最難處理的內容之一，因為它本質上**不是線性的**。人讀 table 是看行和列的交叉點，一般的 chunker 卻把它當成一串平的文字。
+- 如果**從中間切開 table**，AI 會失去**標題列**，第二個 chunk 裡的數字就變成沒有意義的雜訊。
 
-**2. Strategy A: Markdown Table Splitting**
+**2. 策略 A：Markdown table splitting**
 
-The "standard" way to handle tables in 2026 is to ensure they are converted to **Markdown format** before chunking.
+2026 年處理 table 的「標準」做法，是切 chunk 之前先轉成 **Markdown 格式**。
 
-- **The Logic:** You use a specialized splitter that recognizes the `| --- |` syntax.
-- **The Goal:** It forces the entire table to **stay in one single chunk.** If the table is too big for one chunk, it **duplicates the header** at the top of every fragment.
+- **邏輯**：用能辨認 `| --- |` 語法的專用 splitter。
+- **目標**：讓整張 table **留在同一個 chunk**。Table 太大放不下時，在每一段開頭**重複標題列**。
 
-**3. Strategy B: Semantic Representation (Textualization)**
+**3. 策略 B：語意表示（textualization）**
 
-For very complex tables, enterprises don't store the table as a grid. They convert each row into a **standalone sentence**.
+非常複雜的 table，企業不會用格子的形式儲存，而是把每一列轉成**獨立的句子**。
 
-- **Raw Row:** `DevOps | $120k | 10%`
-- **Transformed Chunk:** *"The salary for a DevOps role is $120k with a 10% bonus."*
+- **原始的列**：`DevOps | $120k | 10%`
+- **轉換後的 chunk**：*"The salary for a DevOps role is $120k with a 10% bonus."*
 
-Why this is better: By turning the row into a sentence, you create a much "sharper" vector. When someone searches for "DevOps pay," the vector for that sentence will match perfectly, whereas a raw table row might be too "noisy" for the embedding model to understand.
+為什麼比較好：把一列變成句子，vector 會精準很多。有人搜尋 "DevOps pay" 時，這個句子的 vector 會很符合；原始的 table 列對 embedding model 來說雜訊可能太多。
 
-**4. Strategy C: Layout-Aware OCR (The Enterprise Way)**
+**4. 策略 C：懂版面的 OCR（企業做法）**
 
-If your table is inside a messy PDF, `pypdf` might fail to read the columns correctly. Big enterprises use tools like **Azure Document Intelligence** or **AWS Textract**.
+Table 在排版混亂的 PDF 裡時，`pypdf` 可能讀不對欄位。大企業會用 **Azure Document Intelligence** 或 **AWS Textract** 之類的工具：
 
-1. These tools "see" the table lines.
-2. They convert the table into a **JSON object**.
-3. You then embed the JSON or a summarized version of it.
+1. 這些工具「看得到」table 的線。
+2. 把 table 轉成 **JSON object**。
+3. 你再 embed 這份 JSON，或它的摘要。
 
 ---
 
 # 3.1 Multi-Vector Pattern
 
 ---
-# Multi-Vector Pattern 
+# Multi-Vector Pattern
 
-The Multi-Vector Retriever decouples the text used for embedding/vector search from the text used for LLM context generation. 
+Multi-Vector Retriever 把兩種文字分開：用來 embedding / vector search 的，和給 LLM 當 context 的。
 
-In standard RAG, the exact chunk you embed in the vector database is what you feed to the LLM. With a Multi-Vector setup, you can create **multiple vectors or representations** for a single underlying document or payload. 
+- 標準 RAG：embed 進 vector database 的 chunk，就是餵給 LLM 的內容。
+- Multi-Vector：同一份文件或 payload，可以建立**多個 vector 或表示法**。
 
 ```
 [ Summary / Question / Sub-chunk Vector ] --(Points to ID)--> [ Raw / Parent Document in Docstore ]
 ```
 
 ---
-## Example:
+## 例子
 
-Another Level 3 technique is to create **multiple vectors for one piece of text**.
+另一個 Level 3 技巧，是替**同一段文字建立多個 vector**。
 
-- **The Text:** A 5-page PDF about "Login Logic."
-- **The Vectors:** You generate 5 different summaries of the document.
-- **The DB:** You store those 5 summaries in the Vector DB, all linked to the one original file.
+- **文字**：一份 5 頁的 PDF，講 "Login Logic"。
+- **Vector**：產生 5 種不同的摘要。
+- **DB**：把這 5 個摘要存進 vector DB，全部連到同一個原始檔案。
 
-**Why?** Users ask questions in different ways. By having multiple "summarized" vectors, you increase the chances of hitting the "bullseye" during a search.
+**為什麼？** 使用者會用不同的方式問問題。有多個「摘要」vector，搜尋命中的機會就比較高。
 
 ---
-## Common Multi-Vector Use Cases 
+## 常見的 multi-vector 用法
 
-* **Summaries:** Generate a concise summary of a long document/table, embed the summary, but return the full original document upon retrieval.  
-    
-* **Hypothetical Questions:** Generate 3–5 hypothetical user questions that a chunk answers, embed those questions, and point them back to the original chunk.  
-    
-* **Multi-Modal:** Embed image captions or extracted tables, pointing back to the original page or image.
+* **摘要**：替長文件 / table 產生簡短摘要，embed 摘要，但檢索時回傳完整的原始文件。
+* **假設性問題**：產生 3–5 個這個 chunk 能回答的使用者問題，embed 這些問題，再指回原本的 chunk。
+* **Multi-modal**：embed 圖片說明或抽取出來的 table，指回原本的頁面或圖片。
 
-\- \- \- \- \- \- \- \- \- \-
-
-| Feature | Multi-Vector Retriever | Parent-Child Splitter |
+| 項目 | Multi-Vector Retriever | Parent-Child Splitter |
 | :---- | :---- | :---- |
-| **Relationship** | The overarching **architectural design pattern**. | A specific **chunking/retrieval implementation** using the multi-vector concept. |
-| **Indexing Mechanism** | Can index summaries, generated questions, sub-chunks, or image captions. | Specifically indexes **small child text chunks**. |
-| **Retrieved Payload** | Can retrieve full raw documents, summaries, or specific mapped payloads. | Retrieves the **larger parent context block**. |
-| **Primary Goal** | Flexible representation mapping (e.g., matching intent vs. returning detail). | Resolving the context-length vs. search-precision trade-off. |
+| **關係** | 上層的**架構 design pattern** | 使用 multi-vector 概念的一種**具體 chunking / 檢索實作** |
+| **Index 什麼** | 摘要、產生的問題、sub-chunk、圖片說明 | 只 index **小的 child 文字 chunk** |
+| **取回什麼** | 完整的原始文件、摘要，或指定的 payload | **較大的 parent context 區塊** |
+| **主要目標** | 彈性的對應方式（例如用意圖比對、回傳細節） | 解決 context 長度和搜尋精準度的取捨 |
 
 ---
 ## Code
@@ -414,9 +412,9 @@ for i, doc in enumerate(retrieved_docs):
 
 ---
 
-## Multi-Vector Retriever architecture  
+## Multi-Vector Retriever 的架構
 
-- Dual-storage
+- 兩個儲存空間
 
 ```
 User Query
@@ -433,24 +431,24 @@ Returns Full Parent Docs
 ```
 
 ---
-### 1\. Vector store
+### 1. Vector store
 
-The **Vector Store** (e.g., Chroma, Qdrant, Pinecone) is optimized for high-speed, high-dimensional similarity search.
+**Vector store**（例如 Chroma、Qdrant、Pinecone）專門做高速、高維度的 similarity search。
 
-* **What it stores:** **Lightweight representations** of your data—such as summaries, sub-chunks (child chunks), or generated hypothetical questions—converted into numerical embeddings.  
-* **Metadata stored:** A unique identifier link (`doc_id` or `parent_id`) attached to each vector.  
-* **Its role:** It processes incoming user queries, calculates vector similarity (e.g., cosine distance), and finds the most relevant light payload. It does **not** store the full, heavy source context.
-
----
-### 2\. Docstore (The Payload Vault)
-
-The **Docstore** (e.g., Redis, MongoDB, `InMemoryByteStore`, local disk) is a fast key-value lookup store.
-
-* **What it stores:** The **full, un-truncated, original documents** (or large parent chunks), keyed by their unique IDs.  
-* **Its role:** It acts as a deterministic key-value store. When the retriever gets a matching ID from the Vector Store, it performs a direct lookup (`docstore.mget([id1, id2])`) to fetch the rich, context-heavy text for the LLM.
+* **存什麼**：資料的**輕量表示法**（摘要、sub-chunk / child chunk、產生的假設性問題），轉成數字的 embedding。
+* **存的 metadata**：附在每個 vector 上的唯一識別碼（`doc_id` 或 `parent_id`）。
+* **角色**：處理使用者的 query、計算 vector 相似度（例如 cosine distance）、找出最相關的輕量內容。它**不**儲存完整的來源 context。
 
 ---
-## Metadata mapping 
+### 2. Docstore（存放完整內容）
+
+**Docstore**（例如 Redis、MongoDB、`InMemoryByteStore`、本機磁碟）是快速的 key-value 儲存空間。
+
+* **存什麼**：**完整、沒有截斷的原始文件**（或大的 parent chunk），以唯一 ID 為 key。
+* **角色**：確定性的 key-value store。Retriever 從 vector store 拿到符合的 ID 後，直接查詢（`docstore.mget([id1, id2])`），取回完整的文字給 LLM。
+
+---
+## Metadata 的對應
 
 ```python
 id_key = "doc_id"
@@ -463,41 +461,40 @@ retriever = MultiVectorRetriever(
 )
 ```
 
-**Step 1: Vector Search**
-&nbsp;&nbsp;└─ Returns matching vector Document:
-&nbsp;&nbsp;&nbsp;&nbsp;`Document(page_content="...", metadata={"doc_id": "a8f3b210-..."})`
+**Step 1：Vector search**
+- 回傳符合的 vector Document：`Document(page_content="...", metadata={"doc_id": "a8f3b210-..."})`
 
-**Step 2: ID Extraction**
-&nbsp;&nbsp;└─ Reads `retriever.id_key` (which was configured as "doc_id")
-&nbsp;&nbsp;└─ Extracts value: `doc_id = doc.metadata["doc_id"]`  # "a8f3b210-..."
+**Step 2：取出 ID**
+- 讀 `retriever.id_key`（設定為 "doc_id"）
+- 取出值：`doc_id = doc.metadata["doc_id"]`，得到 "a8f3b210-..."
 
-**Step 3: Docstore Fetch**
-&nbsp;&nbsp;└─ Executes key lookup: `docstore.mget(["a8f3b210-..."])`
-&nbsp;&nbsp;└─ Returns full raw Document!
+**Step 3：從 docstore 取回**
+- 用 key 查詢：`docstore.mget(["a8f3b210-..."])`
+- 回傳完整的原始 Document
 
 ---
 # 3.2 Parent-Child Hierarchy
 
-## Parent-Child Hierarchy 
+## Parent-Child Hierarchy
 
-- Parent-Child is a specific implementation pattern of the broader Multi-Vector paradigm. 
+- Parent-Child 是 Multi-Vector 這個較大概念的一種具體實作。
 
-
-| Small Chunks are great for the Vector DB. (They have "sharp" meanings and are easy to find).  Big Chunks are great for the LLM. (They provide the full story so the AI doesn't have to guess).  Level 3 solves this by separating what we search from what we read.   |
-| :---- |
+> - 小 chunk 適合 vector DB：意思「精準」，容易找到。
+> - 大 chunk 適合 LLM：提供完整的內容，AI 不用猜。
+> - Level 3 的解法，是把「搜尋用的」和「閱讀用的」分開。
 
 ---
-### Key Concept
+### 關鍵概念
 
-- **Parent Chunks:** Larger segments of text (e.g., 500–2000 tokens, such as sections or chapters) that preserve the overarching theme and context.
-- **Child Chunks:** Smaller segments (e.g., 100–500 tokens, such as sentences or paragraphs) derived from a parent, used for highly precise similarity matching.
-- **Hierarchical Relationship:** Child chunks are indexed in the vector database with metadata linking them back to their parent chunk via a unique ID (e.g., `parent_id`).
+- **Parent chunk**：較大的文字區段（例如 500–2000 tokens，像是一節或一章），保留整體主題和 context。
+- **Child chunk**：從 parent 切出來的較小區段（例如 100–500 tokens，像是句子或段落），用於精準的相似度比對。
+- **階層關係**：child chunk 存進 vector database，metadata 帶著唯一 ID（例如 `parent_id`）連回 parent chunk。
 
-**How the Retrieval Process Works**
+**檢索怎麼進行**
 
-1. **Querying:** A user query is compared against the embeddings of the small **child chunks** to find the most relevant specific information.
-2. **Lookup:** Once relevant children are identified, the system looks up their associated `parent_id`.
-3. **Return:** The full **parent chunk** (or a stitched set of relevant children's parents) is sent to the Large Language Model (LLM) for generation.
+1. **Query**：拿使用者的 query 和小的 **child chunk** 的 embedding 比對，找出最相關的具體資訊。
+2. **查詢 ID**：找到相關的 child 之後，查出它們的 `parent_id`。
+3. **回傳**：把完整的 **parent chunk**（或幾個相關 child 的 parent 合起來）送給 LLM 生成。
 
 ---
 ### Code
@@ -565,70 +562,67 @@ print("--- Full Context for LLM ---")
 print(retrieved_docs[0].page_content)
 ```
 
-**Explanation**
+**說明**
 
-`retriever.add_documents(docs)`: This is the magic step. It assigns a unique `parent_id` to every parent block. Every child block created from that parent carries that ID in its metadata.
-
-**The Vector Store**: ChromaDB only "knows" about the 300-character child chunks.
-
-**The Docstore**: The `InMemoryStore` is basically a dictionary (`{parent_id: "full text..."}`).
-
-**The Retrieval**: When you search, LangChain finds the best `child_id`, looks up its `parent_id`, and pulls the 1500-character block from the `InMemoryStore`.
+- `retriever.add_documents(docs)`：最關鍵的一步。它替每個 parent 區塊產生唯一的 `parent_id`，由這個 parent 切出的每個 child 都在 metadata 帶著這個 ID。
+- **Vector store**：ChromaDB 只「知道」300 個字元的 child chunk。
+- **Docstore**：`InMemoryStore` 基本上就是一個 dictionary（`{parent_id: "full text..."}`）。
+- **檢索**：搜尋時，LangChain 找出最好的 `child_id`，查它的 `parent_id`，再從 `InMemoryStore` 取出 1500 個字元的區塊。
 
 ---
 
-## Trades off
+## 取捨
 
-| Factor | Flat/Standard Chunking | Parent-Child Chunking |
+| 面向 | 一般 chunking | Parent-Child chunking |
 | :---- | :---- | :---- |
-| **Storage Architecture** | Simple (Single vector store) | Dual storage (Vector store for children + key-value doc store for parents) |
-| **Retrieval Speed** | Fast (Direct 1-step vector search) | Slightly slower (Vector search + Parent ID lookup step) |
-| **Maintenance** | Low | Higher (Updating/deleting data requires syncing both layers) |
-| **Best For** | Short articles, FAQs, simple Q&A | Complex, multi-page, interconnected docs |
+| **儲存架構** | 簡單（一個 vector store） | 兩個儲存空間（child 用 vector store + parent 用 key-value doc store） |
+| **檢索速度** | 快（一步 vector search） | 稍慢（vector search + 查 parent ID） |
+| **維護** | 低 | 較高（更新 / 刪除資料時，兩層要同步） |
+| **適合** | 短文章、FAQ、簡單的 Q&A | 複雜、多頁、互相關聯的文件 |
 
 ---
 
 ## Usecase
 
 ---
-## Other Approach: Multii-Vector
+## 另一種做法：Multi-Vector
 
 ---
-# 4\. Sementic Chunking
+# 4. Sementic Chunking
 
 ## Semantic Chunking
 
 ![Semantic chunking：折線圖比較 S1 到 S7 相鄰句子的 similarity，在 S4 驟降處切開，前面是 OAuth 主題、後面是 Rate Limiting 主題](images/semantic-chunking.png)
 
-- uses an AI Embedding model to read the text and only makes a cut when the **meaning** (the topic) actually changes   
-    
-- splitting 已經用 Embedding Function (早一步, 正常: add\_document ）
-
-- When you run a Semantic Chunker, your chunks will no longer be uniform. Chunk 1 might be 300 characters, Chunk 2 might be 1,500, and Chunk 3 might be 80\. 
+- 用 embedding model 讀文字，只在**意思**（主題）真的改變時才切
+- splitting 已經用 Embedding Function（早一步，正常是在 add_document 時才用）
+- 用 Semantic Chunker 時，chunk 大小不會一致：Chunk 1 可能 300 個字元，Chunk 2 可能 1,500，Chunk 3 可能 80
 
 ---
-## Steps
+## 步驟
 
-Instead of counting letters, the Semantic Chunker performs a mathematical analysis on your text:
+Semantic Chunker 不是數字母，而是對文字做數學分析：
 
-1. **Sentence Splitting:** First, it breaks your entire PDF into individual sentences.
-2. **Vector Translation:** It sends every single sentence to your Embedding Model (e.g., Gemini) to turn it into a vector.
-3. **Distance Calculation:** It compares Sentence 1 to Sentence 2, Sentence 2 to Sentence 3, etc., checking the "Cosine Distance" between them.
-4. **The Cut:** If the math shows that two sentences are very similar (e.g., both are about 401k matching), it glues them together into the same chunk. If the distance suddenly "spikes" (e.g., the text shifts from 401k matching to disciplinary procedures), the chunker recognizes the topic change and makes a cut.
-
----
-
-## The "Threshold" Lever 
-
-The most important part of the code above is the `breakpoint_threshold_amount`. This is your steering wheel.
-
-- `breakpoint_threshold_type="percentile"`: This evaluates all the sentence transitions in your document.
-- If you set it to `95`: It will only make a cut when the topic change is massive (e.g., jumping from "Health Benefits" to "Server Architecture"). You will get fewer, very large chunks.
-- If you set it to `50`: It will make a cut at every minor shift (e.g., shifting from "Dental" to "Vision"). You will get many, very small chunks.
+1. **切句子**：先把整份 PDF 拆成個別的句子。
+2. **轉成 vector**：把每個句子送給 embedding model（例如 Gemini），變成 vector。
+3. **計算距離**：比較句子 1 和句子 2、句子 2 和句子 3……檢查它們之間的 cosine distance。
+4. **決定切在哪裡**：
+   - 兩個句子很相似（例如都在講 401k matching）→ 放進同一個 chunk。
+   - 距離突然「飆高」（例如從 401k matching 變成 disciplinary procedures）→ 判定主題改變，切開。
 
 ---
 
-## Example Code
+## Threshold 怎麼調
+
+上面最重要的參數是 `breakpoint_threshold_amount`，由它控制切得多細。
+
+- `breakpoint_threshold_type="percentile"`：評估文件裡所有句子之間的轉換。
+- 設成 `95`：只在主題大幅改變時才切（例如從 "Health Benefits" 跳到 "Server Architecture"）。Chunk 較少、很大。
+- 設成 `50`：每個小轉變都會切（例如從 "Dental" 到 "Vision"）。Chunk 很多、很小。
+
+---
+
+## Code 範例
 
 ```python
 from langchain_experimental.text_splitter import SemanticChunker
@@ -664,14 +658,14 @@ print(f"Created {len(semantic_chunks)} highly-focused semantic chunks.")
 
 ## Semantic vs Recursive
 
-| Feature | Level 3 (Recursive) | Level 4 (Semantic) |
+| 項目 | Level 3（Recursive） | Level 4（Semantic） |
 | :---- | :---- | :---- |
-| **Quality of Context** | Good, but might split a salary rule in half. | Perfect. Keeps whole thoughts together. |
-| **Ingestion Speed** | Blazing fast (runs locally in milliseconds). | Slower (requires an API call to embed the text before splitting). |
-| **Ingestion Cost** | Free. | Costs API credits because you embed during the split, and then embed again for ChromaDB. |
-| **Best Used For** | Massive documents, simple FAQs. | Complex legal, financial, or strict HR policies. |
+| **Context 品質** | 好，但可能把一條薪資規則切成兩半 | 完美，完整的想法會放在一起 |
+| **Ingestion 速度** | 非常快（在本機以毫秒計） | 較慢（切之前要呼叫 API 做 embedding） |
+| **Ingestion 成本** | 免費 | 花 API 額度：切的時候 embed 一次，存進 ChromaDB 時再 embed 一次 |
+| **適合** | 大量文件、簡單的 FAQ | 複雜的法律、財務，或嚴格的 HR policy |
 
 ---
-# 5\. Late Chunking
+# 5. Late Chunking
 
 ![Traditional 與 Late Chunking 對比：前者先切 chunk 再各自 embed，失去跨 chunk 的 context；後者先 embed 整份文件得到 token embeddings，再切 chunk 並 pooling，保留全文 context](images/late-chunking.png)

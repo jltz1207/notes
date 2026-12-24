@@ -3,14 +3,18 @@
 ---
 # uuid vs str
 
-- use true UUID types instead of String for database column representation
+- Database 欄位用真正的 UUID type，不要用 String
 
-A string representation of a UUID takes up 36 bytes of storage space, whereas a native PostgreSQL UUID type is optimized down to just 16 bytes. Because primary keys are heavily indexed, using a native UUID drastically reduces your index memory footprint and speeds up your database lookups
+為什麼：
+
+- UUID 用字串表示要 36 bytes，PostgreSQL 原生的 UUID type 只要 16 bytes。
+- Primary key 大量用在 index 裡，所以用原生 UUID 可以大幅減少 index 佔用的記憶體，database 查詢也更快。
 
 ---
 
-## UUID(as\_uuid=True)
+## UUID(as_uuid=True)
 
-controls how data is converted as it travels back and forth between your Python application code and your PostgreSQL database.
+控制資料在 Python code 和 PostgreSQL database 之間來回時怎麼轉換：
 
-Specifically, it forces SQLAlchemy to handle UUIDs as Python uuid.UUID objects inside your code, while letting PostgreSQL store them as its optimized, binary 16-byte UUID data type.
+- 在 code 裡：SQLAlchemy 把 UUID 當成 Python 的 uuid.UUID object 處理。
+- 在 PostgreSQL 裡：存成最佳化的 16-byte 二進位 UUID type。

@@ -1,12 +1,12 @@
 # static class vs singleton
 
-**1. The Static Class (The "Utility Toolbox")**
+**1. Static class（工具箱）**
 
-A static class is a collection of functions that don't need to "remember" anything. They take an input, perform a calculation, and return an output.
+Static class 是一組不需要「記住」任何東西的 function：接收輸入、計算、回傳輸出。
 
-- **When to use it:** For stateless helpers, math, or string formatting.
-- **AI Assistant Example:** Your `chunker.py`.
-  - The `RecursiveCharacterTextSplitter` logic doesn't need to stay "alive" or hold a connection. You just pass it text, and it gives you chunks back.
+- **什麼時候用**：stateless 的 helper、數學計算、字串格式化。
+- **AI assistant 的例子**：`chunker.py`。
+  - `RecursiveCharacterTextSplitter` 的邏輯不需要一直存在，也不用維持連線。給它文字，它就回傳 chunk。
 
 ```python
 class ChunkerUtils:
@@ -16,18 +16,18 @@ class ChunkerUtils:
         return text.strip().lower()
 ```
 
-**2. The Singleton (The "Living Service")**
+**2. Singleton（一直存在的 service）**
 
-A Singleton is a single instance of a class that is shared across your entire application. It is created once and stays "alive" in memory.
+Singleton 是整個應用程式共用的單一 instance，只建立一次，之後一直留在記憶體。
 
-- **When to use it:** When you have a resource that is expensive to open, needs to maintain a connection, or holds a "state" (like a cache).
-- **AI Assistant Example:** Your `VectorStoreService` or `LLMManager`.
-  - Opening a connection to **ChromaDB** or initializing **Gemini** takes time and resources. You want one "Manager" to handle all requests so you don't overwhelm the database or hit rate limits by opening 100 connections.
+- **什麼時候用**：資源開啟的成本高、要維持連線，或保存 state（例如 cache）。
+- **AI assistant 的例子**：`VectorStoreService` 或 `LLMManager`。
+  - 連到 **ChromaDB** 或初始化 **Gemini** 都要時間和資源。用一個 manager 處理所有 request，才不會因為開 100 個連線而壓垮 database 或碰到 rate limit。
 
-| Feature | Static Class | Singleton |
+| 項目 | Static class | Singleton |
 | --- | --- | --- |
-| **State** | **Stateless.** It doesn't remember previous calls. | **Stateful.** It maintains connections or data. |
-| **Memory** | Functions live in the namespace. | The object lives in the "Heap" memory. |
-| **Initialization** | Not required. Just call `Class.method()`. | Created on the first call (Lazy loading). |
-| **Testing** | Harder to "Mock" in tests. | Easy to replace with a "Mock" service. |
-| **Polymorphism** | Cannot implement interfaces easily. | Can inherit from other classes (e.g., `BaseService`). |
+| **State** | **Stateless**，不記得之前的呼叫 | **Stateful**，維持連線或資料 |
+| **記憶體** | Function 存在 namespace | Object 存在 heap 記憶體 |
+| **初始化** | 不需要，直接呼叫 `Class.method()` | 第一次呼叫時建立（lazy loading） |
+| **測試** | 較難 mock | 容易換成 mock service |
+| **Polymorphism** | 不容易實作 interface | 可以繼承其他 class（例如 `BaseService`） |

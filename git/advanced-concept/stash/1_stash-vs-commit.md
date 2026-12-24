@@ -45,6 +45,8 @@ sequenceDiagram
     S->>W: git stash pop（取回變更）
 ```
 
+- Stash 收起變更之後才能乾淨地切 branch，回來後要自己 `pop` 才會取回。
+
 ```bash
 git stash
 git switch main

@@ -1,8 +1,8 @@
 # File
 
-## Steps for setup
+## 設定步驟
 
-### 1\. Image Folder
+### 1. 圖片資料夾
 
 ```python
 from fastapi.staticfiles import StaticFiles
@@ -12,28 +12,30 @@ app = FastAPI()
 app.mount("/images", StaticFiles(directory="app/static/images"), name="images")
 ```
 
-- “/images” \=\> **url subfolder**  
-- “app/static/images” \=\> relative path from **starting point (webapi)**  
-- Access via: [http://localhost:8000/images/profile.jpg](http://localhost:8000/images/profile.jpg)
+- "/images" → **URL 的子路徑**
+- "app/static/images" → 相對於**啟動位置**（webapi）的路徑
+- 存取網址：[http://localhost:8000/images/profile.jpg](http://localhost:8000/images/profile.jpg)
 
 ---
 
-### 2\. handle request
+### 2. 處理 request
 
-- form-data (including image file)  
-- support by **FastAPI 0.113.0+**
+- form-data（包含圖片檔）
+- **FastAPI 0.113.0+** 支援
 
 #### (A) form-data
 
-**Input**  
-| Key | Value | Type |
-| :---- | :---- | :---- |
-| `username` | jason_dev | Text |
-| `email` | jason@example.com | Text |
-| `otp_type` | LOGIN | Text |
-| `avatar` | [Select your image file] | File |
+**輸入**
 
-**Sol 1\) Pydantic \+ File**  
+| Key | Value | 型別 |
+| :---- | :---- | :---- |
+| `username` | jason_dev | 文字 |
+| `email` | jason@example.com | 文字 |
+| `otp_type` | LOGIN | 文字 |
+| `avatar` | [選擇圖片檔] | 檔案 |
+
+**解法 1）Pydantic + File**
+
 ```python
 from typing import Annotated
 from pydantic import BaseModel
@@ -55,9 +57,10 @@ async def profile_upload(
     return {"user": profile_data.username, "file_received": avatar.filename}
 ```
 
-- wrap form fields into **Pydantic Model**
+- 把 form 欄位包成 **Pydantic model**
 
-**Sol 2\) Pydantic**  
+**解法 2）Pydantic**
+
 ```python
 class UserProfile(BaseModel):
     username: str
@@ -84,7 +87,7 @@ async def profile_upload(
 
 ---
 
-#### (B) Upload data
+#### (B) 上傳資料
 
 ```python
 from fastapi import UploadFile
@@ -95,7 +98,7 @@ async def create_profile(
     ...
 ```
 
-**or** 
+**或**
 
 ```python
 @app.post("/upload-raw")
@@ -107,7 +110,7 @@ async def upload_raw(request: Request):
 
 ---
 
-## 3\. handle file
+## 3. 處理檔案
 
 ```python
 from fastapi  import UploadFile
@@ -138,4 +141,4 @@ class OtherService:
       return None
 ```
 
-- library used: pathlib, shutil
+- 使用的 library：pathlib、shutil

@@ -22,6 +22,8 @@ flowchart LR
     L5 --> L6["Level 6<br>Agent Orchestrator<br>human on the loop"]
 ```
 
+- 分界在 Level 4 到 6：人從每一步都參與（in the loop），變成只在旁邊監督（on the loop）。
+
 | 等級 | 角色 | Claude 的定位 | 關鍵功能 |
 |---|---|---|---|
 | 1 | Amateur | 高級版 Google 搜尋 | 單次問答 |

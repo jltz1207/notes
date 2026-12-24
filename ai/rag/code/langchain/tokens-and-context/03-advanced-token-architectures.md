@@ -1,22 +1,22 @@
-# advanced token architectures
+# 進階的 token 架構
 
 ---
-### **4\. Advanced Token Architectures (Reasoning & Cache)**
+### 4. 進階的 token 架構（Reasoning 與 Cache）
 
-Modern LLM providers utilize advanced infrastructure systems to optimize performance and reduce latency. These are reflected in your message metadata objects:
+現在的 LLM provider 用進階的基礎設施來提升效能、降低 latency，這些會反映在 message 的 metadata 裡：
 
-#### **Prompt Caching (`cache_read` / `cache_creation`)**
+#### Prompt Caching（`cache_read` / `cache_creation`）
 
-If you send the exact same large system instructions or historical context across multiple API turns, providers like Anthropic and OpenAI will cache those tokens in their memory layer.
+多次 API 呼叫都送出一模一樣的大段 system instruction 或歷史 context 時，Anthropic、OpenAI 等 provider 會把這些 token 存在記憶體層。
 
-* **Cache Read Tokens:** Tokens read directly from the cloud cache server. They are processed almost instantly and typically cost up to **90% less** than standard input tokens.
+* **Cache read tokens**：直接從 cloud cache server 讀出的 token。幾乎立即處理完，費用通常比一般 input token **最多低 90%**。
 
-#### **Reasoning Tokens (`reasoning`)**
+#### Reasoning Tokens（`reasoning`）
 
-Models focused on advanced logic (such as OpenAI's `o1` or `o3-mini`) execute an internal "Chain of Thought" process before outputting their final answer.
+擅長邏輯推理的模型（例如 OpenAI 的 `o1`、`o3-mini`）在輸出最終答案之前，會先在內部跑「Chain of Thought」。
 
-* These model thinking steps consume tokens under the hood.  
-* Even though these thinking tokens are hidden from the final text output string (`content`), they are billed as **output tokens** and will show up inside your `output_token_details` configuration matrix.
+* 這些思考步驟也會消耗 token。
+* 思考的 token 不會出現在最終文字（`content`）裡，但一樣當作 **output tokens** 計費，並顯示在 `output_token_details`。
 
 ```json
 "usage_metadata": {
@@ -32,10 +32,8 @@ Models focused on advanced logic (such as OpenAI's `o1` or `o3-mini`) execute an
 }
 ```
 
-Input Tokens (1000) = Cached Tokens (800) + Freshly Processed Tokens (200)
+Input Tokens (1000) = 從 cache 讀的 tokens (800) + 重新處理的 tokens (200)
 
-\- \- \- \- \- \- \- \-
-
-- `output_tokens` (850): The grand total of generated tokens.
-- `reasoning` (600): The number of tokens spent in the hidden thinking phase.
-- **Visible Content (250):** Calculated dynamically as `output_tokens` − `reasoning` (850 − 600). Only these 250 tokens actually populate your database's `content` string.
+- `output_tokens`（850）：生成的 token 總數。
+- `reasoning`（600）：花在隱藏思考階段的 token 數。
+- **看得到的內容（250）**：`output_tokens` − `reasoning` = 850 − 600 = 250。只有這 250 tokens 會寫進資料庫的 `content`。

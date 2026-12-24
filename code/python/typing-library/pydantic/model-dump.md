@@ -1,13 +1,13 @@
 # Model Namespace
 
-In Pydantic V2, all the built-in helper methods are prefixed with model\_ to avoid clashing with your own field names (like id or schema).
+Pydantic V2 的內建 method 都以 `model_` 開頭，避免和你自己的欄位名稱（例如 id 或 schema）衝突。
 
 ---
-# model\_dump()
+# model_dump()
 
-## model\_dump() (To Dictionary)
+## model_dump()（轉成 dictionary）
 
-- converts your validated model instance back into a standard Python dictionary
+- 把驗證過的 model instance 轉回標準的 Python dictionary
 
 ```python
 user = User(id=1, name="Alice")
@@ -16,9 +16,9 @@ data_dict = user.model_dump()
 ```
 
 ---
-### exclude\_unset
+### exclude_unset
 
-- giving the fields only when passing to init
+- 只輸出建立時有傳入的欄位
 
 ```python
 class UserProfile(BaseModel):
@@ -37,9 +37,9 @@ print(user.model_dump(exclude_unset=True))
 ```
 
 ---
-### exclude (The "Privacy" Shield)
+### exclude（保護隱私）
 
-- pass a set of field names to exclude
+- 傳入一個 set，列出要排除的欄位名稱
 
 ```python
 class UserAccount(BaseModel):
@@ -55,9 +55,9 @@ public_data = user.model_dump(exclude={"password_hash", "internal_id"})
 ```
 
 ---
-### include (The "Focus" Lens) 
+### include（只留需要的）
 
-- specify the only fields you care about. (set)
+- 指定只要哪些欄位（set）
 
 ```python
 # Only get the username
@@ -67,11 +67,11 @@ minimal_data = user.model_dump(include={"username"})
 
 ---
 
-## Nested Filtering
+## 巢狀過濾
 
-### 1\) Basic Nested Filtering
+### 1) 基本的巢狀過濾
 
-- only for one user
+- 只針對一個 user
 
 ```python
 from pydantic import BaseModel
@@ -97,10 +97,10 @@ print(filtered_data)
 ```
 
 ---
-### 2\) Filtering Lists (The `__all__` keyword) 
+### 2) 過濾 list（`__all__` keyword）
 
-- special key **{"\_\_all\_\_"}** to apply a filter to every item in that list.  
-- for a list of data
+- 用特殊的 key **{"`__all__`"}**，把 filter 套用到 list 的每個項目
+- 用於 list 形式的資料
 
 ```python
 class Chapter(BaseModel):
@@ -124,9 +124,9 @@ table_of_contents = my_book.model_dump(
 ```
 
 ---
-### 3\) Deep Nesting
+### 3) 更深的巢狀
 
-- company 的所有 department 的所有 employee的 salary
+- company 的所有 department 的所有 employee 的 salary
 
 ```python
 # Path: Company -> Departments -> Employees -> Salary

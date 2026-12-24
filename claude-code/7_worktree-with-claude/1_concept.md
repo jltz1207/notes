@@ -41,6 +41,9 @@ flowchart LR
     D --> E["Session cwd = worktree<br/>開始強制隔離"]
 ```
 
+- 一個指令包了三件事：建目錄、建 branch、複製 `.worktreeinclude` 列出的檔案。
+- Session 啟動時 cwd 已經在 worktree 裡，之後才開始強制隔離。
+
 ---
 ### 這一行等於幫你做了這些事：
 
@@ -252,6 +255,9 @@ flowchart TD
     S -->|"否"| OK["✅ 執行"]
 ```
 
+- 四個 check 依序進行，任何一個回答「是」就擋下，全部通過才執行。
+- ④ 是「無法確認就擋」，所以有些其實安全的指令也會被擋。
+
 ---
 ### 3.4 實測：哪些被擋、哪些沒被擋
 
@@ -302,6 +308,8 @@ flowchart LR
     BG["Background session<br/>在 main checkout"] -->|"Isolation Guard：<br/>不進 worktree 就不准寫"| WT["進入 worktree"]
     WT -->|"四種 check：<br/>進來後不准碰 main"| STAY["留在 worktree 裡工作"]
 ```
+
+- 兩個機制管的方向相反：Isolation Guard 把 session 推進 worktree，四種 check 讓它留在裡面。
 
 ---
 ## 4. 跟 main checkout 共用什麼

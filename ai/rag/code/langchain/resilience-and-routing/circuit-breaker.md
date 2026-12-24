@@ -1,16 +1,19 @@
-# A Shared Circuit Breaker Class
+# 共用的 Circuit Breaker class
 
 ---
-# A Shared Circuit Breaker Class 
+# 共用的 Circuit Breaker class
 
-## Problem
+## 問題
 
-By default, LangChain’s `.with_fallbacks()` is **stateless**. Every single time a new user request hits your FastAPI server or a new loop cycle runs in your LangGraph, the code executes from scratch. It blindly attempts the primary model (`GEMINI`) first, forgets that it just failed a minute ago, hits the error, and *then* switches to the fallback model (`DEEPSEEK`). 
+LangChain 的 `.with_fallbacks()` 預設是 **stateless**。每次有新的 request 進到 FastAPI server，或 LangGraph 跑新的一輪，都是從頭執行：
+1. 先試主要 model（`GEMINI`），不記得它一分鐘前才失敗過。
+2. 碰到錯誤。
+3. *這時*才切換到 fallback model（`DEEPSEEK`）。
 
 ---
-## The Solution: A Shared Circuit Breaker Class 
+## 解法：共用的 Circuit Breaker class
 
-You can implement an in-memory `CircuitBreaker` utility directly in your `factory.py` file. It will flag the primary provider as "broken" for a designated period (e.g., 5 minutes) whenever a severe exception occurs. 
+在 `factory.py` 直接寫一個 in-memory 的 `CircuitBreaker`。發生嚴重的 exception 時，它把主要 provider 標記為「故障」一段時間（例如 5 分鐘）。
 
 ```python
 import datetime
@@ -87,7 +90,9 @@ class LLMFactory:
         return resilient_model
 ```
 
-`with_listeners`: Bind lifecycle listeners to a Runnable, returning a new Runnable. The Run object contains information about the run, including its id, type, input, output, error, start\_time, end\_time, and any tags or metadata added to the run.
+`with_listeners`：
+- 把 lifecycle listener 綁到一個 Runnable，回傳新的 Runnable。
+- Run object 包含這次執行的資訊：id、type、input、output、error、start_time、end_time，以及加在上面的 tags 或 metadata。
 
 ```python
 with_listeners(

@@ -2,26 +2,27 @@
 
 ## os
 
-- interface between python code and the physical server
+- Python code 和作業系統之間的介面
 
 ---
-## what os can do?
+## os 可以做什麼？
 
-1. Navigation (the current working directory)  
-2. Path Manipulation  
-3. File system Action (mkdir)  
-4. Environment Management
+1. 目錄導覽（目前的 working directory）
+2. 處理路徑
+3. 檔案系統的操作（mkdir）
+4. 管理環境變數
 
 ---
-## Environment Management
+## 管理環境變數
 
 ### os.environ
 
-- A dictionary of system setting  
-- A mapping of all environment variables  
-- stored in RAM
+- 系統設定的 dictionary
+- 所有環境變數的 mapping
+- 存在 RAM 裡
 
-**set and get**  
+**set 和 get**
+
 ```python
 import os, getpass
 
@@ -35,10 +36,10 @@ _set_env("GOOGLE_API_KEY")
 ---
 ### os.getenv
 
-- a shortcut for looking up a secret or setting without risking a crash.  
-- similar to what **os.environ** did
+- 查詢 secret 或設定的簡便方式，不會有 crash 的風險
+- 作用類似 **os.environ**
 
-**1. The Syntax**
+**1. 語法**
 
 ```python
 import os
@@ -47,16 +48,13 @@ import os
 api_key = os.getenv("GOOGLE_API_KEY", "missing_key")
 ```
 
-- `key`: The name of the environment variable you're looking for (e.g., `PORT`, `DB_URL`).
-- `default`: (Optional) What to return if the key isn't found. If you leave this out, it returns `None`.
+- `key`：要找的環境變數名稱（例如 `PORT`、`DB_URL`）。
+- `default`：（選填）找不到 key 時回傳什麼。不寫就回傳 `None`。
 
 ---
-### Difference (os.getenv() vs os.environ\[\])
+### 差別（os.getenv() vs os.environ[]）
 
-| Syntax | Behavior | Use Case |
+| 語法 | 行為 | 用途 |
 | :---- | :---- | :---- |
-| `os.environ["KEY"]` | **Crashes** (Raises `KeyError`) | Use for **Required** items (e.g., DB Password). |
-| `os.getenv("KEY")` | **Returns** `None` (No crash) | Use for **Optional** items (e.g., Log Level). |
-
----
-
+| `os.environ["KEY"]` | **Crash**（拋出 `KeyError`） | **必要**的項目（例如 DB password） |
+| `os.getenv("KEY")` | **回傳** `None`（不會 crash） | **選填**的項目（例如 log level） |

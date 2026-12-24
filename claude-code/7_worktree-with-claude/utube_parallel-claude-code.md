@@ -176,6 +176,9 @@ flowchart TD
   H --> A
 ```
 
+- 這是一個 loop：merge 之後回到第一步，處理下一批 issues。
+- Review 前先 `/clear`，讓 agent 不帶著實作時的 context 去看 PR。
+
 ---
 ## Pillar 5：Self-Healing Layer (13:29)
 

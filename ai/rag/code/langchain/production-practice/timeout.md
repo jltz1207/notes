@@ -1,13 +1,13 @@
 # Timeout
 
-## asyncio.timeout vs with\_fallbacks
+## asyncio.timeout vs with_fallbacks
 
-| Feature | asyncio.timeout | with\_fallbacks (LCEL) |
+| 項目 | asyncio.timeout | with_fallbacks（LCEL） |
 | :---- | :---- | :---- |
-| **Abstraction Level** | Low-level Python event loop control | High-level LangChain / LCEL Runnable pattern |
-| **Scope** | Global (Cancels the *entire* async block/step) | Runnable-specific (Switches to a backup Model/Tool) |
-| **Failure Behavior** | Hard Stop $\\rightarrow$ Raises asyncio.TimeoutError | Soft Recover $\\rightarrow$ Catches error and executes alternative |
-| **Execution Mode** | Strictly Asynchronous (async/await) | Supports both Sync (invoke) and Async (ainvoke) |
+| **抽象層級** | 低階，直接控制 Python event loop | 高階，LangChain / LCEL 的 Runnable pattern |
+| **範圍** | 全域（取消*整個* async block / 步驟） | 只針對該 Runnable（換成備用的 model / tool） |
+| **失敗時** | 直接中止 → 拋出 asyncio.TimeoutError | 平順恢復 → 接住錯誤，改跑備案 |
+| **執行模式** | 只支援非同步（async/await） | 同步（invoke）和非同步（ainvoke）都支援 |
 
 ```
 [ Outer Guardrail: asyncio.timeout(15.0) ]
@@ -17,7 +17,6 @@
             ▼ (Triggers with_fallbacks)
        [ Fallback LLM Call: Claude Sonnet ]
 ```
-
 
 ---
 
@@ -38,7 +37,7 @@ except TimeoutError:
 ```
 
 ---
-### with\_fallbacks()
+### with_fallbacks()
 
 ```python
 from langchain_openai import ChatOpenAI
@@ -59,9 +58,9 @@ response = smart_model.invoke("Synthesize this document.")
 
 ---
 
-## Combining Both Patterns in Production 
+## 在 production 同時使用兩者
 
-In a production LangGraph system, you usually use **both** together:
+Production 的 LangGraph 系統通常**兩個一起用**：
 
 ```
 [ Outer Guardrail: asyncio.timeout(15.0) ]
@@ -72,7 +71,5 @@ In a production LangGraph system, you usually use **both** together:
        [ Fallback LLM Call: Claude Sonnet ]
 ```
 
-- **`with_fallbacks` handles localized resilience:** If `GPT-4o` times out after 3 seconds, `with_fallbacks` catches it and tries `Claude`. The graph continues running.  
-    
-- **`asyncio.timeout` handles total system safety:** If the entire graph (including fallbacks, tools, and retries) takes more than 15 seconds, `asyncio.timeout` kills the process to free up server resources.
-
+- **`with_fallbacks` 負責局部的容錯**：`GPT-4o` 3 秒 timeout 後，`with_fallbacks` 接住錯誤，改試 `Claude`，graph 繼續執行。
+- **`asyncio.timeout` 負責整個系統的安全**：整個 graph（包括 fallback、tool、retry）超過 15 秒，`asyncio.timeout` 就中止它，釋放 server 資源。

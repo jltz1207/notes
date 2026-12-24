@@ -1,13 +1,14 @@
-# Complicated Case
+# 複雜的情況
 
-## Add non-nullable column to existing table
+## 在既有 table 加 non-nullable 欄位
 
-**PROBLEM:**
+**問題：**
 
--  can’t add a column with no value
+- 既有的 row 沒有值，所以不能直接加一個不允許 null 的欄位
 
-**SOLUTION:**  
-**(A) change the migration upgrade() code**  
+**解法：**
+
+**(A) 修改 migration 的 upgrade() code**
 
 ```python
 def upgrade() -> None:
@@ -18,7 +19,7 @@ def upgrade() -> None:
     # ### end Alembic commands ###
 ```
 
-**(B) set nullable first**
+**(B) 先設成 nullable**
 
 ```python
 def upgrade() -> None:
@@ -43,28 +44,29 @@ def upgrade() -> None:
 
 ---
 
-## Change database
+## 更換 database
 
-1. delete migrations/versions folder  
-2. change db link in **alembic.ini** and **.env** (db url link)  
-- aware encoding
+1. 刪除 migrations/versions 資料夾
+2. 修改 **alembic.ini** 和 **.env** 裡的 db 連結（db url link）
+    - 注意 encoding，見下面的說明
+3. 重新 migrate
 
-**The Issue**
+**Encoding 的問題**
 
-In `.ini` files, `%` is a special character used for variable interpolation. When ConfigParser sees `%40`, it tries to interpret it as a variable and fails.
-
-Solution: Double the `%` symbol in `.ini` files: `%%40` instead of `%40`
-
-3. migrate again
+- `.ini` 檔裡，`%` 是用來做變數插值的特殊字元。
+- ConfigParser 看到 `%40`，會嘗試當成變數解析，然後失敗。
+- 解法：在 `.ini` 檔裡把 `%` 寫兩次，用 `%%40`，不用 `%40`。
 
 ---
 
-1\. Drop Table with old name   
-2\. Create Table with new name (reuse enum)
+## Table 改名
 
-change the automatic script
+1. Drop 舊名稱的 table
+2. 用新名稱 create table（重用 enum）
 
-- reuse the enum variable inside the postgre
+要修改自動產生的 script：
+
+- 重用 PostgreSQL 裡既有的 enum
 
 ```python
 op.create_table('AsistantKnowledgeBases',
@@ -79,11 +81,11 @@ sa.Column(
 
 ---
 
-## To change Enum class 
+## 修改 Enum class
 
-The reason Alembic generated an empty migration (or didn't explicitly sense the enum variance) is due to a well-known limitation in its core engine: **Alembic's `--autogenerate` feature does not detect internal option updates within an existing Python `Enum` class out of the box.** 
+Alembic 產生空的 migration（或沒有偵測到 enum 的改變），是因為核心引擎一個已知的限制：**`--autogenerate` 預設不會偵測既有 Python `Enum` class 裡選項的變動。**
 
-- need to manually write out the raw PostgreSQL execution commands to add your new choices   
+- 要自己寫 PostgreSQL 的 raw 指令，加入新的選項
 
 ```python
 def upgrade() -> None:

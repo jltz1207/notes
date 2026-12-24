@@ -2,7 +2,7 @@
 
 ## Prompt Layer
 
-**RAG Extracts**
+**RAG 部分節錄**
 
 ```
 rag/                                    # LangChain LCEL pipeline
@@ -38,19 +38,18 @@ rag/                                    # LangChain LCEL pipeline
 ```
 
 ---
-## Explanation
+## 說明
 
-### condense\_questoin\_prompt
+### condense_question_prompt
 
-- acts as an input re-writer  
-- clean up human conversational speech before hitting the vector db
+- 作用是改寫輸入
+- 查 vector db 之前，先把口語化的對話整理乾淨
 
-**Example Input:**
+**輸入範例：**
 
-- chat\_history: "User: I am working on the HRMIS2 project."  
-- question: "How do I deploy it?"  
-* Prompt Output (Standalone Question):   
-  "What are the deployment steps for the HRMIS2 system?"
+- chat_history："User: I am working on the HRMIS2 project."
+- question："How do I deploy it?"
+- Prompt 輸出（standalone question）："What are the deployment steps for the HRMIS2 system?"
 
 ```python
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
@@ -69,12 +68,12 @@ condense_prompt = ChatPromptTemplate.from_messages([
 
 ---
 
-### qa\_prompt
+### qa_prompt
 
-- standard Knowledge-Grounded Generation promp  
-- defines the core persona, tone, and strict boundaries for standard conversation  
-- provide searched query src  
-- prevent llm use their training src instead (make things up)
+- 標準的 knowledge-grounded generation prompt
+- 定義一般對話的核心 persona、語氣和嚴格的界線
+- 提供搜尋到的來源
+- 避免 LLM 改用自己的訓練資料（自行編造）
 
 ```python
 from langchain_core.prompts import ChatPromptTemplate
@@ -93,9 +92,9 @@ qa_prompt = ChatPromptTemplate.from_messages([
 
 ---
 
-citation\_prompt
+citation_prompt
 
-- can't just trust a summary blindly—you need to know exactly which document and which section a claim came from so a human can verify it.
+- 不能盲目相信一段摘要：要知道每個說法出自哪份文件、哪一節，人才能去核對。
 
 ```python
 from langchain_core.prompts import ChatPromptTemplate

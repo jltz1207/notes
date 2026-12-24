@@ -89,6 +89,9 @@ flowchart TB
     end
 ```
 
+- 兩種模式都有一個不跑 app 的管理 process，差別是它管 1 個還是 4 個 server process。
+- `--reload` 只有 1 個 event loop；`--workers 4` 是 4 個獨立的 process。
+
 | | `--reload` | `--workers N` |
 |---|---|---|
 | 目的 | 改檔自動重啟 | 用滿多核心 |
@@ -133,6 +136,9 @@ flowchart LR
     C["Client<br/>https://example.com/api"] --> N["Nginx / ALB<br/>處理 HTTPS"]
     N -->|"http://app:8000<br/>X-Forwarded-For: 1.2.3.4<br/>X-Forwarded-Proto: https"| U["uvicorn"]
 ```
+
+- HTTPS 在 Nginx / ALB 就結束，uvicorn 收到的是 HTTP。
+- 真正的 client IP 和 scheme 只能從 `X-Forwarded-*` header 得知。
 
 | 選項 | 說明 |
 |---|---|

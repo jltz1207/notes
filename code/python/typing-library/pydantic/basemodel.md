@@ -11,15 +11,16 @@ class User(BaseModel):
     is_active: bool = True  # Default value
 ```
 
-- define a class that inherits from BaseModel  
-- is the foundation of everything in Pydantic.
+- 定義一個繼承 BaseModel 的 class
+- 是 Pydantic 所有功能的基礎
 
 ---
-## Powerful
+## 強大的地方
 
-1. **data validation**  
-     
-2. **Type Coercion**: If you pass id="123" (a string), Pydantic is smart enough to convert it to the integer 123\.  
+1. **資料驗證**
+
+2. **型別轉換（type coercion）**：傳入 id="123"（字串）時，Pydantic 會自動轉成整數 123。
+
    ```python
    # Pydantic handles all of these automatically:
    s = Settings(volume="11", debug_mode="yes")
@@ -27,9 +28,9 @@ class User(BaseModel):
    ```
 
 ---
-## Life Cycle (from raw input to validated object)
+## 生命週期（從原始輸入到驗證過的 object）
 
-- **Parsing:** It takes your input (like a dictionary or JSON).
-- **Coercion:** It attempts to "coerce" types (e.g., turning the string `"10"` into the integer `10`).
-- **Validation:** It checks if the data meets constraints (e.g., `min_length` or custom validators).
-- **Construction:** If everything passes, it creates the object instance. If not, it raises a `ValidationError` immediately.
+- **解析（parsing）**：接收輸入（例如 dictionary 或 JSON）。
+- **轉換（coercion）**：嘗試轉換型別（例如把字串 `"10"` 變成整數 `10`）。
+- **驗證（validation）**：檢查資料符不符合限制（例如 `min_length` 或自訂的 validator）。
+- **建立（construction）**：全部通過就建立 object instance；沒通過就立刻拋出 `ValidationError`。

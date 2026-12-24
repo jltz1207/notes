@@ -2,7 +2,7 @@
 
 ## Decorators @
 
-- a decorator is a function that "wraps" another function to change its behavior without modifying its code
+- decorator 是一個 function，它「包住」另一個 function，不改原本的 code 就能改變行為
 
 ```python
 import time
@@ -27,12 +27,9 @@ def fetch_users():
 ---
 # abstract interface
 
-- use python abc module (python standard library)
-
-- @abstractmethod is a decorator method  
-* marks a method as one that subclasses must override
-
-- In python, it doesn’t have a separate **interface** keyword like C\#
+- 使用 Python 的 abc module（Python standard library）
+- @abstractmethod 是一個 decorator，標記這個 method 必須由 subclass override
+- Python 不像 C# 有獨立的 **interface** keyword
 
 ```python
 class VectorStore(ABC):
@@ -83,7 +80,7 @@ class PineconeStore(VectorStore):
 
 ---
 
-## use pass to do nothing
+## 用 pass 表示什麼都不做
 
 ```python
 from abc import ABC, abstractmethod
@@ -100,17 +97,16 @@ class Vehicle(ABC):
         return "Beep beep!"
 ```
 
-| Why use pass? Python does not allow empty code blocks after statements like if, for, while, def, or class. Leaving these blocks blank throws an IndentationError. Placing pass inside them keeps the code syntactically valid.  |
-| :---- |
+> **為什麼要用 pass？** Python 不允許 if、for、while、def、class 這些語句後面的 code block 是空的，留空會拋出 IndentationError。放一個 pass，語法就有效。
 
 ---
 # @classmethod
 
-## @classmethod 
+## @classmethod
 
-- define a method that is bound to the **class itself**, rather than to individual **instances** (objects) of that class 
+- 定義一個綁定在 **class 本身**的 method，而不是綁定在各個 **instance**（object）上
+- 用 class 呼叫
 
-- calling with the class  
   ```python
   # Alternative ways
   user2 = User.from_json('{"name": "Bob", "role": "Tester"}')
@@ -119,9 +115,9 @@ class Vehicle(ABC):
 
 ---
 
-Usecase 1） Creating Alternative Constructors 
+用法 1）建立另一種 constructor
 
-- create a new object instead of using method of old object
+- 建立新的 object，而不是用舊 object 的 method
 
 ```python
 import json
@@ -153,9 +149,9 @@ user2 = User.from_json('{"name": "Bob", "role": "Tester"}')
 user3 = User.create_admin("Charlie")
 ```
 
-Usecase 2\) Accessing or Modifying Class-Level State
+用法 2）讀取或修改 class 層級的 state
 
-- like what static class do
+- 類似 static class 的作用
 
 ```python
 class DatabaseConnection:
@@ -181,11 +177,10 @@ print(DatabaseConnection.get_timeout())  # Output: 60
 
 @staticmethod
 
-- a utility function that performs a task related to the class   
-- similar to what @classmethod did, but not passing anything (self or cls)
+- 和 class 相關的工具 function
+- 類似 @classmethod，但不會傳入任何東西（沒有 self 或 cls）
 
-| Replace `@staticmethod` with `@classmethod` but simply ignore or don't use the `cls` argument inside the method, your code will run completely fine without throwing any errors.  |
-| :---- |
+> 把 `@staticmethod` 換成 `@classmethod`，再多加一個 `cls` 參數但不使用它，code 一樣能正常執行，不會出錯。
 
 ```python
 class Document:
@@ -218,8 +213,8 @@ class Document:
 
 @property
 
-- turn a class method into a **read-only attribute**  
-- call a method *without using ( )*
+- 把 class 的 method 變成**唯讀的 attribute**
+- 呼叫 method 時*不用寫 ( )*
 
 ```python
 class DocumentChunk:
@@ -245,11 +240,10 @@ print(chunk.token_count)  # Output: 2
 
 ---
 
-@property.setter 
+@property.setter
 
-- When you use `@property`, that attribute becomes read-only by default (`chunk.token_count = 10` would crash)   
-    
-- *let* users to be able to modify it, you couple it with a matching `.setter` decorator 
+- 用 `@property` 時，attribute 預設是唯讀（`chunk.token_count = 10` 會 crash）
+- 要*允許*使用者修改，就搭配對應的 `.setter` decorator
 
 ```python
 class APIClient:
@@ -275,23 +269,21 @@ client.timeout = -5     # CRASHES safely with: ValueError: Timeout must be a pos
 ```
 
 ---
-# @lru\_cache & singleton
+# @lru_cache & singleton
 
-## @lru\_cache 
+## @lru_cache
 
-- The default size is 128  
-- Python’s built-in `functools` module   
-- `LRU` stands for **Least Recently Used**.   
-- built-in **caching mechanism** that tracks the inputs and outputs of a function   
-    
-- \[CACHE\] If you call a function with the **exact same arguments** more than once, `@lru_cache` skips executing the function code entirely and instantly returns the result from memory 
-
-- Once the cache fills up to its maximum size, it automatically discards the data that hasn't been requested in the longest time (the "least recently used" data).   
-* suppose singleton’s argument won’t change
+- 預設大小是 128
+- 在 Python 內建的 `functools` module
+- `LRU` 代表 **Least Recently Used**
+- 內建的 **cache 機制**，記錄 function 的輸入和輸出
+- **[CACHE]** 用**完全相同的參數**再次呼叫時，`@lru_cache` 會跳過 function 的 code，直接從記憶體回傳結果
+- Cache 滿了之後，自動丟掉最久沒被使用的資料（least recently used）
+- 用來做 singleton 時，前提是參數不會改變
 
 ---
 
-## Example (maxsize=20)
+## 例子（maxsize=20）
 
 ```
 [ Mechanic / App Code ]            [ Tool Rack / @lru_cache(maxsize=20) ]            [ Vault / Heavy Source ]
@@ -325,9 +317,9 @@ client.timeout = -5     # CRASHES safely with: ValueError: Timeout must be a pos
 
 ---
 
-## Example (maxsize=1)
+## 例子（maxsize=1）
 
-- singleton when using the same argument (cached one only)
+- 用相同的參數時就是 singleton（只 cache 一個）
 
 ```python
 # We set maxsize=1. The cache will only store the results of ONE file at a time.
@@ -354,8 +346,7 @@ print(load_config_file("config_v2.json"))
 print(load_config_file("config_v1.json"))
 ```
 
-
-**Race Condition Problem**
+**Race condition 問題**
 
 ```python
 @lru_cache(maxsize=1)
@@ -399,40 +390,37 @@ print(f"\nFinal Value in Database: {shared_database_value}")
 Final Value in Database: 1
 ```
 
-Two Main Scenario
+兩種主要情況：
 
-1\. The State IS Supposed to Be Updated
+1. State **應該**要更新
 
-- The Goal: Multiple threads legitimately need to change a shared value (like updating a bank balance or a counter).
-- Solution: Block when thread A is accessing read-write lock (database server) queue
+- 目標：多條 thread 都有正當理由修改共用的值（例如更新銀行餘額或計數器）。
+- 解法：thread A 存取時擋住其他 thread（read-write lock、database server、queue）。
 
-\- \- \- \- \- \- \- \-
+2. State **不應該**更新（NOT）
 
-2\. The State is NOT Supposed to Be Updated
-
-- The Goal: The cache is just serving read-only data (like a configuration file or a theme setting). Threads need to look at it, but they shouldn't be changing the global copy.
-- Solution: return immutable object instead (so user can mutate the cached object) deep copy of the returned object, before mutation
-
+- 目標：cache 只提供唯讀資料（例如設定檔或主題設定）。Thread 需要讀，但不應該改到全域的那一份。
+- 解法：改成回傳 immutable object，或在修改之前先對回傳的 object 做 deep copy，才不會改到 cache 裡的 object。
 
 ---
 
-## For Higher Performance
+## 提高效能
 
-In caching, the ultimate goal is a high **Hit Rate** (the percentage of times the system finds what it needs in the cache instead of recalculating or querying the database). 
+Cache 的最終目標是高的 **hit rate**：在 cache 裡找到需要的東西，不用重算或查 database 的比例。
 
 ---
 ### ![Cache size 與 hit rate 的折線圖：size 16 時約 75%，到 128 時約 96%，之後加到 1024 只升到約 99%](../images/image76.png)
 
-If `maxsize` is too small (e.g., `1`):
-You risk **Cache Thrashing**. If your code rotates between processing three different accounts (`101`, `202`, `303`), a cache size of `1` means every single call evicts the previous one. You end up paying the CPU overhead of managing the cache, but you get a **0% hit rate**. The app runs slower than it would without `@lru_cache`.
+`maxsize` 太小（例如 `1`）：
+- 可能出現 **cache thrashing**。
+- 如果 code 輪流處理三個帳戶（`101`、`202`、`303`），cache 大小是 `1`，每次呼叫都會把前一個踢掉。
+- 結果付出管理 cache 的 CPU 成本，**hit rate 卻是 0%**，比沒有 `@lru_cache` 還慢。
 
-If `maxsize` is perfectly sized:
-It fits your application's "working set" (the collection of data most frequently accessed at any given time). Your hit rate climbs toward **90%+**, drastically reducing CPU execution time.
+`maxsize` 大小剛好：
+- 放得下應用程式的 working set（某段時間最常存取的資料）。
+- Hit rate 會升到 **90%+**，CPU 執行時間大幅減少。
 
-The Law of Diminishing Returns:
-As shown in the graph above, once your cache is large enough to hold your active working set (e.g., `128`), increasing it further (to `1024` or more) yields almost no speed improvement, while consuming significantly more RAM.
+報酬遞減：
+- 如上圖，cache 大到放得下 working set 之後（例如 `128`），再加大（到 `1024` 或更多）幾乎不會更快，卻會用掉更多 RAM。
 
-| Example for a function with no parameters, `maxsize=1` and `maxsize=128` behave exactly the same in terms of your application's output and speed. Because there are no arguments, the cache only ever has one unique key to store: an empty tuple `()`. |
-| :---- |
-
-
+> 沒有參數的 function，`maxsize=1` 和 `maxsize=128` 的輸出和速度完全一樣。因為沒有參數，cache 永遠只有一個 key：空的 tuple `()`。

@@ -1,18 +1,18 @@
 # Configuration and Environments
 
-## Overview
+## 總覽
 
-| Feature | ASP.NET Core (.NET) | FastAPI (Python) |
+| 項目 | ASP.NET Core（.NET） | FastAPI（Python） |
 | :---- | :---- | :---- |
-| **Storage** | appsettings.json | .env files |
-| **Mapping Class** | public class AzureOptions { ... } | class Settings(BaseSettings): ... |
-| **Access Pattern** | IOptions\<AzureOptions\> | get\_settings() Dependency |
-| **Validation** | AddOptions\<T\>().Validate(...) | Native Pydantic Validation |
+| **儲存** | appsettings.json | .env 檔 |
+| **對應的 class** | public class AzureOptions { ... } | class Settings(BaseSettings): ... |
+| **存取方式** | `IOptions<AzureOptions>` | get_settings() dependency |
+| **驗證** | `AddOptions<T>().Validate(...)` | Pydantic 原生的驗證 |
 
 ---
 ## pydantic-settings
 
-Step 1: Create the .env
+Step 1：建立 .env
 
 ```ini
 # .env
@@ -22,7 +22,7 @@ DEBUG_MODE=true
 MAX_AI_RETRIES=3
 ```
 
-Step 2: Create the Settings Model (The "Options" Class)
+Step 2：建立 Settings model（相當於 "Options" class）
 
 ```python
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -42,10 +42,10 @@ class Settings(BaseSettings):
 settings = Settings()
 ```
 
-- Pydantic looks for a match between the environment variable name (`OPENAI_API_KEY`) and your class attribute name (`openai_api_key`). It ignores case by default.
+- Pydantic 會比對環境變數名稱（`OPENAI_API_KEY`）和 class attribute 名稱（`openai_api_key`），預設不分大小寫。
 
 ---
-## Implementing Environments (Dev vs. Prod)
+## 實作不同環境（Dev vs Prod）
 
 ```python
 import os

@@ -3,10 +3,10 @@
 - from typing import …
 
 ---
-## Literal Types
+## Literal
 
-- a field must be one of a few specific values   
-- it restricts the input to a specific "Enum-like" set 
+- 欄位只能是幾個特定值的其中一個
+- 把輸入限制在一組類似 enum 的選項
 
 ```python
 from typing import Literal
@@ -18,8 +18,8 @@ class Server(BaseModel):
 ---
 ## Annotated
 
-- attach "metadata" to a type without breaking the type itself   
-- define reusable TYPE
+- 在型別上附加 metadata，不影響型別本身
+- 定義可重用的型別
 
 ```python
 from typing import Annotated
@@ -36,8 +36,8 @@ class User(BaseModel):
 ---
 ## Any
 
-- could be anything  
-- Pydantic will perform **no validation** on this field 
+- 可以是任何東西
+- Pydantic **不會驗證**這個欄位
 
 ```python
 from typing import Any
@@ -51,14 +51,13 @@ class Webhook(BaseModel):
 ---
 ## Optional
 
-- can be null
+- 可以是 null（`None`）
 
 ---
-## Final 
+## Final
 
-- constant
+- 常數
 
 ```python
 _ATX_HEADING_RE: Final[re.Pattern[str]] = re.compile(r"^ {0,3}#{1,6}\s+\S")
 ```
-

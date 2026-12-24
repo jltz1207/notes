@@ -2,9 +2,9 @@
 
 ## Three Ways to Use Objects from Other Files
 
-### Method A: Simple Import
+### 方法 A：直接 import
 
-- use a standard Python **`import`**. You don't need `Depends` for this.
+- 用標準的 Python **`import`**，不需要 `Depends`。
 
 ```python
 # app/api/users.py
@@ -16,16 +16,16 @@ def create(payload: UserCreate): # Use it directly as a type hint
 ```
 
 ---
-### Method B: Dependency Injection
+### 方法 B：Dependency injection
 
-- use **`Depends`** when the object needs to "do something" or "setup something" before the route starts.  
-- **Use for:** Database sessions, Auth checks, fetching a "Current User" from a database.  
-- **C\# Equivalent:** Constructor Injection in a Controller.
+- Object 需要在 route 開始之前「做某件事」或「準備某些東西」時，用 **`Depends`**。
+- **用於**：database session、auth 檢查、從 database 取得目前的 user。
+- **對應的 C#**：controller 的 constructor injection。
 
 ---
-### Method C: Global Singletons
+### 方法 C：全域 singleton
 
-- **Use for:** Shared clients like an OpenAI client or a Redis cache that doesn't change per request
+- **用於**：不會隨 request 改變的共用 client，例如 OpenAI client 或 Redis cache。
 
 ```python
 # app/core/ai_client.py
@@ -36,4 +36,4 @@ from app.core.ai_client import client # Use the same instance everywhere
 ```
 
 ---
-### Method D: Static class
+### 方法 D：Static class

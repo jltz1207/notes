@@ -56,6 +56,9 @@ flowchart LR
     CF -->|"OAC"| S["Bucket：asistai-frontend<br>不公開"]
 ```
 
+- 上面那條要把 bucket 公開，而且只有 HTTP。
+- 下面那條 bucket 不公開，由 CloudFront 提供 HTTPS，再用 OAC 去讀。
+
 | | Static website hosting | CloudFront + 一般 bucket |
 |---|---|---|
 | HTTPS | ❌ **[文件]** | ✅ |

@@ -1,11 +1,11 @@
 ## LifeTime (Scoped vs Transient)
 
-### **Scoped** (default)
+### **Scoped**（預設）
 
-- async def route(db \= Depends(get\_db, use\_cache \=True)  
-- async def route(db \= Depends(get\_db)
+- `async def route(db = Depends(get_db, use_cache=True))`
+- `async def route(db = Depends(get_db))`
 
-* Shares one instance across the entire HTTP request lifecycle. 
+* 整個 HTTP request 生命週期共用同一個 instance。
 
 ```text
 [ HTTP Request Begins ]
@@ -52,15 +52,15 @@ def checkout(
     }
 ```
 
-| One Lifecycle: Even though three different things (the `UserService`, the `PaymentService`, and the endpoint itself) asked for `get_db_session`, FastAPI only executed the `get_db_session` generator once.  Transaction Safety: Because they all shared `DB-Conn-a3f12b`, you can run a safe transaction where everything either succeeds together, or gets rolled back together.  |
-| :---- |
+- **只有一個生命週期**：`UserService`、`PaymentService` 和 endpoint 本身都要求 `get_db_session`，但 FastAPI 只執行 `get_db_session` generator 一次。
+- **Transaction 安全**：三者共用 `DB-Conn-a3f12b`，所以可以跑安全的 transaction：全部一起成功，或全部一起 rollback。
 
 ---
 ### Transient
 
-- async def route(db \= Depends(get\_db, use\_cache \= False)
+- `async def route(db = Depends(get_db, use_cache=False))`
 
-* Instantiates a fresh copy every single time the dependency is called. 
+* 每次呼叫 dependency 都建立全新的 instance。
 
 ```text
 [ HTTP Request Begins ]
@@ -77,5 +77,3 @@ def checkout(
               |
        [ HTTP Request Ends ]  ---> [ Connection_A AND Connection_B close ]
 ```
-
----

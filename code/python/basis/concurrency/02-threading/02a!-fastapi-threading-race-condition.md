@@ -102,6 +102,9 @@ flowchart TD
     EL -->|"純 async，無 to_thread"| F2["函式在 main thread 執行<br/>（只有一條 thread）"]
 ```
 
+- 會有多條 thread 同時進入的是兩條路：`def` endpoint，和 `async def` 裡的 `to_thread`。
+- 純 `async def` 只有 main thread 在執行，不會有 thread 層級的競爭。
+
 ---
 ### 情境 A：`def` endpoint（最常見）
 
@@ -294,6 +297,9 @@ flowchart TD
     F -->|thread| G["threading.Lock"]
     F -->|coroutine| H["asyncio.Lock"]
 ```
+
+- 先試著不要共用，能避開就不需要 lock。
+- 跨 process 時 `threading.Lock` 和 `asyncio.Lock` 都沒有用，要移到 Redis 或 DB。
 
 ---
 

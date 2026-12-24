@@ -1,29 +1,29 @@
 # singleton (Race Condition)
 
-## State vs Stateless
+## State vs stateless
 
 ### State
 
-- Race Condition happens  
-- If User A and User B call the singleton at the exact same millisecond to update a variable, they will overwrite each other's data, leading to unpredictable bugs 
+- 會發生 race condition
+- User A 和 User B 在同一毫秒呼叫 singleton 更新同一個變數時，會互相覆寫資料，造成難以預測的 bug
 
 ---
 ### Stateless
 
-- Multiple threads can execute the same method at the same time without interfering with each other  
-- No Race Conditions
+- 多條 thread 可以同時執行同一個 method，互不干擾
+- 沒有 race condition
 
 ---
 
-## Strategy against Race Condition
+## 避免 race condition 的方法
 
-1. keep it stateless (Best practice)  
-2. Locking/Synchronization  
-3. Thread-Safe Collections 
+1. 保持 stateless（最佳做法）
+2. Lock / synchronization
+3. Thread-safe 的 collection
 
 ---
 
-## Example Code (Race Condition)
+## Code 範例（race condition）
 
 ```python
 class store_indexer:
@@ -45,14 +45,12 @@ def get_vector_store_indexer() -> store_indexer:
 ```
 
 ---
-### Explanation
+### 說明
 
-- lru\_cache(maxisize=1) \=\> makes it become a singleton  
-* must return same store\_index()
+- lru_cache(maxsize=1) → 讓它變成 singleton
+* 一定要回傳同一個 store_index()
 
 ---
-### Fix
+### 修正
 
-1. Lock  
-     
-2. 
+1. Lock

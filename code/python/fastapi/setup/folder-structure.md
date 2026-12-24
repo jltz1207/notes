@@ -38,23 +38,23 @@ hk-ai-backend/
 ```
 
 ---
-### Key Component Breakdown
+### 主要部分的說明
 
-1. `app/api/` (The Controllers)
+1. `app/api/`（controller）
 
-In C#, you use `[Route("api/[controller]")]`. In FastAPI, we use **APIRouter**. Each file in `endpoints/` acts as a Controller. You import them into `v1/api.py` to create a clean versioned tree.
+C# 用 `[Route("api/[controller]")]`，FastAPI 用 **APIRouter**。`endpoints/` 裡的每個檔案相當於一個 controller，在 `v1/api.py` import 它們，組成清楚的版本結構。
 
 2. `app/schemas/` **vs** `app/models/`
 
-This is the most important distinction for a C# dev:
+對 C# 開發者來說，這是最重要的區別：
 
-- **Models:** These are your **Database Entities** (e.g., SQLAlchemy or SQLModel). They represent how data looks in Postgres.
-- **Schemas:** These are your **DTOs** (Pydantic). They represent how data looks in the JSON request/response. This prevents over-posting attacks and hides sensitive DB fields.
+- **Models**：**database entity**（例如 SQLAlchemy 或 SQLModel）。代表資料在 Postgres 裡的樣子。
+- **Schemas**：**DTO**（Pydantic）。代表資料在 JSON request / response 裡的樣子。可以防止 over-posting 攻擊，並隱藏敏感的 DB 欄位。
 
-3. `app/services/` (The Business Logic)
+3. `app/services/`（業務邏輯）
 
-Don't put AI logic (like calling OpenAI or RAG) inside the route functions. Put them in **Services**. This makes your code testable and keeps your "Controllers" thin.
+不要把 AI 邏輯（例如呼叫 OpenAI 或 RAG）放在 route function 裡，要放在 **services**。這樣 code 容易測試，controller 也保持精簡。
 
 4. `app/core/config.py`
 
-This is where your `BaseSettings` (Topic 3) live. It reads your `.env` and provides a single source of truth for your OpenAI keys and DB URLs.
+`BaseSettings`（Topic 3）放在這裡。它讀取 `.env`，是 OpenAI key 和 DB URL 的單一 source of truth。

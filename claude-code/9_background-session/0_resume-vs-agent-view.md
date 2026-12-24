@@ -40,6 +40,9 @@ flowchart LR
     AV --> B2
 ```
 
+- `/resume` 讀的是磁碟上的 transcript，在目前的終端機重新載入。
+- Agent view 連到的是 daemon 裡還活著的 session，不用重新載入。
+
 | | `/resume` | agent view（`←`）/ `claude attach` |
 |---|---|---|
 | 對象 | 本機所有存檔的 transcript | daemon 管理的 background session |

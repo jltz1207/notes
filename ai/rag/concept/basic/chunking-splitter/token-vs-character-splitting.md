@@ -1,7 +1,7 @@
 # Token-based vs Character-based (Splitting)
 
 ---
-# Character-based (default)
+# Character-based（預設）
 
 ## Code
 
@@ -12,23 +12,22 @@ class RecursiveChunks(BaseChunker):
         return splitter.split_documents(documents)
 ```
 
-- chunk\_size, chunk\_overlap  
-- number of character is the base unit to count
+- chunk_size、chunk_overlap 的單位都是字元數
 
 ---
-## Counting Character
+## 怎麼算字元
 
-The following Character is counted as 1 character 
+以下每一個都算 1 個字元：
 
-| Input / Character | Visual Representation | `len()` Count |
+| 輸入 / 字元 | 寫法 | `len()` 結果 |
 | :---- | :---- | :---- |
-| Space | `" "` | 1 |
-| Line break | `"\n"` | 1 |
+| 空格 | `" "` | 1 |
+| 換行 | `"\n"` | 1 |
 | Tab | `"\t"` | 1 |
-| Period | `"."` | 1 |
-| Comma | `","` | 1 |
-| Exclamation | `"!"` | 1 |
-| Single Letter | `"A"` | 1 |
+| 句號 | `"."` | 1 |
+| 逗號 | `","` | 1 |
+| 驚嘆號 | `"!"` | 1 |
+| 單一字母 | `"A"` | 1 |
 
 ---
 
@@ -54,55 +53,47 @@ splitter = RecursiveCharacterTextSplitter(
 ```
 
 ---
-## Pros (Guarantees)
+## 優點（可以保證的事）
 
-**A. Perfect Alignment with Context Windows**
+**A. 和 context window 完全對齊**
 
-Because the chunk sizes are measured in the model's native currency (tokens), there is zero guesswork. If you configure a chunk size of 512 tokens, every single chunk is guaranteed to be ≤ 512 tokens when fed to the model—regardless of whether the text is English prose, Python code, or multilingual text.
+Chunk size 直接用模型的單位（token）計算，不用猜。設定 512 tokens，每個 chunk 送進模型時就保證 ≤ 512 tokens，不管內容是英文、Python code 還是多語言文字。
 
-**B. Deterministic Token Budgeting**
+**B. Token 預算可以事先算準**
 
-When building complex LLM prompts (such as RAG pipelines or multi-agent workflows), you must allocate your total context window across several distinct "buckets":
+組合複雜的 LLM prompt（例如 RAG pipeline 或 multi-agent workflow）時，要把 context window 分給幾個區塊：
 
-Total Window = System Prompt + Retrieved Chunks + User Input
+Context window 總量 = System Prompt + 檢索到的 Chunks + User Input
 
-With token-based splitting, you can construct exact mathematical budgets:
+用 token 切的話，預算可以算得很精確：
 
-N_chunks × Chunk Size (Tokens) = Exact Context Usage
+N_chunks × Chunk Size（tokens）= 實際的 context 用量
 
-For instance, if your model context is 8,192 tokens:
+例如模型的 context 是 8,192 tokens：
 
-- System Prompt: 500 tokens
-- User Query: 100 tokens
-- Generation Reserve: 2,000 tokens
-- Remaining for Retrieval: 5,592 tokens
+- System prompt：500 tokens
+- User query：100 tokens
+- 保留給生成：2,000 tokens
+- 剩下給檢索：8,192 − 500 − 100 − 2,000 = 5,592 tokens
 
-If your chunks are strictly split at 500 tokens, you know with 100% certainty that you can inject up to 11 chunks (11 × 500 = 5,500 tokens) without ever overflowing the context window or risking silent truncation.
+Chunk 嚴格切成 500 tokens 時，可以確定最多放 11 個 chunk（11 × 500 = 5,500 tokens），不會超出 context window，也不會被靜默截斷。
 
 ---
 
 ## Character-Based vs Token-Based Splitting
 
-| Feature | Character-Based Splitting | Token-Based Splitting |
+| 項目 | Character-based | Token-based |
 | :---- | :---- | :---- |
-| **Measurement Unit** | Counts raw individual characters (letters, numbers, spaces, punctuation). | Counts tokens using the specific tokenizer of your target LLM (e.g., Tiktoken for OpenAI, Hugging Face Tokenizers). |
-| **How it Works** | Splits strictly when a character count limit is reached (e.g., every 500 characters), or at nearest character boundaries like `\n` or spaces. | Converts text into tokens first, then splits at a specific token count threshold (e.g., every 256 tokens). |
-| **Pros** | Fast, lightweight, language-agnostic, and requires no external model or tokenizer dependencies. | **Prevents context window overflow** by aligning perfectly with LLM context limits. Preserves exact token budgeting. |
-| **Cons** | Ignores model limits. A 500-character chunk might be 100 tokens in English, but 400+ tokens in other cases. | Slightly slower; requires loading a tokenizer library. |
+| **計算單位** | 個別字元（字母、數字、空格、標點） | 目標 LLM 的 tokenizer 算出的 token（例如 OpenAI 用 Tiktoken、Hugging Face Tokenizers） |
+| **運作方式** | 達到字元數上限就切（例如每 500 個字元），或切在最近的邊界（例如 `\n` 或空格） | 先把文字轉成 token，再依 token 數切（例如每 256 tokens） |
+| **優點** | 快、輕量、不分語言，不需要外部模型或 tokenizer | 和 LLM 的 context 上限對齊，**避免 context window 溢出**；token 預算精確 |
+| **缺點** | 不管模型的上限。500 字元的 chunk 在英文可能是 100 tokens，其他情況可能超過 400 tokens | 稍慢；要載入 tokenizer library |
 
-**The Character-Based Vulnerability**
+**Character-based 的弱點**
 
-If you set a hard character chunk limit (say, 2,000 characters per chunk) and retrieve 5 chunks to pass into your prompt:
+假設設定固定的字元上限（每個 chunk 2,000 字元），取回 5 個 chunk 放進 prompt：
 
-- If the chunks are standard English text, 10,000 characters ≈ 2,500 tokens.
-- If those same chunks contain code snippets, detailed JSON payloads, or non-English text, 10,000 characters can easily skyrocket to 7,000+ tokens.
+- 一般英文文字：10,000 字元 ≈ 2,500 tokens。
+- 同樣長度但包含 code、詳細的 JSON payload 或非英文文字：10,000 字元很容易超過 7,000 tokens。
 
-If your target prompt buffer only allocated 4,000 tokens for context, the character-based approach unexpectedly overflows the context window, resulting in API errors (like `context_length_exceeded`) or truncated prompts.
-
-
-
-
-
-
-
-
+如果 prompt 只分配 4,000 tokens 給 context，character-based 就會意外超出 context window，造成 API 錯誤（例如 `context_length_exceeded`）或 prompt 被截斷。

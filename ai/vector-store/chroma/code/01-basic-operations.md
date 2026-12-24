@@ -1,26 +1,26 @@
 # ChromaDB Code — Basic Operations
 
-## Initialization and Collection Management (Local)
+## 初始化與 collection 管理（本機）
 
-What `PersistentClient(path="./chroma")` actually does:
+`PersistentClient(path="./chroma")` 實際做的事：
 
-- **Creates a local directory:** ChromaDB checks if the directory `./chroma` exists. If it does not, it creates it.
-- **Initializes the database files:** Inside that directory, Chroma initializes its storage engine. It creates a local **SQLite** database to handle metadata (collections, documents, IDs, and structure) and sets up the storage files for the vector index (using `hnswlib` for Approximate Nearest Neighbor search).
-- **Loads existing data:** If the directory already contains a previously saved Chroma database, it boots up and restores your collections and embeddings seamlessly from where you left off.
+- **建立本機目錄**：檢查 `./chroma` 存不存在，沒有就建立。
+- **初始化 database 檔案**：在目錄裡建立儲存引擎。用本機的 **SQLite** 存 metadata（collection、document、ID 和結構），並建立 vector index 的檔案（用 `hnswlib` 做 Approximate Nearest Neighbor search）。
+- **載入既有資料**：目錄裡已經有之前存的 Chroma database 時，會載入原本的 collection 和 embedding，接著用。
 
-**Does it set up a connection pool?**
+**它會建立 connection pool 嗎？**
 
-No, it does not set up a connection pool. Because `PersistentClient` is an **embedded** database (running in-process within your application, much like SQLite or DuckDB), there is no separate database server to manage network connections with.
+不會。`PersistentClient` 是 **embedded** database（和 SQLite、DuckDB 一樣，跑在你的應用程式 process 裡），沒有獨立的 database server，也就沒有網路連線要管理。
 
-Instead of a connection pool, it behaves like this:
+它的行為是：
 
-- **Single process control:** The client opens direct file handles to the local SQLite database and vector index files.
-- **Threading, not pooling:** ChromaDB is thread-safe. If multiple threads in your application use the same `PersistentClient` instance, they share the underlying file connections. Python's SQLite driver handles internal locking to ensure data safety.
+- **單一 process 控制**：client 直接開啟本機 SQLite database 和 vector index 檔案的 file handle。
+- **用 thread，不用 pool**：ChromaDB 是 thread-safe。多條 thread 用同一個 `PersistentClient` instance 時，共用底層的檔案連線，由 Python 的 SQLite driver 在內部上鎖，確保資料安全。
 
-| Mode | Command | Best For |
+| 模式 | 指令 | 適合 |
 | :--- | :--- | :--- |
-| **Ephemeral (in-memory)** | `client = chromadb.Client()` | Quick tests. Data is **wiped** when the script stops. |
-| **Persistent (local disk)** | `client = chromadb.PersistentClient(path="./db")` | Building your app. Data is **saved** to a folder on your laptop. |
+| **Ephemeral（in-memory）** | `client = chromadb.Client()` | 快速測試。script 結束時資料會**清掉**。 |
+| **Persistent（本機磁碟）** | `client = chromadb.PersistentClient(path="./db")` | 開發應用。資料**存在**電腦的資料夾裡。 |
 
 ```python
 import chromadb
@@ -42,10 +42,10 @@ print(client.list_collections())
 
 ---
 
-## Add/Update Data to Collection
+## 新增 / 更新 collection 的資料
 
-- **.upsert():** The "smart" operation. It checks if the ID exists; if it does, it updates. If not, it creates a new entry. Use this for syncing data.
-- `collection` is a **collection object**.
+- **.upsert()**：檢查 ID 存不存在；存在就更新，不存在就新增。適合用來同步資料。
+- `collection` 是一個 **collection object**。
 
 ```python
 collection.upsert(
@@ -79,44 +79,31 @@ results = collection.query(
 )
 ```
 
-**Explanation**
+**說明**
 
-For `collection.query(...)`, you must provide either:
+`collection.query(...)` 一定要提供其中一個：
 
-- `query_texts=[...]` or
+- `query_texts=[...]` 或
 - `query_embeddings=[...]`
 
-Without one of those, it isn't a real query.
+兩個都沒有，就不是有效的 query。
 
-Everything else is optional, such as:
+其他都是選填：
 
-- `n_results` (defaults if omitted)
+- `n_results`（不填會用預設值）
 - `where`
 - `where_document`
 - `include`
 
-`query_texts` or `query_embeddings`
+各參數的意思：
 
-- What you are searching for.
-- If you pass `query_texts`, Chroma uses your `embedding_function` to convert text to vectors.
+- `query_texts` 或 `query_embeddings`：你要搜尋的內容。傳 `query_texts` 時，Chroma 會用你的 `embedding_function` 把文字轉成 vector。
+- `n_results`：回傳幾個最接近的結果。
+- `where`：metadata filter（例如只要 `{"topic": "aws"}` 的 document）。
+- `where_document`：依 document 的文字內容過濾。
+- `include`：要回傳哪些欄位（`documents`、`metadatas`、`distances` 等）。
 
-`n_results`
-
-- How many nearest matches to return.
-
-`where`
-
-- Metadata filter (for example only documents with `{"topic": "aws"}`).
-
-`where_document`
-
-- Filter by document text content.
-
-`include`
-
-- Which fields to return (`documents`, `metadatas`, `distances`, etc.).
-
-- To include embeddings (not included by default):
+要包含 embedding（預設不回傳）：
 
 ```python
 results = chroma_service.collection.query(
@@ -126,9 +113,9 @@ results = chroma_service.collection.query(
 )
 ```
 
-**Result**
+**結果**
 
-- Dictionary: `results['documents']`, `results['distances']`, etc.
+- 一個 dictionary：`results['documents']`、`results['distances']` 等。
 
 ```python
 {
@@ -148,6 +135,8 @@ results = chroma_service.collection.query(
 
 ---
 
-Because it utilizes SQLite under the hood for metadata storage, `PersistentClient` is prone to **database locks** (`Timeout` or `Locked` errors) if **multiple concurrent operations** (especially writes or parallel async tasks) try to mutate the database at the same exact time.
+## 限制：高並行會碰到 database lock
 
-If you plan to run a high-concurrency production system, you should drop `PersistentClient` and switch to Chroma's **Client-Server mode** using `chromadb.HttpClient()`, which connects to a standalone Docker container or server instance capable of robustly handling multi-client traffic.
+`PersistentClient` 底層用 SQLite 存 metadata。**多個操作同時**修改 database（尤其是寫入或平行的 async task）時，容易出現 **database lock**（`Timeout` 或 `Locked` 錯誤）。
+
+要跑高並行的 production 系統，就不要用 `PersistentClient`，改用 Chroma 的 **client-server mode**：用 `chromadb.HttpClient()` 連到獨立的 Docker container 或 server，才能穩定處理多個 client 的流量。

@@ -1,32 +1,32 @@
 # Absolute vs Relative Imports
 
-## Absolute Imports
+## Absolute import
 
-These specify the full path from the project's root or the site-packages folder.
+寫出從專案根目錄或 site-packages 資料夾開始的完整路徑。
 
-* **Example:** `from my_app.utils import helper`  
-* **Pros:** Very clear; won't break if you move the file doing the importing.  
-* **Cons:** If you rename your top-level package, you have to change every import.
-
----
-## Relative Imports
-
-These use dots (.) to indicate the current and parent packages.
-
-* **Example:** `from . import helper` (Same folder) or `from ..auth import login` (Up one folder).  
-* **Pros:** Concise; makes the package "portable" (you can rename the main folder easily).  
-* **Cons:** **Crucial Constraint:** They only work if the file is imported as part of a package. You cannot run a file containing relative imports directly with `python file.py`.
+* **例子**：`from my_app.utils import helper`
+* **優點**：很清楚；搬動做 import 的檔案，不會壞掉。
+* **缺點**：最上層的 package 改名時，每個 import 都要改。
 
 ---
-# Accessing Package Object
+## Relative import
 
-General Case  
+用點（.）表示目前的 package 和上層的 package。
+
+* **例子**：`from . import helper`（同一個資料夾）或 `from ..auth import login`（往上一層）。
+* **優點**：簡潔；package 可以搬移（主資料夾很容易改名）。
+* **缺點**：**重要限制**：檔案必須作為 package 的一部分被 import 才能用。包含 relative import 的檔案，不能直接用 `python file.py` 執行。
+
+---
+# 存取 package 裡的 object
+
+一般情況
 
 ```python
 from app.db.session import Base
 ```
 
-Directly Acess Object (Example)  
+直接存取 object（例子）
 
 ```python
 import app
@@ -35,14 +35,14 @@ app.db.session.Base
 
 ---
 
-## Usecase
+## 使用情境
 
-### using same named objects under different package
+### 不同 package 有同名的 object
 
-1. from enum import Enum  
+1. from enum import Enum
 2. from sqlalchemy import Enum
 
-**Solution**
+**解法**
 
-1. **import enum**  
-- **enum.Enum to access the first package**
+1. **import enum**
+- **用 enum.Enum 存取第一個 package 的 Enum**

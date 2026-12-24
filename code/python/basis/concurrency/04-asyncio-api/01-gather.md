@@ -215,6 +215,9 @@ sequenceDiagram
     C->>C: 0.5s 完成，結果沒人收
 ```
 
+- B 一拋錯，`gather` 馬上結束，main 在 0.2 s 就收到 exception。
+- C 沒有被取消，跑到 0.5 s 才完成，結果沒有人收。
+
 #### Demo
 
 ```python

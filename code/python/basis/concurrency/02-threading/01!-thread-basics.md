@@ -70,6 +70,9 @@ stateDiagram-v2
     end note
 ```
 
+- Thread 會在 Running 和 Waiting 之間來回，等 I/O、sleep、lock 都算 Waiting。
+- Finished 之後不能重來，要再跑就得建立新的 `Thread`。
+
 | 方法 / 屬性 | 說明 |
 |---|---|
 | `start()` | 開始執行；一個 `Thread` 物件只能 `start()` 一次 |

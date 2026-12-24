@@ -1,8 +1,8 @@
 # Production Architecture
 
-## Client-Server Mode (The "Standard" for Production)
+## Client-server mode（production 的「標準」做法）
 
-When you build a professional app, you don't use `PersistentClient` inside your web server. Instead, you run Chroma as a standalone service (often in a Docker container) and connect to it using `HttpClient`.
+正式的應用不會在 web server 裡用 `PersistentClient`，而是把 Chroma 跑成獨立的 service（通常是 Docker container），再用 `HttpClient` 連線。
 
 ```python
 import chromadb
@@ -11,70 +11,68 @@ client = chromadb.HttpClient(host="chroma-server.company.com", port=8000)
 ```
 
 ---
-### Why?
+### 為什麼？
 
-**Concurrency**
-Multiple users/scripts can talk to the same database at once without "Database is Locked" errors.
+**並行（concurrency）**
+- 多個使用者 / script 可以同時連到同一個 database，不會出現 "Database is Locked" 錯誤。
 
-**Separation of Concerns (Resource Contention)**
-You can give your Chroma server more RAM or a better GPU without needing to restart your main website.
+**Separation of concerns（資源競爭）**
+- 可以給 Chroma server 更多 RAM 或更好的 GPU，不用重啟主要網站。
 
 **Scalability**
-You can put Chroma behind a load balancer as your traffic grows.
+- 流量變大時，可以把 Chroma 放在 load balancer 後面。
 
-**The "Security Gate"**
-When they are separate, you can put the AI server behind a private network.
-
-Your web server is open to the public internet so users can visit your site.
-
-Your AI server is hidden — only your web server is allowed to talk to it. This prevents attackers from trying to steal your vectors or wipe your database directly.
+**安全**
+- 分開之後，可以把 AI server 放在 private network 裡。
+- Web server 對公開網路開放，使用者才能連到網站。
+- AI server 隱藏起來，只有 web server 可以連到它。攻擊者就不能直接偷走 vector 或清空 database。
 
 ---
 
-## Dockerizing ChromaDB
+## 把 ChromaDB 放進 Docker
 
-In production, you want a "contained" environment. The official way to run Chroma is via Docker. This ensures that the versions of Python, SQLite, and HNSW are identical across your development and production servers.
+Production 需要獨立封裝的環境。官方的做法是用 Docker 執行 Chroma，確保開發和 production server 上的 Python、SQLite 和 HNSW 版本完全一樣。
 
-**The Quick Command:**
+**快速指令：**
 
 ```bash
 docker run -d -p 8000:8000 chromadb/chroma
 ```
 
-**Production Checklist for Docker:**
+**Docker 上 production 的檢查清單：**
 
-- **Persistent Volumes:** Always map a volume (e.g., `-v chroma_data:/chroma/chroma`) so your data isn't deleted when the container restarts.
-- **Environment Variables:**
-  - `IS_PERSISTENT=TRUE`: Ensures data saves to disk.
-  - `ALLOW_RESET=FALSE`: **CRITICAL.** Prevents a malicious user from calling the `.reset()` API and wiping your entire database.
+- **Persistent volume**：一定要 map 一個 volume（例如 `-v chroma_data:/chroma/chroma`），container 重啟時資料才不會被刪掉。
+- **環境變數**：
+  - `IS_PERSISTENT=TRUE`：確保資料存到磁碟。
+  - `ALLOW_RESET=FALSE`：**非常重要（CRITICAL）**。避免惡意使用者呼叫 `.reset()` API 清空整個 database。
 
 ---
 
-## The 2026 Distributed Model
+## 2026 的分散式架構
 
-As of 2026, Chroma has matured into a **Distributed Architecture** for massive workloads (millions of records).
+到 2026 年，Chroma 已發展出**分散式架構**，可以處理極大的工作量（數百萬筆記錄）。
 
-| Deployment Tier | Capacity | Technology |
+| 部署層級 | 容量 | 技術 |
 | :--- | :--- | :--- |
-| **Local / Embedded** | < 1M records | SQLite (single file) |
-| **Single-Node Server** | 1M - 10M records | Docker + SQLite |
-| **Distributed (Cloud)** | 10M+ records | S3 / Object Storage + Managed Indexing |
+| **本機 / embedded** | < 1M 筆 | SQLite（單一檔案） |
+| **單節點 server** | 1M - 10M 筆 | Docker + SQLite |
+| **分散式（cloud）** | 10M+ 筆 | S3 / object storage + 託管的 indexing |
 
 ---
 
-## Backup & Disaster Recovery
+## 備份與災難復原
 
-Since Chroma is built on top of **SQLite** (for local/single-node), your backup strategy is simple but vital:
+本機 / 單節點的 Chroma 建在 **SQLite** 上，備份策略很簡單，但一定要做：
 
-1. **Snapshots:** Periodically copy the `chroma.sqlite3` file and the `index` folder to a secure backup location.
-2. **Point-in-Time Recovery:** In distributed modes, Chroma supports "forking" a dataset, allowing you to roll back to a version of your data from 2 hours ago if something goes wrong.
+1. **Snapshot**：定期把 `chroma.sqlite3` 檔案和 `index` 資料夾複製到安全的備份位置。
+2. **Point-in-time recovery**：在分散式模式，Chroma 支援 fork 資料集。出問題時，可以退回例如 2 小時前的版本。
 
 ---
 
-## Moving to Production (Summary)
+## 上 production（總結）
 
-| If you are... | Use this architecture |
+| 如果你在…… | 用這個架構 |
 | :--- | :--- |
-| **Testing/Prototyping** | `PersistentClient(path="./db")` |
-| **Small Production App** | **Docker container** on a single VPS (e.g., DigitalOcean, AWS EC2). |
-| **Enterprise Scale** | **Kubernetes** with an S3/object storage backend. |
+| **測試 / prototype** | `PersistentClient(path="./db")` |
+| **小型 production 應用** | 單一 VPS 上的 **Docker container**（例如 DigitalOcean、AWS EC2） |
+| **企業規模** | **Kubernetes**，後端用 S3 / object storage |

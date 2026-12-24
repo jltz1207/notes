@@ -1,20 +1,20 @@
 # langchain-chroma
 
-## Working with chromadb
+## 和 chromadb 一起使用
 
-It is very common in professional environments. Using them together is essentially the **"Separation of Concerns"** pattern.
+在正式的專案裡很常見，本質上就是 **Separation of Concerns** pattern。
 
-In a production-ready **FastAPI** application, you rarely want LangChain to be in charge of the actual database connection. Instead, you want to manage the **Engine** (native Chroma) yourself and just hand the **Keys** (the client) to LangChain when it needs to do some AI work.
+在 production 的 **FastAPI** 應用裡，通常不會讓 LangChain 負責真正的 database 連線。做法是自己管理原生的 Chroma client，等 LangChain 要做 AI 相關工作時，再把 client 傳給它。
 
-| Task | Who handles it? | Why? |
+| 工作 | 誰負責 | 為什麼 |
 | :--- | :--- | :--- |
-| **Connection Pooling** | Native Client | You want one single connection that lasts as long as your server is running. |
-| **Health Checks** | Native Client | To check if the DB is "alive" before a user tries to log in. |
-| **Complex Search/RAG** | LangChain | It handles the embedding, chunking, and similarity math automatically. |
-| **Admin/Cleanup** | Native Client | For deleting collections or counting total vectors across the whole system. |
+| **連線管理（connection pooling）** | 原生 client | 只要一個連線，和 server 的生命週期一樣長 |
+| **Health check** | 原生 client | 使用者登入之前，先檢查 DB 是不是正常 |
+| **複雜搜尋 / RAG** | LangChain | 自動處理 embedding、chunking 和相似度計算 |
+| **管理 / 清理** | 原生 client | 刪除 collection，或計算整個系統的 vector 總數 |
 
 ---
-## Basic Code Pattern (to learn the flow)
+## 基本的 code pattern（學流程用）
 
 ```python
 import chromadb
@@ -44,22 +44,21 @@ results = vector_db.similarity_search("How much does a senior dev make?")
 ```
 
 ---
-## The Relationship: Vector DB vs. Vector Store
+## 兩者的關係：vector DB vs vector store
 
-**Vector Database (The Engine):** This is the entire software system (like ChromaDB, Pinecone, or Weaviate). It handles the hard drive storage, the HNSW indexing math, and the security.
-
-**Vector Store (The Component):** This is the LangChain-specific abstraction. It is the "plug-in" that allows LangChain to talk to the database. When you code `vector_store = Chroma(...)`, you are creating a **Vector Store object that points to a specific collection inside the Vector Database**.
-
----
-## Single Source
-
-The biggest reason to work this way is that **ChromaDB is a file-based database**.
-If you have one script trying to open the database using the Native Client and another script trying to open it via LangChain separately, you might get a **"Database is Locked"** error.
-
-By passing the `native_client` directly into LangChain, you ensure that only **one connection** is open at a time. This prevents your FastAPI app from crashing when multiple users try to access the knowledge base at once.
+- **Vector database**：整套軟體系統（例如 ChromaDB、Pinecone、Weaviate）。負責硬碟儲存、HNSW index 的計算和安全。
+- **Vector store**：LangChain 的抽象，讓 LangChain 能和 database 溝通。寫 `vector_store = Chroma(...)` 時，建立的是一個 **vector store object，指向 vector database 裡的某個 collection**。
 
 ---
-### Code (Single Source)
+## 只用一個連線來源
+
+這樣做最大的原因：**ChromaDB 是以檔案為基礎的 database**。
+
+- 一個 script 用原生 client 開啟，另一個 script 另外用 LangChain 開啟，就可能出現 **"Database is Locked"** 錯誤。
+- 把 `native_client` 直接傳給 LangChain，就能確保同一時間只開**一個連線**，多個使用者同時存取 knowledge base 時，FastAPI 也不會 crash。
+
+---
+### Code（單一來源）
 
 ```python
 import chromadb

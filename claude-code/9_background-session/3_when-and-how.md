@@ -64,6 +64,9 @@ sequenceDiagram
     S-->>Sh: Ctrl+Z（回 shell，session 繼續跑）
 ```
 
+- 兩條路可以進入 session：從 agent view 選，或直接 `claude attach`。
+- 離開的按鍵不同：`←` 是 detach，`Ctrl+Z` 是回 shell；不管用哪一種，session 都會繼續跑。
+
 | 想做的事 | 指令 / 按鍵 |
 |---|---|
 | 打開列表 | `claude agents`（限縮目錄：`--cwd <path>`） |

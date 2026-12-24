@@ -1,13 +1,13 @@
-# Work with PDF (Low Level)
+# 處理 PDF（低階做法）
 
-## Basic Flow
+## 基本流程
 
-1. Pass `UploadFile` to the API.
-2. Read file bytes from `UploadFile`.
-3. Parse file bytes with `PdfReader`.
-4. Loop through pages and extract text.
-5. Pass extracted text (one page) to `split_text(text)`, splitting it into a list of chunks.
-6. Loop through chunks and append them to `documents` (to pass to the vector DB).
+1. 把 `UploadFile` 傳給 API。
+2. 從 `UploadFile` 讀出檔案的 bytes。
+3. 用 `PdfReader` 解析 bytes。
+4. 逐頁取出文字。
+5. 把取出的文字（一頁）傳給 `split_text(text)`，切成一個 list 的 chunk。
+6. 逐個把 chunk 加進 `documents`（之後傳給 vector DB）。
 
 ```python
 def split_text(text: str, chunk_size: int = 900, overlap: int = 120) -> list[str]:

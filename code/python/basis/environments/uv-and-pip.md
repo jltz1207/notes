@@ -2,64 +2,52 @@
 
 ## uv
 
-- package manager (for project)  
-- similar to npm
+- package manager（以專案為單位）
+- 類似 npm
 
 ---
-### 3. The Tool You Must Use: `uv` (The "Dotnet CLI" of Python)
+### 3. 一定要用的工具：`uv`（Python 的「Dotnet CLI」）
 
-As a C# dev, you will hate standard Python `pip` because it's slow and global. You want `uv`.
+從 C# 過來的人不會喜歡標準的 `pip`，因為它慢，而且預設全域安裝。該用的是 `uv`：用 Rust 寫的，比傳統工具快 10-100 倍。
 
-It's written in Rust and is 10-100x faster than traditional tools.
+- **安裝 package**：相當於 `dotnet add package OpenAI`：
 
-- **Install a package:** Instead of `dotret add package OpenAI`, you run:
-
-  Bash
   ```bash
   uv add openai
   ```
 
-- **Restore packages:** Instead of `dotnet restore`, you run:
+- **還原 package**：相當於 `dotnet restore`：
 
-  Bash
   ```bash
   uv sync
   ```
 
-- **Run the app:** Instead of `dotnet run`, you run:
+- **執行 app**：相當於 `dotnet run`：
 
-  Bash
   ```bash
   uv run fastapi dev main.py
   ```
 
-1. **Stop using `pip install` globally:** It's like installing every NuGet package into your Windows System32 folder. Always use a `.venv`.
-2. **Commit your `uv.lock`:** Just like `packages.lock.json`, this ensures that every dev in your team (and your production server in HK) uses the exact same version of every library.
-3. **Use `uv`:** It provides the "tight" feedback loop you're used to in Visual Studio.
+1. **不要全域使用 `pip install`**：就像把每個 NuGet package 都裝進 Windows 的 System32。一律使用 `.venv`。
+2. **把 `uv.lock` 加進 commit**：和 `packages.lock.json` 一樣，確保團隊每個人（以及 production server）用的 library 版本完全相同。
+3. **用 `uv`**：它提供和 Visual Studio 一樣快速的開發回饋。
 
 ---
 
-## Core Difference
+## 核心差別
 
- 
-
-| Feature | pip | uv |
+| 項目 | pip | uv |
 | :---- | :---- | :---- |
-| **Speed** | Standard (can be slow) | **Extremely Fast** (often 10-100x faster) |
-| **Written In** | Python | **Rust** |
-| **Scope** | Only installs packages | Manages **Python versions, venvs, and installs** |
-| **Reliability** | Can have "dependency hell" | Uses a sophisticated "resolver" to prevent conflicts |
-| **Cleanup** | Leaves files everywhere | Uses a global cache (saves disk space) |
+| **速度** | 一般（可能很慢） | **非常快**（通常快 10-100x） |
+| **用什麼寫的** | Python | **Rust** |
+| **範圍** | 只安裝 package | 管理 **Python 版本、venv 和安裝** |
+| **可靠度** | 可能陷入 dependency hell | 用進階的 resolver 避免衝突 |
+| **檔案** | 到處留下檔案 | 用全域 cache（節省磁碟空間） |
 
 ---
 
-## Why uv so popular?
+## 為什麼 uv 這麼受歡迎？
 
-- **No "Python Not Found" errors:** `uv` can actually download and install Python itself. If you need Python 3.12 but only have 3.10, you just type `uv python install 3.12`.  
-    
-- **Disk Space:** If you have 10 projects using `python-dotenv`, `pip` downloads it 10 times. `uv` downloads it **once** in a central cache and "links" it to your projects, saving Gigabytes of space.  
-    
-- **Single Binary:** You don't even need Python installed to install `uv`. It’s a single file that manages everything else.
-
----
-
+- **不會出現 "Python Not Found" 錯誤**：`uv` 可以自己下載和安裝 Python。需要 Python 3.12 但只有 3.10 時，輸入 `uv python install 3.12` 就好。
+- **磁碟空間**：10 個專案都用 `python-dotenv` 時，`pip` 會下載 10 次；`uv` 只下載**一次**到集中的 cache，再 link 到各專案，可以省下好幾 GB。
+- **單一執行檔**：安裝 `uv` 不需要先裝 Python。它是一個檔案，管理其他所有東西。

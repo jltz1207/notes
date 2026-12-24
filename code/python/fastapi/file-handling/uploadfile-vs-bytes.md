@@ -1,8 +1,8 @@
 # UploadFile & bytes
 
-## Fastapi File Handling
+## FastAPI 的檔案處理
 
-Fastapi offers two ways to receive files: `bytes` (using `File()`) and `UploadFile`. You almost always want to use `UploadFile` because it is much more efficient and feature-rich.  
+FastAPI 接收檔案有兩種方式：`bytes`（用 `File()`）和 `UploadFile`。幾乎所有情況都應該用 `UploadFile`，因為它更有效率，功能也更多。
 
 ---
 ### bytes
@@ -49,16 +49,13 @@ async def get_file_size(file: bytes = File(...)):
 
 ---
 
-## Comparison
+## 比較
 
-- summary: UploadFile superiors, because it is much more efficient and feature-rich
+- 總結：`UploadFile` 比較好，更有效率，功能更多
 
-
-| Feature | `bytes` (`File`) | `UploadFile` |
+| 項目 | `bytes`（`File`） | `UploadFile` |
 | :---- | :---- | :---- |
-| **Storage** | Read entirely into memory. | Stored in **memory** up to a limit, then automatically spilled to **disk**. |
-| **File Size** | Risk of crashing the server on large files (OOM). | Great for **large files** (videos, heavy PDFs, images). |
-| **Metadata** | No access to filename or content type directly. | Easy access to **filename**, **content-type**, etc. |
-| **API style** | Acts like raw data. | Acts like a standard **Python file-like object**. |
-
----
+| **儲存** | 全部讀進記憶體 | 先放**記憶體**，超過上限後自動寫到**磁碟** |
+| **檔案大小** | 大檔案可能讓 server crash（OOM） | 適合**大檔案**（影片、大的 PDF、圖片） |
+| **Metadata** | 不能直接取得檔名或 content type | 容易取得**檔名**、**content-type** 等 |
+| **API 風格** | 像原始資料 | 像標準的 **Python file-like object** |

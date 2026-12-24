@@ -36,6 +36,8 @@ flowchart LR
     API -->|"大量 429"| X["一批 request 失敗"]
 ```
 
+- `gather` 沒有節流：500 個 batch 就是同時 500 個 request，直接撞上 rate limit。
+
 ---
 ### 1.2 後果
 
@@ -66,6 +68,9 @@ flowchart LR
     W -.->|"有人釋放"| S
     R --> API["LLM API"]
 ```
+
+- 進入的條件是有沒有空位：最多 10 個在執行，其他的排隊。
+- 每完成一個就空出一個位子，所以同時的 request 數始終不超過 10。
 
 ---
 ### 2.2 實作

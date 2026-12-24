@@ -101,6 +101,9 @@ sequenceDiagram
     L->>L: 執行 Alice 最後的 graph node state 更新，關閉 HTTP connection，task 完成
 ```
 
+- 三個人都是連進來就註冊、馬上 PAUSE，所以 Bob 不用等 Alice 的 2 秒生成完。
+- Loop thread 只在 token 到的那一瞬間工作，其他時間都在等 kernel 叫醒。
+
 ---
 
 ## 隱藏的 Thread Pool（ThreadPoolExecutor）
@@ -281,6 +284,9 @@ graph TD
     LB --> N1
     LB --> N2
 ```
+
+- 三層擴展：load balancer 分到多台機器，每台跑多個 worker process，每個 worker 一個 event loop。
+- Sync 的工作另外丟到 thread pool，不佔用 event loop。
 
 ---
 ### A. Multi-Processing（繞開 Python 的 GIL）

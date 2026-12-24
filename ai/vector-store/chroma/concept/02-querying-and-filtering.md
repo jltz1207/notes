@@ -1,18 +1,18 @@
 # Advanced Querying & Filtering
 
-## 1. Metadata Filtering (where)
+## 1. Metadata filter（where）
 
-Query, returning a dictionary.
-
----
-### Common Operators
-
-- **$eq / $ne**: Equal to / Not equal to
-- **$gt / $gte**: Greater than / Greater than or equal to
-- **$lt / $lte**: Less than / Less than or equal to
+Query 會回傳一個 dictionary。
 
 ---
-### Example 1: Single Filter
+### 常用的運算子
+
+- **$eq / $ne**：等於 / 不等於
+- **$gt / $gte**：大於 / 大於或等於
+- **$lt / $lte**：小於 / 小於或等於
+
+---
+### 例子 1：單一條件
 
 ```python
 results = collection.query(
@@ -42,7 +42,7 @@ results = collection.query(
 ```
 
 ---
-### Example 2: Logical Operators ($and / $or)
+### 例子 2：邏輯運算子（$and / $or）
 
 ```python
 results = collection.query(
@@ -72,7 +72,7 @@ results = collection.query(
 }
 ```
 
-Example 3: Multi-Level Filter
+例子 3：多層條件
 
 ```python
 # The user's attributes (usually from your Auth system/JWT)
@@ -100,15 +100,15 @@ results = collection.query(
 )
 ```
 
-#### Tips for Permission Filters
+#### 權限 filter 的建議
 
-##### Handling "Public" Data
+##### 處理「公開」資料
 
-Always include a "public" or "global" tag in your metadata. It makes your query logic simpler because you can always `$or` the user's specific permissions with `{"is_public": True}`.
+Metadata 裡一定要有 "public" 或 "global" 標記。這樣 query 邏輯比較簡單，因為可以固定用 `$or` 把使用者自己的權限和 `{"is_public": True}` 合起來。
 
-##### The "Empty" Result Problem
+##### 「空」結果的問題
 
-In a security-first app, if a user has no permissions, your filter will return `None`. You should handle this gracefully in your UI:
+在重視安全的應用裡，使用者沒有任何權限時，filter 會回傳 `None`。UI 要好好處理這種情況：
 
 ```python
 if not results['ids'] or len(results['ids'][0]) == 0:
@@ -117,12 +117,12 @@ if not results['ids'] or len(results['ids'][0]) == 0:
 
 ---
 
-## Document Content Filtering (where_document)
+## 依文件內容過濾（where_document）
 
-Sometimes you want to filter based on the **text itself** without doing a full vector search. For example, "Find documents that mention 'Internal Use Only' and then do a vector search within those."
+有時想依**文字本身**過濾，不想對全部資料做 vector search。例如「找出提到 'Internal Use Only' 的 document，再在這些裡面做 vector search」。
 
-- **$contains:** Returns documents that contain a specific string.
-- **$not_contains:** Returns documents that do not contain the string.
+- **$contains**：回傳包含特定字串的 document。
+- **$not_contains**：回傳不包含該字串的 document。
 
 ```python
 results = collection.query(
@@ -133,32 +133,32 @@ results = collection.query(
 
 ---
 
-## Distance Metrics
+## Distance metric
 
-You've seen the code `{"hnsw:space": "cosine"}`, but it's important to know *why* the math matters for your query results.
+前面看過 `{"hnsw:space": "cosine"}`，這裡說明各種算法*為什麼*會影響 query 結果。
 
-**Cosine Similarity (The Text King)**
+**Cosine similarity（文字最常用）**
 
-- **Focus:** Direction/Orientation.
-- **Logic:** It doesn't matter if one document is 100 words and the other is 1,000 words. If they talk about the same topic, the **angle** between their vectors will be small.
-- **Best for:** Most NLP and chatbot tasks.
+- **看什麼**：方向。
+- **邏輯**：一份 100 個單字、另一份 1,000 個單字沒關係。講同一個主題，兩個 vector 之間的**角度**就小。
+- **適合**：大多數 NLP 和 chatbot 工作。
 
-**L2 (Euclidean Distance)**
+**L2（Euclidean distance）**
 
-- **Focus:** Magnitude/Straight-line distance.
-- **Logic:** It treats the vectors like points on a map. (0, 0) to (3, 4) is exactly 5 units away.
-- **Best for:** Image search or when the "intensity" or "length" of the data is a key feature.
+- **看什麼**：長度 / 直線距離。
+- **邏輯**：把 vector 當成地圖上的點。(0, 0) 到 (3, 4) 剛好是 5 個單位。
+- **適合**：圖片搜尋，或資料的「強度」、「長度」是關鍵特徵時。
 
-**Inner Product (IP)**
+**Inner product（IP）**
 
-- **Focus:** Projection.
-- **Logic:** Often used in recommendation systems (like Netflix or Amazon) where "popularity" or "weight" is baked into the vector itself.
+- **看什麼**：投影。
+- **邏輯**：常用於推薦系統（例如 Netflix、Amazon），「熱門程度」或「權重」已經包含在 vector 裡。
 
 ---
 
-## Querying by Vector
+## 直接用 vector 查詢
 
-Sometimes, you don't have a "text question." You might already have a vector (perhaps from another search or a different model) and you want to find matches directly.
+有時沒有「文字問題」，而是已經有 vector（可能來自另一次搜尋或另一個 model），想直接找相符的結果。
 
 ```python
 # Instead of query_texts, use query_embeddings

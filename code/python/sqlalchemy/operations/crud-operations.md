@@ -2,10 +2,10 @@
 
 ## Operation (SQLAlchemy)
 
-- db is a DBSession
+- db 是 DBSession
 
 ---
-### 1\. Insert
+### 1. Insert
 
 ```python
 # 1. Instantiate the model
@@ -23,9 +23,9 @@ db.refresh(new_user)
 
 ---
 
-### 2\. Read (Select)
+### 2. Read (Select)
 
-**Get All Rows**
+**取全部的 row**
 
 ```python
 from sqlalchemy import select
@@ -34,14 +34,14 @@ from sqlalchemy import select
 users = db.execute(select(User)).scalars().all()
 ```
 
-**Get One by Primary Key (ID)**
+**用 primary key（ID）取一筆**
 
 ```python
 # This is a high-speed shortcut
 user = db.get(User, 1)
 ```
 
-**Filtering (The "Where" Clause)**
+**過濾（where）**
 
 ```python
 # Get one specific user by email
@@ -52,13 +52,12 @@ user = db.execute(statement).scalar_one_or_none()
 statement = select(User).where(User.is_active == True, User.age >= 18)
 ```
 
-\- \- \- \- \- 
-
 #### scalars()
 
-- "unwrapper", it tells SQLAlchemy: "I don't want a list of rows containing objects; I just want the objects themselves."  
-    
-* Before scalars, (is used for complex query)  
+- 負責「拆開」結果，告訴 SQLAlchemy：「我不要一個 list 的 row 包著 object，我只要 object 本身。」
+
+* 沒有用 scalars（用於複雜的 query）
+
 ```python
 stmt = select(User)
 result = db.execute(stmt).all()
@@ -66,9 +65,11 @@ result = db.execute(stmt).all()
 # result looks like this:
 # [(<User object at 0x1>,), (<User object at 0x2>,)]
 ```
-- Each item is a **Row** containing one **User**. This is annoying because to get the username, you'd have to type `result[0][0].username`
 
-* After scalars,  
+- 每一項是一個 **Row**，裡面有一個 **User**。這樣很麻煩，要拿 username 得寫 `result[0][0].username`
+
+* 用了 scalars
+
 ```python
 stmt = select(User)
 users = db.execute(stmt).scalars().all()
@@ -76,20 +77,21 @@ users = db.execute(stmt).scalars().all()
 # users looks like this:
 # [<User object at 0x1>, <User object at 0x2>]
 ```
-- a clean list of Python objects. You can immediately do users\[0\].username
 
-**Common Patterns**  
+- 乾淨的 Python object list，可以直接寫 users[0].username
 
-| Code Chain | What it's for |
+**常用的 pattern**
+
+| Code | 用途 |
 | :---- | :---- |
-| `.scalars().all()` | Getting a **List** of objects (like all Users). |
-| `.scalar()` | Getting exactly **one** value (like a count or a single ID). |
-| `.scalars().first()` | Getting the **first** object in a list (or `None`). |
-| `.scalar_one_or_none()` | Getting one object safely (error if more than one exists). |
+| `.scalars().all()` | 取得 object 的 **list**（例如所有 User） |
+| `.scalar()` | 只取**一個**值（例如數量或單一 ID） |
+| `.scalars().first()` | 取 list 的**第一個** object（或 `None`） |
+| `.scalar_one_or_none()` | 安全地取一個 object（超過一個就拋出錯誤） |
 
 ---
 
-### 3\. Update
+### 3. Update
 
 ```python
 # 1. Find the user
@@ -104,7 +106,7 @@ if user:
 ```
 
 ---
-### 4\. Delete
+### 4. Delete
 
 ```python
 user = db.get(User, 1)
@@ -114,15 +116,12 @@ if user:
 ```
 
 ---
-### Common Modifier
+### 常用的 modifier
 
-| Operation | Syntax Example |
+| 操作 | 語法範例 |
 | :---- | :---- |
-| Ordering | `select(User).order_by(User.username.desc())` |
-| Limit (Pagination) | `select(User).limit(10)` |
-| Offset (Skip) | `select(User).offset(20)` |
-| Search (LIKE) | `select(User).where(User.username.contains("jason"))` |
-| Count | `from sqlalchemy import func;`<br>`db.execute(select(func.count(User.id))).scalar()` |
-
----
-
+| 排序 | `select(User).order_by(User.username.desc())` |
+| 限制筆數（分頁） | `select(User).limit(10)` |
+| Offset（跳過） | `select(User).offset(20)` |
+| 搜尋（LIKE） | `select(User).where(User.username.contains("jason"))` |
+| 計數 | `from sqlalchemy import func;`<br>`db.execute(select(func.count(User.id))).scalar()` |

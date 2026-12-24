@@ -215,6 +215,9 @@ flowchart TD
     A -.->|"較精確的路徑優先"| C
 ```
 
+- 同一個路徑有兩個 mount 時，比較精確的 `/app/chroma_data` 優先。
+- 所以 container 在這個路徑看到的是空的 volume，不是 host 的檔案。
+
 > [!warning] host 上的同名資料夾不會被用到
 > 專案資料夾裡如果本來就有 `chroma_data/` 或 `storages/`，掛了 named volume 之後，container 讀寫的都是 volume，host 那份資料不會同步，也不會被讀到。要搬資料進 volume，得另外複製。
 

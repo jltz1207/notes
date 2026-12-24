@@ -1,19 +1,19 @@
 # Embedding Pipeline Management
 
-## Embedding Function
+## Embedding function
 
-- The engine under the hood.
-- If you don't choose one, Chroma uses a basic local model (`all-MiniLM-L6-v2`).
-- While convenient, professional applications often need more "intelligence" (OpenAI) or "privacy" (local HuggingFace models).
+- 把文字變成 vector 的核心元件。
+- 沒有指定時，Chroma 用基本的本機 model（`all-MiniLM-L6-v2`）。
+- 這樣很方便，但正式的應用通常需要更好的理解能力（OpenAI），或更好的隱私（本機的 HuggingFace model）。
 
 ---
-### Swapping the "Engine"
+### 更換 model
 
-- Chroma provides a utility module to easily swap models. When you change the embedding function, you are changing how the database "understands" language.
+- Chroma 有 utility module，可以輕鬆更換 model。換掉 embedding function，就是改變 database「理解」語言的方式。
 
 #### Model A - OpenAI
 
-High intelligence, paid.
+理解能力強，要付費。
 
 ```python
 from chromadb.utils import embedding_functions
@@ -31,9 +31,9 @@ collection = client.get_or_create_collection(
 )
 ```
 
-#### Model B - Local Models
+#### Model B - 本機 model
 
-Privacy, free.
+保護隱私，免費。
 
 ```python
 huggingface_ef = embedding_functions.HuggingFaceEmbeddingFunction(
@@ -44,22 +44,22 @@ huggingface_ef = embedding_functions.HuggingFaceEmbeddingFunction(
 
 ---
 
-## The Dimensionality Lock
+## 維度會鎖定
 
-- Every model has a specific "dimension".
-- **OpenAI small:** 1536 dimensions vs **HuggingFace MiniLM:** 384 dimensions.
+- 每個 model 都有固定的「維度」。
+- **OpenAI small**：1536 維；**HuggingFace MiniLM**：384 維。
 
-**The Pipeline Rule:** If you embed your documents with OpenAI, you **must** also embed your query with OpenAI. If you try to query an OpenAI collection with a HuggingFace vector, the math will fail because the "shapes" don't match.
+**Pipeline 的規則**：document 用 OpenAI 做 embedding，query 也**必須**用 OpenAI。拿 HuggingFace 的 vector 去查 OpenAI 的 collection，會因為維度不同而算不出來。
 
 ---
 
-## Multimodal Pipelines (Text + Images)
+## Multimodal pipeline（文字 + 圖片）
 
-One of the most powerful features of a professional pipeline is **Multimodal** search. You can use a model like **CLIP** to turn both images and text into the *same* vector space.
+**Multimodal** 搜尋很強大：用 **CLIP** 之類的 model，可以把圖片和文字都轉到*同一個* vector 空間。
 
-**The result:** You can search for an image by typing a text description, or find similar images using an image as a query.
+**結果**：可以用文字描述搜尋圖片，也可以用圖片搜尋相似的圖片。
 
-- The "No-Label" workflow — AI can recognise the data (image).
+- 不需要標籤：AI 自己能辨認資料（圖片）。
 
 ```python
 # Conceptualizing a Multimodal Collection
@@ -71,34 +71,33 @@ image_collection = client.get_or_create_collection(
 ```
 
 ---
-### Example - CLIP (Contrastive Language-Image Pre-training)
+### 例子 - CLIP（Contrastive Language-Image Pre-training）
 
-- Trained on millions of pairs of images and their captions.
+- 用數百萬組圖片和說明文字訓練。
+- **兩個 encoder**：CLIP 有一個處理圖片，一個處理文字。
+- **怎麼連起來**：訓練時，學會讓兩個 encoder 對同一個東西產生相同的輸出。
 
-- **Two Encoders:** CLIP has an "Image Brain" and a "Text Brain."
-- **The Bridge:** During training, it learns to make the output of both brains identical when they are looking at the same thing.
+#### 兩個 encoder
 
-#### Two Encoders
+1. **Image encoder**（例如 Vision Transformer）：把 2D 的像素變成 512 個數字的 vector。
+2. **Text encoder**（例如 Transformer）：把一串文字變成 512 個數字的 vector。
 
-1. **Image Encoder**: (e.g., a Vision Transformer) turns a 2D grid of pixels into a vector of 512 numbers.
-2. **Text Encoder**: (e.g., a Transformer) turns a string of text into a vector of 512 numbers.
+要找出和文字最符合的圖片：
 
-To find the best match (image to the text):
-
-- It calculates the mathematical difference between the text vector and the image vector.
-
----
-### The "Pipeline"
-
-In a professional setting, your pipeline looks like this:
-
-1. **Ingestion:** You feed a folder of images into the **Image Encoder**.
-2. **Storage:** You store those vectors in ChromaDB.
-3. **Querying:** When a user types "red sports car," you feed that text into the **Text Encoder**.
-4. **Retrieval:** Chroma finds the image vectors that are mathematically closest to the "red sports car" text vector.
+- 計算文字 vector 和圖片 vector 之間的數學差距。
 
 ---
-### Implementation
+### Pipeline 的樣子
+
+正式的 pipeline 是這樣：
+
+1. **Ingestion**：把一個資料夾的圖片送進 **image encoder**。
+2. **儲存**：把這些 vector 存進 ChromaDB。
+3. **Query**：使用者輸入 "red sports car"，把文字送進 **text encoder**。
+4. **檢索**：Chroma 找出數學上最接近 "red sports car" 文字 vector 的圖片 vector。
+
+---
+### 實作
 
 ```python
 from chromadb.utils.embedding_functions import OpenCLIPEmbeddingFunction

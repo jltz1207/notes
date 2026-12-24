@@ -63,6 +63,10 @@ flowchart TD
     DIW -.-> HS
 ```
 
+- 上半（ingestion）每份文件只跑一次，下半（query time）每個 request 都跑；兩邊只在 index 相接。
+- 被判成 `DIRECT_LLM` 的 query 會跳過整段檢索，直接到 Generation。
+- 查核（Asynchronous verification）放在串流之後，不會拖慢第一個字。
+
 ---
 ### 2.2 哪些一直開、哪些看情況
 

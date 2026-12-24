@@ -1,6 +1,6 @@
 # Router(API)
 
-## Folder Structure
+## 資料夾結構
 
 ```text
     ├── api/               # Controllers / Routing Layer
@@ -14,28 +14,28 @@
 
 ---
 
-## Key Concept to Master
+## 要掌握的重點
 
-**1. Routing: The "Navigation" Layer**
+**1. Routing：導覽層**
 
-In FastAPI, routing is more than just URL paths; it's about how you organize your "AI Skills" into logical groups.
+FastAPI 的 routing 不只是 URL 路徑，也包括怎麼把各種 AI 功能分成有邏輯的群組。
 
-**Key Concepts to Master:**
+**要掌握的概念：**
 
-- **Path & Query Parameters:** *Path:* `/users/{user_id}` (Specific resource).
-  - *Query:* `/users?limit=10` (Filtering/Pagination).
-- **APIRouter (The "Controller" Split):** How to use `app.include_router()` to prevent a 2,000-line `main.py`.
-- **Tags & Metadata:** How to use the `tags=["AI"]` parameter so your Swagger UI (OpenAPI) stays organized for your frontend teammates.
-- **Status Codes:** Learning when to return a `201 Created` vs. a `200 OK` using the `status_code` parameter in your decorator.
+- **Path 和 query parameter**：
+  - *Path*：`/users/{user_id}`（特定的資源）。
+  - *Query*：`/users?limit=10`（過濾 / 分頁）。
+- **APIRouter（拆分 controller）**：怎麼用 `app.include_router()`，避免 `main.py` 變成 2,000 行。
+- **Tags 和 metadata**：怎麼用 `tags=["AI"]` 參數，讓 Swagger UI（OpenAPI）對 frontend 同事來說保持整齊。
+- **Status code**：用 decorator 的 `status_code` 參數，分清楚什麼時候回傳 `201 Created`、什麼時候回傳 `200 OK`。
 
 ---
 
-## include\_router()
+## include_router()
 
-### app.include\_router()
+### app.include_router()
 
--  break routes into smaller files and "plug" them into the main application using `app.include_router()`.
-
+- 把 route 拆成較小的檔案，再用 `app.include_router()` 接進主應用程式。
 
 (main.py)
 
@@ -50,7 +50,7 @@ app.include_router(
 )
 ```
 
--  import the routers and register them. This is the **Routing Assembly** phase.
+- import 各個 router 並註冊，這是 **routing assembly** 階段。
 
 (api.py)
 
@@ -59,27 +59,28 @@ api_router = APIRouter()
 api_router.include_router(users.router, prefix="/users", tags=["Users"])
 ```
 
-- allows you to take a group of routes defined in a separate file (a sub-router) and plug them into a larger router or the main application.
+- 可以把另一個檔案定義的一組 route（sub-router），接到更大的 router 或主應用程式。
 
 ---
 
 ### v1
 
-- **The `v1` Solution:** You keep the old logic at `/v1/users` and put the new, improved logic at `/v2/users`. This gives your users time to migrate without their apps breaking.
+- **`v1` 的解法**：舊邏輯留在 `/v1/users`，改良後的新邏輯放在 `/v2/users`。使用者有時間遷移，他們的 app 也不會壞掉。
 
 ---
 
-## Tags and Metadata
+## Tags 和 metadata
 
-They are the tools you use to transform a functional API into a professional, well-documented product. They primarily control how your API is presented in the auto-generated **Swagger UI**
+兩者主要控制 API 在自動產生的 **Swagger UI** 怎麼呈現，讓 API 的文件更完整、專業。
 
-Think of Tags as your "Folder Dividers" and Metadata as the "Labels and Descriptions" that tell users what the folders contain.
+- Tags：把 endpoint 分組。
+- Metadata：說明各組的內容。
 
 ---
-### Tags: The Organizer
+### Tags：分組
 
-- group related endpoints together  
-- visual difference  
+- 把相關的 endpoint 放在一起
+- 畫面上的差別：
   ![Swagger UI 的 Users 區塊：GET /api/v1/users/（Get Users）和 GET /api/v1/users/info（Getinfo）](../images/image28.png)
 
 ```python
@@ -96,9 +97,9 @@ api_router.include_router(users.router, prefix="/users", tags=["Users"])
 ```
 
 ---
-### Metadata: The Detailed Context
+### Metadata：詳細說明
 
-- allows adding rich descriptions, summaries, and external links to your API. You can define metadata for the **entire app** or for **specific tags**
+- 替 API 加上詳細描述、摘要和外部連結。可以替**整個 app** 或**特定的 tag** 定義 metadata
 
 ```python
 tags_metadata = [
@@ -119,7 +120,6 @@ tags_metadata = [
 app = FastAPI(openapi_tags=tags_metadata)
 ```
 
-**Visual Difference:**  
-**![Swagger UI 的 AI tag：旁邊有描述 Powerful AI processing endpoints. 和連結 Learn more about our AI Model](../images/image32.png)**  
+**畫面上的差別：**
 
----
+![Swagger UI 的 AI tag：旁邊有描述 Powerful AI processing endpoints. 和連結 Learn more about our AI Model](../images/image32.png)

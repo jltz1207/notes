@@ -1,17 +1,17 @@
-# Multi-Tenant Collection Design (Case Study)
+# Multi-tenant 的 collection 設計（案例）
 
 ## NotebookLM
 
-**謬誤 (misconception)**
+**常見的錯誤想法**
 
-- Each user's notebook has to create a new vector store (collection).
+- 使用者的每個 notebook 都要建立新的 vector store（collection）。
 
-If Google created a brand-new Collection inside a vector database every time a user clicked "New Notebook," the database server would quickly run out of file descriptors, metadata memory, and indexing overhead once millions of notebooks were created.
+如果 Google 在每次有人按「New Notebook」時，就在 vector database 建一個全新的 collection，notebook 達到數百萬個之後，database server 很快就會用完 file descriptor 和 metadata 記憶體，index 的 overhead 也會過大。
 
 ---
-### Solution — The Metadata Partition Strategy (Most Common)
+### 解法：用 metadata 分區（最常見）
 
-The system runs **one massive Collection** (or a few giant ones sharded by region) called something generic like `notebook_documents`. Every time you upload a document to a specific notebook, the system assigns a unique ID to that notebook.
+系統只用**一個巨大的 collection**（或依地區 shard 成幾個），取個通用的名稱，例如 `notebook_documents`。每個 notebook 有唯一的 ID，上傳文件到某個 notebook 時，就標上那個 ID。
 
 ```json
 {
@@ -28,7 +28,7 @@ The system runs **one massive Collection** (or a few giant ones sharded by regio
 
 ---
 
-## Structure Example
+## 結構範例
 
 ```
 ingestion_service                    retriever (LCEL pipeline)

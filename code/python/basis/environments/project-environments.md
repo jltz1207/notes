@@ -1,22 +1,23 @@
-# Project-based Environments
+# 以專案為單位的環境
 
-## The "Every Project" Rule
+## 規則：每個專案都要裝
 
-Even if you have package (e.g. `python-dotenv`) installed on your computer globally, you should still include it in every new project you build.
-
----
-## Why?
-
-If you share your code with a friend or deploy it to a server (like Heroku or AWS), that other computer won't have it.
+就算電腦已經全域安裝某個 package（例如 `python-dotenv`），每個新專案還是要自己列入。
 
 ---
-## Solution
+## 為什麼？
 
-List packages in your project's **requirements.txt** or **pyproject.toml**.   
-\=\> This tells the next person (or the server): "To run this code, you need this specific tool."
+把 code 分享給朋友，或部署到 server（例如 Heroku、AWS）時，那台電腦沒有這個 package。
 
 ---
-## Danger of “Only Once”
+## 解法
 
-- **Version Conflicts**: Project A might need python-dotenv version 1.0, but Project B might need version 2.0. If you only have one global version, one of your projects will eventually break.  
-- **Deployment Chaos**: When you try to move your code to a server, you'll have no record of which libraries your project actually needs to survive
+把 package 列在專案的 **requirements.txt** 或 **pyproject.toml**。
+
+> 這等於告訴下一個人（或 server）：「要執行這份 code，需要這個工具。」
+
+---
+## 「只裝一次」的危險
+
+- **版本衝突**：Project A 需要 python-dotenv 1.0，Project B 需要 2.0。只有一個全域版本時，其中一個專案遲早會壞掉。
+- **部署混亂**：要把 code 搬到 server 時，沒有記錄專案真正需要哪些 library。

@@ -6,10 +6,10 @@
 - from pydantic import BaseModel
 
 ---
-## ScretStr
+## SecretStr
 
-- behaves like a string  
-- but if try to print() the model / convert it to a string, it shows as '\*\*\*\*\*\*\*\*\*\*'.
+- 用起來像字串
+- 但 print() model 或轉成字串時，會顯示 '**********'
 
 ```python
 from pydantic import BaseModel, SecretStr
@@ -25,7 +25,7 @@ print(cfg.api_key.get_secret_value()) # '12345'
 ---
 ## EmailStr
 
-- valid email format
+- 必須是有效的 email 格式
 
 ```python
 from pydantic import BaseModel, EmailStr
@@ -35,7 +35,7 @@ class User(BaseModel):
 ```
 
 ---
-## PositiveInt 
+## PositiveInt
 
 ```python
 from pydantic import BaseModel, PositiveInt
@@ -44,17 +44,17 @@ class Profile(BaseModel):
     age: PositiveInt # 0 or -5 will raise a ValidationError
 ```
 
-| Type | What it validates |
+| 型別 | 驗證什麼 |
 | :---- | :---- |
-| `HttpUrl` | A valid URL starting with `http` or `https`. |
-| `FilePath` | A string that must point to an existing file on your computer. |
-| `IPvAnyAddress` | A valid IPv4 or IPv6 address. |
-| `PastDatetime` | A date/time that must be in the past. |
-| `FutureDatetime` | A date/time that must be in the future. |
+| `HttpUrl` | 有效的 URL，以 `http` 或 `https` 開頭 |
+| `FilePath` | 字串必須指向電腦上存在的檔案 |
+| `IPvAnyAddress` | 有效的 IPv4 或 IPv6 位址 |
+| `PastDatetime` | 日期 / 時間必須在過去 |
+| `FutureDatetime` | 日期 / 時間必須在未來 |
 
 ---
 
-## Union Types (Multiple Types)
+## Union type（多種型別）
 
 ```python
 class SearchResult(BaseModel):

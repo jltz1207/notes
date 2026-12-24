@@ -36,6 +36,9 @@ sequenceDiagram
     A-->>L: return "A"
 ```
 
+- A 先開始，但 B 先完成：完成順序看等待時間，不看啟動順序。
+- 兩個 sleep 重疊，所以總時間約 2 秒，不是 3 秒。
+
 ---
 ### 範例
 ```python

@@ -67,6 +67,9 @@ flowchart LR
     A -.->|"開啟前已有的 old.pdf：不會複製"| B
 ```
 
+- 只有開啟之後的新檔案會自動複製；`old.pdf` 這種舊檔要另外處理。
+- 複製是非同步的，所以兩邊會有短暫的不一致。
+
 | | CRR（Cross-Region） | SRR（Same-Region） |
 |---|---|---|
 | 複製到 | 另一個 region | 同一個 region |

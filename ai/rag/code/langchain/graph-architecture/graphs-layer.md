@@ -56,9 +56,8 @@ src/app/
 ---
 ## base.py
 
-- This abstract base class ensures that every specialized graph variant implements a standardized compilation pattern.  
-    
-- interface
+- 這個 abstract base class 確保每一種 graph 變體都用同一套標準的 compile 方式。
+- 作用是 interface。
 
 ```python
 # src/app/agent/graphs/base.py
@@ -89,11 +88,13 @@ class BaseGraphFactory(ABC):
 
 ---
 
-## adaptive\_rag.py
+## adaptive_rag.py
 
-- Dynamic Query Routing (Router)
-
-- decides whether to route a user's question directly to a specific Knowledge Base collection, a wider web-search fallback tool, or an immediate response node.
+- 動態的 query routing（router）。
+- 決定使用者的問題要送去哪裡：
+    - 特定的 Knowledge Base collection
+    - 範圍較廣的 web search fallback tool
+    - 直接回答的 node
 
 ```python
 from langgraph.graph import StateGraph, START, END
@@ -136,11 +137,11 @@ class AdaptiveRagGraphFactory(BaseGraphFactory):
 
 ---
 
-## corrective\_rag.py 
+## corrective_rag.py
 
-Corrective RAG (CRAG) evaluates retrieved documents for relevance. 
+Corrective RAG（CRAG）會評估檢索回來的文件相不相關。
 
-- if queried document is irrelevant, rewrite query, and retrieve again
+- 如果文件不相關，就改寫 query，再檢索一次。
 
 ```python
 from langgraph.graph import StateGraph, START, END
@@ -189,9 +190,11 @@ class CorrectiveRagGraphFactory(BaseGraphFactory):
 
 ---
 
-## self\_rag.py
+## self_rag.py
 
-Self-RAG adds post-generation grading. It parses the generated answer against both the source documents (to flag hallucinations) and the original user prompt (to ensure the question was fully resolved). 
+Self-RAG 多了生成之後的評分。它拿生成的答案和兩樣東西比對：
+- 來源文件：抓出 hallucination。
+- 使用者原本的 prompt：確認問題有完整回答到。
 
 ```python
 from langgraph.graph import StateGraph, START, END
@@ -240,13 +243,16 @@ class SelfRagGraphFactory(BaseGraphFactory):
         return workflow.compile()
 ```
 
-[Strategy] adaptive, corrective, self\_rag: Your `adaptive`, `corrective`, and `self_rag` modes are architectural design patterns that control the external environment and data flow. How it works: You are building an Agentic Loop *around* a standard LLM (like GPT-4o). Instead of the model doing hidden thinking, your application code physically moves data through pipelines—fetching document chunks, running them through Pydantic validators, rewriting query strings, or spinning up a web search tool. vs deepseek reasoning:
+**`adaptive`、`corrective`、`self_rag` 是策略，不是模型能力**：
+- 這三種 mode 是架構上的 design pattern，控制的是外部環境和資料流。
+- 運作方式：在標準 LLM（例如 GPT-4o）的**外面**建一個 agentic loop。
+- 不是由模型做看不見的思考，而是由你的程式把資料送過各段 pipeline：取回文件 chunk、跑 Pydantic validator、改寫 query 字串、啟動 web search tool。
 
-| Feature | DeepSeek Reasoning Mode | Your LangGraph RAG Architecture |
+和 DeepSeek reasoning 的比較：
+
+| 項目 | DeepSeek Reasoning Mode | 你的 LangGraph RAG 架構 |
 | :---- | :---- | :---- |
-| **Where it runs** | Deep inside the LLM's neural network. | In your Python backend code (`src/app/agent/`). |
-| **How it corrects** | Iterates on its own hidden text tokens. | Physically re-runs database queries or tools via **conditional edges**. |
-| **Knowledge Source** | Static training weights. | Dynamic, multi-tenant vector store collections (`knowledge_base_id`). |
-| **Visibility** | Hidden thought block text. | Fully observable via `run_manager` and tools like LangSmith. |
-
----
+| **在哪裡執行** | LLM 的 neural network 內部 | 你的 Python backend（`src/app/agent/`） |
+| **怎麼修正** | 反覆修改自己看不見的文字 token | 用 **conditional edges** 真的重跑 database query 或 tool |
+| **知識來源** | 固定的訓練權重 | 動態的 multi-tenant vector store collection（`knowledge_base_id`） |
+| **看不看得到** | 隱藏的 thought block 文字 | 可以用 `run_manager` 和 LangSmith 等工具完整觀察 |

@@ -1,23 +1,23 @@
 # factory pattern vs singleton pattern
 
-Both the **Factory Pattern** and the **Singleton Pattern** are creational design patterns—meaning they both deal with how objects are created—but they solve completely different problems and have opposite goals. 
+**Factory pattern** 和 **singleton pattern** 都是 creational design pattern，也就是都在處理物件怎麼建立。但它們解決的問題完全不同，目標也相反。
 
 ---
 ## Factory vs Singleton
 
-| Feature | Factory Pattern | Singleton Pattern (central point of access) |
+| 項目 | Factory pattern | Singleton pattern（集中的存取點） |
 | :---- | :---- | :---- |
-| **Primary Purpose** | To create and return objects without exposing instantiation logic to the client. | To guarantee that a class has only one instance and provide a global point of access to it. |
-| **Number of Instances** | **Multiple.** Usually creates a brand-new instance every time it is called. | **Strictly One.** Reuses the exact same instance every time it is called. |
-| **Flexibility / Polymorphism** | High. Can return different subclass types depending on inputs/config. | Low. Returns the exact same concrete instance every time. |
-| **State Management** | Objects created are typically independent and hold their own local state. | Holds shared/global state across the entire application. |
-| **Testing Impact** | Very test-friendly. Easy to mock out created classes or swap factories. | Difficult to unit test. Introduces hidden global state and tight coupling. |
+| **主要目的** | 建立並回傳物件，不讓呼叫端看到建立的邏輯 | 保證一個 class 只有一個 instance，並提供全域的存取點 |
+| **Instance 數量** | **多個**。通常每次呼叫都建立新的 instance | **只有一個**。每次呼叫都重用同一個 instance |
+| **彈性 / polymorphism** | 高。可以依輸入 / 設定回傳不同的 subclass | 低。每次都回傳同一個 instance |
+| **State 管理** | 建立的物件通常各自獨立，有自己的 state | 整個應用程式共用的全域 state |
+| **對測試的影響** | 很好測試。容易 mock 建立的 class 或更換 factory | 不容易做 unit test。會引入隱藏的全域 state 和緊密耦合 |
 
 ---
-## Main Difference
+## 主要差別
 
-- Factory: can have multiple instances, each returns different subclass types (can change)  
-- Singleton: only can have one instance
+- Factory：可以有多個 instance，每個可以是不同的 subclass（可以改變）
+- Singleton：只能有一個 instance
 
 ---
 
@@ -25,7 +25,7 @@ Both the **Factory Pattern** and the **Singleton Pattern** are creational design
 
 ### Factory
 
-- many/different instances
+- 多個 / 不同的 instance
 
 ```python
 class LoggerFactory:
@@ -62,65 +62,67 @@ print(db1 is db2)  # True (Identical instance in memory)
 ```
 
 ---
-# Usecases
-## Factory Pattern Use Cases
-### 1. LLM Provider / Model Routing
+# 使用情境
 
-* **Scenario:** Switching seamlessly between OpenAI (GPT-4o), Anthropic (Claude 3.5), and local models (Ollama, vLLM).
-* **Why Factory:** Instead of hardcoding `OpenAI()` clients throughout your codebase, a `ModelFactory` dynamically instantiates the correct LLM provider class based on user tier, dynamic load, cost budget, or config flags.
+## Factory pattern 的使用情境
 
----
-### 2. Multi-Modal Document Loaders & Chunkers
+### 1. LLM provider / model routing
 
-* **Scenario:** Parsing unstructured data (PDFs, Audio, Images, CSVs, Markdown) into standard document nodes for RAG.
-* **Why Factory:** A `DocumentLoaderFactory` takes a file path or MIME type (`application/pdf`, `audio/mp3`) and returns the appropriate parser class (e.g., `PyPDFLoader`, `WhisperAudioLoader`, or `UnstructuredLoader`) conforming to a unified `BaseLoader` interface.
+* **情境**：在 OpenAI（GPT-4o）、Anthropic（Claude 3.5）和本機 model（Ollama、vLLM）之間切換。
+* **為什麼用 factory**：不用在整個 codebase 寫死 `OpenAI()` client。`ModelFactory` 會依使用者等級、目前負載、成本預算或設定，動態建立正確的 LLM provider class。
 
 ---
-### 3. Agent Tool & Action Dispatcher
+### 2. 多種格式的 document loader 與 chunker
 
-* **Scenario:** Dynamically loading tools (Web Search, Code Interpreter, SQL Executor, Vector Search) for AI agents (LangChain / LangGraph).
-* **Why Factory:** An agent executor receives a tool name from an LLM call (`"call_sql_db"`). The `ToolFactory` instantiates the corresponding tool object along with its required sandboxed credentials and schema validations.
-
----
-### 4. Hybrid Retriever Creation
-
-* **Scenario:** Switching between Vector Search, Keyword (BM25) Search, or Hybrid Re-ranking retrievers based on query intent.
-* **Why Factory:** Depending on whether a user query requires dense semantic matching or exact entity/code search, a `RetrieverFactory` constructs the appropriate search strategy without exposing index configurations to the caller.
+* **情境**：把非結構化資料（PDF、音訊、圖片、CSV、Markdown）解析成標準的 document node，給 RAG 用。
+* **為什麼用 factory**：`DocumentLoaderFactory` 接收檔案路徑或 MIME type（`application/pdf`、`audio/mp3`），回傳對應的 parser class（例如 `PyPDFLoader`、`WhisperAudioLoader`、`UnstructuredLoader`），全部符合統一的 `BaseLoader` interface。
 
 ---
-### 5. Vector Store Provider Abstraction
+### 3. Agent tool 與 action 的分派
 
-* **Scenario:** Migrating or supporting multiple vector databases (e.g., Qdrant, Pinecone, ChromaDB, PGVector).
-* **Why Factory:** A `VectorStoreFactory` reads environment configurations and returns an instance of `BaseVectorStore`, ensuring that switching vector databases requires zero code changes in your core RAG pipelines.
-Why Factory: A VectorStoreFactory reads environment configurations and returns an instance of BaseVectorStore, ensuring that switching vector databases requires zero code changes in your core RAG pipelines.
-
----
-## Singleton Pattern Use Cases
-### 1. Shared Vector Database Connection Pool
-
-* **Scenario:** Maintaining database connection pools for high-throughput RAG search requests.
-* **Why Singleton:** Opening and closing vector DB network connections (e.g., Pinecone/Qdrant connection clients) on every user request causes huge latency overheads. A Singleton maintains a single, reusable connection pool across all API worker threads.
+* **情境**：替 AI agent（LangChain / LangGraph）動態載入 tool（Web Search、Code Interpreter、SQL Executor、Vector Search）。
+* **為什麼用 factory**：agent executor 從 LLM 的呼叫收到 tool 名稱（`"call_sql_db"`）。`ToolFactory` 建立對應的 tool object，連同它需要的 sandbox credentials 和 schema 驗證。
 
 ---
-### 2. Local Embedding & Cross-Encoder Reranker Models
+### 4. 建立 hybrid retriever
 
-* **Scenario:** Running local embedding models (e.g., `bge-m3`, `all-MiniLM-L6-v2`) or Re-rankers on CPU/GPU.
-* **Why Singleton:** Loading a BERT/Transformer weight file into GPU/RAM memory takes several seconds and gigabytes of memory. A Singleton ensures the model weights are loaded into memory **once** on application startup and reused concurrently across incoming API calls.
-
----
-### 3. Centralized Rate Limiters & Token Buckets
-
-* **Scenario:** Enforcing global rate limits (e.g., max 10,000 Tokens Per Minute on OpenAI) across concurrent async requests.
-* **Why Singleton:** If multiple agent workflows run in parallel, a single shared `TokenBucketRateLimiter` tracks remaining quota across all concurrent workers to prevent API `429 Too Many Requests` errors.
+* **情境**：依 query 的意圖，在 vector search、keyword（BM25）search 或 hybrid re-ranking retriever 之間切換。
+* **為什麼用 factory**：query 需要 dense 語意比對，還是精確的 entity / code 搜尋，由 `RetrieverFactory` 建立適合的搜尋策略，呼叫端不用知道 index 的設定。
 
 ---
-### 4. Global Configuration & Feature Flag Manager
+### 5. 抽象化 vector store provider
 
-* **Scenario:** Managing system prompts, prompt template versions, guardrail rules, and API keys.
-* **Why Singleton:** A central `SystemConfig` class loads system prompts and environmental parameters into memory once. When prompt templates are updated or dynamic feature flags flip, the entire application reflects the update consistently.
+* **情境**：遷移或支援多種 vector database（例如 Qdrant、Pinecone、ChromaDB、PGVector）。
+* **為什麼用 factory**：`VectorStoreFactory` 讀取環境設定，回傳 `BaseVectorStore` 的 instance。更換 vector database 時，核心 RAG pipeline 的 code 完全不用改。
 
 ---
-### 5. Distributed Guardrails & Memory Caching (e.g., Semantic Cache)
+## Singleton pattern 的使用情境
 
-* **Scenario:** Checking prompt safety (NeMo Guardrails / Llama Guard) or serving cached LLM responses for duplicate queries.
-* **Why Singleton:** Guardrails and semantic caches need a single point of truth to manage cached vector embeddings and maintain request telemetry across the entire runtime environment.
+### 1. 共用的 vector database connection pool
+
+* **情境**：替高流量的 RAG 搜尋維持 database connection pool。
+* **為什麼用 singleton**：每個使用者 request 都開關 vector DB 的網路連線（例如 Pinecone / Qdrant 的 client），latency 會很高。Singleton 維持一個可重用的 connection pool，讓所有 API worker thread 共用。
+
+---
+### 2. 本機的 embedding 與 cross-encoder reranker model
+
+* **情境**：在 CPU / GPU 上執行本機的 embedding model（例如 `bge-m3`、`all-MiniLM-L6-v2`）或 re-ranker。
+* **為什麼用 singleton**：把 BERT / Transformer 的權重檔載入 GPU / RAM，需要好幾秒和好幾 GB 的記憶體。Singleton 確保啟動時只載入**一次**，之後所有 API 呼叫共用。
+
+---
+### 3. 集中的 rate limiter 與 token bucket
+
+* **情境**：對並行的 async request 套用全域的 rate limit（例如 OpenAI 每分鐘最多 10,000 tokens）。
+* **為什麼用 singleton**：多個 agent workflow 平行執行時，由一個共用的 `TokenBucketRateLimiter` 追蹤所有 worker 的剩餘額度，避免 API 回傳 `429 Too Many Requests`。
+
+---
+### 4. 全域設定與 feature flag 管理
+
+* **情境**：管理 system prompt、prompt template 版本、guardrail 規則和 API key。
+* **為什麼用 singleton**：集中的 `SystemConfig` class 把 system prompt 和環境參數載入記憶體一次。更新 prompt template 或切換 feature flag 時，整個應用程式一致反映。
+
+---
+### 5. Guardrail 與 memory cache（例如 semantic cache）
+
+* **情境**：檢查 prompt 是否安全（NeMo Guardrails / Llama Guard），或對重複的 query 回傳 cache 裡的 LLM 回應。
+* **為什麼用 singleton**：Guardrail 和 semantic cache 需要單一的 source of truth，才能管理 cache 的 embedding，並維持整個 runtime 的 request telemetry。

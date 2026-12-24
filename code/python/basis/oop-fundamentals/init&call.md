@@ -1,13 +1,13 @@
-# \_\_init\_\_ (Method)
+# `__init__`（Method）
 
-## Definition
+## 定義
 
-- \_\_init\_\_ is a special method in python classes  
-- used to initialize object attributes  
-- automatically called when creating a new instance of a class
+- `__init__` 是 Python class 的特殊 method
+- 用來初始化 object 的 attribute
+- 建立 class 的新 instance 時自動呼叫
 
 ---
-## Example
+## 例子
 
 ```python
 class Dog:
@@ -46,12 +46,12 @@ class ChromaService:
         return None
 ```
 
-- the self will be passed automatically
+- self 會自動傳入
 
 ---
-## \_\_call\_\_
+## `__call__`
 
-- if a class implements the **\_\_call\_\_** method, instances of that class behave like functions. You can "call" them using parentheses ().
+- 如果 class 實作了 **`__call__`** method，它的 instance 就能像 function 一樣使用，可以用括號 () 來「呼叫」。
 
 ```python
 class Multiplier:

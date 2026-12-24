@@ -139,6 +139,9 @@ flowchart LR
     W -.->|"cos 0.0168"| OK
 ```
 
+- 上面那條路是錯配：cl100k 切出來的 ID 拿去查 MiniLM 的表，查到完全無關的字。
+- 過程中沒有任何錯誤訊息，只有最後的 cosine 0.0168 看得出來壞了。
+
 | 比較 | 正確 vector | 錯配 vector |
 | :-- | --: | --: |
 | 和正確 vector 的 cosine | 1.0000 | 0.0168 |
@@ -318,6 +321,9 @@ flowchart TD
     P -->|"否，384 維就夠"| L
     Q -.->|"⚠️ 以為 HuggingFaceEmbeddingFunction 是 local"| X["其實還是送到 Hugging Face server"]
 ```
+
+- 第一個問題就決定大半：文字不能送出機器，就只能選 local。
+- 虛線是常見誤會：`HuggingFaceEmbeddingFunction` 名字像 local，其實會把文字送出去。
 
 ---
 ### 3.5 怎麼設定

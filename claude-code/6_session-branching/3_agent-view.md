@@ -34,6 +34,9 @@ flowchart TB
     S1 --> SA2["/subtask（不列入 agent view）"]
 ```
 
+- Agent view 只列第一層的背景 session。
+- `/fork` 的複製品自己佔一列；subagent 和 `/subtask` 掛在某個 session 底下，不會列出來。
+
 | | subagent / `/subtask` | `/fork` | `claude --resume <id> --fork-session` |
 |---|---|---|---|
 | 是否為獨立 session | 否 | 是（新 ID） | 是（新 ID） |

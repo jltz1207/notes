@@ -1,8 +1,9 @@
 # Run and Debug
 
-1. Python: Select Interpreter \=\> `.\.venv\Scripts\python.exe`  
-2. "create a launch.json file" \=\> Python \=\> FastApi  
-3. Automatically generate a file  
+1. Python: Select Interpreter → `..venv\Scripts\python.exe`
+2. "create a launch.json file" → Python → FastApi
+3. 自動產生檔案：
+
    ```json
    {
        "version": "0.2.0",
@@ -28,14 +29,11 @@
 
 > uvicorn 本身、CLI 選項與 `--reload` / `--workers` 的說明見 [server/02-running-uvicorn.md](../server/02-running-uvicorn.md)。
 
-- is a pointer that tells the server where to find the application code  
-- `main`: This refers to the Python **module** (the file). Uvicorn looks for a file named `main.py` in your current directory.
+告訴 server 去哪裡找應用程式的 code：
 
-  `:`: This is the separator between the file and the object inside it.
-
-  `app`: This is the specific **variable** inside `main.py` that holds your FastAPI instance.
-
-\~\~\~
+- `main`：Python **module**（檔案）。Uvicorn 在目前的目錄找 `main.py`。
+- `:`：分隔檔案和裡面的 object。
+- `app`：`main.py` 裡存放 FastAPI instance 的**變數**。
 
 ```text
 LoginFastapi/            <-- You are here in your terminal
@@ -47,6 +45,4 @@ LoginFastapi/            <-- You are here in your terminal
 │   └── models.py
 ```
 
-- In this case, app.main:app is needed
-
----
+- 這種結構要寫 app.main:app

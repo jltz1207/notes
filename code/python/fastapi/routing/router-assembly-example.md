@@ -1,8 +1,8 @@
-# Example
+# 例子
 
-## `api.py` (The "Main Router Assembly")
+## `api.py`（組合主要的 router）
 
-This file is the **central hub**. Its only job is to import all the mini-routers from the `endpoints/` folder and "stitch" them together into one big versioned router.
+這個檔案是**中心**。唯一的工作是 import `endpoints/` 資料夾裡的所有小 router，組合成一個有版本的大 router。
 
 ```python
 from fastapi import APIRouter
@@ -16,12 +16,10 @@ api_router.include_router(users.router, prefix="/users", tags=["Users"])
 api_router.include_router(ai_tasks.router, prefix="/ai", tags=["AI Engineering"])
 ```
 
-\-
-
 ---
-## Endpoints/ (The "Individual Controllers")
+## Endpoints/（各個 controller）
 
-Example (`app/api/v1/endpoints/users.py`):
+例子（`app/api/v1/endpoints/users.py`）：
 
 ```python
 from fastapi import APIRouter
@@ -38,10 +36,8 @@ async def create_user():
     return {"message": "User created"}
 ```
 
-\-
-
 ---
-## Connection (In [`main.py`](http://main.py))
+## 連接（在 [`main.py`](http://main.py)）
 
 ```python
 # app/main.py
@@ -72,8 +68,7 @@ async def root():
 
 ## Query parameters
 
-- url: http://127.0.0.1:8000/api/v1/users/info?id=1\&value=data  
-- 
+- url: http://127.0.0.1:8000/api/v1/users/info?id=1&value=data
 
 ```python
 @router.get("/info")
@@ -90,7 +85,7 @@ async def getInfo(
 
 ### raise HTTPException(...)
 
-In a normal function, you use `return` to send data back. But when something goes wrong (like a user not being found), you don't want to return data—you want to **interrupt the entire process** and jump straight to the error response.
+一般 function 用 `return` 回傳資料。但出錯時（例如找不到 user），你不是要回傳資料，而是要**中斷整個流程**，直接跳到錯誤的 response。
 
 ```python
 # 1. Client asks for User 99
@@ -103,14 +98,14 @@ raise HTTPException(status_code=404, detail="Not Found")
 #    { "detail": "User with ID 99 was not found" }
 ```
 
-**Flow**
+**流程**
 
-1. **Immediate Stop:** Python stops executing the current function immediately. Any code written *after* the `raise` line will **never** run.
-2. **Bubble Up:** The exception "bubbles up" through your layers of code (Services -> Routers) until it hits the **FastAPI Exception Handler**.
-3. **JSON Transformation:** FastAPI catches that specific `HTTPException` object and converts it into a standardized JSON response.
-4. **Network Response:** The server sends a raw HTTP packet to the browser/client with the 404 status code and your `detail` message in the body.
+1. **立刻停止**：Python 立刻停止執行目前的 function。`raise` *之後*的 code **永遠不會**執行。
+2. **往上傳**：exception 一層層往上傳（Services -> Routers），直到 **FastAPI exception handler**。
+3. **轉成 JSON**：FastAPI 接住這個 `HTTPException` object，轉成標準的 JSON response。
+4. **網路回應**：server 把 HTTP response 送給瀏覽器 / client，status code 是 404，body 裡是你的 `detail` 訊息。
 
-Success Status Code
+成功的 status code
 
 ```python
 from fastapi import APIRouter, status
@@ -131,7 +126,7 @@ async def delete_user(user_id: int):
 ```
 
 ---
-### Error Status Code
+### 錯誤的 status code
 
 - 404
 
@@ -150,6 +145,5 @@ async def get_user(user_id: int):
     return {"id": user_id, "email": "jason@hk-tech.com"}
 ```
 
-- status\_code=status.HTTP\_500\_INTERNAL\_SERVER\_ERROR,  
-- status\_code=status.HTTP\_401\_UNAUTHORIZED	
-
+- status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+- status_code=status.HTTP_401_UNAUTHORIZED

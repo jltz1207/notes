@@ -224,6 +224,9 @@ flowchart LR
     end
 ```
 
+- 同樣 17 個 query：只用 semantic 時有 8 個要送 LLM，前面加上規則層後只剩 3 個。
+- 規則層 ① 先接走 11 個，② 只需要處理剩下的 6 個。
+
 | | 只用 semantic | cascade ① → ② | 差 |
 | :-- | :-- | :-- | :-- |
 | 送到 ③ LLM 的 query | 8 / 17 | 3 / 17 | **少 5 次 LLM 呼叫** |

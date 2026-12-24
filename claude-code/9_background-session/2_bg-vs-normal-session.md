@@ -39,6 +39,9 @@ flowchart TB
     N -->|"← 或 /bg"| BG
 ```
 
+- 普通 session 的 process 綁在終端機；bg session 的 process 在 daemon 裡，終端機只負責顯示和輸入。
+- 按 `←` 或 `/bg`，就是把普通 session 移交給 daemon。
+
 | | 普通 session | bg session |
 |---|---|---|
 | 掛在哪裏 | 你開的那個終端機 | daemon（`backend: "daemon"`） |

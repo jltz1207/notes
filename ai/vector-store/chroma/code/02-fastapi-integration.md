@@ -1,25 +1,25 @@
 # FastAPI Integration
 
-## Flow
+## 流程
 
-1. Add ChromaDB dependency and config keys.
-2. Add a reusable Chroma service under `services`.
-3. Add request/response schemas for insert and search.
-4. Add new API endpoints and wire them into the v1 router.
-5. Add a short README section with env vars and example calls.
+1. 加入 ChromaDB dependency 和設定的 key。
+2. 在 `services` 底下新增可重用的 Chroma service。
+3. 新增 insert 和 search 的 request / response schema。
+4. 新增 API endpoint，接到 v1 router。
+5. 在 README 加一小節，說明環境變數和呼叫範例。
 
 ---
 
-## Added Code
+## 新增的 code
 
-| File | Purpose |
+| 檔案 | 用途 |
 | :---- | :---- |
-| `models/chroma.py` | Pydantic Models |
-| `services/chroma_service.py` | Reusable service |
+| `models/chroma.py` | Pydantic model |
+| `services/chroma_service.py` | 可重用的 service |
 | `api/v1/endpoints/chroma.py` | API |
 
 ---
-### (A) Pydantic Models
+### (A) Pydantic model
 
 ```python
 from typing import Any
@@ -52,7 +52,7 @@ class ChromaQueryResponse(BaseModel):
 ```
 
 ---
-### (B) Reusable Service
+### (B) 可重用的 service
 
 ```python
 from functools import lru_cache
@@ -161,7 +161,7 @@ async def query_documents(
 
 ---
 
-## If OpenAI Key Is Missing
+## 沒有 OpenAI key 時
 
-**OpenAI key present:** the embedding function runs on OpenAI's side.
-**OpenAI key missing:** the embedding function runs locally via Chroma's default embedding path.
+- **有 OpenAI key**：embedding function 在 OpenAI 那邊執行。
+- **沒有 OpenAI key**：embedding function 在本機執行，用 Chroma 預設的 embedding。

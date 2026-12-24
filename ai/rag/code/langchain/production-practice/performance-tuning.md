@@ -1,11 +1,11 @@
 # Practice
 
 ---
-# llm (improve performance)
+# llm（改善效能）
 
-## Set Timeout, retries
+## 設定 timeout、retries
 
-### Flow
+### 流程
 
 ```
 [ Your App ] ─( 1. Primary Model Call )──→ [ API Server ]
@@ -40,14 +40,14 @@
 
 ---
 
-## Cache LLM Model 
+## Cache LLM model
 
-- instead of create in every time
+- 不要每次都重新建立 model
 
 ---
-### Wrong Example
+### 錯誤範例
 
-- init model again in every calls
+- 每次呼叫都重新初始化 model
 
 ```python
 class LLMFactory():
@@ -69,21 +69,21 @@ class LLMFactory():
 ---
 # batch
 
-\- executes tasks **concurrently** 
+- **並行**（concurrently）執行多個 task
 
 ---
 
-### **Sync `batch` vs. Async `abatch`**
+### 同步 `batch` vs 非同步 `abatch`
 
-* **`batch()` (Synchronous):** Uses a thread pool (`ThreadPoolExecutor`) behind the scenes to run items concurrently.
+**`batch()`（同步）**：背後用 thread pool（`ThreadPoolExecutor`）並行處理各個 item。
 
-When you call `batch()`:
+呼叫 `batch()` 時：
+- LangChain 啟動一個 `ThreadPoolExecutor`，把 30 個 task 各分給一條 worker thread。
+- 這 30 條 worker thread **平行**送出 request。
+- 這段期間，30 條 thread 各自卡在 blocking I/O，等網路回應。
 
-- LangChain spins up a `ThreadPoolExecutor` and assigns each of the 30 tasks to a separate worker thread.
-- Those 30 worker threads fire off their requests **in parallel**.
-- During this time, those 30 threads are individual blocking I/O calls waiting on network responses.
-
-* **`abatch()` (Asynchronous):** Uses non-blocking `asyncio` coroutines, making it significantly lighter on memory and system resources when handling high-volume I/O-bound tasks like calling LLM APIs.
+**`abatch()`（非同步）**：用 non-blocking 的 `asyncio` coroutine。
+- 處理大量 I/O-bound 的 task（例如呼叫 LLM API）時，記憶體和系統資源的用量明顯較少。
 
 ```
 Thread Timeline (Single Event Loop Thread)
@@ -114,5 +114,3 @@ results = await chain.abatch(
     config={"max_concurrency": 3}       # default: unlimited
 )
 ```
-
----

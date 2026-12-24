@@ -1,8 +1,8 @@
 # env.py
 
-## Notes for env.py 
+## env.py 的注意事項
 
-- After setting up the Base, it has to import **app.models (to run the app.models.init)**
+- 設定好 Base 之後，一定要 import **app.models（為了執行 app/models/`__init__.py`）**
 
 ```python
 from logging.config import fileConfig
@@ -20,5 +20,12 @@ import app.models  # noqa: F401 — registers all OR
 config = context.config
 ```
 
-| app.models.\_\_init\_\_ `from app.db.session import Base` `from .user import User` `from .user_collection import UserCollection` run the file under models, registering all the table Alembic can see all metadata of these tables (inside the Base) |
-| :---- |
+`app/models/__init__.py` 裡有：
+
+- `from app.db.session import Base`
+- `from .user import User`
+- `from .user_collection import UserCollection`
+
+作用：
+- 執行 models 底下的檔案，註冊所有 table。
+- Alembic 就能看到這些 table 的 metadata（在 Base 裡面）。

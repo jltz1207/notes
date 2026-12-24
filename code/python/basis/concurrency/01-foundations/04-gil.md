@@ -44,6 +44,9 @@ sequenceDiagram
     T1->>G: acquire（資料回來了）
 ```
 
+- 同一時間只有一條 thread 拿著 GIL 執行 bytecode。
+- T1 等網路時會先放掉 GIL，所以 T2 可以在這段時間執行。
+
 | 情況 | 釋放 GIL？ |
 |---|---|
 | blocking I/O：`socket`、檔案讀寫、`time.sleep` | ✅ |

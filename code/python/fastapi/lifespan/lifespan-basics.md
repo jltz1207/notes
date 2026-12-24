@@ -2,16 +2,16 @@
 
 ## lifespan
 
-- **lifespan** is a FastAPI feature that lets you define code that runs **once at startup and once at shutdown** of the entire application — not per-request
+- **lifespan** 是 FastAPI 的功能，讓你定義在整個應用程式**啟動時執行一次、關閉時執行一次**的 code，不是每個 request 都執行
 
-**FastAPI will:**
+**FastAPI 會：**
 
-* Call `lifespan(app)` when the server boots  
-* Run everything **before** `yield` as startup logic  
-* Run everything **after** `yield` as shutdown logic  
-* Keep the app serving requests **at** the `yield`
+* Server 啟動時呼叫 `lifespan(app)`
+* `yield` **之前**的部分當作啟動邏輯執行
+* `yield` **之後**的部分當作關閉邏輯執行
+* 停**在** `yield` 時，app 持續處理 request
 
-**why never ends?**
+**為什麼不會結束？**
 
 ```python
 # FastAPI does something like this internally:
@@ -20,20 +20,20 @@ async with lifespan(app):
 # exits here only when serve_requests_forever() finishes
 ```
 
-**flow:** 
+**流程：**
 
-1. reach “async with lifespan(app)  
-2. first yield  
-3. second yield  
-4. await serve\_requests\_forever() \# until shut down  
-5. shut down  
-6. runs remaining code (after yield)
+1. 執行到 async with lifespan(app)
+2. 第一個 yield
+3. 第二個 yield
+4. await serve_requests_forever()，直到關閉
+5. 關閉
+6. 執行剩下的 code（yield 之後的部分）
 
 ---
 
-### Example
+### 例子
 
-**client.py**  
+**client.py**
 
 ```python
 @asynccontextmanager
@@ -47,10 +47,10 @@ async def checkpointer_lifespan():
         _saver = None
 ```
 
-- when start up, runs til **yield**  
-- when shut down, resume from **yield**
+- 啟動時，執行到 **yield** 為止
+- 關閉時，從 **yield** 繼續執行
 
-**main.py**  
+**main.py**
 
 ```python
 @asynccontextmanager
@@ -63,7 +63,7 @@ app = FastAPI(openapi_tags=tags_metadata, lifespan=lifespan)
 
 ---
 
-### Two yield operation
+### 兩個 yield 的運作
 
 ```text
 FastAPI enters lifespan(app)

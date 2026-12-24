@@ -1,11 +1,11 @@
-# SQLAlchemy ORM Setup (Explaination)
+# SQLAlchemy ORM Setup（說明）
 
-## Database Entity/Database Schema
+## Database entity / database schema
 
-In the `models/` folder, you define the **Database Schema**. 
+在 `models/` 資料夾定義 **database schema**。
 
-- These classes represent your tables in PostgreSQL or SQL Server.  
-    
+- 這些 class 代表 PostgreSQL 或 SQL Server 裡的 table。
+
   ```text
       ├── models/         # Database Entities (EF Entities)
       │   ├── user.py
@@ -14,7 +14,7 @@ In the `models/` folder, you define the **Database Schema**.
 
 ---
 
-## SQLAlchemy ORM Setup
+## SQLAlchemy ORM setup
 
 ```text
 ├── db/              # Data Access Layer
@@ -23,7 +23,7 @@ In the `models/` folder, you define the **Database Schema**.
 ```
 
 ---
-### db/session.py (SQLAlchemy version 2.0)
+### db/session.py（SQLAlchemy 2.0）
 
 ```python
 from sqlalchemy import create_engine
@@ -54,10 +54,10 @@ def get_db():
         db.close()
 ```
 
-- **Engine**: Manages database connections and SQL execution  
-- **SessionLocal**: Factory for creating database sessions (like database cursors)  
-- **Base**: Parent class that all table models inherit from  
-- **get\_db()**: FastAPI dependency that provides a clean database session per request
+- **Engine**：管理 database 連線和 SQL 的執行
+- **SessionLocal**：建立 database session 的 factory（類似 database cursor）
+- **Base**：所有 table model 都要繼承的 parent class
+- **get_db()**：FastAPI dependency，替每個 request 提供乾淨的 database session
 
 ---
 
@@ -82,7 +82,7 @@ class User(Base):
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 ```
 
-- create a users table in database
+- 在 database 建立 users table
 
 #### Enum
 
@@ -108,7 +108,7 @@ class Otp_verification(Base):
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 ```
 
-#### Enum in Pydantic
+#### Pydantic 裡的 enum
 
 ```python
 import enum
@@ -119,7 +119,7 @@ class OTPType(str, enum.Enum):  # Inheriting from 'str' is the "Pro Tip"
     PAYROLL_VIEW = "PAYROLL_VIEW"
 ```
 
-Why `(str, enum.Enum)`? By inheriting from `str`, Pydantic and FastAPI will treat it as a string automatically when serializing to JSON. This prevents "Object is not JSON serializable" errors.
+為什麼寫 `(str, enum.Enum)`？繼承 `str` 之後，Pydantic 和 FastAPI 在 serialize 成 JSON 時會自動當成字串，避免 "Object is not JSON serializable" 錯誤。
 
 ```python
 from pydantic import BaseModel, Field

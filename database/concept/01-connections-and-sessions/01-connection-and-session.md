@@ -39,6 +39,9 @@ graph LR
     C == "socket（connection）" ==> B
 ```
 
+- 一條 connection 對應一個專屬的 backend process，由 postmaster fork 出來。
+- Session state 存在 backend 裡，不在 Python 的 `Connection` 物件裡。
+
 | 角度 | 看到的東西 | 怎麼觀察 |
 |---|---|---|
 | 網路 | 一條 socket（client IP:port ↔ server IP:port） | `pg_stat_activity.client_addr` / `client_port` |
@@ -191,6 +194,9 @@ graph LR
     C1 == "1 : 1" ==> S1
     C2 == "1 : 1" ==> S2
 ```
+
+- Request 是「借」connection，不是擁有；connection 屬於 pool。
+- Connection 和 session 是 1 : 1，而 transaction 一次最多 1 個。
 
 | 關係 | 數量 | 依據 |
 |---|---|---|

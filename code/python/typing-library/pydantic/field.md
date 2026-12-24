@@ -1,24 +1,24 @@
 # Field
 
-## Summary of `Field` Capabilities 
+## `Field` 功能總覽
 
-| Category | Arguments | Use Case |
+| 類別 | 參數 | 用途 |
 | :---- | :---- | :---- |
-| **Numbers** | gt, lt, ge, le, multiple\_of | Prices, ages, counts |
-| **Strings** | min\_length, max\_length, pattern | Usernames, codes, IDs |
-| **Metadata** | title, description, examples | Documentation, UI generation |
-| **Mapping** | alias, validation\_alias | Consuming non-Pythonic APIs |
-| **Secrets** | exclude | Hiding passwords/tokens |
+| **數字** | gt, lt, ge, le, multiple_of | 價格、年齡、數量 |
+| **字串** | min_length, max_length, pattern | 使用者名稱、代碼、ID |
+| **Metadata** | title, description, examples | 文件、產生 UI |
+| **對應** | alias, validation_alias | 接收命名不符合 Python 慣例的 API |
+| **機密** | exclude | 隱藏 password / token |
 
 ---
 
-## Numeric Constraints
+## 數字的限制
 
-When dealing with numbers, you often need to define ranges. `Field` provides several shorthand arguments for this:
+處理數字時常要限制範圍，`Field` 提供幾個簡寫參數：
 
-- `gt` / `ge`: Greater than / Greater than or equal to.
-- `lt` / `le`: Less than / Less than or equal to.
-- `multiple_of`: Ensures the number is divisible by a specific value.
+- `gt` / `ge`：大於 / 大於或等於
+- `lt` / `le`：小於 / 小於或等於
+- `multiple_of`：必須是某個數的倍數
 
 ```python
 from pydantic import BaseModel, Field
@@ -31,12 +31,12 @@ class InventoryItem(BaseModel):
 
 ---
 
-## String Constraints 
+## 字串的限制
 
-Strings are the most common source of "messy" data. `Field` helps you enforce formatting without writing custom regex every time (though you can do that too).
+字串是最常出現「髒」資料的地方。`Field` 可以強制格式，不用每次自己寫 regex（但也可以寫）。
 
-- `min_length` / `max_length`: Self-explanatory.
-- `pattern`: Takes a Regular Expression (Regex) to enforce specific formats (like a hex code or a specific ID format).
+- `min_length` / `max_length`：最短 / 最長長度。
+- `pattern`：用 regular expression（regex）強制特定格式（例如 hex 色碼或特定的 ID 格式）。
 
 ```python
 class Profile(BaseModel):
@@ -46,17 +46,17 @@ class Profile(BaseModel):
 
 ---
 
-## Metadata and Documentation 
+## Metadata 與文件
 
-- adding extra context to your data  
-- other tools (like FastAPI or documentation generators) use it to explain to humans (and other developers) what that data actually represents
+- 替資料加上額外的說明
+- 其他工具（例如 FastAPI 或文件產生器）用它向人（和其他開發者）解釋資料代表什麼
 
-- `title` / `description`: Adds human-readable context to the field.
-- `examples`: Provides a list of example values for API documentation.
-- `alias`: This is a lifesaver when your Python code uses `snake_case` but the API you're consuming uses `camelCase`.
+- `title` / `description`：替欄位加上人看得懂的說明。
+- `examples`：API 文件用的範例值。
+- `alias`：Python code 用 `snake_case`，但你接收的 API 用 `camelCase` 時很有用。
 
 ---
-### Code Example
+### Code 範例
 
 ```python
 from pydantic import BaseModel, Field
@@ -77,9 +77,9 @@ class APIResponse(BaseModel):
 first_name: str = Field(alias="FirstName")
 ```
 
-**Extra Custom Metadata (json\_schema\_extra)**
+**額外的自訂 metadata（json_schema_extra）**
 
-- If the standard fields (title, description, examples) aren't enough, you can add anything you want via json\_schema\_extra
+- 標準欄位（title、description、examples）不夠用時，可以用 json_schema_extra 加任何東西
 
 ```python
 class UIComponent(BaseModel):
@@ -94,17 +94,17 @@ class UIComponent(BaseModel):
 
 ---
 
-## Default Values, default\_factory
+## 預設值與 default_factory
 
-- **default**: The value is calculated **once** when your code first starts.  
-- **default\_factory**: calculated when object is created
+- **default**：code 一開始執行時計算**一次**。
+- **default_factory**：建立 object 時才計算。
 
 **3. `default_factory`**
 
-This is the most important part.
+這是最重要的部分。
 
-- A `default` value (like `default="123"`) is **static**—every new user would start with "123" unless you changed it.
-- A `default_factory` is **dynamic.** it takes a function (a "factory") and runs that function every single time a new object is created. This ensures that no two users accidentally share the same ID.
+- `default`（例如 `default="123"`）是**靜態**的：每個新 user 一開始都是 "123"，除非你改掉。
+- `default_factory` 是**動態**的：它接收一個 function（factory），每次建立新的 object 都執行一次，所以不會有兩個 user 意外共用同一個 ID。
 
 ---
 ### Code
@@ -121,16 +121,13 @@ class LogEntry(BaseModel):
 
 ---
 
-## Controlling Serialization
+## 控制 serialization
 
-- use **Field** to tell Pydantic how to behave when you turn the model back into a dictionary or JSON
-
-- **exclude**: If set to True, this field will be omitted when you call ***model\_dump()***. Perfect for sensitive data like passwords.
+- 用 **Field** 告訴 Pydantic：把 model 轉回 dictionary 或 JSON 時要怎麼處理
+- **exclude**：設成 True 時，呼叫 ***model_dump()*** 會略過這個欄位。適合 password 之類的敏感資料。
 
 ```python
 class UserAccount(BaseModel):
     username: str
     password_hash: str = Field(exclude=True)
 ```
-
----

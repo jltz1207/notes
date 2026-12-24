@@ -34,6 +34,9 @@ flowchart LR
     CF -->|"沒有 cache：去 origin 拿"| S3["Origin：S3 的 index.html"]
 ```
 
+- 有 cache 時走虛線，S3 完全不會收到 request。
+- 只有沒有 cache 時才會到 origin，所以 origin 的負擔比使用者的 request 數少。
+
 | | CloudFront | Origin |
 |---|---|---|
 | 放的是 | 副本，會過期 | 正本 |
@@ -65,6 +68,9 @@ flowchart LR
     CF -->|"VPC origin：AWS 內部連線"| E["EC2：10.0.2.15<br>（示意，private）"]
     U -.->|"直接連：連不到"| E
 ```
+
+- 使用者只能經過 CloudFront 這一條路到 EC2。
+- EC2 只有 private IP，所以直接連是連不到，不是被權限擋下。
 
 ---
 
@@ -175,6 +181,8 @@ flowchart LR
     U["使用者"] --> CF["CloudFront：app.example.com"]
     CF -->|"custom origin"| M["https://api.my-server.com（不在 AWS）"]
 ```
+
+- CloudFront 前面的部分不變，換掉的只有 origin 的網址。
 
 | | Origin 在 AWS | Origin 在其他地方 |
 |---|---|---|

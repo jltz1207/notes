@@ -63,6 +63,9 @@ environment:
 >    B --> C["③ 替換 YAML 裡的 ${VAR}<br>${POSTGRES_USER} → jason_admin"]
 >    C --> D["④ 用替換後的 YAML 建 container<br>environment 才進 container"]
 >```
+>
+> - 前三步都在 host 上完成，container 只會看到替換後的結果。
+> - 同名變數以 shell 環境變數為準，會蓋過 `.env`。
 
 <br/>
 

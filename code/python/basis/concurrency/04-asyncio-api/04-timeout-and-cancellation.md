@@ -53,6 +53,9 @@ sequenceDiagram
     L->>M: await t 拋出 CancelledError
 ```
 
+- `cancel()` 只是做標記，真正的 `CancelledError` 要等 loop resume task 時才拋出。
+- Task 清理完要再 `raise`，最後才會是 cancelled 狀態。
+
 > [!important] 只能在 `await` 處被取消
 > 如果 task 正在跑一段沒有 `await` 的 CPU 迴圈，`cancel()` 要等它碰到下一個 `await` 才會生效。
 > `to_thread` 的 worker thread 更是**完全不會被中斷**，見 [[asyncio.to_thread]] <u>Section 4.2</u>。

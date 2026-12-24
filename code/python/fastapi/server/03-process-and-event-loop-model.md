@@ -44,6 +44,9 @@ flowchart TB
     SOCK --> W1 & W2
 ```
 
+- 每個 worker process 各有自己的 event loop 和 thread pool，彼此不共用記憶體。
+- 共用的只有 listening socket；parent process 不處理 request。
+
 | 層 | 數量 | 負責 |
 |---|---|---|
 | parent process | 1 | 啟動、監控、重啟 worker；**不跑你的 app** |
@@ -200,6 +203,9 @@ flowchart TD
     Q -->|"async def 裡需要呼叫少量 blocking code"| T["async def + await asyncio.to_thread(...)"]
     Q -->|"大量 CPU 計算"| P["async def + run_in_executor(process_pool)"]
 ```
+
+- 判斷依據是 endpoint 裡呼叫的 library：非同步的用 `async def`，blocking 的用 `def`。
+- 兩種混用時，留在 `async def`，把 blocking 的部分丟給 `to_thread`。
 
 > [!danger] 最糟的組合
 > 在 `async def` 裡直接呼叫 blocking code（`requests.get`、`time.sleep`）→ 卡住該 worker 唯一的 event loop，**這個 worker 上所有的 request 都會停住**。

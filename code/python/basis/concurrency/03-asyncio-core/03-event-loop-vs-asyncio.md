@@ -36,6 +36,9 @@ flowchart TB
     Impl["Loop 實作<br/>預設 SelectorEventLoop / ProactorEventLoop（Windows）<br/>或 uvloop"] -.->|"提供"| EL
 ```
 
+- Event loop 是 asyncio 裡的核心，不等於 asyncio；上面還有高階 API 和 primitives。
+- 換成 `uvloop` 只是換掉 loop 的實作，上層的 code 不用改。
+
 ---
 
 ## 3. 程式碼中的關係

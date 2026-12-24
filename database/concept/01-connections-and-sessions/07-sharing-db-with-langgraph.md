@@ -69,6 +69,9 @@ graph LR
     CP --> DB
 ```
 
+- 兩個 pool 的 `autocommit` 設定不同，所以可以各自滿足 ORM 和 `PostgresSaver`。
+- 代價是 connection 相加：一個 worker 最多佔 15 + 10 = 25 條。
+
 ```mermaid
 graph LR
     subgraph App["一個 uvicorn worker process"]

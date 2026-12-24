@@ -1,8 +1,8 @@
-# usage\_metadata (Langchain)
+# usage_metadata（Langchain）
 
-## The 3 Pillars of Token Usage Metrics
+## Token 用量的 3 個指標
 
-When you make a call to an LLM node in LangGraph, the `usage_metadata` object tracks three distinct metrics. Each serves a specific purpose in your application's state machine:
+在 LangGraph 的 LLM node 呼叫模型時，`usage_metadata` 會記錄三個指標，各有用途：
 
 ```json
 "usage_metadata": {
@@ -13,9 +13,10 @@ When you make a call to an LLM node in LangGraph, the `usage_metadata` object tr
 ```
 
 ---
-## Accessing
+## 怎麼取得
 
-### a) Direct Attribute Access 
+### a) 直接讀 attribute
+
 ```python
 # 2. Access the usage_metadata attribute directly
 usage = ai_message.usage_metadata
@@ -26,7 +27,7 @@ print("Total Tokens:", usage["total_tokens"])
 ```
 
 ---
-### b) OpenAI format in response_metadata
+### b) response_metadata 裡的 OpenAI 格式
 
 ```python
 token_usage = ai_message.response_metadata.get("token_usage", {})
@@ -38,30 +39,24 @@ total_tokens = token_usage.get("total_tokens")
 
 ---
 
-## Explanation
+## 說明
 
-#### **A. Input Tokens (Prompt Tokens)**
+#### A. Input Tokens（Prompt Tokens）
 
-This represents everything you sent *into* the model. It includes:
+你送*進*模型的所有內容，包括：
 
-* The SystemMessage system instructions.  
-* The historical conversation log (all prior HumanMessage and AIMessage strings).  
-* Any context retrieved from an external vector search database (RAG).  
-* Hidden internal instructions injected by your graph setup.
+* SystemMessage 的系統指令。
+* 對話歷史（之前所有 HumanMessage 和 AIMessage 的文字）。
+* 從外部 vector database 檢索來的 context（RAG）。
+* graph 設定自動加入、看不見的內部指令。
 
-\- \- \- \- \- \- \- \-
+#### B. Output Tokens（Completion Tokens）
 
-#### **B. Output Tokens (Completion Tokens)**
+模型*生成*的文字量。對 cloud provider 來說，生成 output token 比讀 input token 更花算力和時間，所以單價明顯較高。
 
-This is the amount of text the model *generated* in response. Generating output tokens is computationally more expensive and time-consuming for cloud infrastructure providers than reading input tokens, which is why output tokens are priced significantly higher.
+#### C. Total Tokens
 
-#### \- \- \- \- \- \- \- \-
+單純相加：INPUT + OUTPUT
 
-
-#### **C. Total Tokens**
-
-The simple mathematical sum:   
-INPUT \+ OUTPUT
-
-This metric is critical for tracking your strict execution limitations, known as the Context Window (e.g., GPT-4o has a context window limit of 128,000 tokens). If your Total Tokens exceed this limit, the model will throw a runtime error and crash.
-
+- 這個指標用來檢查有沒有超過 context window（例如 GPT-4o 的上限是 128,000 tokens）。
+- Total tokens 超過上限時，模型會拋出 runtime error。

@@ -1,6 +1,6 @@
 # await operations
 
-## Select (and Joins) 
+## Select（和 join）
 
 ```python
 from sqlalchemy import select
@@ -19,9 +19,9 @@ user_with_address = result_join.scalars().all()
 ---
 ## Insert
 
-You can insert data either by executing an explicit `insert()` statement or by adding an object to the session.
+有兩種方式：執行明確的 `insert()` statement，或把 object 加進 session。
 
-* *Note:* If you use `session.add()`, it is a synchronous operation. You don't `await` it until you force it to write to the database using `await session.flush()`.
+* *注意*：`session.add()` 是同步操作，不用 `await`。要等到用 `await session.flush()` 強制寫入 database 時，才需要 `await`。
 
 ```python
 from sqlalchemy import insert
@@ -39,10 +39,10 @@ await session.flush()  # Awaited here to send it to the DB
 ---
 ## Update
 
-Like inserts, bulk updates use `execute()`, while individual object updates are tracked by the session and sent during a flush.
+和 insert 一樣：批次更新用 `execute()`；個別 object 的修改由 session 追蹤，在 flush 時送出。
 
 ---
-### Method A)
+### 方法 A)
 
 ```python
 # 1. Retrieve the object. This hits the DB, so it MUST be awaited.
@@ -58,7 +58,7 @@ if user:
 ```
 
 ---
-### Method B)
+### 方法 B)
 
 ```python
 from sqlalchemy import update
@@ -71,7 +71,8 @@ await session.execute(stmt)
 ---
 ## Delete
 
-| synchronous
+同步（synchronous）：
+
 ```python
 # 1. Fetch the object first
 user = session.get(User, 1)
@@ -82,7 +83,9 @@ session.delete(user)
 # 3. Fired to the database network here (Awaited)
 session.commit()
 ```
- asynchronous
+
+非同步（asynchronous）：
+
 ```python
 from sqlalchemy import delete
 
@@ -90,11 +93,8 @@ from sqlalchemy import delete
 stmt = delete(User).where(User.id == 5)
 await session.execute(stmt)
 ```
-  |
-| :---- |
 
 ---
 ## Commit
 
-Committing finalizes the transaction, writes all pending changes to the database, and closes the transaction block. This involves network round-trips and must be awaited.
-
+Commit 會完成 transaction：把所有等待中的變更寫入 database，並結束 transaction block。過程需要網路來回，所以一定要 await。

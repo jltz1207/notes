@@ -86,6 +86,9 @@ flowchart TD
   I --> J
 ```
 
+- 計畫寫完後一定會停在 `ExitPlanMode` 等你選，不會自己開始改 code。
+- 選「No, keep planning」會回到讀檔階段；兩個「Yes」的差別只在之後的 edit 要不要逐一核准。
+
 ---
 ### 3.1 核准畫面的選項
 

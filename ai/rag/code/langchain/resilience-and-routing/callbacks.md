@@ -2,7 +2,11 @@
 
 ## Callbacks
 
-Callbacks work as **asynchronous/synchronous event listeners** bound to the execution pipeline. They decouple operational code (token counting, logging, context checking, metrics tracking) from your primary application logic (prompts, chains, and models). 
+Callback 是綁在執行 pipeline 上的 **event listener（同步或非同步）**。
+
+它把兩種 code 分開：
+- 維運用的 code：token 計數、logging、context 檢查、指標追蹤
+- 主要的應用邏輯：prompt、chain、model
 
 ---
 ## Event Lifecycle
@@ -24,13 +28,13 @@ Callbacks work as **asynchronous/synchronous event listeners** bound to the exec
   └── Returns LLM Response to Your App
 ```
 
-| Lifecycle Hook | When It Triggers | Common Use Case |
+| Lifecycle hook | 什麼時候觸發 | 常見用途 |
 | :---- | :---- | :---- |
-| on\_llm\_start | Right **before** sending the prompt payload to the LLM. | Pre-execution token checks, guardrails, prompt logging. |
-| on\_llm\_end | Right **after** receiving a successful response from the LLM. | Tracking generated token usage, recording latency, response logging. |
-| on\_llm\_error | When the LLM call throws an exception (e.g., Context Limit Exceeded, 401 Auth). | Error tracking, alerting, triggering external fallbacks. |
-| on\_chain\_start / end | When entering/exiting a LCEL chain or Graph node. | Pipeline step tracing and timing. |
-| on\_tool\_start / end | When an Agent calls or receives output from a Tool. | Agent execution inspection. |
+| on_llm_start | 把 prompt payload 送給 LLM **之前** | 執行前檢查 token、guardrail、記錄 prompt |
+| on_llm_end | 成功收到 LLM 回應**之後** | 追蹤生成的 token 用量、記錄 latency、記錄回應 |
+| on_llm_error | LLM 呼叫拋出 exception（例如 Context Limit Exceeded、401 Auth） | 追蹤錯誤、告警、觸發外部 fallback |
+| on_chain_start / end | 進入 / 離開 LCEL chain 或 graph node | 追蹤 pipeline 各步驟與耗時 |
+| on_tool_start / end | Agent 呼叫 tool，或收到 tool 的輸出 | 檢查 agent 的執行過程 |
 
 ---
 ## Code
@@ -72,4 +76,3 @@ chain.invoke(
 for handler in self.callback_manager.handlers:
     handler.on_llm_start(serialized, prompts, **kwargs)
 ```
-

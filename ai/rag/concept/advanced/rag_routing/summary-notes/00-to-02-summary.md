@@ -50,6 +50,9 @@ flowchart LR
     Rt -->|"走對路徑"| P["Query Rewrite / Hybrid / Rerank<br/>（路徑內優化，做壞了只降 ~10%）"]
 ```
 
+- 兩條路的代價差很多：路徑選錯，品質掉約 80%；路徑對了但優化做壞，只掉約 10%。
+- 所以要先確認 routing 對，再去調 rewrite、hybrid、rerank。
+
 ---
 ### 標準 RAG 的假設與五種 Crash
 
@@ -145,6 +148,9 @@ flowchart LR
     S1["LLM structured output<br/>(先驗證 taxonomy)"] -->|"累積 500+ 標註"| S2["Embedding routing<br/>(延遲 500ms→20ms)"]
     S2 -->|"流量夠大、taxonomy 穩定"| S3["Fine-tuned classifier<br/>(最終優化)"]
 ```
+
+- 順序是由左到右：先用 LLM 驗證 taxonomy，有標註資料之後才換成更快的方法。
+- 每一步都有前提：累積 500+ 標註才換 embedding；流量夠大、taxonomy 穩定才 fine-tune。
 
 ---
 ### 實務最佳解：三層混合 Router

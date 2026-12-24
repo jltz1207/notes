@@ -1,40 +1,43 @@
 # Asynchronous & Streaming
 
-## Why async?
+## 為什麼用 async？
 
-In a standard Web API, a DB query takes 10–50ms. In an AI API, a GPT-4o response can take **5–30 seconds**.
+一般的 Web API，一次 DB query 要 10–50ms。AI API 裡，GPT-4o 的回應可能要 **5–30 秒**。
 
-* **Sync (Bad):** If you use a standard `def`, your server thread is "locked" for 30 seconds. No other user can connect.  
-* **Async (Good):** With `async def`, the thread is released back to the "Event Loop" while waiting for the AI. Your server can handle thousands of concurrent users even with slow AI responses.
+* **Sync（不好）**：用一般的 `def`，server thread 會被「鎖住」30 秒，其他使用者連不進來。
+* **Async（好）**：用 `async def`，等 AI 的時候會把 thread 還給 event loop。就算 AI 回應很慢，server 也能同時處理數千個使用者。
+
+> [!note] 和 FastAPI 實際行為的差異
+> 上面的「鎖住」指的是佔用一條 thread。FastAPI 把一般的 `def` endpoint 放進 threadpool 執行，所以會先用完 threadpool，其他 request 才要排隊，不是一個 request 就擋住所有人。真正會擋住所有人的，是在 `async def` 裡做 blocking 呼叫。（未查證、未實測）
 
 ---
-## Comparison
+## 對照
 
-| Concept | C\# (.NET) | Python (FastAPI) |
+| 概念 | C#（.NET） | Python（FastAPI） |
 | :---- | :---- | :---- |
-| **Non-blocking Method** | async Task\<T\> | async def |
-| **Wait for Result** | await | await |
-| **Multiple Tasks** | Task.WhenAll() | asyncio.gather() |
-| **Yielding Multiple** | IAsyncEnumerable\<T\> | **Asynchronous Generators** (async yield) |
-| **Background Work** | Task.Run() | BackgroundTasks (FastAPI Built-in) |
+| **Non-blocking method** | `async Task<T>` | async def |
+| **等待結果** | await | await |
+| **多個 task** | Task.WhenAll() | asyncio.gather() |
+| **逐個產生多個值** | `IAsyncEnumerable<T>` | **Asynchronous generator**（async yield） |
+| **背景工作** | Task.Run() | BackgroundTasks（FastAPI 內建） |
 
 ---
-## Streaming Concept
+## Streaming 的概念
 
-**1. The Mechanics: How it Works**
+**1. 怎麼運作**
 
-The "Magic" happens through the interaction between the **Event Loop** and **Asynchronous Generators**.
+靠的是 **event loop** 和 **asynchronous generator** 的配合。
 
-1. **The Request:** The client (browser/app) hits your endpoint.
-2. **The Handshake:** FastAPI sends a header: `Transfer-Encoding: chunked`. This tells the client, *"I don't know how big this is yet, just stay open."*
-3. **The Loop:** The **Async Generator** runs until it hits a `yield`.
-   - It "pauses" its execution state.
-   - The **Event Loop** immediately takes that chunk and sends it over the socket.
-   - While the AI is "thinking" for the next chunk (during an `await`), the Event Loop is **free** to handle other users.
-4. **The Close:** When the generator finishes, a final "zero-length" chunk is sent to close the connection.
+1. **Request**：client（瀏覽器 / app）呼叫 endpoint。
+2. **Handshake**：FastAPI 送出 header：`Transfer-Encoding: chunked`。意思是告訴 client：*「還不知道總共多大，先保持連線。」*
+3. **Loop**：**async generator** 執行到 `yield`。
+   - 它暫停執行，保留 state。
+   - **Event loop** 立刻把這個 chunk 從 socket 送出去。
+   - AI 在「想」下一個 chunk 時（`await` 期間），event loop **有空**處理其他使用者。
+4. **結束**：generator 完成後，送出一個長度為零的 chunk，關閉連線。
 
 ---
-## Example
+## 例子
 
 ```python
 from fastapi.responses import StreamingResponse

@@ -1,43 +1,41 @@
-# Virtual Environment (venv) 
+# Virtual Environment (venv)
 
-- Folder inside your project that contains its own copy of the Python interpreter and its own set of libraries
+- 專案裡的一個資料夾，有自己的 Python interpreter 和自己的一組 library
 
-**Without venv**: Every project on your computer shares the same "backpack" of tools. If one project needs Version 1.1 and another needs Version 1.2, everything breaks.
+**沒有 venv**：電腦上所有專案共用同一組 library。一個專案需要 1.1 版，另一個需要 1.2 版，就會壞掉。
 
-**With venv:** Every project has its own private "toolbox."
+**有 venv**：每個專案都有自己獨立的一組 library。
 
 ---
 
-## Setup venv with uv (latest way)
+## 用 uv 設定 venv（最新的做法）
 
-1. pip install uv (install uv in the global environment), **uv self update** (to latest version)
+1. pip install uv（在全域環境安裝 uv），**uv self update**（更新到最新版）
 
-2. uv init 
+2. uv init
+    - 把空資料夾變成設定完整的 Python 專案，不用自己建立設定檔和目錄結構。
 
-| It essentially transforms an empty folder into a fully configured Python project, saving you from having to manually create configuration files or set up directory structures. Think of it as the "getting started" button for your codebase. |
-| :---- |
-
-3. uv venv (create venv directory)
+3. uv venv（建立 venv 目錄）
 
 4. uv add python-dotenv
 
-5. uv add \-r requirement.txt
+5. uv add -r requirement.txt
 
-`uv` automatically looks for a virtual environment. If it doesn't find one, it **creates it for you**, activates it, installs the library, and creates a "lockfile" (to remember the version) all in one go.
+`uv` 會自動尋找 virtual environment。找不到時，它會一次完成：**自動建立**、啟用、安裝 library，並產生 lockfile（記錄版本）。
 
 ---
 
-## Setup venv with pip (older way)
+## 用 pip 設定 venv（舊的做法）
 
-1. python \-m venv venv  
-- This tells Python to run the "venv" module to create a new folder named venv inside your project directory.  
-- **Results:** New Folder contains a copy of python.exe and a site-packages folder where your libraries will live.
+1. python -m venv venv
+- 叫 Python 執行 venv module，在專案目錄建立名為 venv 的新資料夾。
+- **結果**：新資料夾裡有一份 python.exe，以及放 library 的 site-packages 資料夾。
 
-2. .\\venv\\Scripts\\Activate.ps1  
-- changes your terminal's settings so that whenever you type `python` or `pip`, it uses the versions **inside that folder**, not the global ones.
+2. `.\venv\Scripts\Activate.ps1`
+- 改變 terminal 的設定，之後輸入 `python` 或 `pip`，用的是**這個資料夾裡**的版本，不是全域的。
 
-3. pip install python-dotenv  
-- Since you are now "active" inside the venv, `pip` looks at the local `site-packages` folder. It sees that it's empty, so it downloads and installs the library **right there** in your project folder.
+3. pip install python-dotenv
+- 現在 venv 已經啟用，`pip` 會看本地的 `site-packages` 資料夾。它是空的，所以把 library 下載並安裝到**這個**專案資料夾裡。
 
 ```text
 venv
@@ -58,11 +56,11 @@ venv
 
 ---
 
-**Summary Table: The "Before and After"**
+**總結：前後對照**
 
-| Action | Global (No venv) | Local (With venv) |
+| 動作 | 全域（沒有 venv） | 本地（有 venv） |
 | :---- | :---- | :---- |
-| **Where is code?** | `C:\Users\User\AppData\...` | `D:\Jason_codespace\python\test\venv` |
-| **Installing tools** | Messy; affects the whole computer | Clean; only affects this project |
-| **Moving project** | Hard (must remember every library) | Easy (just share `requirements.txt`) |
-| **Error risk** | High ("Requirement already satisfied") | Low (Everything is isolated) |
+| **Library 放在哪裡？** | `C:\Users\User\AppData...` | `D:\Jason_codespace\python\test\venv` |
+| **安裝工具** | 混亂，影響整台電腦 | 乾淨，只影響這個專案 |
+| **搬移專案** | 困難（要記住每個 library） | 容易（只要分享 `requirements.txt`） |
+| **出錯風險** | 高（"Requirement already satisfied"） | 低（全部隔離） |

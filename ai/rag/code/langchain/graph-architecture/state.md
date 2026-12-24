@@ -1,7 +1,7 @@
 # Graph Architecture
 
 ---
-# 1  \- Knowledge Base Project
+# 1  - Knowledge Base 專案
 
 ![企業級 LangGraph RAG 架構：API tier（FastAPI）→ orchestration layer（State Manager、由 Routing、Query Rewrite、Retrieval、Relevance Grader、Generation、Hallucination Guard 組成的 cyclic graph、PostgreSQL checkpointer）→ component tier（Retriever、LLM Service、Graders 等），右側 data tier 是 Postgres 和 ChromaDB](../images/image97.png)
 
@@ -49,7 +49,7 @@ src/app/
 ---
 # State
 
-## The Global State Object (`src/app/agent/state.py`) 
+## 全域的 State object（`src/app/agent/state.py`）
 
 ```python
 from typing import List, Dict, Any, TypedDict

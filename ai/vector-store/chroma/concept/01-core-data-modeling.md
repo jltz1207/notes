@@ -1,8 +1,8 @@
 # Core Data Modeling
 
-## File Folder System
+## 階層結構
 
-The hierarchy: Tenant → Database → Collection.
+階層是：Tenant → Database → Collection。
 
 ![Chroma 的階層：一個 Tenant 底下有多個 Database，每個 Database 有多個 Collection，每個 Collection 有多個 Doc](images/chroma-tenancy-hierarchy.png)
 
@@ -22,30 +22,30 @@ The hierarchy: Tenant → Database → Collection.
         `-- [Collection: Market_Research]
 ```
 
-**1. The Tenant (The "Building")**
+**1. Tenant**
 
-The **Tenant** is the top-level container. In a software-as-a-service (SaaS) application, you would typically assign one Tenant to each of your corporate customers.
+**Tenant** 是最上層的容器。在 SaaS 應用裡，通常每個企業客戶各用一個 tenant。
 
-- **Isolation:** Data in "Company A" is physically and logically invisible to "Company B."
-- **Default:** If you don't specify one, Chroma puts everything in `default_tenant`.
+- **隔離**：「Company A」的資料，「Company B」在實體和邏輯上都看不到。
+- **預設值**：沒有指定時，Chroma 把所有東西放進 `default_tenant`。
 
-**2. The Database (The "Floor")**
+**2. Database**
 
-Inside a Tenant, you can have multiple **Databases**. This is a way to group related data for specific applications or departments within that company.
+一個 tenant 裡可以有多個 **database**，用來把同一間公司裡特定應用或部門的相關資料放在一起。
 
-- **Logical Grouping:** You might have one database for `HR_Documents` and another for `Product_Support`.
-- **Default:** If you don't create one, it uses `default_database`.
+- **邏輯分組**：例如一個 database 給 `HR_Documents`，另一個給 `Product_Support`。
+- **預設值**：沒有建立時，使用 `default_database`。
 
-**3. The Collection (The "Filing Cabinet")**
+**3. Collection**
 
-The **Collection** is where the real work happens. This is equivalent to a Table in SQL or a Folder full of documents.
+真正的工作在 **collection** 進行。它相當於 SQL 的 table，或一個裝滿文件的資料夾。
 
-- **The "Rows":** This is where you actually store your text, your metadata, and those mathematical "vectors."
-- **Search Boundary:** When you perform a search, you search *within* a specific collection. You don't usually search across multiple collections at once.
+- **「列」**：這裡存放文字、metadata 和 vector。
+- **搜尋範圍**：搜尋是在*某一個* collection 裡進行，通常不會同時跨多個 collection。
 
-By default, when you write `chromadb.PersistentClient(path="./my_local_vector_db")`, Chroma silently assigns everything to a tenant named `"default_tenant"`.
+寫 `chromadb.PersistentClient(path="./my_local_vector_db")` 時，Chroma 預設會把所有東西放到名為 `"default_tenant"` 的 tenant，不會提示。
 
-Use `default_tenant`:
+使用 `default_tenant`：
 
 ```python
 # Initialize the Persistent Client
@@ -61,7 +61,7 @@ collection.add(
 )
 ```
 
-Use a defined tenant:
+使用自己定義的 tenant：
 
 ```python
 # Set your custom tenant here
@@ -83,28 +83,27 @@ collection.add(
 
 ## Vector Store
 
-Think of a **Vector Store** instance as a **pointer or dedicated client interface to a specific Collection**.
+可以把 **vector store** instance 理解為**指向某個 collection 的 client interface**。
 
-**Vector Database (The Engine):** This is the entire software system (like ChromaDB, Pinecone, or Weaviate). It handles the hard drive storage, the HNSW indexing math, and the security.
-
-**Vector Store (The Component):** This is the LangChain-specific abstraction. It is the "plug-in" that allows LangChain to talk to the database. When you code `vector_store = Chroma(...)`, you are creating a **Vector Store object that points to a specific collection inside the Vector Database**.
+- **Vector database**：整套軟體系統（例如 ChromaDB、Pinecone、Weaviate）。負責硬碟儲存、HNSW index 的計算和安全。
+- **Vector store**：LangChain 的抽象，讓 LangChain 能和 database 溝通。寫 `vector_store = Chroma(...)` 時，建立的是一個 **vector store object，指向 vector database 裡的某個 collection**。
 
 ---
 
-## Document Object
+## Document object
 
-- A collection stores a list of documents.
+- 一個 collection 存放一個 list 的 document。
 
 ![ChromaDB 架構：System 下有 Tenant A、B；Tenant A 有 Prod、Dev 兩個 Database；Prod 裡的 knowledge_base collection 存放大量 doc，每個 doc 包含 text chunk、vector embedding 和 metadata](images/chroma-collection-documents.png)
 
-- Each document => a raw text chunk (paragraph of text).
+- 每個 document = 一個原始文字 chunk（一段文字）。
 
-| Component | Required? | What it is |
+| 組成 | 必填？ | 是什麼 |
 | :--- | :--- | :--- |
-| **ID** | Yes | A unique string (e.g., `"doc_001"`). Chroma uses this to prevent duplicates. |
-| **Document** | Optional* | The actual raw text (e.g., "The cat sat on the mat"). |
-| **Embedding** | Optional* | The vector (a list of numbers). If you don't provide it, Chroma makes one from the Document. |
-| **Metadata** | Optional | A dictionary of extra info (e.g., `{"author": "John", "page": 12}`). |
+| **ID** | 是 | 唯一的字串（例如 `"doc_001"`）。Chroma 用它避免重複。 |
+| **Document** | 選填* | 實際的原始文字（例如 "The cat sat on the mat"）。 |
+| **Embedding** | 選填* | Vector（一串數字）。沒有提供時，Chroma 會從 Document 產生。 |
+| **Metadata** | 選填 | 額外資訊的 dictionary（例如 `{"author": "John", "page": 12}`）。 |
 
 ```
 Collection: [ langchain_documentation ]
@@ -132,14 +131,14 @@ Collection: [ langchain_documentation ]
 
 ## ID
 
-### Hash-Based IDs
+### 用 hash 當 ID
 
-This is the gold standard when your data comes from files (PDFs, text files, Markdown). Instead of naming a chunk `id_1`, you run the text of that chunk through a hashing algorithm like **SHA-256**.
+資料來自檔案（PDF、文字檔、Markdown）時，這是最好的做法。不要把 chunk 命名為 `id_1`，而是把 chunk 的文字丟進 **SHA-256** 之類的 hash 演算法。
 
-**Why it's better:**
+**為什麼比較好：**
 
-- **Automatic de-duplication:** If you upload the exact same document twice, the hash will be identical. Chroma will see the ID already exists and simply "upsert" (overwrite) it rather than creating a second, identical entry.
-- **Consistency:** If you change even one comma in the text, the hash changes, signaling to your system that this is a new or updated version.
+- **自動去重**：同一份文件上傳兩次，hash 會一樣。Chroma 發現 ID 已存在，就直接 upsert（覆寫），不會多一筆相同的資料。
+- **一致**：文字只要改了一個逗號，hash 就會變，系統就知道這是新的或更新過的版本。
 
 ```python
 import hashlib
@@ -154,43 +153,43 @@ collection.add(ids=[unique_id], documents=[text_chunk])
 ```
 
 ---
-### Relational / Unified IDs
+### 用既有的資料庫 ID
 
-If you are building an AI feature on top of an existing app (like a CRM or a Blog), your data already has a "Source of Truth" — your SQL database (PostgreSQL, MySQL, etc.).
+在既有的應用（例如 CRM 或 blog）上加 AI 功能時，資料已經有 source of truth，就是你的 SQL database（PostgreSQL、MySQL 等）。
 
-**Why it's better:**
+**為什麼比較好：**
 
-- **Easy lookups:** If a user deletes a comment in your app (ID: `comment_882`), you can instantly call `collection.delete(ids=["comment_882"])` without having to "search" for it.
-- **Metadata syncing:** You don't need to store *everything* in Chroma. You can store just the vector and the ID in Chroma, then use that ID to fetch the full user profile or price list from your SQL database.
+- **容易找**：使用者在應用裡刪除一則留言（ID：`comment_882`），可以馬上呼叫 `collection.delete(ids=["comment_882"])`，不用先「搜尋」它。
+- **同步 metadata**：不需要把*所有東西*存進 Chroma。Chroma 只存 vector 和 ID，再用 ID 從 SQL database 取完整的 user profile 或價目表。
 
-> **Pro-tip:** If you are chunking a long document from a SQL table, use a composite ID: `{SQL_ID}_{CHUNK_INDEX}` (e.g., `user_post_45_chunk_1`).
+> **建議**：把 SQL table 裡的長文件切成 chunk 時，用複合 ID：`{SQL_ID}_{CHUNK_INDEX}`（例如 `user_post_45_chunk_1`）。
 
-**Summary: which one should you use?**
+**總結：該用哪一種？**
 
-| Use Case | Recommended ID Strategy |
+| 情況 | 建議的 ID 策略 |
 | :--- | :--- |
-| Static files (PDFs/webpages) | **SHA-256 hash** of the content. |
-| App data (users/comments/products) | **Existing SQL primary key**. |
-| Streaming data / chat logs | **UUID4** or **timestamp-based IDs**. |
+| 靜態檔案（PDF / 網頁） | 內容的 **SHA-256 hash** |
+| 應用資料（使用者 / 留言 / 產品） | **既有的 SQL primary key** |
+| 串流資料 / 對話記錄 | **UUID4** 或**以時間戳為基礎的 ID** |
 
 ---
 
-## Collections (Tables)
+## Collection（相當於 table）
 
-**1. Metadata Flexibility: The "Schema-less" Part**
+**1. Metadata 很彈性：不需要 schema**
 
-In a traditional database like MySQL, if you want to add a "Price" column, you have to modify the entire table structure. In Chroma, **Metadata** is just a dictionary of key-value pairs that can be different for every single document.
+在 MySQL 這種傳統 database，要加一個 "Price" 欄位，就要改整個 table 結構。在 Chroma，**metadata** 只是 key-value 的 dictionary，每個 document 都可以不同。
 
-- **Document A** could have: `{"author": "Alice", "year": 2024}`
-- **Document B** could have: `{"category": "Science", "tags": ["physics", "quantum"]}`
-- **Document C** could have: `{}` (no metadata at all)
+- **Document A**：`{"author": "Alice", "year": 2024}`
+- **Document B**：`{"category": "Science", "tags": ["physics", "quantum"]}`
+- **Document C**：`{}`（完全沒有 metadata）
 
-Chroma doesn't care. It stores whatever you give it. This is incredibly useful for RAG because different data sources (e.g., a Slack message vs. a PDF chapter) often have different attributes you want to keep track of.
+Chroma 不會限制，給什麼就存什麼。這對 RAG 很有用，因為不同的資料來源（例如 Slack 訊息和 PDF 章節）要記錄的屬性通常不同。
 
 ---
-### 1b) The hnsw:space Configuration
+### 1b) hnsw:space 設定
 
-When you create a collection, you are defining the **geometry** of the search space.
+建立 collection 時，就決定了搜尋空間用哪一種**距離算法**。
 
 ```python
 collection = client.create_collection(
@@ -199,26 +198,26 @@ collection = client.create_collection(
 )
 ```
 
-By adding `{"hnsw:space": "cosine"}` to the collection metadata, you are telling Chroma: "When I ask a question, calculate the 'closeness' of the vectors using the angle between them, not the straight-line distance."
+在 collection metadata 加上 `{"hnsw:space": "cosine"}`，就是告訴 Chroma：計算 vector 有多接近時，用它們之間的角度，不用直線距離。
 
-**The `modify()` method**
+**`modify()` method**
 
-If you realize you misspelled your collection name or want to change its purpose, you use `.modify()`.
+拼錯 collection 名稱，或想改變用途時，用 `.modify()`。
 
-- **What you CAN change:** The name of the collection and the metadata associated with the collection itself.
-- **What you CANNOT change:** You cannot change the `hnsw:space` (distance metric) or the embedding function once documents have been added. If you need to change those, you must create a new collection and re-index your data.
+- **可以改**：collection 的名稱，以及 collection 本身的 metadata。
+- **不能改**：加入 document 之後，就不能改 `hnsw:space`（distance metric）或 embedding function。要改就必須建立新的 collection，重新 index 資料。
 
 ---
 
-**2. Embedding Strictness: The "Schema-strict" Part**
+**2. Embedding 很嚴格：維度固定**
 
-This is where the math kicks in. An **Embedding** is just a long list of numbers (a vector). The "dimensionality" is simply the length of that list.
+**Embedding** 就是一長串數字（vector），「維度」就是這串數字的長度。
 
-- **OpenAI (`text-embedding-3-small`):** Produces a list of **1,536** numbers.
-- **HuggingFace (`all-MiniLM-L6-v2`):** Produces a list of **384** numbers.
+- **OpenAI（`text-embedding-3-small`）**：產生 **1,536** 個數字。
+- **HuggingFace（`all-MiniLM-L6-v2`）**：產生 **384** 個數字。
 
-**Why you can't mix them:**
+**為什麼不能混用：**
 
-Imagine trying to calculate the distance between a 2D point (x, y) and a 3D point (x, y, z). The math breaks because there is no "z" for the 2D point.
+就像計算 2D 的點 (x, y) 和 3D 的點 (x, y, z) 之間的距離：2D 的點沒有 z，算不出來。
 
-Once you add the first document to a collection using a specific model, Chroma "locks" that collection to that model's dimensionality. If you try to add a vector of a different length later, Chroma will throw a `ValidationError`.
+用某個 model 把第一個 document 加進 collection 之後，Chroma 就把這個 collection 固定在該 model 的維度。之後加入不同長度的 vector，Chroma 會拋出 `ValidationError`。

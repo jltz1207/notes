@@ -60,6 +60,9 @@ flowchart TD
     IO -->|"沒有，只有 sync library"| T["threading /<br/>asyncio.to_thread"]
 ```
 
+- 先分「等」還是「算」：算的工作要用 process，因為 thread 受 GIL 限制。
+- 等 I/O 時再看有沒有 async library：有就用 `asyncio`，沒有才用 thread。
+
 | 情境 | 工具 | 原因 |
 |---|---|---|
 | 大量 I/O，有 async library | `asyncio` | 最省資源，一條 thread 顧上千個連線 |

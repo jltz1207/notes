@@ -3,14 +3,14 @@
 ---
 # Parameter
 
-## \*search\_type
+## *search_type
 
 ### A) similarity
 
-- Direct Match, most common and fastest  
-- looks for the chunks that are mathematically "closest" to the user's question. 
+- 直接比對，最常見也最快
+- 找數學上和使用者問題「最接近」的 chunk
 
-**The Result:** You get the most relevant information, but it can be **redundant**. If three different paragraphs say "DevOps gets a 15% bonus," this search type might give you all three, leaving no room for other important details. 
+**結果**：拿到最相關的資訊，但可能**重複**。如果有三個段落都寫「DevOps gets a 15% bonus」，它可能三個都給你，沒有空間留給其他重要細節。
 
 ```python
 # Standard "Closest Match" Logic
@@ -25,13 +25,11 @@ retriever_sim = vector_store.as_retriever(
 # docs = retriever_sim.invoke("What is the DevOps salary?")
 ```
 
-—-
-
 ---
 ### B) mmr
 
-- finds chunks that are similar to the question but *different* from each other   
-- MMR ensures the results are diverse
+- 找和問題相似、但彼此*不同*的 chunk
+- MMR 確保結果有多樣性
 
 ```python
 # Diversity-Focused Logic
@@ -45,12 +43,10 @@ retriever_mmr = vector_store.as_retriever(
 )
 ```
 
-—-
-
 ---
-### C) similarity\_score\_threshold
+### C) similarity_score_threshold
 
-- If the user asks something irrelevant, this retriever will return an empty list rather than a bad guess.
+- 使用者問了不相關的問題時，這個 retriever 會回傳空的 list，不會硬給一個差的結果。
 
 ```python
 # Quality-Controlled Logic
@@ -67,38 +63,31 @@ retriever_threshold = vector_store.as_retriever(
 
 ---
 
-## Deep explanation of search\_kwargs for each search\_type
+## 各 search_type 的 search_kwargs 詳解
 
-### k vs fetch\_k
+### k vs fetch_k
 
 k
 
-- under **search\_type="similarity"**   
-- Specifies the exact number of final Document objects the retriever will return
+- 用在 **search_type="similarity"**
+- 指定 retriever 最後回傳幾個 Document object
 
-fetch\_k
+fetch_k
 
-- under **search\_type="mmr"**  
-- init initial pool of documents fetched before filtering or optimization algorithms are applied  
-- requirement: *fetch\_k must always be significantly larger than k*
-
-
-—-
+- 用在 **search_type="mmr"**
+- 套用過濾或最佳化演算法之前，先取回的候選 document 數量
+- 要求：*fetch_k 一定要明顯大於 k*
 
 ---
-### score\_threshold
+### score_threshold
 
-- under **search\_type="similarity\_score\_threshold"**  
-- **Filtering Noise:** Instead of blindly returning the top k documents even if they are completely irrelevant to the prompt, the retriever computes the similarity score   
-  (often a normalized value between 0 and 1). 
-
-
-—-
+- 用在 **search_type="similarity_score_threshold"**
+- **過濾雜訊**：不會盲目回傳 top k（即使和 prompt 完全無關），而是先算 similarity score（通常正規化到 0 到 1 之間）再決定。
 
 ---
-### filter (pre-filtering)
+### filter（pre-filtering）
 
-- Simple Key-Value
+- 簡單的 key-value
 
 ```python
 retriever = vector_store.as_retriever(
@@ -109,7 +98,7 @@ retriever = vector_store.as_retriever(
 )
 ```
 
-- Advanced Logical Operators
+- 進階的邏輯運算子
 
 ```python
 retriever = vector_store.as_retriever(
@@ -132,7 +121,7 @@ retriever = vector_store.as_retriever(
 )
 ```
 
-Pro-Tip: Using Chroma's Native Object Builder. If nesting dictionaries becomes hard to track as your application grows, you can use Chroma's built-in `K` object syntax to compile valid JSON blocks automatically without managing the nested structure yourself:
+**用 Chroma 內建的 object builder**：應用變大、巢狀 dictionary 難以維護時，可以用 Chroma 內建的 `K` object 語法，自動產生正確的 JSON，不用自己管巢狀結構：
 
 ```python
 from chromadb import K
@@ -149,29 +138,29 @@ retriever = vector_store.as_retriever(
 )
 ```
 
-**Single-Stage (Pre-Filtering) vs. Two-Stage (Post-Filtering)**
+**單階段（pre-filtering）vs 兩階段（post-filtering）**
 
-When you pass a `filter` via `search_kwargs`, understanding how your specific vector database handles that filter dictates your application's speed and accuracy.
+用 `search_kwargs` 傳入 `filter` 時，vector database 怎麼處理這個 filter，會決定應用的速度和準確度。
 
-**Pre-Filtering (Single-Stage) — *Modern Vector Databases***
+**Pre-filtering（單階段）：*現代的 vector database***
 
-Modern databases (like Qdrant or Chroma) parse the `filter` inside `search_kwargs` and apply it *simultaneously* or *before* executing the graph-based Approximate Nearest Neighbor (ANN) search.
+現代的 database（例如 Qdrant、Chroma）解析 `search_kwargs` 裡的 `filter`，在執行以 graph 為基礎的 Approximate Nearest Neighbor（ANN）search *同時*或*之前*就套用。
 
-- The Process: The database narrows the search space to only vectors matching the filter criteria, then navigates the HNSW graph within that subset.
-- Result: High performance, and you are guaranteed to get exactly *k* results back if they exist.
+- 過程：先把搜尋範圍縮小到符合 filter 的 vector，再在這個子集合裡走 HNSW graph。
+- 結果：效能好；只要存在足夠的資料，保證剛好拿到 *k* 個結果。
 
-**Post-Filtering (Two-Stage) — *Naive or Legacy Setups***
+**Post-filtering（兩階段）：*陽春或舊的做法***
 
-Older setups or primitive wrappers perform the vector search first, and then filter the results.
+舊的做法或簡單的 wrapper 先做 vector search，再過濾結果。
 
-- The Process: The database finds the top *k* closest vectors across the entire database. Afterward, it throws away any vectors that don't match your filter criteria.
-- Result: If you asked for *k* = 5, but 4 of those belonged to a different tenant or notebook, the retriever will only return 1 document to your application node, breaking your context pipeline.
+- 過程：先從整個 database 找出最接近的 *k* 個 vector，再丟掉不符合 filter 的。
+- 結果：要求 *k* = 5，但其中 4 個屬於別的 tenant 或 notebook 時，retriever 只會回傳 1 個 document 給 node，context pipeline 就壞了。
 
 ---
 
-## Adding Metadata Filters to Any Type 
+## 任何 search_type 都可以加 metadata filter
 
-- add a filter to any of the search types above to restrict the search to a specific document or department.
+- 在上面任一種 search type 加 filter，把搜尋限制在特定的文件或部門。
 
 ```python
 # Combined Logic: Diversity + Metadata Filter

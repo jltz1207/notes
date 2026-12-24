@@ -1,18 +1,19 @@
-# unpacking (\* and \*\*)
+# unpacking（`*` 和 `**`）
 
 ## Unpacking
 
-### \*\*
+### `**`
 
-- Dictionary to Python object
+- 把 dictionary 展開成 Python object 的參數
 
-| The Dictionary | Becomes | The Class Argument |
+| Dictionary | 變成 | Class 的參數 |
 | :---- | :---- | :---- |
 | `"username": "jason"` | → | `username="jason"` |
 | `"email": "j@test.com"` | → | `email="j@test.com"` |
 | `"age": 25` | → | `age=25` |
 
-**Example**  
+**例子**
+
 ```python
 user_dict = {"username": "jason", "email": "j@test.com", "age": 25}
 
@@ -24,11 +25,11 @@ new_user = User(**user_dict)
 
 ---
 
-\*
+`*`
 
-- Positional Unpacking  
-- **List/turple to objects**  
-- matches the items by their **Order** (index)
+- 依位置展開（positional unpacking）
+- **把 list / tuple 展開成參數**
+- 依**順序**（index）對應
 
 ```python
 point = [10, 20, 30]
@@ -42,6 +43,7 @@ set_coordinates(point[0], point[1], point[2])
 # The unpacking way:
 set_coordinates(*point)
 ```
+
 ```python
 results = ["Success", "200 OK", "User1", "User2", "User3"]
 
@@ -51,6 +53,7 @@ print(status)  # "Success"
 print(message) # "200 OK"
 print(data)    # ["User1", "User2", "User3"] -> It put the rest in a new list!
 ```
+
 ```python
 admins = ["Alice", "Bob"]
 users = ["Jason", "Marie"]
@@ -62,19 +65,19 @@ all_staff = [*admins, *users, "Guest"]
 ```
 
 ---
-# \*
+# `*`
 
 ---
-# \*
+# `*`
 
-- means **"everything after this point must be passed as a keyword argument."**   
-- It enforces keyword-only arguments.
+- 意思是 **「這個位置之後的參數，都必須用 keyword argument 傳入」**
+- 強制使用 keyword-only argument
 
 ---
 
-## Example 
+## 例子
 
-- keyword-only enforced
+- 強制 keyword-only
 
 ```python
 def setup_retriever(kb_id, *, limit):

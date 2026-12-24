@@ -3,15 +3,15 @@
 ---
 # concept
 
-| Feature | path | bytes |
+| 項目 | path | bytes |
 | :---- | :---- | :---- |
-| **Input Type** | str or pathlib.Path | bytes or io.BytesIO |
-| **Source** | Disk / File System | RAM / Memory |
-| **I/O Overhead** | Requires disk read operations | No disk I/O needed |
-| **Memory Usage** | Lower initial RAM footprint (allows streaming) | Loads the entire file payload into RAM |
-| **Common Origin** | Local folders, network drives, mounted volumes | Web uploads, API calls, Cloud buckets (S3, GCS) |
+| **輸入型別** | str 或 pathlib.Path | bytes 或 io.BytesIO |
+| **來源** | 磁碟 / 檔案系統 | RAM / 記憶體 |
+| **I/O 成本** | 需要讀磁碟 | 不需要磁碟 I/O |
+| **記憶體用量** | 初始 RAM 用量較低（可以 streaming） | 整個檔案內容都載入 RAM |
+| **常見來源** | 本機資料夾、網路磁碟、掛載的 volume | 網頁上傳、API 呼叫、cloud bucket（S3、GCS） |
 
-Example Document strucuture (metadata)
+Document 結構範例（metadata）：
 
 ```python
 doc = Document(
@@ -34,7 +34,7 @@ doc = Document(
 
 ## Code
 
-- 1 Document object **:** 1 Page
+- 1 個 Document object = 1 頁
 
 ```python
 from langchain_community.document_loaders import (
@@ -58,7 +58,7 @@ def pdf_loader(pdf_path: str):
 
 ---
 
-## Schema of Document
+## Document 的 schema
 
 ```python
 class Document:
@@ -109,7 +109,7 @@ print(f"Metadata: {documents[0].metadata}")
 
 ---
 
-## Returned object
+## 回傳的 object
 
 ```python
 # text_loader.load() returns:
@@ -121,8 +121,8 @@ print(f"Metadata: {documents[0].metadata}")
 ]  # len() is exactly 1
 ```
 
-- the len(documents) is always  1  
-- only one Document exist
+- `len(documents)` 永遠是 1
+- 只會有一個 Document
 
 ---
 # md

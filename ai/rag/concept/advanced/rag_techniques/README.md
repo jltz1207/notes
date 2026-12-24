@@ -18,6 +18,8 @@ flowchart LR
     P --> PC["prompt-caching"]
 ```
 
+- 箭頭是閱讀順序，大致照 pipeline 走：先 ingestion（chunking、contextual-retrieval），再 query time（hybrid-search 之後）。
+
 ---
 ## 總覽
 

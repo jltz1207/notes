@@ -39,6 +39,9 @@ flowchart LR
     end
 ```
 
+- 差別在 `requests.get()` 跑在哪條 thread：在 loop thread 上，其他 task 全部停擺。
+- 丟到 worker thread 後，loop thread 是空的，可以繼續服務其他 task。
+
 ---
 ### 1.2 Demo：卡住 vs 不卡住
 
@@ -170,6 +173,9 @@ sequenceDiagram
     W-->>L: 完成，call_soon_threadsafe 設定結果
     L->>C: resume，拿到回傳值
 ```
+
+- Coroutine 暫停、loop 繼續跑；真正 blocking 的只有 worker thread。
+- Worker 不能直接改 loop 的狀態，要用 `call_soon_threadsafe` 通知。
 
 ---
 ### 3.3 為什麼有 GIL 還能加速 I/O？
@@ -448,6 +454,9 @@ flowchart TD
     D -->|"是"| E["自訂 executor /<br/>Semaphore 限流"]
     D -->|"否"| F["直接用 default pool"]
 ```
+
+- 有 async library 就直接 `await`，`to_thread` 是沒有 async 版本時的替代。
+- CPU-bound 不要用 `to_thread`，要用 process pool。
 
 ---
 

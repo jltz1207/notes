@@ -48,6 +48,9 @@ flowchart LR
     E2 --> E3["3. .claude/settings.json<br/>worktree.bgIsolation"]
 ```
 
+- 箭頭是查找順序：前一層有值就直接用，不會再看後面。
+- 改 `settings.json` 對已經在跑的 session 沒反應，推測是第 2 層的 `state.json` 先被採用（未查證，見上文）。
+
 > [!warning] 這不是死結
 > 早期版本把這裡記成「守衛保護自己的設定檔 → 死結」。實際上 `.claude/settings.json` **可以**被 Edit／Write 改——守衛自己的錯誤訊息就是叫你去改那個檔，不可能同時擋它。真正讓人以為「關不掉」的是設定只對新 session 生效，不是權限被鎖死。
 
@@ -75,6 +78,9 @@ flowchart TD
     W -->|"其他情況"| G["擋下 → Claude 把 session 搬進<br/>.claude/worktrees/ 下的 worktree"]
     G --> OK2["在自己的 worktree 寫"]
 ```
+
+- 只有「不屬於例外、也沒關掉 `bgIsolation`」時才會被擋。
+- 被擋不是終點：Claude 會把 session 搬進 worktree，再繼續寫。
 
 ---
 ## 2. 不會觸發 guard 的情況（官方列出）

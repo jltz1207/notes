@@ -42,6 +42,9 @@ flowchart TB
     Kernel --> HW
 ```
 
+- 上層的程式碰不到硬體，一定要經過 syscall 請 kernel 代勞。
+- Event loop 在 user space，它依賴的 `epoll` 在 kernel space。
+
 | | user space | kernel space |
 |---|---|---|
 | 誰在跑 | 你的程式、Python interpreter、libc | OS kernel |
@@ -119,6 +122,9 @@ sequenceDiagram
     L->>K: recv(#6)（保證不會 block）
     L->>L: 處理資料，然後再 epoll_wait
 ```
+
+- 等待期間 thread 睡在 `epoll_wait`，一次等很多條 socket，不佔 CPU。
+- 被叫醒時資料已經在 buffer 裡，所以接下來的 `recv` 不會 block。
 
 | 方法 | 做法 | 1 萬個連線時 |
 |---|---|---|
@@ -262,6 +268,9 @@ sequenceDiagram
     K-->>U: epoll：連線 fd 可讀
     U->>K: recv() → 讀到 bytes，開始解析 HTTP
 ```
+
+- 三方交握由 kernel 完成，uvicorn 到 `accept()` 才第一次碰到這條連線。
+- 每一步都是 kernel 先通知「可讀」，uvicorn 才去讀。
 
 | kernel 負責 | 對應用程式的意義 |
 |---|---|

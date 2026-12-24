@@ -4,11 +4,10 @@
 
 ### Bytes
 
-- In-Memory  
-* The entire payload is transferred and loaded into the server's RAM before your code can even start interacting with it.
+- 放在記憶體裡
+* 整個內容先傳完、載入 server 的 RAM，你的 code 才能開始處理。
 
-
-- Use **Bytes** when the data is small, and you need to inspect, modify, or pass the *whole* thing around instantly (like a small JSON string or a user avatar) 
+- 資料很小，而且需要立刻檢查、修改或傳遞*整份*內容時用 **bytes**（例如小的 JSON 字串或使用者頭像）
 
 ```text
 [ Client ] ====( Entire 100MB File )====> [ Server RAM ] ====> [ Your Code Processes It ]
@@ -26,13 +25,10 @@ async def process_bytes(data: bytes = File(...)):
 
 ### Stream
 
-- chunked/Flowing  
-* The data is broken into tiny, manageable pieces (chunks). Your code starts processing the first chunk while the second chunk is still traveling over the network.
+- 分段（chunked）傳送
+* 資料拆成很小的 chunk。第二個 chunk 還在網路上傳時，你的 code 已經開始處理第一個。
 
-
-- Use a **Stream** whenever you are dealing with files of unknown sizes, large assets (videos, audio, heavy PDFs), or real-time data data feeds.   
-  
-
+- 檔案大小不明、檔案很大（影片、音訊、大的 PDF），或即時的資料來源，就用 **stream**
 
 ```text
 [ Client ] ===(chunk 3)=== (chunk 2)=== (chunk 1)===> [ Your Code Processes Chunk 1 ]
@@ -51,32 +47,32 @@ async def process_stream(file: UploadFile = File(...)):
 
 ---
 
-## Comparison
+## 比較
 
-| Feature | Bytes (`File()`) | Stream (`UploadFile` / Buffers) |
+| 項目 | Bytes（`File()`） | Stream（`UploadFile` / buffer） |
 | :---- | :---- | :---- |
-| **Memory Blueprint** | High & Spiky. Takes up RAM equal to the exact size of the data. | Low & Flat. Only takes up enough RAM to hold the current chunk. |
-| **Processing Start** | Delayed. You must wait for the *entire* transfer to finish. | Immediate. You can process data as soon as the first chunk arrives. |
-| **Size Limitations** | Strict. Limited by your server's available hardware RAM. | Infinite. Can handle gigabytes or terabytes of data effortlessly. |
-| **Data Type** | A static immutable/mutable sequence of integers (0-255). | An active, open connection/pointer you read from over time. |
+| **記憶體用量** | 高，會突然飆升。佔用的 RAM 和資料大小一樣 | 低而平穩。只佔用放得下目前 chunk 的 RAM |
+| **開始處理的時間** | 較晚，要等*整份*傳完 | 立刻，第一個 chunk 到了就能處理 |
+| **大小限制** | 嚴格，受 server 可用的 RAM 限制 | 沒有上限，可以處理 GB 或 TB 級的資料 |
+| **資料型別** | 一串固定的整數（0-255），immutable 或 mutable | 開著的連線 / pointer，隨時間逐步讀取 |
 
 ---
 
-## Handling 
+## 處理方式
 
-- two ways to access blob
+- 存取 blob 有兩種方式
 
 ---
 ## (A) Bytes
 
-- raw binary data  
-- used up ram
+- 原始的二進位資料
+- 會佔用 RAM
 
-- **Option A: `await file.read()`**
-  - **The Return Object:** `<class 'bytes'>`
-  - **What it is:** A raw, immutable sequence of binary data.
-  - **Analogy:** It is like a **frozen ice block**. The data is all there, but it is "frozen" in memory. You cannot "seek" (move back and forth) through it without re-processing it.
-  - **Code Example:**
+- **做法 A：`await file.read()`**
+  - **回傳的 object**：`<class 'bytes'>`
+  - **是什麼**：一串原始、immutable 的二進位資料。
+  - **特性**：資料全部都在記憶體裡，不能用 seek 前後移動，要重新處理才行。
+  - **Code 範例**：
 
 ```python
 contents = await file.read()
@@ -84,18 +80,16 @@ print(type(contents)) # Output: <class 'bytes'>
 print(len(contents))  # Output: 1048576 (if the file is 1MB)
 ```
 
-—
-
 ---
 ## (B) File-like object
 
-- handle/pointer to the data
+- 指向資料的 handle / pointer
 
-- **The Return Object:** `<class 'tempfile.SpooledTemporaryFile'>` (or a `_io.BytesIO` wrapper).
-  - **What it is:** A File-Like Object. It is a "pointer" or a "handle" to the data.
-  - **Analogy:** It is like a **running faucet**. The data isn't all in the bucket (RAM) yet; the object just knows how to "pour" the data out when you ask for it.
-  - **Key Capabilities:** It has methods like `.read()`, `.write()`, and critically `.seek()`.
-  - **Code Example:**
+- **回傳的 object**：`<class 'tempfile.SpooledTemporaryFile'>`（或 `_io.BytesIO` wrapper）。
+  - **是什麼**：file-like object，也就是指向資料的 pointer 或 handle。
+  - **特性**：資料還沒有全部放進 RAM，你要求時它才讀出來。
+  - **主要功能**：有 `.read()`、`.write()`，以及很重要的 `.seek()`。
+  - **Code 範例**：
 
 ```python
 file_handle = file.file
@@ -103,5 +97,3 @@ print(type(file_handle)) # Output: <class 'tempfile.SpooledTemporaryFile'>
 # You can move the 'playhead' to the start of the file
 file_handle.seek(0)
 ```
-
----

@@ -1,46 +1,40 @@
 # Token
 
-Models don't read words, and they don't read individual letters. Instead, they read **Tokens**—which are mathematical chunks of characters that represent common sequences of text. 
+模型讀的不是單字，也不是一個個字母，而是 **token**：代表常見文字序列的一小段字元。
 
 ---
-## What is a token
+## Token 是什麼
 
-A token is the atomic baseline unit of processing for an LLM.
+Token 是 LLM 處理文字的最小單位。
 
-* As a general rule of thumb for English text: **1 token is approximately 4 characters, or about 0.75 words.**  
-* Therefore, **100 tokens** roughly equals **75 words**.
+* 英文的經驗法則：**1 token 約 4 個字元，或約 0.75 個單字**。
+* 所以 **100 tokens** 大約是 **75 個單字**。
 
-
-When text is sent to an LLM, it passes through a specialized preprocessing script called a **Tokenizer** (such as OpenAI's *tiktoken* or Hugging Face's *Byte-Pair Encoding* algorithms). The tokenizer breaks strings down into integer ID numbers that match a pre-built vocabulary matrix.
+文字送進 LLM 之前，會先經過一個叫 **tokenizer** 的前處理程式（例如 OpenAI 的 *tiktoken*，或 Hugging Face 的 *Byte-Pair Encoding* 演算法）。Tokenizer 把字串切開，換成對應到固定 vocabulary 的整數 ID。
 
 ---
-### Visual Example of Tokenization:
+### 圖解 tokenization
 
-Take the phrase: `"Learning FastAPI is fantastic!"` A tokenizer doesn't see a string. It fragments the sentence into chunks and maps them to an array of integers（實測 2026-12-24，tiktoken 0.14.0，`o200k_base`；換一個 tokenizer，ID 就不同）:
+以 `"Learning FastAPI is fantastic!"` 為例，tokenizer 把句子切成小段，再對應到一串整數（實測 2026-12-24，tiktoken 0.14.0，`o200k_base`；換一個 tokenizer，ID 就不同）：
 
-| Text Fragment | Token ID | Type |
+| 文字片段 | Token ID | 類型 |
 | :---- | :---- | :---- |
-| `Learning` | 54609 | Whole Word |
-| `" Fast"` | 21597 | Word Fragment (with space) |
-| `API` | 8180 | Word Fragment |
-| `" is"` | 382 | Common Short Word (with space) |
-| `" fantastic"` | 14667 | Whole Word (with space) |
-| `!` | 0 | Punctuation Character |
+| `Learning` | 54609 | 完整單字 |
+| `" Fast"` | 21597 | 單字的一部分（含空格） |
+| `API` | 8180 | 單字的一部分 |
+| `" is"` | 382 | 常見短字（含空格） |
+| `" fantastic"` | 14667 | 完整單字（含空格） |
+| `!` | 0 | 標點符號 |
 
 ---
 
-## 2\. The Language and Character Bias
+## 2. 語言和字元的偏差
 
-Tokenization rules are highly dependent on pattern frequency. Because LLM vocabularies are heavily optimized for English text, non-English languages and specialized text structures process tokens differently:
+Tokenization 的規則取決於各種片段出現的頻率。LLM 的 vocabulary 主要針對英文最佳化，所以其他語言和特殊格式的文字，切出來的結果不同：
 
-* **Spaces and Punctuation:** Spaces are usually absorbed into the beginning of the next word (e.g., `" cat"` is 1 token, but `"cat"` without a space might map differently depending on context).
-
-* **Non-English Languages:** Because languages like Chinese, Japanese, Arabic, or Spanish appear less frequently in the initial training corpuses, they can be broken into smaller fragments. How much depends on the tokenizer:
+* **空格和標點**：空格通常併入下一個單字的開頭。例如 `" cat"` 和沒有空格的 `"cat"` 都是 1 token，但 ID 不同（實測，兩個 tokenizer 都是）。
+* **非英文語言**：中文、日文、阿拉伯文、西班牙文在訓練語料裡較少出現，可能被切得比較碎。切多碎要看 tokenizer：
     - 實測平均：一個中文字在 `cl100k_base` 約 **1.13 tokens**，在 `o200k_base` 約 **0.72 tokens**，見 [01-cjk-basics.md](../../../concept/advanced/rag_techniques/chunking/01-cjk-basics.md) <u>Section 3</u>。
     - 「一個中文字要 2–3 tokens」只適用於個別的字：例如罕見字 `龘`，在這兩個 tokenizer 都是 2 tokens（實測）；常用字 `我`、`你` 都是 1 token（實測）。
-    - A common English word usually costs **1 token**.  
-    
-* **Code and Whitespace:** Indentations (like 4 spaces in Python) or repetitive brackets (`{{{}}}`) can inflate token counts when the tokenizer has no merged token for them. 實測：4 個空格在兩個 tokenizer 都只要 1 token；`{{{}}}` 在 `cl100k_base` 是 2 tokens，在 `o200k_base` 是 4 tokens。
-
----
-
+    - 常見的英文單字通常是 **1 token**。
+* **Code 和空白**：縮排（例如 Python 的 4 個空格）或重複的括號（`{{{}}}`），在 tokenizer 沒有對應的合併 token 時，token 數會變多。實測：4 個空格在兩個 tokenizer 都只要 1 token；`{{{}}}` 在 `cl100k_base` 是 2 tokens，在 `o200k_base` 是 4 tokens。

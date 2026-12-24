@@ -1,8 +1,8 @@
-# Basic Operations in Code
+# 基本操作的 code
 
-## Initialization & Persistent Loading
+## 初始化與載入
 
-### (A) Use langchain_chroma Only
+### (A) 只用 langchain_chroma
 
 ```python
 from langchain_chroma import Chroma
@@ -20,10 +20,10 @@ vector_store = Chroma(
 ```
 
 ---
-### (B) Use Same Client From chromadb
+### (B) 和 chromadb 共用同一個 client
 
-- chromadb works as a master vector database.
-- It ensures that your app only has one "handshake" with the database files, which prevents the "Database is Locked" errors discussed earlier.
+- chromadb 當作主要的 vector database。
+- 確保應用程式只有一個連線接到 database 檔案，避免前面提過的 "Database is Locked" 錯誤。
 
 ```python
 import chromadb
@@ -55,9 +55,9 @@ results = vector_store.similarity_search("How are bonuses calculated?")
 
 ---
 
-## Adding New Documents
+## 新增 document
 
-- You can add data in two ways: as raw text or as formal **Document** objects (which include metadata).
+- 有兩種方式：純文字，或正式的 **Document** object（包含 metadata）。
 
 ```python
 from langchain_core.documents import Document
@@ -77,7 +77,7 @@ vector_store.add_texts(texts=["Junior devs get a free monitor."])
 
 ---
 
-## Deleting Documents
+## 刪除 document
 
 ```python
 # Delete by ID
@@ -88,7 +88,7 @@ vector_store.delete(ids=["some_unique_id_123"])
 
 ---
 
-## Advanced Searching
+## 進階搜尋
 
 ```python
 query = "How much is the DevOps bonus?"
@@ -105,7 +105,7 @@ for doc, score in results_with_score:
     print(f"Source: {doc.metadata.get('source')}\n")
 ```
 
-With **metadata** filtering:
+加上 **metadata** filter：
 
 ```python
 # A. Search with a Metadata Filter
@@ -118,7 +118,7 @@ filtered_results = vector_store.similarity_search(
 ```
 
 ---
-### Returning Object: results_with_score
+### 回傳的 object：results_with_score
 
 `List[Tuple[Document, float]]`
 
@@ -145,16 +145,16 @@ filtered_results = vector_store.similarity_search(
 ```
 
 ---
-### Nearest Neighbours (k=2)
+### Nearest neighbours（k=2）
 
-- Neighbours (documents)
+- Neighbour 就是最接近的 document。
 
-**1. How it works visually**
+**1. 怎麼運作**
 
-Imagine your database is a 3D map where every chunk of text is a star. Your question is also a star.
+把每個文字 chunk 看成 3D 空間裡的一個點，你的問題也是一個點。
 
-- **The Search:** The system looks at the location of your question's star.
-- **k=2:** It grabs the **2 closest stars** and ignores the thousands of others.
+- **搜尋**：系統找出問題那個點的位置。
+- **k=2**：取**最接近的 2 個點**，忽略其他幾千個。
 
 ```python
 # Returns ONLY the top 2 matches
@@ -167,5 +167,5 @@ results = vector_store.similarity_search("DevOps bonus", k=2)
 
 ---
 
-- **Distance:** close to 0 => similar.
-- **Similarity score:** close to 0 => not similar; `similarity = 1 / (1 + distance)`.
+- **Distance**：接近 0 → 相似。
+- **Similarity score**：接近 0 → 不相似；`similarity = 1 / (1 + distance)`。

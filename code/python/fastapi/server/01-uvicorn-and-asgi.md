@@ -37,6 +37,9 @@ flowchart LR
     end
 ```
 
+- 左邊處理 bytes 和連線，右邊處理 routing 和驗證，中間只靠 ASGI 這個介面相接。
+- Event loop 屬於 uvicorn，不屬於 FastAPI。
+
 | 職責 | uvicorn | FastAPI |
 |---|---|---|
 | 監聽 port、接收連線 | ✅ | ❌ |
@@ -94,6 +97,9 @@ sequenceDiagram
     A->>U: await send(http.response.body)
     U->>C: HTTP response
 ```
+
+- 一個 request 只呼叫 app 一次，之後都透過 `receive` 和 `send` 溝通。
+- Response 分兩次送：先是開頭（status、headers），再是 body，所以可以 streaming。
 
 ---
 

@@ -21,6 +21,8 @@ flowchart LR
   PAC["PAC server :8000<br/>WSL2"] -.->|"提供規則"| CD
 ```
 
+- 由 PAC 決定走哪條路：只有 Claude 的 domain 進 VPN，其他流量照舊走公司網路。
+
 | 元件 | 位置 | Port |
 |---|---|---|
 | OpenVPN（既有 CyberGhost config） | WSL2 | — |

@@ -35,6 +35,9 @@ flowchart LR
     CF -->|"/api/*（不 cache，只轉發）"| EC2["EC2：FastAPI"]
 ```
 
+- 使用者只看到一個網域，走哪邊由路徑決定：`/api/*` 到 EC2，其他到 S3。
+- 兩條路的 cache 行為相反：網頁會 cache，API 只轉發。
+
 | 名詞 | 意思 | 例子 |
 |---|---|---|
 | **Distribution** | 你建立的一個 CloudFront 設定 | 整個 `app.example.com` |
