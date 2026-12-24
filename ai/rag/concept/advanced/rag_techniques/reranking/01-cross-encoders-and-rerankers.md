@@ -105,8 +105,42 @@ flowchart LR
 ---
 ### 3.2 Step 2：cross-encoder 成對處理
 
-- 把 query 和每個候選用分隔 token 串起來（`[CLS] Query [SEP] Document A [SEP]`），每一對送進 transformer，所有層都計算 token 對 token 的 cross-attention。
-- 輸出每一對的**未正規化 logit**。
+模型把「query + 一份文件」當成**同一段文字**讀完，再給這一對打一個分數。
+
+**1. 串成一段**：3 個候選就組出 3 段輸入，各自打分。
+
+```text
+[CLS] What are the core side effects of medication X? [SEP] Medication X was approved in 2021 ... [SEP]
+[CLS] What are the core side effects of medication X? [SEP] Patients taking medication X frequently report nausea ... [SEP]
+[CLS] What are the core side effects of medication X? [SEP] Medication X shows side effects similar to ... [SEP]
+```
+
+- `[SEP]`：分隔 token，標示 query 和文件的結尾。
+- `[CLS]`：開頭的特殊 token，BERT 類模型通常用它最後的向量來算分數。
+
+**2. 每一層都做 full self-attention**：query 和文件的 token 可以互相 attend。
+
+- query 的 `side effects` 可以直接 attend 到 B 的 `nausea`、`dizziness`，即使 B 沒有出現「side effects」這個詞。
+- 代價：30 個候選就要算 30 對，query 一換就要全部重算。
+
+**3. 輸出 logit**：每一對一個**未正規化**的原始分數，可以是任何實數，越大越相關。
+
+| 文件 | logit（由 sigmoid 分數反推，近似值） | sigmoid 後（MiniLM-L-12 實測，見 <u>Section 3.3</u>） |
+| :-- | :-- | :-- |
+| B | 5.49 | 0.9959 |
+| C | 5.36 | 0.9953 |
+| A | -0.21 | 0.4482 |
+
+- 「未正規化」指還沒做 sigmoid。sigmoid 只把數字壓到 0–1，**不會改變排序**。
+
+<br/>
+
+> **為什麼是 self-attention，不是 cross-attention？**
+>
+> - **Self-attention**：同一個序列內的 token 互相看。query 和文件已經串成一個序列，所以 cross-encoder 用的是這種。
+> - **Cross-attention**：一個序列去看**另一個**序列，例如 encoder-decoder 裡 decoder 看 encoder 的輸出。
+>
+> Cross-encoder 的「cross」指 query 和文件一起編碼，不是指 cross-attention。
 
 ---
 ### 3.3 Step 3：正規化與重排（實測）
