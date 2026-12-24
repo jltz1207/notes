@@ -30,7 +30,7 @@
 ---
 ## CloudFront
 
-- [CloudFront/README.md](CloudFront/README.md) — CDN 與入口的概念、behavior 路由、cache 與 invalidation、origin 類型（S3 / custom / VPC）
+- [CloudFront/README.md](CloudFront/README.md) — CDN 與入口的概念、behavior 路由、cache 與 invalidation、origin 類型（S3 / custom / VPC）、安全防護（Shield、WAF）、signed URL、Global Accelerator
 
 ---
 ## Serverless
