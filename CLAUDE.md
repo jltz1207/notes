@@ -29,11 +29,7 @@ Top-level folders are subject areas: `ai/`, `claude-code/`, `code/python/`, `dat
 
 - No self-test section. Do not append quizzes or review questions. Exception: if the speaker sets homework, record it as 「講者給的練習」 — that is content, not your invention.
 
-- Short and simple first. Notes should be quick to skim and easy to understand; when in doubt, cut. This rule wins over every "show more" rule below.
-  - **Keep only what the reader needs**: the core idea, the key numbers/thresholds, the decision rules, and the gotchas. Drop filler, repetition, false starts, background stories, and secondary edge cases.
-  - **Keep specifics, not volume**: a rule you do keep stays concrete — "市值要 3 億美元以上" must not become "市值要夠大" — but you don't have to keep every rule or example the source gave.
-  - **Plain words over jargon chains**: short sentences, everyday 繁體中文, one example rather than three.
-  - **Target length**: a note (or `##` section) should fit on roughly one screen; if it grows past that, split it into another file or trim it.
+- Concise, but every detail survives. The goal is 去蕪存菁, not summarising. Cut filler, repetition and false starts; keep every number, threshold, step, exception, causal link and judgement criterion. The test: could a reader who never saw the video reconstruct every actual decision rule the speaker gave? Never generalise a specific away — "市值要 3 億美元以上" must not become "市值要夠大".
 
 - One idea per line; don't pack a paragraph into one sentence. A line that chains definition, process, stopping condition and examples with `：` and `，` is hard to read. Split it: a short lead sentence, then a bullet per point, with sub-bullets for qualifications; put a takeaway in its own `>` line.
   - Avoid:
@@ -58,11 +54,14 @@ Top-level folders are subject areas: `ai/`, `claude-code/`, `code/python/`, `dat
   - **Minimise analogies; explain with the running example itself.** The intuitive explanation should come from concrete inputs and outputs (real strings, token counts, a step-by-step trace), not from an everyday comparison. Use an analogy only when the concrete example cannot carry the idea on its own: at most one per note, kept to a single line, never as a section heading, and never reused as a running metaphor through later sections. Introduce the formal term (`word-level`, `OOV`) directly, next to the example.
     - Avoid: `### 0.1 運費按整個包裹算，不只是內容物`, then 箱子 / 說明書 / 附件 for template / system / tools.
     - Prefer: `### 0.1 使用者只打了 19 tokens，模型看到 187`, then one line per component with its measured token count.
-  - **Keep the intuitive part short**: a few lines on the running example, then the formal term. A short comparison table is fine when it is the shortest way to show the options.
-  - **Show the mechanism on the running example only as far as it is needed**: a short trace of the key steps (`規則 1：to k e n ...`), not every step. The trace must come from real execution.
-  - Formal details (code, edge cases, tie-breaking) only if they matter to the reader; otherwise leave them out.
+  - **Walk through the options or steps one at a time**, each as its own short block ending in a `>` takeaway, instead of packing them into one comparison table. Keep the table for later reference sections.
+  - **Show the mechanism step by step on the running example**: a trace where each line is one step (`規則 1：to k e n ...`), with a bullet explaining the non-obvious step (why a later `t` was not merged). The trace must come from real execution.
+  - The formal details (code, edge cases, tie-breaking) come afterwards in their own sections.
 
-- Calculations: show one, keep it short. Work through one representative calculation on the running example (restating its inputs next to it), then give the remaining results directly. Use one format for one kind of calculation, e.g. `第 1 格：[0, 0, 1, 0] · [0, 0, 3, 0] = 3`.
+- Show every calculation in full on the running example. Reference: `ai/context-engineering/01-fundamentals/02b-qkv.md` Section 5.3–5.6.
+  - **Restate the input values** (vectors, matrices, weights) right next to the calculation; don't make the reader scroll back to find them.
+  - **Don't skip terms that multiply to 0**, and don't jump straight to per-dimension sums: first show each item's contribution (one line per item), then the sum.
+  - **Use one format for one kind of calculation** across the note, e.g. `第 1 格：[0, 0, 1, 0] · [0, 0, 3, 0] = 0×0 + 0×0 + 1×3 + 0×0 = 3`.
 
 - Explain at the point of first use. If a step uses something the reader hasn't seen explained (how a vector was computed, why a formula divides by √d_k), put the explanation right there as a supplementary blockquote (see next rule) — don't defer it to a later standalone section. A later section is only for content that builds on the finished example.
 
@@ -80,14 +79,16 @@ Top-level folders are subject areas: `ai/`, `claude-code/`, `code/python/`, `dat
   - Not inside headings or code blocks.
   - After moving or renumbering sections, grep the note and its siblings for `Section ` (and legacy `§` / 「第 N 節」), and check that each reference's target heading still says what the sentence expects; report any that don't.
 
-- Use a diagram or table when it is shorter than the prose. A process, funnel, classification or comparison often reads faster as mermaid or a markdown table — but add one only if it replaces text, not on top of it. Usually 1–2 diagrams per note is enough. Wrap CJK node labels in double quotes — A["第一階段<br>做底"] — or mermaid fails to parse.
+- Prefer diagrams and tables over prose. Whenever the content is a process, a filtering/narrowing funnel, a classification, a comparison, or a cause-effect chain, reach for mermaid or a markdown table first. Funnels with real numbers are especially worth a flowchart. Wrap CJK node labels in double quotes — A["第一階段<br>做底"] — or mermaid fails to parse.
 
 - Diagrams show the note's own concrete example, not abstract boxes. A node labelled `Query` → `Retriever` → `Document` teaches nothing; `Query：ACME operating margins` → `BM25 2.21（同分）` does. See `ai/rag/concept/advanced/rag_techniques/contextual-retrieval/01-concept.md` for the reference style.
   - **Real data in the labels**: actual strings, file names, token ranges, timestamps and measured scores. Every number in a diagram must match the 實測 output in the same note; anything illustrative is labelled 示意 or 未實測.
   - **One running example per note**, reused across diagram, code and prose, so the reader never has to map between two examples.
   - **Problem before fix, before/after on the same input**: draw what goes wrong first (e.g. two chunks tie at 2.21), then the fix with the same input, and put the delta on the edge (`+1.125（多了 acme）`).
-  - **Keep diagrams small**: about 8 nodes or fewer; split only when one diagram would get crowded.
-  - **Under a diagram, at most 1–2 bullets** with the conclusion — skip them if the diagram already says it.
+  - **One diagram per phase or question**: split ingestion vs query time, request 1 vs request 2; number steps ①②③ when the prose refers to them.
+  - **Decision flowcharts put example inputs on the edges** (`是：JIRA-4802 status?`), including the cases that go wrong (`⚠️ 如何重設密碼？也被分到這裡`).
+  - **Pick the type by what the reader asks**: flowchart for pipelines and decisions; sequenceDiagram for timing or repeated calls, with timestamps in the messages; pie for how a budget is split; subgraphs for side-by-side comparison; `==>` to highlight the path that matters; `classDef` for status colours.
+  - **Under every diagram, 1–3 bullets saying what to look at** — the conclusion, not a restatement of the boxes.
   - **Syntax pitfalls**: quote every label containing CJK, punctuation or brackets (edge labels too: `-->|"是"|`); no HTML entities or raw `<` / `>` inside labels — write 低於 / 大於. When possible, run every block through `mermaid.parse()` (npm `mermaid` + `jsdom`) before finishing.
 
 - Horizontal rule before every heading. The line directly above any `#`, `##` or `###` heading must be `---`, and `---` itself must have a blank line above it — otherwise Markdown reads the preceding text line as a setext `##` heading. Pattern: `text` → blank line → `---` → `## Heading`. Exceptions: headings inside code blocks, and the first heading right after the frontmatter's closing `---` (that `---` already counts).
@@ -98,13 +99,15 @@ Top-level folders are subject areas: `ai/`, `claude-code/`, `code/python/`, `dat
 
 These apply to notes about a tool's behavior (e.g. `claude-code/7_worktree-with-claude/`), on top of the conventions above. The goal is that a reader understands *why* before *what*, and can tell measured facts from claims.
 
-- **Order a section by the reader's questions, using only the ones that apply** — often just 2–3:
-  1. 為什麼要注意 — the problem it solves, in one or two lines
-  2. 怎麼設定 — the exact config or command
-  3. 實測 — the measured result, trimmed to the relevant lines
-  4. 限制 — only the edge cases a reader would actually hit
-  A short section with one table and a few bullets is fine if it answers the question.
-- **Explain a flag or command briefly the first time it appears** — one line is enough. Explain non-obvious output markers (`locked`, a `+` in `git branch`) only when the reader needs them.
+- **Break every `##` section into `###` subsections that follow a question order**, picking only the ones that apply:
+  1. 為什麼要注意 / 這個設定在決定什麼 — the problem it solves, or what goes wrong without it
+  2. 圖解 — a mermaid diagram built from a concrete example (real commit SHAs, real paths), not abstract boxes
+  3. 實測 — the measured result, as a table or verbatim output
+  4. 該選哪一個 / 判斷流程 — a decision flowchart framed as the question the reader actually asks
+  5. 怎麼設定 / 被擋了怎麼辦 — the exact config or command, both the persistent and one-off form
+  6. 限制 / 細節 / 適用範圍 — edge cases, version requirements, exceptions
+  A section that is one flat table plus a few bullets is not finished.
+- **Explain every flag and command the first time it appears.** For a one-liner that hides several steps (e.g. `claude -w name`), show the equivalent plain commands it replaces. When output has a non-obvious marker (`locked`, a `+` in `git branch`), say what it means.
 - **Measure, don't paraphrase the docs.** Run the demo in a throwaway repo (never in this vault), paste real output, and normalize absolute paths to placeholders declared in the 查證 callout (`<lab>`, `<main>`). Every claim is one of three kinds, and must be labelled when it isn't the first:
   - **實測** — ran it, output shown
   - 引自官方文件，未實測 — mark per section or per bullet
