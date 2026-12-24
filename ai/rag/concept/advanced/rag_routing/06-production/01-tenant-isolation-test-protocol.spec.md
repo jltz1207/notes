@@ -1,9 +1,13 @@
 ---
+title: 租戶隔離驗證協定
+aliases: [tenant isolation test, 租戶隔離測試]
+tags: [rag, routing, production, multi-tenant]
+created: 2026-08-07
+related: ["[[02-router-fallback-chain.spec]]", "[[langgraph-implementation]]"]
 type: build-spec
 status: draft
 concept_id: "5.3"
-prerequisites: ["[[langgraph-implementation]]"]
-related: ["[[02-router-fallback-chain.spec]]"]
+prerequisites: [langgraph-implementation]
 last_reviewed: 2026-08-07
 ---
 

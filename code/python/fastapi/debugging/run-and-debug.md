@@ -1,3 +1,11 @@
+---
+title: FastAPI 執行與 debug
+aliases: [main:app, run and debug]
+tags: [python, fastapi, debugging]
+created: 2026-08-03
+related: ["[[02-running-uvicorn]]"]
+---
+
 # Run and Debug
 
 1. Python: Select Interpreter → `..venv\Scripts\python.exe`

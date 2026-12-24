@@ -1,3 +1,11 @@
+---
+title: Serverless 與 Lambda 概念
+aliases: [Lambda, serverless]
+tags: [aws, serverless, lambda]
+created: 2026-10-17
+related: ["[[Overview]]"]
+---
+
 # Serverless 與 Lambda 概念
 
 對應 slides <u>Section 17</u> [Serverless Overview](<../../slides/Phase5 - Decoupling 與 Modern Compute/[Phase5] - [17 Serverless Overview].pdf>)（完整版 p.441–493 = split 檔第 1–53 頁）。目前只有概念部分，Lambda 細節（Concurrency、Cold Start 等）待補。

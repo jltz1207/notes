@@ -1,6 +1,9 @@
 ---
+title: Docker 與 Container
+aliases: [Docker, container, container vs VM]
 tags: [docker, container, virtualization]
 created: 2026-08-04
+related: ["[[01-compose-file]]", "[[02-engine-architecture]]"]
 updated: 2026-10-29
 ---
 # Docker 與 Container

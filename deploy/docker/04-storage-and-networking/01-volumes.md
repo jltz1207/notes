@@ -1,6 +1,9 @@
 ---
+title: Volume：Docker 管理的獨立硬碟
+aliases: [named volume, docker volume]
 tags: [docker, volume, persistence]
 created: 2026-08-04
+related: ["[[02-bind-mounts]]", "[[03-what-to-store]]", "[[02-engine-architecture]]", "[[01-compose-file]]"]
 updated: 2026-12-20
 ---
 # Volume：Docker 管理的獨立硬碟

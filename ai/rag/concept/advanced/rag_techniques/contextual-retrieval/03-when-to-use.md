@@ -3,11 +3,7 @@ title: 該用 Contextual Retrieval / Hybrid Search 嗎？（決策矩陣與 runt
 aliases: [contextual retrieval vs hybrid search, runtime gating, RAG decision matrix]
 tags: [rag, contextual-retrieval, hybrid-search, reranking, decision]
 created: 2026-08-17
-related:
-  - "[[01-concept]]"
-  - "[[01-dense-vs-sparse-bm25]]"
-  - "[[01-cross-encoders-and-rerankers]]"
-  - "[[03-agentic-routing]]"
+related: ["[[ai/rag/concept/advanced/rag_techniques/contextual-retrieval/01-concept]]", "[[01-dense-vs-sparse-bm25]]", "[[01-cross-encoders-and-rerankers]]", "[[ai/rag/concept/advanced/rag_techniques/routing/03-agentic-routing]]"]
 ---
 # 該用 Contextual Retrieval / Hybrid Search 嗎？
 

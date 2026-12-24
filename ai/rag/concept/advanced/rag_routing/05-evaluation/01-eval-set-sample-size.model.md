@@ -1,9 +1,13 @@
 ---
+title: Eval Set 樣本量決策模型
+aliases: [eval set sample size, Wilson score interval]
+tags: [rag, routing, evaluation, statistics]
+created: 2026-08-07
+related: ["[[02-eval-set-construction.spec]]", "[[05-router-eval-ci-pipeline.spec]]"]
 type: decision-model
 status: draft
 concept_id: "4.5"
 prerequisites: []
-related: ["[[02-eval-set-construction.spec]]", "[[05-router-eval-ci-pipeline.spec]]"]
 last_reviewed: 2026-08-07
 ---
 

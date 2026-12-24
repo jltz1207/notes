@@ -1,6 +1,9 @@
 ---
+title: Sub-Graph
+aliases: [subgraph, sub-graph, output schema]
 tags: [langgraph, agent, python, subgraph, multi-agent]
 created: 2026-08-17
+related: ["[[03-multiple-schema]]", "[[02-map-reduce]]"]
 updated: 2026-10-28
 ---
 # Sub-Graph

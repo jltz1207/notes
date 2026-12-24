@@ -1,3 +1,11 @@
+---
+title: Chunking 技巧總覽
+aliases: [chunking techniques, fixed-size chunking, overlap, parent-child]
+tags: [rag, chunking]
+created: 2026-08-03
+related: ["[[chunking-classification]]", "[[chunk-size-selection]]"]
+---
+
 # 0. Chunking Topics
 
 ## Lookup

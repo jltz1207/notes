@@ -1,6 +1,9 @@
 ---
+title: Compose 檔案（docker-compose.yml）
+aliases: [docker-compose.yml, docker compose]
 tags: [docker, docker-compose, yaml]
 created: 2026-08-04
+related: ["[[04-networking]]", "[[04-operations]]", "[[01-volumes]]", "[[02-env-and-depends-on]]"]
 updated: 2026-11-05
 ---
 # Compose 檔案（`docker-compose.yml`）

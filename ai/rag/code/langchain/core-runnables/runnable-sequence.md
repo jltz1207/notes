@@ -1,3 +1,11 @@
+---
+title: RunnableSequence
+aliases: [RunnableSequence, In/Out alignment]
+tags: [rag, langchain, runnable]
+created: 2026-08-31
+related: ["[[lcel-basics]]", "[[runnable-parallel]]", "[[runnable-branch]]", "[[runnable-each]]"]
+---
+
 # RunnableSequence
 
 > `a | b | c` 產生的型別。LCEL 語法本身見 [lcel-basics.md](lcel-basics.md)，這裡談型別契約與陷阱。

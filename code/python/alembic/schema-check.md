@@ -3,7 +3,7 @@ title: 檢查 model 和 DB schema 是否一致
 aliases: [alembic check, alembic current, alembic heads, schema drift]
 tags: [python, alembic, sqlalchemy, database]
 created: 2026-12-20
-related: ["[[Workflow]]", "[[env.py]]"]
+related: ["[[core-workflow]]", "[[env-py-notes]]"]
 ---
 
 # 檢查 model 和 DB schema 是否一致

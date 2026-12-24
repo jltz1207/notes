@@ -1,3 +1,11 @@
+---
+title: dict.get() 與 getattr()
+aliases: [getattr, dict.get]
+tags: [python, syntax]
+created: 2026-08-04
+related: ["[[exceptions]]", "[[lambda]]"]
+---
+
 ### 1. Dictionaries: `dict.get()`
 
 Accesses a key in a dictionary. If the key doesn't exist, it returns `None` (or a custom default) instead of raising a `KeyError`.

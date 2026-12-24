@@ -1,6 +1,9 @@
 ---
+title: Multiple Schema
+aliases: [input schema, output schema, private state]
 tags: [langgraph, agent, python, state]
 created: 2026-08-17
+related: ["[[02-state-schema]]", "[[04-reducers]]"]
 updated: 2026-10-28
 ---
 # Multiple Schema

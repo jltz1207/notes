@@ -1,3 +1,11 @@
+---
+title: ChromaDB Production 架構
+aliases: [client-server mode, HttpClient, distributed Chroma]
+tags: [vector-store, chroma, production]
+created: 2026-08-17
+related: ["[[03-embedding-pipeline]]", "[[ai/vector-store/chroma/concept/00-overview]]"]
+---
+
 # Production Architecture
 
 ## Client-server mode（production 的「標準」做法）

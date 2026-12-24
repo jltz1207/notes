@@ -1,3 +1,11 @@
+---
+title: EC2 Instance Types
+aliases: [instance type, EC2 instance family]
+tags: [aws, ec2]
+created: 2026-10-17
+related: ["[[Instance-Store]]", "[[Overview]]"]
+---
+
 # EC2 Instance Types
 
 Instance type（instance class）按不同用途 / use case 分類。比較各規格可以用 [https://instances.vantage.sh/](https://instances.vantage.sh/)。

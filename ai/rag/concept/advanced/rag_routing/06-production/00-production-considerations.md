@@ -1,3 +1,11 @@
+---
+title: Part 8：Routing 的 production 考量
+aliases: [routing production, 延遲預算, failure modes]
+tags: [rag, routing, production]
+created: 2026-08-04
+related: ["[[00-evaluation-and-metrics]]", "[[anti-patterns]]", "[[01-tenant-isolation-test-protocol.spec]]"]
+---
+
 # Part 8 — Production 考量
 
 ## 8.1 延遲預算

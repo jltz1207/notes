@@ -1,3 +1,11 @@
+---
+title: Dependency lifetime：scoped 與 transient
+aliases: [use_cache, scoped, transient]
+tags: [python, fastapi, dependency-injection]
+created: 2026-08-03
+related: ["[[04-sqlalchemy-session]]", "[[di-concept-and-lifecycle]]", "[[simple-example]]"]
+---
+
 ## LifeTime (Scoped vs Transient)
 
 ### **Scoped**（預設）

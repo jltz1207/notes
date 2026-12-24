@@ -1,3 +1,11 @@
+---
+title: Routing 必讀清單
+aliases: [routing reading list]
+tags: [rag, routing, learning-path]
+created: 2026-08-04
+related: ["[[00-adaptive-rag]]", "[[01-crag]]", "[[02-self-rag]]", "[[00-four-week-plan]]"]
+---
+
 # 10.2 必讀清單
 
 **論文（依重要性排序）**

@@ -1,6 +1,9 @@
 ---
+title: TrustCall
+aliases: [trustcall, create_extractor, JSON Patch]
 tags: [langgraph, agent, python, memory, trustcall, json-patch]
 created: 2026-08-17
+related: ["[[04-schema-structured-output]]", "[[06-memory-types]]", "[[07-debugging-with-listeners]]"]
 updated: 2026-10-30
 ---
 # TrustCall

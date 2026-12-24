@@ -3,7 +3,7 @@ title: Global Accelerator
 aliases: [AWS Global Accelerator, Anycast IP, Unicast IP]
 tags: [aws, global-accelerator, networking]
 created: 2026-12-23
-related: [01-CloudFront-Basics.md, 03-Caching.md, 05-Security.md]
+related: ["[[01-CloudFront-Basics]]", "[[03-Caching]]", "[[05-Security]]"]
 ---
 
 # Global Accelerator

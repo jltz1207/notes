@@ -1,3 +1,11 @@
+---
+title: Text splitter 基本語法
+aliases: [text splitter syntax, split_documents]
+tags: [rag, chunking, langchain]
+created: 2026-08-03
+related: ["[[chunk-size-selection]]"]
+---
+
 # Basic Syntax
 
 ---

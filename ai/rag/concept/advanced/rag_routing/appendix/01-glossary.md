@@ -1,3 +1,11 @@
+---
+title: Routing 術語表
+aliases: [routing glossary]
+tags: [rag, routing, glossary]
+created: 2026-08-04
+related: ["[[00-decision-cards]]", "[[02-summary]]"]
+---
+
 # 附錄 B — 術語表
 
 | 術語 | 說明 |

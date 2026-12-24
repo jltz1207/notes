@@ -3,7 +3,7 @@ title: TaskGroup
 aliases: [asyncio.TaskGroup, structured concurrency, ExceptionGroup, except*]
 tags: [python, concurrency, asyncio]
 created: 2026-09-18
-related: ["[[asyncio.gather]]", "[[Task and Future]]", "[[Timeout and Cancellation]]"]
+related: ["[[01-gather]]", "[[04-task-and-future]]", "[[04-timeout-and-cancellation]]"]
 ---
 
 # asyncio.TaskGroup（Python 3.11+）

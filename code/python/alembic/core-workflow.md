@@ -1,3 +1,11 @@
+---
+title: Alembic 核心流程
+aliases: [Workflow, autogenerate, upgrade, downgrade]
+tags: [python, alembic, migration]
+created: 2026-08-03
+related: ["[[complicated-cases]]", "[[env-py-notes]]"]
+---
+
 # Workflow
 
 ## 核心流程

@@ -1,3 +1,11 @@
+---
+title: Event Loop 架構（Async + Sync）
+aliases: [event loop architecture, AnyIO thread pool]
+tags: [python, asyncio, threading, event-loop]
+created: 2026-08-03
+related: ["[[01-to-thread]]", "[[03-calling-async-from-sync]]"]
+---
+
 # Event Loop 架構（Async + Sync）
 
 ## Event Loop（單一 thread）

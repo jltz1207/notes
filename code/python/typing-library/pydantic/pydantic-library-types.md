@@ -1,3 +1,11 @@
+---
+title: Pydantic 內建型別
+aliases: [SecretStr, EmailStr, PositiveInt]
+tags: [python, pydantic, typing]
+created: 2026-08-03
+related: ["[[code/python/typing-library/pydantic/overview]]"]
+---
+
 # Pydantic Library
 
 ---

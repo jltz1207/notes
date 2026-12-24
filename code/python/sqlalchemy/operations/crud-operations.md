@@ -1,3 +1,11 @@
+---
+title: SQLAlchemy CRUD 操作
+aliases: [CRUD, scalars]
+tags: [python, sqlalchemy, crud]
+created: 2026-08-03
+related: ["[[async-operations]]", "[[flush-vs-commit]]"]
+---
+
 # Operations
 
 ## Operation (SQLAlchemy)

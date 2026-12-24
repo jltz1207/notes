@@ -1,3 +1,11 @@
+---
+title: __init__ 與 __call__
+aliases: [__init__, __call__, instance method]
+tags: [python, oop]
+created: 2026-08-03
+related: ["[[inherit]]"]
+---
+
 # `__init__`（Method）
 
 ## 定義

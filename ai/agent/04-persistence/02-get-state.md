@@ -1,6 +1,9 @@
 ---
+title: Get State
+aliases: [get_state, get_state_history, StateSnapshot]
 tags: [langgraph, agent, python, checkpointer, state]
 created: 2026-08-17
+related: ["[[03-time-travel]]", "[[01-checkpointer-and-thread-id]]"]
 updated: 2026-10-28
 ---
 # Get State

@@ -3,7 +3,7 @@ title: CloudFront 的 signed URL 和 signed cookies
 aliases: [CloudFront signed URL, signed cookies, trusted key group]
 tags: [aws, cloudfront, security]
 created: 2026-12-23
-related: [04-Origins.md, 05-Security.md, ../S3/07-Sharing-and-Protection.md]
+related: ["[[04-Origins]]", "[[05-Security]]", "[[07-Sharing-and-Protection]]"]
 ---
 
 # CloudFront 的 signed URL 和 signed cookies

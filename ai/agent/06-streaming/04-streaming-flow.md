@@ -1,6 +1,9 @@
 ---
+title: Streaming Flow（async + astream_events + FastAPI）
+aliases: [streaming flow, StreamingResponse, async generator]
 tags: [langgraph, agent, python, streaming, fastapi, sse]
 created: 2026-08-17
+related: ["[[03-http-streaming-response]]", "[[02-astream-events]]"]
 updated: 2026-10-30
 ---
 # Streaming Flow（async + astream_events + FastAPI）

@@ -1,9 +1,13 @@
 ---
+title: 「不路由」vs「路由」期望成本比較
+aliases: [expected cost, route vs no route]
+tags: [rag, routing, decision, cost]
+created: 2026-08-07
+related: ["[[04-route-vs-no-route-decision.log]]", "[[06-router-tier-cost-tradeoff.model]]", "[[05-model-routing-integration.adr]]", "[[02-misclassification-cost-matrix.model]]", "[[01-baseline-router-findings.log]]", "[[01-eval-set-sample-size.model]]"]
 type: decision-model
 status: draft
 concept_id: "3.4"
-prerequisites: ["[[02-misclassification-cost-matrix.model]]", "[[01-baseline-router-findings.log]]", "[[01-eval-set-sample-size.model]]"]
-related: ["[[04-route-vs-no-route-decision.log]]", "[[06-router-tier-cost-tradeoff.model]]", "[[05-model-routing-integration.adr]]"]
+prerequisites: [02-misclassification-cost-matrix.model, 01-baseline-router-findings.log, 01-eval-set-sample-size.model]
 last_reviewed: 2026-08-07
 ---
 

@@ -1,9 +1,13 @@
 ---
+title: 「不路由」vs「路由」決策記錄
+aliases: [route vs no route decision]
+tags: [rag, routing, decision, log]
+created: 2026-08-07
+related: ["[[01-baseline-router-findings.log]]", "[[02-misclassification-cost-matrix.model]]", "[[03-cascade-router-eval.log]]", "[[03-route-vs-no-route-expected-cost.model]]"]
 type: evidence-log
 status: needs-data
 concept_id: "3.4"
-prerequisites: ["[[03-route-vs-no-route-expected-cost.model]]"]
-related: ["[[01-baseline-router-findings.log]]", "[[02-misclassification-cost-matrix.model]]", "[[03-cascade-router-eval.log]]"]
+prerequisites: [03-route-vs-no-route-expected-cost.model]
 last_reviewed: 2026-08-07
 evidence_status: pending
 ---

@@ -1,3 +1,11 @@
+---
+title: Page_Load
+aliases: [Page_Load]
+tags: [dotnet, web-forms, lifecycle]
+created: 2026-09-10
+related: ["[[ispostback]]"]
+---
+
 # Page_Load
 **核心規則：每一次對該 .aspx 的 HTTP request，`Page_Load` 都會跑一次。** 沒有例外 —— 差別只在 `IsPostBack` 是 `true` 還是 `false`。
 

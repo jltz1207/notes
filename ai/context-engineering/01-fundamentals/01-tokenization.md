@@ -3,13 +3,7 @@ title: Tokenization（tokenizer 與 vocab、不同 tokenizer 的差異、pre-tok
 aliases: [tokenizer, vocab, tokenizer.json, tokenizer 差異, byte fallback, pre-tokenization, strawberry 問題]
 tags: [context-engineering, tokenizer, cjk]
 created: 2026-10-19
-related:
-  - "[[01a-corpus]]"
-  - "[[01b-bpe]]"
-  - "[[01-token-basics]]"
-  - "[[01-cjk-basics]]"
-  - "[[details-tokenizer]]"
-  - "[[02-attention]]"
+related: ["[[01a-corpus]]", "[[01b-bpe]]", "[[01-token-basics]]", "[[01-cjk-basics]]", "[[02-attention]]"]
 ---
 # Tokenization
 

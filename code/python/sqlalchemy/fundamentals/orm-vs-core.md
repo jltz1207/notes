@@ -1,3 +1,11 @@
+---
+title: SQLAlchemy ORM 與 Core
+aliases: [SQLAlchemy ORM, SQLAlchemy Core]
+tags: [python, sqlalchemy, orm]
+created: 2026-08-03
+related: ["[[base]]", "[[version-1-vs-2]]"]
+---
+
 # SQLAlchemy ORM
 
 ---

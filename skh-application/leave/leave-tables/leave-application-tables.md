@@ -12,10 +12,8 @@ tags:
   - leave
   - db
 created: 2026-11-12
-related:
-  - "[[0_leave-tables]]"
-  - "[[hrm-leave-balance]]"
-  - "Ticket #LOG/IT/046787"
+related: ["[[00-leave-tables]]", "[[hrm-leave-balance]]"]
+source: "Ticket #LOG/IT/046787"
 ---
 
 # 請假申請相關的表

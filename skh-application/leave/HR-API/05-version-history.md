@@ -9,10 +9,7 @@ tags:
   - annual-leave
   - git
 created: 2026-11-19
-related:
-  - "[[01-overview]]"
-  - "[[02-grant-al-job]]"
-  - "[[03-projected-al]]"
+related: ["[[skh-application/leave/HR-API/01-overview]]", "[[02-grant-al-job]]", "[[03-projected-al]]"]
 ---
 
 # grant AL 版本總表（V1–V67）

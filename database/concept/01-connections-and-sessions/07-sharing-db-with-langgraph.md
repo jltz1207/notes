@@ -3,7 +3,7 @@ title: Sharing a Database with LangGraph
 aliases: [shared database, PostgresSaver pool, LangGraph checkpointer SQLAlchemy, raw_connection]
 tags: [database, postgresql, connection-pool, sqlalchemy, psycopg, langgraph]
 created: 2026-11-06
-related: ["[[Connection Pooling]]", "[[Transactions and Autocommit]]", "[[SQLAlchemy Session]]"]
+related: ["[[03-connection-pooling]]", "[[02-transactions-and-autocommit]]", "[[04-sqlalchemy-session]]"]
 ---
 
 # SQLAlchemy 與 LangGraph 共用同一個 Database

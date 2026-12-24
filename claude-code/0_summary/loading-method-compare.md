@@ -5,9 +5,9 @@ tags: [claude-code, context, claude-md, skills, hooks, plugins]
 created: 2026-08-12
 related:
   - "[[01-loading-mode]]"
-  - "[[0b_loading-method]]"
-  - "[[1_plugin-essentials]]"
-  - "[[5_context-cost]]"
+  - "[[00b-loading-method]]"
+  - "[[01-plugin-essentials]]"
+  - "[[05-context-cost]]"
 ---
 
 # Claude Code — 六種 loading method 對照
@@ -50,7 +50,7 @@ Hooks 不做目錄 walk-up，它跟著 **settings 的固定 scope**：
 | Project | repo 的 `.claude/settings.json`，**從 session 執行的目錄讀** |
 | Local | `.claude/settings.local.json`，v2.1.211 起在 **git repo root**（經 worktree 解析），涵蓋任何子目錄啟動的 session |
 
-**實測**（2026-12-24，Claude Code 2.1.332，見 [6_only-subfolder.md](../3_hooks/6_only-subfolder.md)）：
+**實測**（2026-12-24，Claude Code 2.1.332，見 [06-only-subfolder.md](../3_hooks/06-only-subfolder.md)）：
 - 有 `parent/.claude/settings.json` 和 `parent/sub/.claude/settings.json` 兩份
 - 在 `sub/` 啟動 → 只有 `sub` 那份算 project scope
 - parent 的 hooks 不存在

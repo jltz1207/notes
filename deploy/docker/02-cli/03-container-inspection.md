@@ -1,6 +1,9 @@
 ---
+title: Container 檢查與診斷
+aliases: [docker logs, docker inspect, docker stats]
 tags: [docker, cli, container, debugging]
 created: 2026-08-04
+related: ["[[05-resources-and-logging]]", "[[02-container-lifecycle]]"]
 updated: 2026-10-29
 ---
 # Container 檢查與診斷

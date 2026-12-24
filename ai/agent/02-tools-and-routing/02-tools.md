@@ -1,6 +1,9 @@
 ---
+title: Tools
+aliases: [LangGraph tools, "@tool", ToolMessage]
 tags: [langgraph, agent, python, tools, tool-calling]
 created: 2026-08-17
+related: ["[[03-toolnode]]", "[[01-conditional-edges]]"]
 updated: 2026-10-28
 ---
 # Tools

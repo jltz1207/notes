@@ -1,6 +1,9 @@
 ---
+title: Volume 裡該放什麼
+aliases: [volume 用途, 資料持久化]
 tags: [docker, volume, bind-mount, persistence]
 created: 2026-08-04
+related: ["[[02-bind-mounts]]", "[[01-volumes]]", "[[04-networking]]"]
 updated: 2026-11-05
 ---
 # Volume 裡該放什麼

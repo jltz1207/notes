@@ -3,10 +3,7 @@ title: Contextual Retrieval + Hybrid Search + Rerank — pipeline 與 FlashrankR
 aliases: [retrieve then rerank code, FlashrankRerank, ContextualCompressionRetriever]
 tags: [rag, reranking, langchain, code]
 created: 2026-08-17
-related:
-  - "[[01-cross-encoders-and-rerankers]]"
-  - "[[01-concept]]"
-  - "[[02-ensemble-retriever-rrf]]"
+related: ["[[01-cross-encoders-and-rerankers]]", "[[ai/rag/concept/advanced/rag_techniques/contextual-retrieval/01-concept]]", "[[02-ensemble-retriever-rrf]]"]
 ---
 # Retrieve-Then-Rerank — pipeline 與 code
 

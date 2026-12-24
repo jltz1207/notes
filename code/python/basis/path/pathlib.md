@@ -1,3 +1,11 @@
+---
+title: pathlib
+aliases: [pathlib, Path]
+tags: [python, path]
+created: 2026-08-22
+related: ["[[os-module]]"]
+---
+
 ## 核心概念：路徑是物件，不是字串
 
 `pathlib` 是 Python 3.4 引入的模組，把「路徑」從**字串**升級為**物件**。這個轉變帶來的差異，跟把 SQL 從字串拼接改成 ORM 是同一類的改進——不只是語法糖，而是把隱含的規則變成型別可以檢查的東西。

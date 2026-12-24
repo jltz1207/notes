@@ -1,3 +1,11 @@
+---
+title: IAM 核心概念
+aliases: [IAM, IAM policy, IAM role]
+tags: [aws, iam, security]
+created: 2026-10-17
+related: ["[[Hands-On]]", "[[IAM-Role-for-EC2]]"]
+---
+
 # IAM 核心概念
 
 對應 slides <u>Section 2</u> [IAM](<../../slides/Phase1 - 基礎/[Phase1] - [02 IAM].pdf>)（完整版 p.24–40 = split 檔第 1–17 頁）。

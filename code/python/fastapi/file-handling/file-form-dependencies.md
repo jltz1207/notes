@@ -1,3 +1,11 @@
+---
+title: File(...) 與 Form(...)
+aliases: [File, Form, multipart/form-data]
+tags: [python, fastapi, file-handling]
+created: 2026-08-03
+related: ["[[bytes-vs-stream]]", "[[file-upload-setup]]"]
+---
+
 # File(...) Form(...)
 
 ## …

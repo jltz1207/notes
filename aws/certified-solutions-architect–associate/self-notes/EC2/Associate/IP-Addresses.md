@@ -1,3 +1,11 @@
+---
+title: Private IP vs Public IP vs Elastic IP
+aliases: [Elastic IP, public IP, private IP]
+tags: [aws, ec2, networking]
+created: 2026-10-17
+related: ["[[Overview]]", "[[Hibernate]]", "[[Placement-Groups]]"]
+---
+
 # Private IP vs Public IP vs Elastic IP
 
 ## 比較

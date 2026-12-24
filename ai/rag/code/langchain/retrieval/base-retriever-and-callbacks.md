@@ -1,3 +1,11 @@
+---
+title: BaseRetriever 與 callbacks
+aliases: [BaseRetriever, CallbackManagerForRetrieverRun, custom retriever]
+tags: [rag, langchain, retrieval, callbacks]
+created: 2026-08-03
+related: ["[[retriever-interface]]"]
+---
+
 # BaseRetriever
 
 自定義retriever允許你根據需求實現自定義的檢索邏輯，通常需要繼承BaseRetriever類並實現必要的方法

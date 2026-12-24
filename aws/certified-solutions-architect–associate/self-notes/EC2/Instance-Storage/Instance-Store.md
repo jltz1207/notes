@@ -1,3 +1,11 @@
+---
+title: EC2 Instance Store
+aliases: [Instance Store, ephemeral storage]
+tags: [aws, ec2, storage]
+created: 2026-10-17
+related: ["[[Hibernate]]", "[[Instance-Types]]", "[[EFS]]"]
+---
+
 # EC2 Instance Store
 
 ## 是什麼

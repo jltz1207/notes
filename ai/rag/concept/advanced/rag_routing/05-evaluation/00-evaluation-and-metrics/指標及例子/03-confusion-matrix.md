@@ -1,3 +1,11 @@
+---
+title: Confusion matrix
+aliases: [confusion matrix, 混淆矩陣]
+tags: [rag, routing, evaluation, metrics]
+created: 2026-08-07
+related: ["[[02-per-class-recall]]", "[[04-cost-weighted-error]]"]
+---
+
 # 3. Confusion matrix ⭐
 
 資料見 [README 的 Eval Set 例子](README.md#eval-set-例子)。

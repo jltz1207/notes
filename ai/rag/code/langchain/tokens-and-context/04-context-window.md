@@ -1,3 +1,11 @@
+---
+title: Context Window
+aliases: [context window, context limit]
+tags: [llm, token, context-window]
+created: 2026-08-03
+related: ["[[03-advanced-token-architectures]]", "[[05-misc-concepts]]"]
+---
+
 # context window
 
 **Context window** 是模型在任何一刻能容納的 token 上限。

@@ -226,7 +226,7 @@ r4 = stream("X" + doc + ASK, 32)                                      # ④ one 
 - **`prompt_eval_count` 不會因為重用而變小**：② 仍然回報 7,783，要看 `prompt_eval_duration`（47.99 → 0.04 s）才看得出有重用。193,597 tok/s 不是真的算這麼快，而是用「沒重算的 token 數 ÷ 很短的時間」得到的假數字。
 - **重用是嚴格的前綴比對**：④ 在開頭加了 `X`，token 序列從第一個位置就不同，KV cache 全部作廢（47.77 s，和 ① 一樣）。和 [01-radix-tries-and-caching.md](../../rag/concept/advanced/rag_techniques/prompt-caching/01-radix-tries-and-caching.md) 的模擬結論一致：只改第 1 個 token，後面全部 miss。
 - **<u>Section 2</u> 的 UUID 就是一個反例**：我故意把 `Request <uuid>` 放在第一行來**阻止**重用。真實系統把時間戳、request ID 放在 system prompt 開頭，效果一模一樣：每個 request 都要整段重算（**推論**）。易變的內容要放在最後。
-- Claude 的 prompt caching 也是前綴比對：前綴裡任何一個 byte 改變，之後的 cache 全部失效；渲染順序是 `tools` → `system` → `messages`（引自 Anthropic 官方 claude-api skill，未實測）。用法見 [02-langchain-example.md](../../rag/concept/advanced/rag_techniques/prompt-caching/02-langchain-example.md)，Claude Code 裡的失效條件見 [0_prompt-cache-invalidation.md](../../../claude-code/2_context-and-cost/0_prompt-cache-invalidation.md)。
+- Claude 的 prompt caching 也是前綴比對：前綴裡任何一個 byte 改變，之後的 cache 全部失效；渲染順序是 `tools` → `system` → `messages`（引自 Anthropic 官方 claude-api skill，未實測）。用法見 [02-langchain-example.md](../../rag/concept/advanced/rag_techniques/prompt-caching/02-langchain-example.md)，Claude Code 裡的失效條件見 [00-prompt-cache-invalidation.md](../../../claude-code/2_context-and-cost/00-prompt-cache-invalidation.md)。
 
 ---
 ### 3.5 限制

@@ -1,3 +1,11 @@
+---
+title: with_structured_output
+aliases: [with_structured_output, structured output]
+tags: [rag, langchain, structured-output]
+created: 2026-08-03
+related: ["[[output-parsers]]"]
+---
+
 # with\_structured\_output
 
 ## 傳統 JsonOutputParser / PydanticOutputParser的痛點

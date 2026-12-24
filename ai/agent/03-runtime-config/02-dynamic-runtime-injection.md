@@ -1,6 +1,9 @@
 ---
+title: Dynamic Runtime Injection（執行期動態注入）
+aliases: [dynamic runtime injection, runtime context]
 tags: [langgraph, agent, python, config, runtime]
 created: 2026-08-17
+related: ["[[03-execution-guardrails]]", "[[01-config-basics]]"]
 updated: 2026-10-29
 ---
 # Dynamic Runtime Injection（執行期動態注入）

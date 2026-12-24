@@ -1,3 +1,11 @@
+---
+title: Part 3：Query Taxonomy 設計
+aliases: [query taxonomy, query classification]
+tags: [rag, routing, taxonomy]
+created: 2026-08-04
+related: ["[[langgraph-implementation]]", "[[00-classification-dimensions]]", "[[routing-methods]]"]
+---
+
 # Part 3 — Query Taxonomy（分類） Design
 
 ## 3.1 Taxonomy 決定上限

@@ -1,3 +1,11 @@
+---
+title: 以專案為單位的環境
+aliases: [project environment, 專案環境]
+tags: [python, environment]
+created: 2026-08-03
+related: ["[[uv-and-pip]]"]
+---
+
 # 以專案為單位的環境
 
 ## 規則：每個專案都要裝

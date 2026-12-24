@@ -1,3 +1,11 @@
+---
+title: Remote Control 的使用情境
+aliases: [Remote Control usecases]
+tags: [claude-code, remote-control, usecase]
+created: 2026-11-30
+related: ["[[claude-code/11_remote-control/concept]]", "[[claude-code/12_cloud/concept]]", "[[01-all-tools]]", "[[claude-code/12_cloud/usecases]]"]
+---
+
 # Remote Control 的使用情境
 
 Remote Control 的強項是：**session 在你的電腦上跑，但你可以離開座位操作它**（見 [concept.md](concept.md) <u>Section 2</u>）。所以它適合兩類情況：
@@ -73,7 +81,7 @@ Remote Control 的強項是：**session 在你的電腦上跑，但你可以離�
 - 打開 Remote Control 後，Claude 可以用 `PushNotification` 推播到你的手機。
 - 也可以用 `SendUserFile` 把測試報告或截圖直接送到手機上看。
 
-> 這兩個 tool 都要 Remote Control 連線才有用，見 [1_all-tools.md](../1_basic/tools/1_all-tools.md)。
+> 這兩個 tool 都要 Remote Control 連線才有用，見 [01-all-tools.md](../1_basic/tools/01-all-tools.md)。
 
 ---
 ## 7. 不適合用 Remote Control 的情況

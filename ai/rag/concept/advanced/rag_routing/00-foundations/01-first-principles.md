@@ -1,3 +1,11 @@
+---
+title: Part 1：第一性原理
+aliases: [first principles, RAG 隱含假設, 五種崩潰形態]
+tags: [rag, routing]
+created: 2026-08-04
+related: ["[[00-mental-model]]", "[[00-classification-dimensions]]"]
+---
+
 # Part 1 — 第一性原理
 
 ## 1.1 標準 RAG 的隱含假設

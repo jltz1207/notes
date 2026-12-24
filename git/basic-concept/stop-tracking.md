@@ -5,9 +5,7 @@ aliases:
 tags:
   - git
 created: 2026-09-29
-related:
-  - "[檔案狀態](status.md)"
-  - "[只在本機忽略檔案](../advanced-concept/not-tracking-method.md)"
+related: ["[[status]]", "[[not-tracking-method]]"]
 ---
 ## TL;DR
 

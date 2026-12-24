@@ -1,3 +1,11 @@
+---
+title: Lambda function
+aliases: [lambda, anonymous function]
+tags: [python, syntax]
+created: 2026-08-03
+related: ["[[get-getattr]]", "[[name-and-main]]"]
+---
+
 # Lambda
 
 ## Lambda

@@ -3,7 +3,7 @@ title: Stale Singleton Connection
 aliases: [stale connection, server closed the connection unexpectedly, AsyncPostgresSaver from_conn_string, idle connection killed]
 tags: [database, postgresql, troubleshooting, psycopg, psycopg-pool, langgraph, checkpointer]
 created: 2026-11-06
-related: ["[[Connection Pooling]]", "[[PostgreSQL Connection URL]]", "[[asyncpg vs psycopg]]"]
+related: ["[[03-connection-pooling]]", "[[01-connection-url]]", "[[03-asyncpg-vs-psycopg]]"]
 ---
 
 # Stale Singleton Connection

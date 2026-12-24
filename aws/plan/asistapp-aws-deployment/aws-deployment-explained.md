@@ -3,7 +3,7 @@ title: AsistAI 的 AWS 部署詳解
 aliases: [AWS deployment explained, AsistAI AWS 架構說明]
 tags: [aws, cloudfront, ec2, rds, deployment]
 created: 2026-12-21
-related: [frontend-and-aws-deployment-20261220.md]
+related: ["[[frontend-and-aws-deployment-20261220]]"]
 ---
 
 # AsistAI 的 AWS 部署詳解

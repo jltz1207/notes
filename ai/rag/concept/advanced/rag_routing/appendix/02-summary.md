@@ -1,3 +1,11 @@
+---
+title: Routing 一句話總結
+aliases: [routing summary]
+tags: [rag, routing, summary]
+created: 2026-08-04
+related: ["[[01-glossary]]"]
+---
+
 # 附錄 C — 一句話總結
 
 > **Routing 的價值不在於分類本身，而在於承認「不是所有問題都該用同一種方式回答」。**

@@ -3,7 +3,7 @@ title: Docker 重點速記
 aliases: [docker key points, docker recall]
 tags: [docker, cheatsheet, recall]
 created: 2026-12-20
-related: [cmd.md, README.md]
+related: ["[[cmd]]", "[[deploy/docker/README]]"]
 ---
 # Docker 重點速記
 

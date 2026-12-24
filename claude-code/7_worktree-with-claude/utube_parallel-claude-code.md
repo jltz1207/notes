@@ -5,9 +5,7 @@ source_audio: parallel-claude-code.mp3
 duration: 23:53
 created: 2026-09-29
 tags: [claude-code, parallel-agents, git-worktree, code-review, neon, database-branching, ai-coding-workflow]
-related:
-  - "[[1_concept]]"
-  - "[[3_practical-usage]]"
+related: ["[[claude-code/7_worktree-with-claude/01-concept]]", "[[03-practical-usage]]"]
 status: draft
 ---
 

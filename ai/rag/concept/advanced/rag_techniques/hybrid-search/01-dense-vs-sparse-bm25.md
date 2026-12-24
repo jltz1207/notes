@@ -3,11 +3,7 @@ title: Hybrid Search — dense vs sparse retrieval 與 BM25
 aliases: [hybrid search, dense retrieval, sparse retrieval, BM25, inverted index, WAND, SPLADE]
 tags: [rag, retrieval, hybrid-search, bm25, good-practice]
 created: 2026-08-17
-related:
-  - "[[02-ensemble-retriever-rrf]]"
-  - "[[03-hybrid-code-example]]"
-  - "[[01-concept]]"
-  - "[[01-cjk-basics]]"
+related: ["[[02-ensemble-retriever-rrf]]", "[[03-hybrid-code-example]]", "[[ai/rag/concept/advanced/rag_techniques/contextual-retrieval/01-concept]]", "[[01-cjk-basics]]"]
 ---
 # Hybrid Search `[Good Practice]`
 

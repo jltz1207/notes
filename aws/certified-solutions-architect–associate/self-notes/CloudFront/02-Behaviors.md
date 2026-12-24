@@ -3,7 +3,7 @@ title: CloudFront 的 behavior
 aliases: [CloudFront behavior, cache behavior, path pattern, origin request policy]
 tags: [aws, cloudfront, behavior, cache]
 created: 2026-12-22
-related: [01-CloudFront-Basics.md, 04-Origins.md, 03-Caching.md]
+related: ["[[01-CloudFront-Basics]]", "[[04-Origins]]", "[[03-Caching]]"]
 ---
 
 # CloudFront 的 behavior

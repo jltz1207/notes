@@ -3,7 +3,7 @@ title: psql and pgAdmin
 aliases: [psql, meta-command, backslash command, docker exec psql, pgAdmin]
 tags: [database, postgresql, psql, cli, pgadmin, docker]
 created: 2026-11-06
-related: ["[[PostgreSQL Connection URL]]", "[[PostgreSQL Enum Types]]"]
+related: ["[[01-connection-url]]", "[[04-enum-types]]"]
 ---
 
 # psql and pgAdmin

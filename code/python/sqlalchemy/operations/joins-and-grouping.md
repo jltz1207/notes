@@ -1,3 +1,11 @@
+---
+title: SQLAlchemy join 與 grouping
+aliases: [join, GROUP BY, HAVING]
+tags: [python, sqlalchemy, query]
+created: 2026-08-03
+related: ["[[flush-vs-commit]]"]
+---
+
 ## JOIN（inner join）
 
 - 有定義 relationship → 用預設寫法

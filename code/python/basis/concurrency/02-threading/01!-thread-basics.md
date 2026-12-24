@@ -3,7 +3,7 @@ title: Thread Basics
 aliases: [threading, threading.Thread, daemon thread]
 tags: [python, concurrency, threading]
 created: 2026-09-18
-related: ["[[Process vs Thread vs Coroutine]]", "[[GIL]]", "[[Race Condition and Lock]]", "[[ThreadPoolExecutor]]"]
+related: ["[[03!-process-thread-coroutine]]", "[[04-gil]]", "[[02!-race-condition-and-lock]]", "[[03-thread-pool-executor]]"]
 ---
 
 # Thread Basics（`threading`）

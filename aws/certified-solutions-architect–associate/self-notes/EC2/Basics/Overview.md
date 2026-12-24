@@ -1,3 +1,11 @@
+---
+title: EC2 基礎：配置選項、User Data、Stop vs Terminate
+aliases: [EC2 basics, User Data, Stop vs Terminate]
+tags: [aws, ec2]
+created: 2026-10-17
+related: ["[[Security-Groups]]", "[[AMI]]", "[[IP-Addresses]]"]
+---
+
 # EC2 基礎：配置選項、User Data、Stop vs Terminate
 
 對應 slides <u>Section 3</u> [EC2 – Basics](<../../../slides/Phase2 - Compute 與 Storage 核心/[Phase2] - [03 EC2 – Basics].pdf>)（完整版 p.41–77 = split 檔第 1–37 頁）。

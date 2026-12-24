@@ -8,12 +8,7 @@ tags:
   - hr-api
   - annual-leave
 created: 2026-11-19
-related:
-  - "[[01-overview]]"
-  - "[[03-projected-al]]"
-  - "[[04-vs-mbx]]"
-  - "[[annual-leave-schedule-job]]"
-  - "[[annual-leave-forfeit]]"
+related: ["[[skh-application/leave/HR-API/01-overview]]", "[[03-projected-al]]", "[[04-vs-mbx]]", "[[annual-leave-schedule-job]]", "[[annual-leave-forfeit]]"]
 ---
 
 # HR.API AL 排程（grantLeave）

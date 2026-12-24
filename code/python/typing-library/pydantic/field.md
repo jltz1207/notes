@@ -1,3 +1,11 @@
+---
+title: Pydantic Field
+aliases: [Field, field constraints]
+tags: [python, pydantic]
+created: 2026-08-03
+related: ["[[basemodel]]", "[[model-dump]]"]
+---
+
 # Field
 
 ## `Field` 功能總覽

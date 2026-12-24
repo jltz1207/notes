@@ -1,6 +1,9 @@
 ---
+title: 安全性硬化（Security Hardening）
+aliases: [non-root user, Docker secrets, security hardening]
 tags: [docker, security, non-root, trivy, secrets]
 created: 2026-08-04
+related: ["[[01-volumes]]", "[[01-multi-stage-builds]]", "[[02-env-and-depends-on]]", "[[01-images]]"]
 updated: 2026-12-20
 ---
 # 安全性硬化（Security Hardening）

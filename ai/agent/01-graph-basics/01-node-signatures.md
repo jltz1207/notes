@@ -1,6 +1,9 @@
 ---
+title: LangGraph Node 的五種寫法
+aliases: [LangGraph node, closure node, class node, node signature]
 tags: [langgraph, agent, python, pattern, dependency-injection]
 created: 2026-08-31
+related: ["[[02-state-schema]]", "[[04-reducers]]"]
 updated: 2026-10-28
 ---
 # LangGraph Node 的五種寫法

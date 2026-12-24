@@ -1,6 +1,9 @@
 ---
+title: config 怎麼被傳進 node
+aliases: [RunnableConfig, configurable, config 傳遞]
 tags: [langgraph, agent, python, config, runtime]
 created: 2026-09-01
+related: ["[[01-node-signatures]]", "[[02-dynamic-runtime-injection]]"]
 updated: 2026-10-29
 ---
 # `config` 怎麼被傳進 node

@@ -1,3 +1,11 @@
+---
+title: Python if…else
+aliases: [if else, match case]
+tags: [python, syntax, control-flow]
+created: 2026-08-03
+related: ["[[loops]]"]
+---
+
 # If…Else
 
 ```python

@@ -5,7 +5,7 @@ tags: [claude-code, claude-md, compaction]
 created: 2026-08-06
 related:
   - "[[06-when-to-load]]"
-  - "[[1_compaction-threshold]]"
+  - "[[01-compaction-threshold]]"
 source: https://code.claude.com/docs/en/memory
 ---
 
@@ -15,7 +15,7 @@ source: https://code.claude.com/docs/en/memory
 > - `/compact` 後：project-root CLAUDE.md 從磁碟重新注入；sub-folder CLAUDE.md 要等 Claude 再讀該目錄的檔案才回來；只在對話中口頭給的指令除非被摘要保留，否則消失。
 > - compaction 後消失的指令，必然是「只存在於對話中」或「在還沒重新載入的 sub-folder CLAUDE.md 裡」。
 > - 關鍵規則放 project root，理由是它撐得過 compaction，不是 precedence；sub-folder CLAUDE.md 用來放 locality 規則。
-> - 更完整的 what-survives 清單見 [1_compaction-threshold.md](../1_compaction-threshold.md)。
+> - 更完整的 what-survives 清單見 [01-compaction-threshold.md](../01-compaction-threshold.md)。
 
 ---
 ## 哪些指令撐得過 `/compact`

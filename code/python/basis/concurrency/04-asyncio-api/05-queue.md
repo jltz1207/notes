@@ -3,7 +3,7 @@ title: asyncio.Queue
 aliases: [Queue, producer-consumer, backpressure, worker pool]
 tags: [python, concurrency, asyncio]
 created: 2026-09-18
-related: ["[[Task and Future]]", "[[TaskGroup]]", "[[gather 併發限流（Semaphore）]]", "[[Thread Basics]]"]
+related: ["[[04-task-and-future]]", "[[02-taskgroup]]", "[[03-semaphore]]", "[[01!-thread-basics]]"]
 ---
 
 # asyncio.Queue

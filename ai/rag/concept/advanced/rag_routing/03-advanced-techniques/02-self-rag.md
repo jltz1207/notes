@@ -1,3 +1,11 @@
+---
+title: Self-RAG（2023）
+aliases: [Self-RAG, reflection token]
+tags: [rag, routing, paper]
+created: 2026-08-04
+related: ["[[01-crag]]", "[[ai/rag/concept/advanced/rag_routing/03-advanced-techniques/03-agentic-routing]]"]
+---
+
 # 5.3 Self-RAG（2023）
 
 **核心想法**：訓練模型輸出特殊的 reflection token，在生成過程中自我決策：

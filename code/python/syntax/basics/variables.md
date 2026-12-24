@@ -1,3 +1,11 @@
+---
+title: Python Variables
+aliases: [variable, casting]
+tags: [python, syntax]
+created: 2026-08-03
+related: ["[[output]]"]
+---
+
 # Variables
 
 ## Casting

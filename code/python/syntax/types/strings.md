@@ -1,3 +1,11 @@
+---
+title: Python String
+aliases: [str, string slicing]
+tags: [python, syntax, types, string]
+created: 2026-08-03
+related: ["[[numbers]]"]
+---
+
 # Type: Strings
 
 - 'hello' is the same as "hello"

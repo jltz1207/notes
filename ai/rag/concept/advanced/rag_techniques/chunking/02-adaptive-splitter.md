@@ -3,10 +3,7 @@ title: Adaptive Splitter（依內容路由的 chunking）
 aliases: [adaptive splitter, routed splitting, content-aware chunking]
 tags: [rag, chunking, cjk, markdown, good-practice]
 created: 2026-08-17
-related:
-  - "[[01-cjk-basics]]"
-  - "[[01-concept]]"
-  - "[[01-cross-encoders-and-rerankers]]"
+related: ["[[01-cjk-basics]]", "[[ai/rag/concept/advanced/rag_techniques/contextual-retrieval/01-concept]]", "[[01-cross-encoders-and-rerankers]]"]
 ---
 # Adaptive Splitter `[Good Practice]`
 

@@ -1,9 +1,13 @@
 ---
+title: Router 分層損益平衡
+aliases: [router tier trade-off, router break-even]
+tags: [rag, routing, decision, cost]
+created: 2026-08-07
+related: ["[[03-route-vs-no-route-expected-cost.model]]", "[[05-model-routing-integration.adr]]", "[[02-misclassification-cost-matrix.model]]", "[[03-cascade-router-eval.log]]"]
 type: decision-model
 status: draft
 concept_id: "3.5"
-prerequisites: ["[[02-misclassification-cost-matrix.model]]", "[[03-cascade-router-eval.log]]"]
-related: ["[[03-route-vs-no-route-expected-cost.model]]", "[[05-model-routing-integration.adr]]"]
+prerequisites: [02-misclassification-cost-matrix.model, 03-cascade-router-eval.log]
 last_reviewed: 2026-08-07
 ---
 

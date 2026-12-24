@@ -3,9 +3,7 @@ title: Claude Code — 基本名詞：Harness 與 stdin
 aliases: [harness, stdin, 標準輸入]
 tags: [claude-code, basics, terminology]
 created: 2026-08-11
-related:
-  - "[[0_basic]]"
-  - "[[0_concept]]"
+related: ["[[00-basic]]", "[[claude-code/1_basic/tools/00-concept]]"]
 ---
 
 # Claude Code — 基本名詞：Harness 與 stdin

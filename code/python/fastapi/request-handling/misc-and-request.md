@@ -1,3 +1,11 @@
+---
+title: FastAPI Request object 與其他用法
+aliases: [Request, request.state]
+tags: [python, fastapi, request]
+created: 2026-08-03
+related: ["[[middleware-basics]]"]
+---
+
 # highlighted function
 
 ```python

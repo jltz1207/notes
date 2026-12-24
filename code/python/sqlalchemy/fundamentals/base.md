@@ -1,3 +1,11 @@
+---
+title: SQLAlchemy Base
+aliases: [DeclarativeBase, Base.metadata]
+tags: [python, sqlalchemy, orm]
+created: 2026-08-03
+related: ["[[orm-vs-core]]"]
+---
+
 # Base
 
 ## Base

@@ -1,3 +1,11 @@
+---
+title: Overall accuracy
+aliases: [overall accuracy, router accuracy]
+tags: [rag, routing, evaluation, metrics]
+created: 2026-08-07
+related: ["[[02-per-class-recall]]"]
+---
+
 # 1. Overall accuracy
 
 資料見 [README 的 Eval Set 例子](README.md#eval-set-例子)。

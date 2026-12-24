@@ -1,3 +1,11 @@
+---
+title: Remote Control 的網路流量和離線行為
+aliases: [Remote Control network, 離線行為]
+tags: [claude-code, remote-control, networking]
+created: 2026-11-30
+related: ["[[claude-code/11_remote-control/concept]]", "[[claude-code/11_remote-control/usecases]]"]
+---
+
 # Remote Control 的網路流量和離線行為
 
 這篇回答兩個問題：

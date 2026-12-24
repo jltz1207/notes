@@ -1,6 +1,9 @@
 ---
+title: Deployment（Localhost）
+aliases: [langgraph dev, LangGraph Studio, localhost deployment]
 tags: [langgraph, agent, deployment, langgraph-cli, langsmith, studio]
 created: 2026-08-17
+related: ["[[02-langgraph-json-and-agent]]", "[[04-host-connecting-and-threads]]"]
 updated: 2026-10-28
 ---
 # Deployment（Localhost）

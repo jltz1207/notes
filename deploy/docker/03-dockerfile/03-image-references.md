@@ -1,6 +1,9 @@
 ---
+title: 指定 Image：tag、digest、image ID
+aliases: [image tag, digest, image ID]
 tags: [docker, image-tag, digest, image-id]
 created: 2026-11-04
+related: ["[[04-distributing-images]]", "[[02-layers-and-caching]]"]
 ---
 # 指定 Image：tag、digest、image ID
 

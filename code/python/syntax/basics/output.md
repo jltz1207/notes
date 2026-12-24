@@ -1,3 +1,11 @@
+---
+title: Python Output 與 print()
+aliases: [print]
+tags: [python, syntax]
+created: 2026-08-03
+related: ["[[global-variables]]", "[[variables]]"]
+---
+
 # Output / Print
 
 ```python

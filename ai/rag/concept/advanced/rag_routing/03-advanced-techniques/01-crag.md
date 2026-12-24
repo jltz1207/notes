@@ -1,3 +1,11 @@
+---
+title: CRAG：Corrective RAG（2024）
+aliases: [CRAG, Corrective RAG, retrieval evaluator]
+tags: [rag, routing, paper]
+created: 2026-08-04
+related: ["[[00-adaptive-rag]]", "[[02-self-rag]]"]
+---
+
 # 5.2 CRAG — Corrective RAG（2024）
 
 **核心想法**：檢索後加一個 evaluator 判斷結果品質，分三種情況：

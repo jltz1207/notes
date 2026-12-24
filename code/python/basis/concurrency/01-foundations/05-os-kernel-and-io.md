@@ -3,7 +3,7 @@ title: OS Kernel and I/O
 aliases: [kernel, syscall, epoll, file descriptor, selectors, I/O multiplexing]
 tags: [python, concurrency, foundations, os, asyncio]
 created: 2026-09-18
-related: ["[[Process vs Thread vs Coroutine]]", "[[IO-bound vs CPU-bound]]", "[[Event Loop vs asyncio]]", "[[Uvicorn Process and Event Loop Model]]"]
+related: ["[[03!-process-thread-coroutine]]", "[[02!-io-bound-vs-cpu-bound]]", "[[03-event-loop-vs-asyncio]]", "[[03-process-and-event-loop-model]]"]
 ---
 
 # OS Kernel and I/O

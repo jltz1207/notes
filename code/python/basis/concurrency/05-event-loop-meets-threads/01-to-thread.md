@@ -3,7 +3,7 @@ title: asyncio.to_thread
 aliases: [to_thread, run_in_executor]
 tags: [python, concurrency, asyncio, threading]
 created: 2026-09-17
-related: ["[[Python asyncio]]", "[[Event Loop vs asyncio]]", "[[asyncio.gather]]"]
+related: ["[[code/python/basis/concurrency/03-asyncio-core/01-overview]]", "[[03-event-loop-vs-asyncio]]", "[[01-gather]]"]
 ---
 
 # asyncio.to_thread

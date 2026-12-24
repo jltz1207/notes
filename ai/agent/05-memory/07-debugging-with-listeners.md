@@ -1,6 +1,9 @@
 ---
+title: Debugging 與 Auditing（with_listeners）
+aliases: [with_listeners, spy, trustcall debugging]
 tags: [langgraph, agent, python, debugging, trustcall, listeners]
 created: 2026-08-17
+related: ["[[06-memory-types]]", "[[05-trustcall]]", "[[memory-agent]]"]
 updated: 2026-10-28
 ---
 # Debugging 與 Auditing（with_listeners）

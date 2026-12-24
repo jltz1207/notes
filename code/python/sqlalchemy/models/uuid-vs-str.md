@@ -1,3 +1,11 @@
+---
+title: UUID 與 String 欄位
+aliases: [UUID(as_uuid=True), uuid column]
+tags: [python, sqlalchemy, model, uuid]
+created: 2026-08-03
+related: ["[[enum]]"]
+---
+
 # syntax basis
 
 ---

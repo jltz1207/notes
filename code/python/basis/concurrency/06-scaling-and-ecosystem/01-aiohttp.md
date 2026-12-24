@@ -1,3 +1,11 @@
+---
+title: aiohttp
+aliases: [aiohttp, ClientSession]
+tags: [python, asyncio, http]
+created: 2026-08-03
+related: ["[[02-process-pool-and-workers]]"]
+---
+
 # aiohttp
 
 `aiohttp` 是專門為 Python 的 `asyncio` 寫的非同步 HTTP client 和 server framework。

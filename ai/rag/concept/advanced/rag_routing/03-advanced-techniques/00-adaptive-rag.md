@@ -1,3 +1,11 @@
+---
+title: Adaptive-RAG（2024）
+aliases: [Adaptive RAG, NO_RETRIEVAL]
+tags: [rag, routing, paper]
+created: 2026-08-04
+related: ["[[00-classification-dimensions]]", "[[01-crag]]"]
+---
+
 # 5.1 Adaptive-RAG（2024）
 
 **核心想法**：不同複雜度的問題該用不同的檢索策略。訓練一個小型分類器判斷 query 複雜度：

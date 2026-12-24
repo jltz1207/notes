@@ -1,6 +1,9 @@
 ---
+title: HTTP Streaming Response
+aliases: [SSE, Server-Sent Events, chunked transfer, EventSource]
 tags: [streaming, http, sse, fastapi]
 created: 2026-08-17
+related: ["[[04-streaming-flow]]", "[[02-astream-events]]"]
 updated: 2026-10-30
 ---
 # HTTP Streaming Response

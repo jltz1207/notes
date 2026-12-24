@@ -3,7 +3,7 @@ title: asyncpg vs psycopg
 aliases: [asyncpg, psycopg, psycopg3, psycopg2, PostgreSQL driver, libpq]
 tags: [database, postgresql, driver, asyncpg, psycopg, sqlalchemy, benchmark]
 created: 2026-11-06
-related: ["[[PostgreSQL Connection URL]]", "[[Stale Singleton Connection]]", "[[Async Engine and Pool]]"]
+related: ["[[01-connection-url]]", "[[05-stale-singleton-connection]]", "[[06-async-engine-and-pool]]"]
 ---
 
 # asyncpg vs psycopg

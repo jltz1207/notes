@@ -6,9 +6,7 @@ aliases:
 tags:
   - git
 created: 2026-09-29
-related:
-  - "[git stash](stash/1_stash-vs-commit.md)"
-  - "[git worktree](worktree/1_concept.md)"
+related: ["[[01-stash-vs-commit]]", "[[git/advanced-concept/worktree/01-concept]]"]
 ---
 # Detached HEAD
 

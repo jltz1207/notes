@@ -1,3 +1,11 @@
+---
+title: os module 與 .env
+aliases: [os module, os.environ]
+tags: [python, config]
+created: 2026-08-03
+related: ["[[env-variables]]"]
+---
+
 # os & .env
 
 ## os

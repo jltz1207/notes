@@ -3,7 +3,7 @@ title: FastAPI 中的 thread 與 race condition
 aliases: [FastAPI threadpool, threading.Lock vs asyncio.Lock, def vs async def endpoint]
 tags: [python, fastapi, concurrency, threading, asyncio]
 created: 2026-09-17
-related: ["[[asyncio.to_thread]]", "[[Python asyncio]]", "[[Event Loop vs asyncio]]"]
+related: ["[[01-to-thread]]", "[[code/python/basis/concurrency/03-asyncio-core/01-overview]]", "[[03-event-loop-vs-asyncio]]"]
 ---
 
 # FastAPI 中的 thread 與 race condition

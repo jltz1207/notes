@@ -1,3 +1,11 @@
+---
+title: Part 9：Routing anti-patterns
+aliases: [routing anti-patterns, 反模式]
+tags: [rag, routing, anti-pattern]
+created: 2026-08-04
+related: ["[[00-production-considerations]]", "[[00-four-week-plan]]"]
+---
+
 # Part 9 — Anti-patterns
 
 | ❌ | 為什麼錯 | ✅ |

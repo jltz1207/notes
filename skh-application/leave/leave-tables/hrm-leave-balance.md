@@ -10,10 +10,8 @@ tags:
   - hress
   - leave
 created: 2026-11-12
-related:
-  - "[[annual-leave-init-date]]"
-  - "[[annual-leave-forfeit]]"
-  - "Ticket #LOG/IT/046787"
+related: ["[[annual-leave-init-date]]", "[[annual-leave-forfeit]]"]
+source: "Ticket #LOG/IT/046787"
 ---
 
 # HRM_LEAVE_BALANCE（假期結餘表）

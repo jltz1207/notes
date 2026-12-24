@@ -1,6 +1,9 @@
 ---
+title: Async Checkpointer 的優勢
+aliases: [AsyncPostgresSaver, AsyncSqliteSaver, async checkpointer]
 tags: [langgraph, agent, python, checkpointer, async, postgres]
 created: 2026-08-17
+related: ["[[01-checkpointer-and-thread-id]]", "[[03-time-travel]]"]
 updated: 2026-10-28
 ---
 # Async Checkpointer 的優勢

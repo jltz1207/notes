@@ -1,3 +1,11 @@
+---
+title: VPC 基礎
+aliases: [VPC, CIDR, subnet]
+tags: [aws, vpc, networking]
+created: 2026-10-17
+related: ["[[Internet-Gateway]]", "[[NAT-Gateway]]", "[[Route-Tables]]", "[[Security-Group-vs-NACL]]"]
+---
+
 # VPC 基礎
 
 對應 slides <u>Section 25</u> [Amazon VPC](<../../slides/Phase8 - Networking/[Phase8] - [25 Amazon VPC].pdf>)（完整版 p.700–777 = split 檔第 1–78 頁）。目前涵蓋基本元件，VPC Peering、Endpoints、VPN、Direct Connect 等待補。

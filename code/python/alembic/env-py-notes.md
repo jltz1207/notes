@@ -1,3 +1,11 @@
+---
+title: Alembic env.py
+aliases: [env.py, target_metadata]
+tags: [python, alembic]
+created: 2026-08-03
+related: ["[[core-workflow]]", "[[include-object]]"]
+---
+
 # env.py
 
 ## env.py 的注意事項

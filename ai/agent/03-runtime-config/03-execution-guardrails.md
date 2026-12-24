@@ -1,6 +1,9 @@
 ---
+title: Execution Guardrails 與控制
+aliases: [recursion_limit, execution guardrails, GraphRecursionError]
 tags: [langgraph, agent, python, config, recursion-limit]
 created: 2026-08-17
+related: ["[[02-dynamic-runtime-injection]]"]
 updated: 2026-10-29
 ---
 # Execution Guardrails 與控制

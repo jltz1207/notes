@@ -1,3 +1,11 @@
+---
+title: Unpacking（* 與 **）
+aliases: [unpacking, star operator]
+tags: [python, syntax]
+created: 2026-08-03
+related: ["[[type-hinting]]", "[[with-statement]]"]
+---
+
 # unpacking（`*` 和 `**`）
 
 ## Unpacking

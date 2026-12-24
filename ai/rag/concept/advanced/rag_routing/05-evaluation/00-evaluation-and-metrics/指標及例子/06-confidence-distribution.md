@@ -1,3 +1,11 @@
+---
+title: Confidence 分佈
+aliases: [confidence distribution, 信心分數分佈]
+tags: [rag, routing, evaluation, metrics]
+created: 2026-08-07
+related: ["[[05-router-latency]]", "[[07-downstream-success-by-route]]"]
+---
+
 # 6. Confidence 分佈
 `confidence` 就是前面例子裡 `{"route": "GLOBAL", "confidence": 0.87}` 的那個 `0.87`——**模型自己宣稱「我對這個路由決策有多大把握」**，範圍 0–1。
 

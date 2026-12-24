@@ -1,3 +1,11 @@
+---
+title: Python Lists
+aliases: [list]
+tags: [python, syntax, collections]
+created: 2026-08-03
+related: ["[[dictionaries]]", "[[sets]]"]
+---
+
 # List
 
 - changeable

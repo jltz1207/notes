@@ -1,3 +1,11 @@
+---
+title: Async Context Manager（async with）
+aliases: [async with, __aenter__, asynccontextmanager]
+tags: [python, asyncio, context-manager]
+created: 2026-08-03
+related: ["[[04-task-and-future]]", "[[06-async-iterators-and-generators]]"]
+---
+
 # async (syntax)
 
 ---

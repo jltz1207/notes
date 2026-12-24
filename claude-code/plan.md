@@ -1,3 +1,11 @@
+---
+title: claude-code/ 缺口盤點與補寫計畫
+aliases: [claude-code 補寫計畫]
+tags: [claude-code, plan]
+created: 2026-09-29
+related: ["[[claude-code/gap-analysis]]", "[[study-progress]]"]
+---
+
 # claude-code/ 缺口盤點與補寫計畫
 
 > 目標：在軟體工程工作上精通 Claude Code。
@@ -12,19 +20,19 @@ CLAUDE.md 系列、tools、hooks、skills、plugins、permissions / sandbox、su
 ---
 ## P0 — 日常工程工作每天會用
 
-1. **Headless / scripting**：`claude -p`、`--output-format json|stream-json`、`--allowedTools`、pipe 輸入、exit code。目前只有 `tools/2_ToolName-format.md:65` 一行範例。
+1. **Headless / scripting**：`claude -p`、`--output-format json|stream-json`、`--allowedTools`、pipe 輸入、exit code。目前只有 `tools/02-ToolName-format.md:65` 一行範例。
 2. **CI / PR 整合**：GitHub Actions（`/install-github-app`）、`/code-review --comment`、ultra review、`/security-review`。目前只出現在 `0_summary/slash-cmd.md:59-63` 表格。
 3. **驗證驅動的工作流程**：TDD（先寫測試 → 確認失敗 → 實作）、explore → plan → code → commit、讓 Claude 能自我驗證（test、lint）、用 Claude debug。`workflows/` 只有 prompt 與 plan mode 兩篇。
-4. **Checkpoint 與 `/rewind`**：能回溯什麼、不能回溯什麼（Bash 的副作用）。目前只有 `6_session-branching/1_branch-vs-fork-vs-subtask.md:200` 一個陷阱。
+4. **Checkpoint 與 `/rewind`**：能回溯什麼、不能回溯什麼（Bash 的副作用）。目前只有 `6_session-branching/01-branch-vs-fork-vs-subtask.md:200` 一個陷阱。
 5. **Worktree 平行開發**：已完成，見 `7_worktree-with-claude/`（4 篇 + README）。
 6. **Model、effort 與成本**：`/model`、effort level、fast mode、`/usage`，以及任務與 model 的搭配。
 
 ---
 ## P1 — 團隊協作與進階
 
-7. **Settings 全貌**：user / project / local / managed 四層、常用 key、env var。`permissions/0_concept.md` 只涵蓋權限的優先序。
+7. **Settings 全貌**：user / project / local / managed 四層、常用 key、env var。`permissions/00-concept.md` 只涵蓋權限的優先序。
 8. **MCP 實戰**：`claude mcp add`、scope、OAuth、常用 server（GitHub、DB）。現有 `mcp/` 2 篇只講 transport 與命名，`progress.md` 也標記此系列 [VERIFY] 密度最高。
-9. **多 agent 協作**：agent teams、cross-session messaging、`/batch`。目前只在 `tools/1_all-tools.md` 帶過。
+9. **多 agent 協作**：agent teams、cross-session messaging、`/batch`。目前只在 `tools/01-all-tools.md` 帶過。
 10. **自動化**：`/loop`、`/schedule`（routines）、background session。
 11. **IDE 與 terminal**：VS Code extension、keybindings、statusline、output styles。
 
@@ -39,7 +47,7 @@ CLAUDE.md 系列、tools、hooks、skills、plugins、permissions / sandbox、su
 ## 既有內容的問題
 
 - ~~`README.md` index 過時~~：2026-09-29 已重寫，收錄全部資料夾。
-- ~~`workflows/0_long-session-best-practices.md:8` 的 worktree 定義錯誤~~：已修正（見 `pitfalls/2_worktree-definition-corrected.md`）。
+- ~~`workflows/00-long-session-best-practices.md:8` 的 worktree 定義錯誤~~：已修正（見 `pitfalls/02-worktree-definition-corrected.md`）。
 
 ---
 ## 建議順序

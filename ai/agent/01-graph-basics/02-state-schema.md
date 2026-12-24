@@ -1,6 +1,9 @@
 ---
+title: State Schema
+aliases: [LangGraph State, TypedDict state, Pydantic state, state schema]
 tags: [langgraph, agent, python, state, pydantic]
 created: 2026-08-17
+related: ["[[01-node-signatures]]", "[[03-multiple-schema]]"]
 updated: 2026-10-28
 ---
 # State Schema

@@ -1,3 +1,11 @@
+---
+title: Downstream success by route
+aliases: [downstream success, faithfulness by route]
+tags: [rag, routing, evaluation, metrics]
+created: 2026-08-07
+related: ["[[06-confidence-distribution]]", "[[08-route-distribution-drift]]"]
+---
+
 # 7. Downstream success by route
 
 ```text

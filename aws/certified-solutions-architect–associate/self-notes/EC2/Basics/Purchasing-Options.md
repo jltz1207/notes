@@ -1,3 +1,11 @@
+---
+title: EC2 Purchasing Options
+aliases: [On-Demand, Reserved Instances, Spot, Savings Plans]
+tags: [aws, ec2, cost]
+created: 2026-10-17
+related: ["[[Overview]]", "[[SSH]]"]
+---
+
 # EC2 Purchasing Options
 
 ## 總覽

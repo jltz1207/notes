@@ -3,7 +3,7 @@ title: S3 的事件通知、效能和大量操作
 aliases: [S3 event notifications, multipart upload, Transfer Acceleration, byte-range fetch, Batch Operations, Storage Lens, Requester Pays]
 tags: [aws, s3, performance, event-driven]
 created: 2026-12-22
-related: [01-S3-Basics.md, 05-Storage-Classes.md, 07-Sharing-and-Protection.md]
+related: ["[[01-S3-Basics]]", "[[05-Storage-Classes]]", "[[07-Sharing-and-Protection]]"]
 ---
 
 # S3 的事件通知、效能和大量操作

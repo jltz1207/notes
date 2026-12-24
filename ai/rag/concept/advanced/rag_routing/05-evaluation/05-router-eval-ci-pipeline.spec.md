@@ -1,9 +1,13 @@
 ---
+title: Router Eval CI Pipeline
+aliases: [router eval CI, CI regression]
+tags: [rag, routing, evaluation, ci]
+created: 2026-08-07
+related: ["[[03-cascade-router-eval.log]]", "[[04-embedding-router-threshold-curve.log]]", "[[01-eval-set-sample-size.model]]", "[[02-eval-set-construction.spec]]", "[[02-misclassification-cost-matrix.model]]"]
 type: build-spec
 status: draft
 concept_id: "4.1/4.2/4.6"
-prerequisites: ["[[02-eval-set-construction.spec]]", "[[02-misclassification-cost-matrix.model]]"]
-related: ["[[03-cascade-router-eval.log]]", "[[04-embedding-router-threshold-curve.log]]", "[[01-eval-set-sample-size.model]]"]
+prerequisites: [02-eval-set-construction.spec, 02-misclassification-cost-matrix.model]
 last_reviewed: 2026-08-07
 ---
 

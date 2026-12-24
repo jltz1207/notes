@@ -1,6 +1,9 @@
 ---
+title: astream_events
+aliases: [astream_events, on_chat_model_stream, event streaming]
 tags: [langgraph, agent, python, streaming, astream-events]
 created: 2026-08-17
+related: ["[[01-streaming-and-invoke]]", "[[03-http-streaming-response]]"]
 updated: 2026-10-30
 ---
 # astream_events

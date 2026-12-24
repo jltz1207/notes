@@ -3,9 +3,7 @@ title: RAG Techniques — Concept Map
 aliases: [RAG concept map, RAG techniques overview]
 tags: [rag, overview]
 created: 2026-08-17
-related:
-  - "[[summary]]"
-  - "[[README]]"
+related: ["[[summary]]", "[[ai/rag/concept/advanced/rag_techniques/README]]"]
 ---
 # RAG Techniques — Concept Map
 

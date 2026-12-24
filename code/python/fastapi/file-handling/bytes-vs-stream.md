@@ -1,3 +1,11 @@
+---
+title: Bytes 與 stream
+aliases: [bytes vs stream]
+tags: [python, fastapi, file-handling]
+created: 2026-08-03
+related: ["[[file-form-dependencies]]"]
+---
+
 # Bytes vs Stream
 
 ## Bytes vs Stream

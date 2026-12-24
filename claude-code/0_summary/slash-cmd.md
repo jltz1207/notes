@@ -4,9 +4,9 @@ aliases: [slash commands, slash-cmd]
 tags: [claude-code, slash-command, cheatsheet]
 created: 2026-08-04
 related:
-  - "[[1_plugin-essentials]]"
-  - "[[6_marketplace-and-lifecycle]]"
-  - "[[1_skill-md-frontmatter]]"
+  - "[[01-plugin-essentials]]"
+  - "[[06-marketplace-and-lifecycle]]"
+  - "[[01-skill-md-frontmatter]]"
 ---
 
 # Claude Code — Slash commands quick reference

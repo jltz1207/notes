@@ -3,7 +3,7 @@ title: FastAPI process 模型與 request 分流
 aliases: [uvicorn workers, SO_REUSEPORT, FastAPI 幾個 process]
 tags: [python, fastapi, uvicorn, deployment, concurrency]
 created: 2026-09-17
-related: ["[[FastAPI 中的 thread 與 race condition]]", "[[asyncio.to_thread]]", "[[Event Loop vs asyncio]]"]
+related: ["[[02a!-fastapi-threading-race-condition]]", "[[01-to-thread]]", "[[03-event-loop-vs-asyncio]]"]
 ---
 
 # FastAPI process 模型與 request 分流

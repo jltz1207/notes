@@ -1,3 +1,11 @@
+---
+title: 使用共用 object 的三種方式
+aliases: [global singleton, static class, import vs Depends]
+tags: [python, fastapi, dependency-injection]
+created: 2026-08-03
+related: ["[[simple-example]]"]
+---
+
 # Dependency Injection (DI)
 
 ## Three Ways to Use Objects from Other Files

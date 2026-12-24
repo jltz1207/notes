@@ -1,3 +1,11 @@
+---
+title: LangChain Callbacks
+aliases: [callbacks, BaseCallbackHandler, callback lifecycle]
+tags: [rag, langchain, callbacks, observability]
+created: 2026-08-03
+related: ["[[runnable-binding]]", "[[circuit-breaker]]"]
+---
+
 # callbacks
 
 ## Callbacks

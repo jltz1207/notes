@@ -10,10 +10,7 @@ tags:
   - hr-api
   - annual-leave
 created: 2026-11-19
-related:
-  - "[[01-overview]]"
-  - "[[02-grant-al-job]]"
-  - "[[apply-leave]]"
+related: ["[[skh-application/leave/HR-API/01-overview]]", "[[02-grant-al-job]]", "[[apply-leave]]"]
 ---
 
 # Projected AL（HRESS + HR.API）

@@ -3,7 +3,7 @@ title: Process vs Thread vs Coroutine
 aliases: [process, thread, coroutine, preemptive, cooperative]
 tags: [python, concurrency, foundations, threading, asyncio]
 created: 2026-09-18
-related: ["[[Concurrency vs Parallelism]]", "[[GIL]]", "[[Python asyncio]]", "[[Thread Basics]]"]
+related: ["[[01-concurrency-vs-parallelism]]", "[[04-gil]]", "[[code/python/basis/concurrency/03-asyncio-core/01-overview]]", "[[01!-thread-basics]]"]
 ---
 
 # Process vs Thread vs Coroutine

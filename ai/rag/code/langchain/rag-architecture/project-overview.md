@@ -1,3 +1,11 @@
+---
+title: RAG 專案架構總覽
+aliases: [RAG architecture, RAG project structure]
+tags: [rag, langchain, architecture]
+created: 2026-08-03
+related: ["[[pipeline-layer]]", "[[prompt-layer]]"]
+---
+
 # RAG Architecture
 
 ---

@@ -3,7 +3,7 @@ title: Internet Gateway (IGW)
 aliases: [IGW]
 tags: [aws, vpc, networking]
 created: 2026-12-21
-related: [VPC-Basics.md, NAT-Gateway.md, Route-Tables.md]
+related: ["[[VPC-Basics]]", "[[NAT-Gateway]]", "[[Route-Tables]]"]
 ---
 
 # Internet Gateway (IGW)

@@ -3,7 +3,7 @@ title: gather 併發限流（Semaphore）
 aliases: [asyncio.Semaphore, concurrency limit, 併發上限]
 tags: [python, concurrency, asyncio, llm]
 created: 2026-09-17
-related: ["[[asyncio.gather]]", "[[asyncio.to_thread]]", "[[Python asyncio]]"]
+related: ["[[01-gather]]", "[[01-to-thread]]", "[[code/python/basis/concurrency/03-asyncio-core/01-overview]]"]
 ---
 
 # gather 併發限流（Semaphore）

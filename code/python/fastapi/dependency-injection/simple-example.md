@@ -1,3 +1,11 @@
+---
+title: Depends 簡單例子
+aliases: [Depends example]
+tags: [python, fastapi, dependency-injection]
+created: 2026-08-03
+related: ["[[lifetime-scoped-vs-transient]]", "[[three-ways-to-use-objects]]"]
+---
+
 ## Simple Example
 
 **Step 1: Define the "Provider" function**

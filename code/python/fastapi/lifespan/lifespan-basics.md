@@ -1,3 +1,11 @@
+---
+title: FastAPI lifespan
+aliases: [lifespan, startup, shutdown]
+tags: [python, fastapi, lifespan]
+created: 2026-08-03
+related: ["[[04-task-and-future]]"]
+---
+
 # lifespan
 
 ## lifespan

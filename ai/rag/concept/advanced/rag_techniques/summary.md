@@ -3,9 +3,7 @@ title: RAG Techniques — 總結
 aliases: [RAG techniques summary, RAG pipeline 總覽]
 tags: [rag, summary, pipeline]
 created: 2026-08-17
-related:
-  - "[[overview]]"
-  - "[[README]]"
+related: ["[[ai/rag/concept/advanced/rag_techniques/overview]]", "[[ai/rag/concept/advanced/rag_techniques/README]]"]
 ---
 # RAG Techniques — 總結
 

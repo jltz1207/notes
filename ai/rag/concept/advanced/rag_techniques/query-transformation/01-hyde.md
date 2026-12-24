@@ -3,9 +3,7 @@ title: HyDE（Hypothetical Document Embeddings）
 aliases: [HyDE, hypothetical document embeddings, answer-to-answer retrieval]
 tags: [rag, query-transformation, hyde, retrieval]
 created: 2026-08-17
-related:
-  - "[[02-sub-query-decomposition]]"
-  - "[[03-agentic-routing]]"
+related: ["[[02-sub-query-decomposition]]", "[[ai/rag/concept/advanced/rag_techniques/routing/03-agentic-routing]]"]
 ---
 # HyDE（Hypothetical Document Embeddings）
 

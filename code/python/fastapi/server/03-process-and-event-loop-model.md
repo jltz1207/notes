@@ -3,7 +3,7 @@ title: Uvicorn Process and Event Loop Model
 aliases: [uvicorn workers, event loop per worker, AnyIO thread pool, different event loop]
 tags: [python, fastapi, uvicorn, asyncio, concurrency]
 created: 2026-09-18
-related: ["[[Uvicorn and ASGI]]", "[[Running Uvicorn]]", "[[Event Loop 架構（Async + Sync）]]", "[[Calling Async from Sync]]", "[[Process Pool and Workers]]"]
+related: ["[[01-uvicorn-and-asgi]]", "[[02-running-uvicorn]]", "[[02!-event-loop-architecture]]", "[[03-calling-async-from-sync]]", "[[02-process-pool-and-workers]]"]
 ---
 
 # Uvicorn Process and Event Loop Model

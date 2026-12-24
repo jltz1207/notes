@@ -1,3 +1,11 @@
+---
+title: EC2 Hibernate
+aliases: [EC2 Hibernate, 休眠]
+tags: [aws, ec2]
+created: 2026-10-17
+related: ["[[Instance-Store]]", "[[ENI]]", "[[IP-Addresses]]"]
+---
+
 # EC2 Hibernate
 
 ## 這是什麼

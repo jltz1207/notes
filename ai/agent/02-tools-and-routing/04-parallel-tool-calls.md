@@ -1,6 +1,9 @@
 ---
+title: parallel_tool_calls = True
+aliases: [parallel tool calls, parallel_tool_calls]
 tags: [langgraph, agent, python, tools, parallel]
 created: 2026-08-17
+related: ["[[03-toolnode]]", "[[memory-agent]]"]
 updated: 2026-10-28
 ---
 # parallel_tool_calls = True

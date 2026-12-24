@@ -3,7 +3,7 @@ title: include_object：讓 Alembic 忽略不歸它管的 table
 aliases: [include_object, alembic include_object, ignore table in autogenerate, LangGraph checkpoint tables]
 tags: [python, alembic, database, langgraph]
 created: 2026-12-20
-related: ["[[檢查 model 和 DB schema 是否一致]]", "[[env.py]]", "[[Multiple heads 怎麼處理]]"]
+related: ["[[schema-check]]", "[[env-py-notes]]", "[[multiple-heads]]"]
 ---
 
 # include_object：讓 Alembic 忽略不歸它管的 table

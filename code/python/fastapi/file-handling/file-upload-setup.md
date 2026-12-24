@@ -1,3 +1,11 @@
+---
+title: FastAPI 檔案上傳設定
+aliases: [file upload, python-multipart]
+tags: [python, fastapi, file-handling]
+created: 2026-08-03
+related: ["[[file-form-dependencies]]", "[[uploadfile-vs-bytes]]"]
+---
+
 # File
 
 ## 設定步驟

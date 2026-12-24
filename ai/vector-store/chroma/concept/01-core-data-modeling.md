@@ -1,3 +1,11 @@
+---
+title: ChromaDB Core Data Modeling
+aliases: [tenant, database, collection]
+tags: [vector-store, chroma, data-modeling]
+created: 2026-08-17
+related: ["[[ai/vector-store/chroma/concept/00-overview]]", "[[02-querying-and-filtering]]"]
+---
+
 # Core Data Modeling
 
 ## 階層結構

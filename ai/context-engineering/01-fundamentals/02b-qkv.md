@@ -3,7 +3,7 @@ title: Attention 的 Q / K / V 機制
 aliases: [QKV, Query Key Value, Scaled Dot-Product Attention, self-attention 計算]
 tags: [llm, transformer, attention, deep-learning]
 created: 2026-10-22
-related: [transformer, rag-pipeline, embedding, softmax, backpropagation]
+related: ["[[02-attention]]", "[[01-what-is-embedding]]"]
 ---
 
 # Attention 的 Q / K / V 機制

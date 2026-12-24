@@ -1,3 +1,11 @@
+---
+title: List comprehension 與常用 builtins
+aliases: [list comprehension, enumerate, zip]
+tags: [python, syntax]
+created: 2026-08-03
+related: ["[[exceptions]]"]
+---
+
 # Python 語法
 
 ---

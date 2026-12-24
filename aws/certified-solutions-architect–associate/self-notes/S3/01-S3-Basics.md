@@ -3,7 +3,7 @@ title: S3 基礎
 aliases: [S3, Simple Storage Service, bucket, object, key]
 tags: [aws, s3, storage]
 created: 2026-12-22
-related: [02-Access-Control.md, 03-Static-Website.md, ../EC2/Instance-Storage/EBS.md, ../EC2/Instance-Storage/EFS.md]
+related: ["[[02-Access-Control]]", "[[03-Static-Website]]", "[[EBS]]", "[[EFS]]"]
 ---
 
 # S3 基礎

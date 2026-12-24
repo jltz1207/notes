@@ -1,6 +1,9 @@
 ---
+title: Research Assistant 專案：設計與 Parent Graph
+aliases: [research assistant, parent graph, ResearchGraphState]
 tags: [langgraph, agent, python, project, subgraph, map-reduce, human-in-the-loop]
 created: 2026-08-17
+related: ["[[02-generate-analysts-subgraph]]", "[[03-conduct-interview-subgraph]]", "[[03-parallel-branch]]"]
 updated: 2026-10-28
 ---
 # Research Assistant 專案：設計與 Parent Graph

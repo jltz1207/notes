@@ -1,3 +1,11 @@
+---
+title: AsistAi 架構藍圖 — 把 Concept Map 落到 NotebookLM-style 應用
+aliases: [AsistAi blueprint, NotebookLM-style architecture]
+tags: [rag, architecture, asistai]
+created: 2026-08-03
+related: ["[[應用心得]]"]
+---
+
 # AsistAi 架構藍圖 — 把 Concept Map 落到 NotebookLM-style 應用
 
 > **核心命題**：概念不是平均套用的。**產品形態決定了哪些概念是核心、哪些是雜訊。**

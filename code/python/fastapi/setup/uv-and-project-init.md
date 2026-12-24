@@ -1,3 +1,11 @@
+---
+title: 用 uv 建立 FastAPI 專案
+aliases: [uv init, uv add]
+tags: [python, fastapi, setup, uv]
+created: 2026-08-03
+related: ["[[package-dependencies]]"]
+---
+
 # Setup
 
 ## 說明

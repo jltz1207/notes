@@ -1,3 +1,11 @@
+---
+title: Protocol
+aliases: [Protocol, structural subtyping, duck typing]
+tags: [python, typing]
+created: 2026-08-25
+related: ["[[typing-library]]"]
+---
+
 ## Protocol
 - Python 3.8 引入的 structural subtyping
 - 把「duck typing」變成 static type checker 看得懂的形式

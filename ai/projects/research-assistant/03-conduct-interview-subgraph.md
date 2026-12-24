@@ -1,6 +1,9 @@
 ---
+title: Conduct Interview（Sub-Graph）
+aliases: [conduct interview, interview subgraph]
 tags: [langgraph, agent, python, project, subgraph, parallel]
 created: 2026-08-17
+related: ["[[01-project-design]]", "[[02-generate-analysts-subgraph]]"]
 updated: 2026-10-28
 ---
 # Conduct Interview（Sub-Graph）

@@ -1,3 +1,11 @@
+---
+title: RunnableBranch
+aliases: [RunnableBranch, LCEL 條件分支]
+tags: [rag, langchain, runnable]
+created: 2026-08-31
+related: ["[[edges-layer]]", "[[with-fallbacks]]"]
+---
+
 # RunnableBranch
 
 > LCEL 的 if / elif / else。依條件把輸入路由到不同的 chain。

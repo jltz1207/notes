@@ -1,3 +1,11 @@
+---
+title: Alembic 的複雜情況
+aliases: [non-nullable column, rename table, enum migration]
+tags: [python, alembic, migration]
+created: 2026-08-03
+related: ["[[alembic-with-fastapi]]", "[[core-workflow]]"]
+---
+
 # 複雜的情況
 
 ## 在既有 table 加 non-nullable 欄位

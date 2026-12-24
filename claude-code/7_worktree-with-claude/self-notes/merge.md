@@ -4,8 +4,8 @@ aliases: [worktree merge]
 tags: [claude-code, git-worktree, self-notes]
 created: 2026-09-29
 related:
-  - "[[3_practical-usage]]"
-  - "[[2_lifecycle]]"
+  - "[[03-practical-usage]]"
+  - "[[02-lifecycle]]"
 ---
 
 # 📝 Merge：把 worktree 的成果併回 main
@@ -50,12 +50,12 @@ related:
 |---|---|---|
 | 在哪裡操作 | worktree 裡 | **main checkout** |
 | 指令 | `git push -u origin HEAD`，然後開 PR，或請 Claude「create a PR」 | `git merge --squash worktree-feature-auth` 或 `git merge worktree-feature-auth` |
-| 優點 | 有 review 和 CI，merge 後 worktree 可以直接重用（[2_lifecycle.md](../2_lifecycle.md) <u>Section 6</u>） | 快，不需要 remote |
+| 優點 | 有 review 和 CI，merge 後 worktree 可以直接重用（[02-lifecycle.md](../02-lifecycle.md) <u>Section 6</u>） | 快，不需要 remote |
 
 本地 merge **一定要在 main checkout 執行**，原因有兩個：
 
 - worktree 裡不能 `checkout main`，因為 main 已經被 main checkout 佔用（誤會 #4）
-- worktree session 裡的 Claude 無法對 main 執行 git，會被 git redirect check 擋下（[1_concept.md](../1_concept.md) <u>Section 3</u>）
+- worktree session 裡的 Claude 無法對 main 執行 git，會被 git redirect check 擋下（[01-concept.md](../01-concept.md) <u>Section 3</u>）
 
 所以這一步需要你自己在 main 執行，或是在 main 另外開一個不在 worktree 裡的 Claude session 處理。
 
@@ -88,7 +88,7 @@ git rebase main           # 所有 worktree 共用 .git，所以可以直接看�
 
 > Option B
 
-Merge 完成後，依照 [2_lifecycle.md](../2_lifecycle.md) <u>Section 4.3</u> 的三步驟：
+Merge 完成後，依照 [02-lifecycle.md](../02-lifecycle.md) <u>Section 4.3</u> 的三步驟：
 
 ```bash
 git worktree unlock .claude/worktrees/feature-auth   # 有 lock 才需要

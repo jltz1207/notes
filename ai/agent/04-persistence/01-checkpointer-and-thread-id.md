@@ -1,6 +1,9 @@
 ---
+title: Checkpointer 與 thread_id（short-term memory）
+aliases: [checkpointer, thread_id, short-term memory, PostgresSaver]
 tags: [langgraph, agent, python, checkpointer, persistence, postgres, sqlite]
 created: 2026-08-17
+related: ["[[02-get-state]]", "[[04-reducers]]", "[[04-async-checkpointer]]"]
 updated: 2026-10-28
 ---
 # Checkpointer 與 thread_id（short-term memory）

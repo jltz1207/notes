@@ -1,6 +1,9 @@
 ---
+title: Streaming 與 Invoke
+aliases: [stream, astream, invoke, stream_mode]
 tags: [langgraph, agent, python, streaming]
 created: 2026-08-17
+related: ["[[02-astream-events]]", "[[06-async-iterators-and-generators]]"]
 updated: 2026-10-30
 ---
 # Streaming 與 Invoke

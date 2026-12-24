@@ -7,9 +7,7 @@ tags:
   - git
   - sourcetree
 created: 2026-11-28
-related:
-  - "[Git 檔案狀態](status.md)"
-  - "[用 SourceTree 操作 stash](../advanced-concept/stash/2_stash-with-sourcetree.md)"
+related: ["[[status]]", "[[02-stash-with-sourcetree]]"]
 ---
 ## TL;DR
 
@@ -98,7 +96,7 @@ A  s.txt
 | **Branch** → New Branch | `git switch -c <name>`（勾 Checkout new branch；不勾則是 `git branch <name>`） |
 | 左側 BRANCHES **雙擊** branch | `git switch <branch>` |
 | **Merge**（或右鍵 Merge X into current branch） | `git merge <branch>` |
-| **Stash** | `git stash push`（選項對照見 [2_stash-with-sourcetree.md](../advanced-concept/stash/2_stash-with-sourcetree.md)） |
+| **Stash** | `git stash push`（選項對照見 [02-stash-with-sourcetree.md](../advanced-concept/stash/02-stash-with-sourcetree.md)） |
 | **Discard**（File Status 檔案右鍵） | `git restore <file>` |
 | **Tag** | `git tag <name>` |
 | commit 右鍵 → **Reset current branch to this commit** | `git reset --soft / --mixed / --hard <commit>`（對話框選 mode） |

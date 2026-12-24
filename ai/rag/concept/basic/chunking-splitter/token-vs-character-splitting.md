@@ -1,3 +1,11 @@
+---
+title: Token-based 與 character-based splitting
+aliases: [token splitting, character splitting, length_function]
+tags: [rag, chunking, token]
+created: 2026-08-03
+related: ["[[chunking-classification]]"]
+---
+
 # Token-based vs Character-based (Splitting)
 
 ---

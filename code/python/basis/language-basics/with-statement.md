@@ -1,3 +1,11 @@
+---
+title: with statement
+aliases: [with statement, context manager]
+tags: [python, syntax, context-manager]
+created: 2026-08-03
+related: ["[[unpacking]]", "[[yield]]"]
+---
+
 # "with" statement
 
 ## “with”

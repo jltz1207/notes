@@ -1,9 +1,13 @@
 ---
+title: 拒答代價的不對稱規則
+aliases: [refusal cost asymmetry, OUT_OF_SCOPE threshold]
+tags: [rag, routing, decision, cost]
+created: 2026-08-07
+related: ["[[03-route-vs-no-route-expected-cost.model]]", "[[04-embedding-router-threshold-curve.log]]", "[[02-misclassification-cost-matrix.model]]"]
 type: decision-model
 status: draft
 concept_id: "3.2"
-prerequisites: ["[[02-misclassification-cost-matrix.model]]"]
-related: ["[[03-route-vs-no-route-expected-cost.model]]", "[[04-embedding-router-threshold-curve.log]]"]
+prerequisites: [02-misclassification-cost-matrix.model]
 last_reviewed: 2026-08-07
 ---
 

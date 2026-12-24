@@ -1,3 +1,11 @@
+---
+title: IAM Console 實作
+aliases: [root user, password policy, MFA]
+tags: [aws, iam, hands-on]
+created: 2026-10-17
+related: ["[[Concept]]", "[[IAM-Role-for-EC2]]"]
+---
+
 # IAM Console 實作
 
 概念見 [Concept.md](Concept.md)。

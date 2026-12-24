@@ -1,3 +1,11 @@
+---
+title: Cloud Session
+aliases: [Claude Code cloud, cloud session]
+tags: [claude-code, cloud]
+created: 2026-11-30
+related: ["[[claude-code/11_remote-control/concept]]", "[[claude-code/12_cloud/usecases]]", "[[claude-code/10_environment/concept]]", "[[01-compaction-threshold]]"]
+---
+
 # Cloud Session
 
 **Cloud session** 是跑在 **Anthropic 管理的雲端機器**上的 Claude Code session。
@@ -80,6 +88,6 @@ Cloud session 看不到你本機的設定，所以網路存取和環境變數要
 ## 5. 細節
 
 散在其他 notes 的 cloud session 行為：
-- **Compaction**：cloud session 在接近 context 上限時就 compact，見 [1_compaction-threshold.md](../2_context-and-cost/1_compaction-threshold.md)。
-- **Permission mode**：dropdown 只有 Accept edits、Plan、Auto 三種，見 [2_settings-and-model.md](../8_plan-mode/2_settings-and-model.md) <u>Section 2</u>。
+- **Compaction**：cloud session 在接近 context 上限時就 compact，見 [01-compaction-threshold.md](../2_context-and-cost/01-compaction-threshold.md)。
+- **Permission mode**：dropdown 只有 Accept edits、Plan、Auto 三種，見 [02-settings-and-model.md](../8_plan-mode/02-settings-and-model.md) <u>Section 2</u>。
 - **背景工作**：`/autofix-pr` 會開一個 cloud session 盯著 PR 修 CI，見 [slash-cmd.md](../0_summary/slash-cmd.md)。

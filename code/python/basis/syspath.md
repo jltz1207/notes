@@ -1,3 +1,11 @@
+---
+title: Python -m 與直接執行檔案的差異
+aliases: [sys.path, python -m]
+tags: [python, import, module]
+created: 2026-08-17
+related: ["[[import-styles]]", "[[packages-and-init]]"]
+---
+
 # Python `-m` 與直接執行檔案的差異
 
 > [!abstract] 一句話總結

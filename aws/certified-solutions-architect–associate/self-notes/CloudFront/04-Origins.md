@@ -3,7 +3,7 @@ title: CloudFront 的 origin 類型
 aliases: [CloudFront origin, S3 origin, custom origin, VPC origin, OAC, origin group]
 tags: [aws, cloudfront, origin, networking]
 created: 2026-12-22
-related: [01-CloudFront-Basics.md, 02-Behaviors.md, 03-Caching.md, 05-Security.md, 06-Signed-URLs.md, ../S3/02-Access-Control.md, ../VPC/VPC-Basics.md]
+related: ["[[01-CloudFront-Basics]]", "[[02-Behaviors]]", "[[03-Caching]]", "[[05-Security]]", "[[06-Signed-URLs]]", "[[02-Access-Control]]", "[[VPC-Basics]]"]
 ---
 
 # CloudFront 的 origin 類型

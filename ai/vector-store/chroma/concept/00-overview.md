@@ -1,3 +1,11 @@
+---
+title: ChromaDB 主題總覽
+aliases: [ChromaDB topics]
+tags: [vector-store, chroma]
+created: 2026-08-17
+related: ["[[01-core-data-modeling]]", "[[04-production-architecture]]"]
+---
+
 # ChromaDB — Topics
 
 這組筆記涵蓋的主題，順序依學習的先後排列。

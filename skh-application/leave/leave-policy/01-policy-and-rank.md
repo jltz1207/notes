@@ -11,10 +11,7 @@ tags:
   - hress
   - leave
 created: 2026-11-12
-related:
-  - "[[02-policy-columns]]"
-  - "[[03-how-policy-is-chosen]]"
-  - "[[leave-tables]]"
+related: ["[[02-policy-columns]]", "[[03-how-policy-is-chosen]]", "[[00-leave-tables]]"]
 ---
 
 # Leave policy 和 leave rank 是甚麼
@@ -49,7 +46,7 @@ HRM_SPI_STAFF_PERSONAL_INFO（同工）
 ```
 
 - 同工升職或調 rank 後，下一次計算就會自動用新 rank 的 policy，不用另外改同工資料。
-- 欄位的連接見 [../leave-tables/0_leave-tables.md](../leave-tables/0_leave-tables.md) <u>Section 2.1</u>。
+- 欄位的連接見 [../leave-tables/00-leave-tables.md](../leave-tables/00-leave-tables.md) <u>Section 2.1</u>。
 
 ---
 ## 3. 在哪裏設定（mbx）

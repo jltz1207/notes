@@ -1,3 +1,11 @@
+---
+title: Embeddings Layer
+aliases: [embeddings layer, embedding factory]
+tags: [rag, langchain, architecture, embedding]
+created: 2026-08-03
+related: ["[[chains-layer]]", "[[loader-layer]]"]
+---
+
 # Embeddings Layer
 
 ## Embeddings Layer

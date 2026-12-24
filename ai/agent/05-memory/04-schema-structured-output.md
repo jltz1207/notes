@@ -1,6 +1,9 @@
 ---
+title: Schema（with_structured_output）
+aliases: [with_structured_output, memory schema, UserProfile]
 tags: [langgraph, agent, python, memory, structured-output, pydantic]
 created: 2026-08-17
+related: ["[[02-memory-store]]", "[[05-trustcall]]", "[[03-postgres-store]]"]
 updated: 2026-10-28
 ---
 # Schema（with_structured_output）

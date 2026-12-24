@@ -1,6 +1,9 @@
 ---
+title: Bind Mount：實體路徑直接對綁
+aliases: [bind mount, hot reload]
 tags: [docker, bind-mount, persistence]
 created: 2026-08-04
+related: ["[[01-volumes]]", "[[01-instructions]]", "[[03-what-to-store]]"]
 updated: 2026-12-20
 ---
 # Bind Mount：實體路徑直接對綁

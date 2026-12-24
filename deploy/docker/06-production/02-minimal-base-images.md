@@ -1,6 +1,9 @@
 ---
+title: 精簡 Base Image
+aliases: [slim, alpine, distroless]
 tags: [docker, base-image, alpine, slim, security]
 created: 2026-08-04
+related: ["[[02-container-lifecycle]]", "[[01-multi-stage-builds]]", "[[03-buildkit]]"]
 updated: 2026-10-29
 ---
 # 精簡 Base Image

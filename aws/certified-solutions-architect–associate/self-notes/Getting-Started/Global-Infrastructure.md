@@ -1,3 +1,11 @@
+---
+title: AWS Global Infrastructure：Regions、Availability Zones
+aliases: [Region, Availability Zone, AZ]
+tags: [aws, global-infrastructure]
+created: 2026-10-17
+related: ["[[VPC-Basics]]", "[[Overview]]"]
+---
+
 # AWS Global Infrastructure：Regions、Availability Zones
 
 對應 slides <u>Section 1</u> [Getting Started with AWS](<../../slides/Phase1 - 基礎/[Phase1] - [01 Getting Started with AWS].pdf>)（完整版 p.14–23 = split 檔第 1–10 頁）。

@@ -1,9 +1,11 @@
 ---
 title: 在其他裝置存取 vault 的方法
+aliases: [remote access methods, Obsidian Git]
 tags:
   - obsidian
   - workflow
 created: 2026-11-28
+related: ["[[claude-code/11_remote-control/concept]]"]
 ---
 ## TL;DR
 

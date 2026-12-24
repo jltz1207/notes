@@ -1,3 +1,11 @@
+---
+title: Event Loop 與 asyncio 的分別
+aliases: [event loop, asyncio]
+tags: [python, asyncio, concurrency, event-loop]
+created: 2026-09-17
+related: ["[[01-uvicorn-and-asgi]]", "[[02-coroutine-object]]", "[[04-task-and-future]]"]
+---
+
 # Event Loop vs asyncio
 
 ## TL;DR

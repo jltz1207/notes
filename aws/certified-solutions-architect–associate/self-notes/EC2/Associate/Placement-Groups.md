@@ -1,3 +1,11 @@
+---
+title: EC2 Placement Groups
+aliases: [placement group, cluster, spread, partition]
+tags: [aws, ec2, high-availability]
+created: 2026-10-17
+related: ["[[IP-Addresses]]"]
+---
+
 # Placement Groups
 
 Placement Group 是控制 instance 在底層物理硬件上如何分佈的策略。

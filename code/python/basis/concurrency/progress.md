@@ -9,7 +9,7 @@
 ## 1. 架構決策
 
 - 資料夾依**學習順序（dependency order）**編號：01 → 06。
-- 檔名統一為 `NN-name.md`（與 vault 其他地方一致），取代舊的 `0_basic.md`、`function/`。
+- 檔名統一為 `NN-name.md`（與 vault 其他地方一致），取代舊的 `00-basic.md`、`function/`。
 - `to_thread` 從「API」分類移到 `05-event-loop-meets-threads/`：它是 event loop 與 worker thread 的交會點，也是本次學習重點。
 - note 格式沿用既有的 asyncio notes：frontmatter（`title`／`aliases`／`tags`／`created`／`related`）→ TL;DR → 編號章節 → mermaid 圖。不加 Self-Test（2026-12-24 全部移除，依 vault `CLAUDE.md`）。
 - 內文用繁體中文，技術術語、code、comment 用英文。

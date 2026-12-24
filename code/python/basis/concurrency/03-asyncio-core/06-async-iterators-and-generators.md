@@ -3,7 +3,7 @@ title: Async Iterators and Generators
 aliases: [async for, async generator, AsyncIterator, aclosing, anext, StreamingResponse]
 tags: [python, concurrency, asyncio, streaming]
 created: 2026-09-18
-related: ["[[Coroutine Object]]", "[[Task and Future]]", "[[Timeout and Cancellation]]", "[[asyncio.gather]]"]
+related: ["[[02-coroutine-object]]", "[[04-task-and-future]]", "[[04-timeout-and-cancellation]]", "[[01-gather]]"]
 ---
 
 # Async Iterators and Generators

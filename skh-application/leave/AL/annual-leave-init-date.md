@@ -9,10 +9,8 @@ tags:
   - hress
   - annual-leave
 created: 2026-11-12
-related:
-  - "[[annual-leave-forfeit]]"
-  - "[[annual-leave-schedule-job]]"
-  - "Ticket #LOG/IT/046787"
+related: ["[[annual-leave-forfeit]]", "[[annual-leave-schedule-job]]"]
+source: "Ticket #LOG/IT/046787"
 ---
 
 # AL init date 怎樣計算

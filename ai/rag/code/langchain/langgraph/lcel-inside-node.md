@@ -1,3 +1,11 @@
+---
+title: 在 LangGraph node 裡用 LCEL
+aliases: [LCEL in node, LangGraph + LangChain]
+tags: [rag, langchain, langgraph, lcel]
+created: 2026-08-03
+related: ["[[lcel-basics]]", "[[01-node-signatures]]"]
+---
+
 # LangGraph \+ LangChain
 
 ---

@@ -3,7 +3,7 @@ title: Running Uvicorn
 aliases: [uvicorn CLI, fastapi dev, fastapi run, uvicorn.run, --reload, --workers]
 tags: [python, fastapi, uvicorn, deployment]
 created: 2026-09-18
-related: ["[[Uvicorn and ASGI]]", "[[Uvicorn Process and Event Loop Model]]", "[[Run and Debug]]"]
+related: ["[[01-uvicorn-and-asgi]]", "[[03-process-and-event-loop-model]]", "[[run-and-debug]]"]
 ---
 
 # Running Uvicorn

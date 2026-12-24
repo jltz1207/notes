@@ -1,3 +1,11 @@
+---
+title: Page.IsPostBack
+aliases: [IsPostBack, postback]
+tags: [dotnet, web-forms]
+created: 2026-09-10
+related: ["[[page_load]]"]
+---
+
 # Page.IsPostBack
 - 是 **read-only property，由 ASP.NET runtime 自己判斷並設定**，你不能寫入它。
 ```csharp

@@ -1,3 +1,11 @@
+---
+title: FastAPI 總覽
+aliases: [FastAPI overview, ASP.NET Core vs FastAPI]
+tags: [python, fastapi]
+created: 2026-08-03
+related: ["[[01-uvicorn-and-asgi]]", "[[API]]"]
+---
+
 # Overview
 
 | 項目 | ASP.NET Core（.NET） | FastAPI（Python） | 對 AI 應用為什麼重要 |

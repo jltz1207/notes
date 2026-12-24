@@ -1,3 +1,11 @@
+---
+title: typing 常用型別
+aliases: [Literal, Annotated, Optional, Final]
+tags: [python, typing]
+created: 2026-08-03
+related: ["[[protocol]]"]
+---
+
 # Typing Library
 
 - from typing import …

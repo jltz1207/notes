@@ -1,3 +1,11 @@
+---
+title: Python asyncio
+aliases: [asyncio, asyncio overview]
+tags: [python, asyncio, concurrency]
+created: 2026-09-17
+related: ["[[03!-process-thread-coroutine]]", "[[async-operations]]", "[[02-coroutine-object]]"]
+---
+
 # Python asyncio
 
 ## TL;DR

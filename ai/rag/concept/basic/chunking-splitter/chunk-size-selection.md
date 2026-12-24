@@ -1,3 +1,11 @@
+---
+title: Chunk size 怎麼選
+aliases: [chunk size, chunk_size, chunk_overlap]
+tags: [rag, chunking]
+created: 2026-08-03
+related: ["[[04-vectors-in-rag]]", "[[basic-syntax]]", "[[chunking-classification]]"]
+---
+
 # Chunking (Splitter)
 
 ![Chunking 決策流程：快速 prototype 或結構簡單的文件用 Recursive；品質關鍵或主題常轉換的文件用 Semantic；右側表格列出 content type 對應的 strategy 與 chunk size（一般文件為 Recursive、500-1000）](images/chunking-decision-framework.png)

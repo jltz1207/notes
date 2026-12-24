@@ -1,3 +1,11 @@
+---
+title: Pydantic BaseModel
+aliases: [BaseModel, model validation]
+tags: [python, pydantic]
+created: 2026-08-03
+related: ["[[field]]"]
+---
+
 # BaseModel
 
 ## BaseModel

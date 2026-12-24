@@ -3,7 +3,7 @@ title: Task and Future
 aliases: [asyncio.Task, asyncio.Future, create_task, fire-and-forget]
 tags: [python, concurrency, asyncio]
 created: 2026-09-18
-related: ["[[Coroutine Object]]", "[[Event Loop vs asyncio]]", "[[asyncio.gather]]", "[[TaskGroup]]", "[[ThreadPoolExecutor]]"]
+related: ["[[02-coroutine-object]]", "[[03-event-loop-vs-asyncio]]", "[[01-gather]]", "[[02-taskgroup]]", "[[03-thread-pool-executor]]"]
 ---
 
 # Task and Future

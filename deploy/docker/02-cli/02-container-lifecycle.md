@@ -1,6 +1,9 @@
 ---
+title: Container 生命週期
+aliases: [docker run, docker stop, docker exec]
 tags: [docker, cli, container]
 created: 2026-08-04
+related: ["[[01-instructions]]", "[[02-engine-architecture]]", "[[01-volumes]]", "[[01-images]]"]
 updated: 2026-10-30
 ---
 # Container 生命週期

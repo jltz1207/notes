@@ -1,3 +1,11 @@
+---
+title: Coroutine Object
+aliases: [coroutine object, coroutine]
+tags: [python, asyncio, concurrency]
+created: 2026-09-02
+related: ["[[code/python/basis/concurrency/03-asyncio-core/01-overview]]", "[[03-event-loop-vs-asyncio]]"]
+---
+
 ## Coroutine Object 
 - 是「一個已經準備好、但還沒開始執行的函式呼叫」——參數已綁定，body 一行都還沒跑。
 

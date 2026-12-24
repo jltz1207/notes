@@ -1,3 +1,11 @@
+---
+title: LCEL (LangChain Expression Language)
+aliases: [LCEL, LangChain Expression Language, pipe operator]
+tags: [rag, langchain, lcel]
+created: 2026-08-03
+related: ["[[runnable-sequence]]", "[[runnable-parallel]]", "[[runnable-each]]", "[[runnable-lambda-and-tools]]"]
+---
+
 # LCEL (LangChain Expression Language)
 
 LangChain 宣告式的元件串接方式，用 pipe 運算子 `|` 串接多個 `Runnable`。開箱即用支援 streaming、平行處理、async，不用額外寫這些邏輯。

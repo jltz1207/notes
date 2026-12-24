@@ -1,9 +1,13 @@
 ---
+title: Embedding Router Threshold 曲線實測
+aliases: [threshold curve, embedding router threshold]
+tags: [rag, routing, evaluation, log]
+created: 2026-08-07
+related: ["[[06-router-tier-cost-tradeoff.model]]", "[[02-eval-set-construction.spec]]", "[[03-cascade-router-eval.log]]"]
 type: evidence-log
 status: needs-data
 concept_id: "3.3"
-prerequisites: ["[[02-eval-set-construction.spec]]", "[[03-cascade-router-eval.log]]"]
-related: ["[[06-router-tier-cost-tradeoff.model]]"]
+prerequisites: [02-eval-set-construction.spec, 03-cascade-router-eval.log]
 last_reviewed: 2026-08-07
 evidence_status: pending
 ---

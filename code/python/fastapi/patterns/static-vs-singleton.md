@@ -1,3 +1,11 @@
+---
+title: Static class 與 singleton
+aliases: [static class, singleton]
+tags: [python, fastapi, singleton]
+created: 2026-08-03
+related: ["[[singleton-race-conditions]]", "[[when-to-use-singleton]]"]
+---
+
 # static class vs singleton
 
 **1. Static class（工具箱）**

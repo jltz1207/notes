@@ -1,3 +1,11 @@
+---
+title: RunnablePick
+aliases: [RunnablePick, pick]
+tags: [rag, langchain, runnable]
+created: 2026-08-31
+related: ["[[runnable-passthrough]]", "[[lcel-basics]]", "[[runnable-sequence]]"]
+---
+
 # RunnablePick
 
 > 從 dict **抽出**指定的 key，丟掉其餘欄位。跟 `RunnablePassthrough.assign()`（只加不減）正好互補。

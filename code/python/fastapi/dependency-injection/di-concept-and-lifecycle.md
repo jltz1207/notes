@@ -1,3 +1,11 @@
+---
+title: Dependency Injection：概念與生命週期
+aliases: [Depends, dependency injection, DI lifecycle]
+tags: [python, fastapi, dependency-injection]
+created: 2026-08-03
+related: ["[[lifetime-scoped-vs-transient]]"]
+---
+
 # Dependency Injection：概念與生命週期
 
 ## 什麼時候用 DI

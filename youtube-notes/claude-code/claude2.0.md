@@ -1,9 +1,12 @@
 ---
+title: Claude 2.0：Claude 桌面版的 10 個新功能
+aliases: [Claude 2.0, Claude desktop 新功能]
+tags: [AI, Claude, Claude-Code, Anthropic, productivity, artifacts, agents]
+created: 2026-11-26
+related: ["[[1000+ hours of Learning Claude in 15 Minutes (Beginner to Pro)]]"]
 source_audio: 全新 Claude 2.0 你需要了解的10個新功能！Claude Code不再只是寫代碼！.mp3
 source_url: https://www.youtube.com/watch?v=3GBv0OftNrk
 duration: "13:50"
-created: 2026-11-26
-tags: [AI, Claude, Claude-Code, Anthropic, productivity, artifacts, agents]
 status: draft
 ---
 

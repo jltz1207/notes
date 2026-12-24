@@ -1,3 +1,11 @@
+---
+title: SQLAlchemy 1.0 與 2.0
+aliases: [SQLAlchemy 2.0, select()]
+tags: [python, sqlalchemy, orm]
+created: 2026-08-03
+related: ["[[orm-vs-core]]"]
+---
+
 # Version 1.0 vs 2.0
 
 ## Version 1.0 vs 2.0

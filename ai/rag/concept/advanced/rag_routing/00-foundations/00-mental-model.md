@@ -1,3 +1,11 @@
+---
+title: Part 0：RAG 與 routing 的心智模型
+aliases: [routing mental model, RAG 三層結構]
+tags: [rag, routing, mental-model]
+created: 2026-08-04
+related: ["[[01-first-principles]]"]
+---
+
 # Part 0
 ## 0.1 RAG 的三層結構
 

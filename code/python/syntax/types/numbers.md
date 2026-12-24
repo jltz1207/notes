@@ -1,3 +1,11 @@
+---
+title: Python Number
+aliases: [int, float, complex]
+tags: [python, syntax, types]
+created: 2026-08-03
+related: ["[[booleans]]", "[[strings]]"]
+---
+
 # Type: Number
 
 ```python

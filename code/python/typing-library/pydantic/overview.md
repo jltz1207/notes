@@ -1,3 +1,11 @@
+---
+title: Pydantic 總覽
+aliases: [Pydantic, data validation]
+tags: [python, pydantic]
+created: 2026-08-03
+related: ["[[other-model-methods]]", "[[pydantic-library-types]]"]
+---
+
 # Pydantic
 
 ## Pydantic

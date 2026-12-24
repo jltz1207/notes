@@ -1,3 +1,11 @@
+---
+title: Decorators
+aliases: [decorator, classmethod, staticmethod, property, lru_cache]
+tags: [python, oop, decorator]
+created: 2026-08-03
+related: ["[[inherit]]"]
+---
+
 # Decorators (The @ Syntax)
 
 ## Decorators @

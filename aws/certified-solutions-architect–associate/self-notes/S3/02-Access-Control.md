@@ -3,7 +3,7 @@ title: S3 的存取控制
 aliases: [bucket policy, Block Public Access, S3 permissions, S3 ACL]
 tags: [aws, s3, iam, security]
 created: 2026-12-22
-related: [01-S3-Basics.md, 03-Static-Website.md, ../IAM/Concept.md, ../CloudFront/04-Origins.md]
+related: ["[[01-S3-Basics]]", "[[03-Static-Website]]", "[[Concept]]", "[[04-Origins]]"]
 ---
 
 # S3 的存取控制

@@ -1,6 +1,9 @@
 ---
+title: MemoryStore（long-term memory）
+aliases: [MemoryStore, InMemoryStore, BaseStore, long-term memory]
 tags: [langgraph, agent, python, memory, store, long-term-memory]
 created: 2026-08-17
+related: ["[[03-postgres-store]]", "[[01-config-basics]]", "[[01-checkpointer-and-thread-id]]", "[[01-message-pruning]]"]
 updated: 2026-10-30
 ---
 # MemoryStore（long-term memory）

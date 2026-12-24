@@ -1,3 +1,11 @@
+---
+title: Budget class：agent 的 token 預算
+aliases: [Budget, token budget, agent budget]
+tags: [llm, token, langgraph, cost]
+created: 2026-08-31
+related: ["[[02-usage-metadata]]", "[[04-context-window]]"]
+---
+
 ## 完整骨架
 
 ```python

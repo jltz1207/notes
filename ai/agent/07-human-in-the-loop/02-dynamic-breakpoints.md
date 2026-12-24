@@ -1,6 +1,9 @@
 ---
+title: Dynamic Breakpoints
+aliases: [NodeInterrupt, interrupt(), dynamic breakpoint]
 tags: [langgraph, agent, python, human-in-the-loop, interrupt]
 created: 2026-08-17
+related: ["[[01-static-breakpoints]]", "[[design-spec]]", "[[website-generator]]"]
 updated: 2026-10-28
 ---
 # Dynamic Breakpoints

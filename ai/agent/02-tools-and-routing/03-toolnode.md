@@ -1,6 +1,9 @@
 ---
+title: ToolNode
+aliases: [ToolNode, tools_condition]
 tags: [langgraph, agent, python, tools, toolnode]
 created: 2026-08-17
+related: ["[[02-tools]]", "[[04-parallel-tool-calls]]"]
 updated: 2026-10-28
 ---
 # ToolNode

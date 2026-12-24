@@ -1,3 +1,11 @@
+---
+title: Edges Layer
+aliases: [edges layer, conditional.py]
+tags: [rag, langgraph, architecture]
+created: 2026-08-03
+related: ["[[runnable-branch]]", "[[graphs-layer]]"]
+---
+
 # Edges Layer
 
 ```text

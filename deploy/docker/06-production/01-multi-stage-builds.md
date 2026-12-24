@@ -1,6 +1,9 @@
 ---
+title: Multi-Stage Build
+aliases: [multi-stage build, COPY --from]
 tags: [docker, dockerfile, multi-stage-build, image-size]
 created: 2026-08-04
+related: ["[[02-layers-and-caching]]", "[[02-minimal-base-images]]"]
 updated: 2026-10-29
 ---
 # Multi-Stage Build

@@ -1,3 +1,11 @@
+---
+title: 尚未掌握的概念
+aliases: [misc LLM concepts, TTFT, throughput]
+tags: [llm, token]
+created: 2026-08-03
+related: ["[[04-context-window]]", "[[02-latency]]"]
+---
+
 # 尚未掌握的概念
 
 ---

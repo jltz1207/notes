@@ -1,3 +1,11 @@
+---
+title: await 的優先順序
+aliases: [await precedence]
+tags: [python, sqlalchemy, asyncio]
+created: 2026-09-04
+related: ["[[async-operations]]"]
+---
+
 ## 問題
 `db.execute(stmt)` 在 async session 裡是 **coroutine**（`AsyncSession.execute` 是 `async def`），所以呼叫它拿到的是一個 **coroutine object**，還沒執行、也還沒有結果。
 

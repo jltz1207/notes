@@ -1,3 +1,11 @@
+---
+title: Elastic Network Interface（ENI）
+aliases: [ENI, Elastic Network Interface]
+tags: [aws, ec2, networking]
+created: 2026-10-17
+related: ["[[Security-Groups]]", "[[Hibernate]]"]
+---
+
 # Elastic Network Interface (ENI)
 
 ENI 就是 AWS 虛擬環境中的「虛擬網路卡」（Virtual Network Interface Card）。

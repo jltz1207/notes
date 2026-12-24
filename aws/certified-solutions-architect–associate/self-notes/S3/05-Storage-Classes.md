@@ -3,7 +3,7 @@ title: S3 的 storage class 和 lifecycle
 aliases: [S3 storage classes, Glacier, Intelligent-Tiering, lifecycle rules]
 tags: [aws, s3, cost, storage]
 created: 2026-12-22
-related: [01-S3-Basics.md, 04-Versioning-and-Replication.md]
+related: ["[[01-S3-Basics]]", "[[04-Versioning-and-Replication]]"]
 ---
 
 # S3 的 storage class 和 lifecycle

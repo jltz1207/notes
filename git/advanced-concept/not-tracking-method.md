@@ -6,8 +6,7 @@ aliases:
 tags:
   - git
 created: 2026-09-29
-related:
-  - "[stop tracking](../basic-concept/stop-tracking.md)"
+related: ["[[stop-tracking]]"]
 ---
 # Git：只在本機忽略檔案（不改 .gitignore）
 

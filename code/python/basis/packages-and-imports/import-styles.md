@@ -1,3 +1,11 @@
+---
+title: Absolute 與 relative import
+aliases: [absolute import, relative import]
+tags: [python, import, package]
+created: 2026-08-03
+related: ["[[packages-and-init]]"]
+---
+
 # Absolute vs Relative Imports
 
 ## Absolute import

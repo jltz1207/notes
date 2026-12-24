@@ -1,3 +1,11 @@
+---
+title: Router 結構與 tags
+aliases: [APIRouter, include_router, tags]
+tags: [python, fastapi, routing]
+created: 2026-08-03
+related: ["[[router-assembly-example]]"]
+---
+
 # Router(API)
 
 ## 資料夾結構

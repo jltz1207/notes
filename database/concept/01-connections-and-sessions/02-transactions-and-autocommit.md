@@ -3,7 +3,7 @@ title: Transactions and Autocommit
 aliases: [transaction block, autocommit, BEGIN COMMIT ROLLBACK, savepoint, CREATE INDEX CONCURRENTLY]
 tags: [database, postgresql, transaction, psycopg, langgraph]
 created: 2026-09-18
-related: ["[[Connection and Session]]", "[[Connection Pooling]]", "[[SQLAlchemy Session]]"]
+related: ["[[01-connection-and-session]]", "[[03-connection-pooling]]", "[[04-sqlalchemy-session]]"]
 ---
 
 # Transaction 與 Autocommit

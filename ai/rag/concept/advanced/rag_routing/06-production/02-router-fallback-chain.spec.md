@@ -1,9 +1,13 @@
 ---
+title: Router 故障降級鏈
+aliases: [router fallback chain, 降級鏈]
+tags: [rag, routing, production, resilience]
+created: 2026-08-07
+related: ["[[01-tenant-isolation-test-protocol.spec]]", "[[00-production-considerations]]", "[[02-eval-set-construction.spec]]"]
 type: build-spec
 status: draft
 concept_id: "5.4"
-prerequisites: ["[[00-production-considerations]]", "[[02-eval-set-construction.spec]]"]
-related: ["[[01-tenant-isolation-test-protocol.spec]]"]
+prerequisites: [00-production-considerations, 02-eval-set-construction.spec]
 last_reviewed: 2026-08-07
 ---
 

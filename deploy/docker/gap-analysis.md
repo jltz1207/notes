@@ -1,3 +1,11 @@
+---
+title: Docker 筆記缺口分析
+aliases: [Docker gap analysis]
+tags: [docker, gap-analysis]
+created: 2026-08-12
+related: ["[[cmd]]"]
+---
+
 # Docker 筆記缺口分析(Gap Analysis)
 
 - **DOMAIN**: Docker 容器化技術(image / container / networking / volume / compose / multi-stage build / 生產環境部署與除錯)

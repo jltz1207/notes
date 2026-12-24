@@ -1,3 +1,11 @@
+---
+title: SQLAlchemy Enum
+aliases: [SQLAlchemy Enum, PostgreSQL enum]
+tags: [python, sqlalchemy, model, enum]
+created: 2026-08-03
+related: ["[[04-enum-types]]", "[[default-vs-server-default]]", "[[uuid-vs-str]]"]
+---
+
 # Enum
 
 ## Enum

@@ -3,7 +3,7 @@ title: Uvicorn and ASGI
 aliases: [uvicorn, ASGI, WSGI, ASGI server]
 tags: [python, fastapi, uvicorn, asgi]
 created: 2026-09-18
-related: ["[[Running Uvicorn]]", "[[Uvicorn Process and Event Loop Model]]", "[[Event Loop vs asyncio]]"]
+related: ["[[02-running-uvicorn]]", "[[03-process-and-event-loop-model]]", "[[03-event-loop-vs-asyncio]]"]
 ---
 
 # Uvicorn and ASGI

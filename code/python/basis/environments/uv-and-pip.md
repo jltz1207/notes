@@ -1,3 +1,11 @@
+---
+title: uv 與 pip
+aliases: [uv, pip]
+tags: [python, environment, uv]
+created: 2026-08-03
+related: ["[[project-environments]]", "[[venv]]"]
+---
+
 # uv, pip
 
 ## uv

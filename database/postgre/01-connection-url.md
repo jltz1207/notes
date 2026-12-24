@@ -3,7 +3,7 @@ title: PostgreSQL Connection URL
 aliases: [database URL, DSN, connection string, sslmode, postgresql+psycopg]
 tags: [database, postgresql, connection-url, sqlalchemy, psycopg, asyncpg]
 created: 2026-11-06
-related: ["[[psql and pgAdmin]]", "[[asyncpg vs psycopg]]", "[[Stale Singleton Connection]]", "[[Connection and Session]]"]
+related: ["[[02-psql-and-pgadmin]]", "[[03-asyncpg-vs-psycopg]]", "[[05-stale-singleton-connection]]", "[[01-connection-and-session]]"]
 ---
 
 # PostgreSQL Connection URL

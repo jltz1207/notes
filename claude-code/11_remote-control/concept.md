@@ -1,3 +1,11 @@
+---
+title: Remote Control
+aliases: [Claude Code Remote Control]
+tags: [claude-code, remote-control]
+created: 2026-11-30
+related: ["[[network-and-offline]]", "[[claude-code/10_environment/concept]]", "[[claude-code/11_remote-control/usecases]]", "[[claude-code/12_cloud/concept]]"]
+---
+
 # Remote Control
 
 **Remote Control** 讓你用 claude.ai/code 或 Claude 手機 app，操作**在你自己電腦上跑**的 Claude Code session。
@@ -92,4 +100,4 @@ flowchart LR
 
 > 如果任務只需要 repo 本身，而且希望電腦關了也繼續跑，改用 Cloud session，見 [12_cloud/concept.md](../12_cloud/concept.md)。
 
-有些 tool 要 Remote Control 連線才有用，例如 `PushNotification` 的手機推播和 `SendUserFile`，見 [1_all-tools.md](../1_basic/tools/1_all-tools.md)。
+有些 tool 要 Remote Control 連線才有用，例如 `PushNotification` 的手機推播和 `SendUserFile`，見 [01-all-tools.md](../1_basic/tools/01-all-tools.md)。

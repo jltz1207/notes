@@ -1,3 +1,11 @@
+---
+title: Implicit string literal concatenation
+aliases: [string concatenation]
+tags: [python, string]
+created: 2026-08-28
+related: ["[[f-string]]"]
+---
+
 ## Implicit String Literal Concatenation (隱式字串字面值串接)
 ```python
 ERROR_MSG = (

@@ -1,3 +1,11 @@
+---
+title: flush 與 commit
+aliases: [flush, commit]
+tags: [python, sqlalchemy, transaction]
+created: 2026-08-03
+related: ["[[crud-operations]]", "[[joins-and-grouping]]"]
+---
+
 # flush vs commit
 
 **`flush()`**：把你在 Python 的變更（insert、update、delete）送到 database。

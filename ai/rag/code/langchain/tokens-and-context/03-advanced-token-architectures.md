@@ -1,3 +1,11 @@
+---
+title: 進階的 token 架構
+aliases: [reasoning tokens, advanced token architecture]
+tags: [llm, token]
+created: 2026-08-03
+related: ["[[02-usage-metadata]]", "[[04-context-window]]"]
+---
+
 # 進階的 token 架構
 
 ---

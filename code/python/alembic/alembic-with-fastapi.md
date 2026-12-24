@@ -1,3 +1,11 @@
+---
+title: Alembic 與 FastAPI
+aliases: [Alembic, db session, Alembic FastAPI]
+tags: [python, alembic, fastapi, sqlalchemy]
+created: 2026-08-03
+related: ["[[complicated-cases]]"]
+---
+
 # Alembic
 
 - 類似 Entity Framework 的 migration

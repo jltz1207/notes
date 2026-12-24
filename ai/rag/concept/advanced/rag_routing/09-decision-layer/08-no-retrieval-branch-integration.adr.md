@@ -1,9 +1,13 @@
 ---
+title: NO_RETRIEVAL 分支是否併入 Taxonomy
+aliases: [NO_RETRIEVAL ADR]
+tags: [rag, routing, decision, adr]
+created: 2026-08-07
+related: ["[[03-route-vs-no-route-expected-cost.model]]", "[[04-route-vs-no-route-decision.log]]", "[[02-eval-set-construction.spec]]"]
 type: architecture-decision
 status: draft
 concept_id: "1.6"
-prerequisites: ["[[04-route-vs-no-route-decision.log]]", "[[02-eval-set-construction.spec]]"]
-related: ["[[03-route-vs-no-route-expected-cost.model]]"]
+prerequisites: [04-route-vs-no-route-decision.log, 02-eval-set-construction.spec]
 last_reviewed: 2026-08-07
 ---
 

@@ -1,3 +1,11 @@
+---
+title: RunnableSerializable
+aliases: [RunnableSerializable, lc_serializable]
+tags: [rag, langchain, runnable, pydantic]
+created: 2026-08-31
+related: ["[[runnable-configurable]]", "[[runnable-basics]]"]
+---
+
 # RunnableSerializable
 
 > `Runnable` + Pydantic `BaseModel` + 可存成 JSON 再重建。LangChain 核心元件幾乎都是它的子類。

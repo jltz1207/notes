@@ -1,3 +1,11 @@
+---
+title: 處理 PDF（低階做法）
+aliases: [PDF ingestion, pypdf]
+tags: [vector-store, chroma, ingestion]
+created: 2026-08-17
+related: ["[[02-fastapi-integration]]", "[[04-multi-tenant-collection-design]]"]
+---
+
 # 處理 PDF（低階做法）
 
 ## 基本流程

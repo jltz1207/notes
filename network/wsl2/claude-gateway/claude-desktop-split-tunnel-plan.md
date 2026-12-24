@@ -1,3 +1,11 @@
+---
+title: Plan：讓 Claude desktop 經 WSL2 VPN 上網，公司 app 維持直連
+aliases: [split tunnel plan, Claude desktop VPN]
+tags: [network, wsl2, claude-desktop, plan]
+created: 2026-11-27
+related: ["[[04-troubleshooting]]"]
+---
+
 # Plan：讓 Claude desktop 經 WSL2 VPN 上網，公司 app 維持直連
 
 ## 給 Claude Code 的執行規則

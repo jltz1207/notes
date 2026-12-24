@@ -1,3 +1,11 @@
+---
+title: Part 6：Routing 的 LangGraph 工程實作
+aliases: [BaseRouter, NoOpRouter, Query Resolver]
+tags: [rag, routing, langgraph, implementation]
+created: 2026-08-04
+related: ["[[routing-methods]]", "[[00-evaluation-and-metrics]]"]
+---
+
 # Part 6 — 工程實作
 
 ## 6.1 介面設計

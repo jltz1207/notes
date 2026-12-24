@@ -1,3 +1,11 @@
+---
+title: Tools Layer
+aliases: [tools layer, web search tool, database query tool]
+tags: [rag, langgraph, architecture, tools]
+created: 2026-08-03
+related: ["[[state]]"]
+---
+
 # Tools Layer
 
 ## Tools Layer

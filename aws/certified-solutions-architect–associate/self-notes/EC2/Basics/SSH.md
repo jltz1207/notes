@@ -1,3 +1,11 @@
+---
+title: SSH 與連線到 EC2
+aliases: [SSH, EC2 Instance Connect, key pair]
+tags: [aws, ec2, ssh]
+created: 2026-10-17
+related: ["[[IAM-Role-for-EC2]]", "[[Purchasing-Options]]", "[[Security-Groups]]"]
+---
+
 # SSH 與連線到 EC2
 
 ## SSH 是什麼

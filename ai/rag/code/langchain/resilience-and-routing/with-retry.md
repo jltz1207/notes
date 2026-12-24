@@ -1,3 +1,11 @@
+---
+title: with_retry
+aliases: [with_retry, retry, exponential backoff]
+tags: [rag, langchain, resilience]
+created: 2026-08-03
+related: ["[[runnable-binding]]", "[[with-fallbacks]]"]
+---
+
 # with\_retry
 
 The `.with_retry()` method is an LCEL (LangChain Expression Language) utility that wraps any `Runnable`—including `BaseChatModel` instances—in a resilience wrapper (`RunnableRetry`) 

@@ -1,3 +1,11 @@
+---
+title: Runnable 介面
+aliases: [Runnable, invoke, batch]
+tags: [rag, langchain, runnable]
+created: 2026-08-03
+related: ["[[runnable-binding]]", "[[runnable-sequence]]", "[[runnable-lambda-and-tools]]", "[[runnable-serializable]]"]
+---
+
 # Runnable
 
 ## 什麼是 Runnable

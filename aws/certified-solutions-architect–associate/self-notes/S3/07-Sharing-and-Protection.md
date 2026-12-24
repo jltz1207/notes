@@ -3,7 +3,7 @@ title: S3 的分享和防刪除
 aliases: [pre-signed URL, Object Lock, Access Points, S3 access logs, WORM]
 tags: [aws, s3, security]
 created: 2026-12-22
-related: [02-Access-Control.md, 04-Versioning-and-Replication.md, 06-Encryption.md]
+related: ["[[02-Access-Control]]", "[[04-Versioning-and-Replication]]", "[[06-Encryption]]"]
 ---
 
 # S3 的分享和防刪除

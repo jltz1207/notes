@@ -3,7 +3,7 @@ title: PostgreSQL Enum Types
 aliases: [enum, CREATE TYPE AS ENUM, ALTER TYPE ADD VALUE, pg_enum, enum migration]
 tags: [database, postgresql, enum, sql, alembic, migration]
 created: 2026-11-06
-related: ["[[psql and pgAdmin]]", "[[Transactions and Autocommit]]"]
+related: ["[[02-psql-and-pgadmin]]", "[[02-transactions-and-autocommit]]"]
 ---
 
 # PostgreSQL Enum Types

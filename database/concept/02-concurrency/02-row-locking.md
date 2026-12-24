@@ -3,7 +3,7 @@ title: Row Locking
 aliases: [row-level lock, SELECT FOR UPDATE, lost update, lock wait, lock_timeout]
 tags: [database, postgresql, concurrency, locking, transaction]
 created: 2026-11-06
-related: ["[[MVCC and Snapshots]]", "[[Transactions and Autocommit]]", "[[Request Lifecycle]]"]
+related: ["[[01-mvcc-and-snapshots]]", "[[02-transactions-and-autocommit]]", "[[05-request-lifecycle]]"]
 ---
 
 # Row Lock 與 `SELECT ... FOR UPDATE`

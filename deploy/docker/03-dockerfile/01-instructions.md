@@ -1,6 +1,9 @@
 ---
+title: Dockerfile 指令
+aliases: [Dockerfile, CMD, ENTRYPOINT]
 tags: [docker, dockerfile]
 created: 2026-08-04
+related: ["[[02-minimal-base-images]]", "[[02-layers-and-caching]]", "[[02-container-lifecycle]]"]
 updated: 2026-10-29
 ---
 # Dockerfile 指令

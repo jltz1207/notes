@@ -3,7 +3,7 @@ title: asyncio.gather
 aliases: [gather, return_exceptions]
 tags: [python, concurrency, asyncio]
 created: 2026-09-17
-related: ["[[Python asyncio]]", "[[Event Loop vs asyncio]]"]
+related: ["[[code/python/basis/concurrency/03-asyncio-core/01-overview]]", "[[03-event-loop-vs-asyncio]]"]
 ---
 
 # asyncio.gather

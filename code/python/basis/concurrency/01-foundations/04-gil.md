@@ -3,7 +3,7 @@ title: GIL
 aliases: [Global Interpreter Lock, free-threading, PEP 703]
 tags: [python, concurrency, foundations, threading]
 created: 2026-09-18
-related: ["[[IO-bound vs CPU-bound]]", "[[Process vs Thread vs Coroutine]]", "[[asyncio.to_thread]]", "[[Process Pool and Workers]]"]
+related: ["[[02!-io-bound-vs-cpu-bound]]", "[[03!-process-thread-coroutine]]", "[[01-to-thread]]", "[[02-process-pool-and-workers]]"]
 ---
 
 # GIL（Global Interpreter Lock）

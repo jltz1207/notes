@@ -1,6 +1,9 @@
 ---
+title: Parallel Branch
+aliases: [fan-out fan-in, InvalidUpdateError, parallel branch]
 tags: [langgraph, agent, python, parallel, fan-out, fan-in]
 created: 2026-08-17
+related: ["[[02-map-reduce]]", "[[01-project-design]]"]
 updated: 2026-10-28
 ---
 # Parallel Branch

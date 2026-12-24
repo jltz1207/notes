@@ -1,3 +1,11 @@
+---
+title: Singleton 的 race condition
+aliases: [singleton race condition, stateless singleton]
+tags: [python, fastapi, singleton, concurrency]
+created: 2026-08-03
+related: ["[[03-process-and-event-loop-model]]", "[[static-vs-singleton]]"]
+---
+
 # singleton (Race Condition)
 
 ## State vs stateless

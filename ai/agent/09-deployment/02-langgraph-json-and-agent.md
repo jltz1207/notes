@@ -1,6 +1,9 @@
 ---
+title: langgraph.json 與 agent.py
+aliases: [langgraph.json, agent.py, langgraph config]
 tags: [langgraph, agent, deployment, langgraph-json, langsmith]
 created: 2026-08-17
+related: ["[[03-deployment-cloud]]", "[[01-message-pruning]]", "[[01-deployment-localhost]]"]
 updated: 2026-10-28
 ---
 # langgraph.json 與 agent.py

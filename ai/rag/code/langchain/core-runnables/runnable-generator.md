@@ -1,3 +1,11 @@
+---
+title: RunnableGenerator
+aliases: [RunnableGenerator, stream transform]
+tags: [rag, langchain, runnable, streaming]
+created: 2026-08-31
+related: ["[[runnable-lambda-and-tools]]", "[[lcel-basics]]", "[[runnable-each]]"]
+---
+
 # RunnableGenerator
 
 > 在串流途中做 transform，而且**不打斷串流**。這是 `RunnableLambda` 做不到的事。

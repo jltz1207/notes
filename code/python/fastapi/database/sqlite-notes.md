@@ -1,3 +1,11 @@
+---
+title: FastAPI 使用 SQLite
+aliases: [SQLite]
+tags: [python, fastapi, sqlite]
+created: 2026-08-03
+related: ["[[sqlalchemy-orm-setup]]"]
+---
+
 # SQLite (temp)
 
 ## SQLite

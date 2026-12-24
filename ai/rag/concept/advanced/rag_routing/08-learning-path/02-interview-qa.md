@@ -1,3 +1,11 @@
+---
+title: Routing 面試問答
+aliases: [routing interview Q&A]
+tags: [rag, routing, learning-path, interview]
+created: 2026-08-04
+related: ["[[01-reading-list]]", "[[00-decision-cards]]"]
+---
+
 # 10.3 面試會怎麼問
 
 **Q：你的 RAG 系統怎麼處理「總結這份文件」這種問題？**

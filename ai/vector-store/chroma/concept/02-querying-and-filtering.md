@@ -1,3 +1,11 @@
+---
+title: ChromaDB 查詢與過濾
+aliases: [metadata filter, where_document, distance metric]
+tags: [vector-store, chroma, retrieval]
+created: 2026-08-17
+related: ["[[01-core-data-modeling]]", "[[03-embedding-pipeline]]"]
+---
+
 # Advanced Querying & Filtering
 
 ## 1. Metadata filter（where）

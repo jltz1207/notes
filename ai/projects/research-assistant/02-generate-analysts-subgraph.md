@@ -1,6 +1,9 @@
 ---
+title: Generate Analysts（Sub-Graph）
+aliases: [generate analysts, analyst personas]
 tags: [langgraph, agent, python, project, structured-output, human-in-the-loop]
 created: 2026-08-17
+related: ["[[01-static-breakpoints]]", "[[01-project-design]]", "[[03-conduct-interview-subgraph]]"]
 updated: 2026-10-28
 ---
 # Generate Analysts（Sub-Graph）

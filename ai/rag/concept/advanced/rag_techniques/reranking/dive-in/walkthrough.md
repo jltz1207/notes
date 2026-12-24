@@ -1,3 +1,11 @@
+---
+title: Cross-encoder reranking 逐步拆解
+aliases: [cross-encoder walkthrough, reranking walkthrough]
+tags: [rag, reranking, cross-encoder]
+created: 2026-10-17
+related: ["[[01-cross-encoders-and-rerankers]]", "[[cls-sep]]", "[[02-retrieve-then-rerank-code]]"]
+---
+
 > [!summary] 一句話
 > Cross-encoder 把「問題」和「一段文件」**塞進同一個模型一起讀**，讀完只吐出**一個數字**：這段文件有多回答這個問題。數字越大越相關，reranking 就是照這個數字重新排序。
 

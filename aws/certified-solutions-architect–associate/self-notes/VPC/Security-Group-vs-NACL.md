@@ -3,7 +3,7 @@ title: Security Group vs NACL
 aliases: [NACL, Network ACL]
 tags: [aws, vpc, networking, security]
 created: 2026-12-21
-related: [VPC-Basics.md, ../EC2/Basics/Security-Groups.md]
+related: ["[[VPC-Basics]]", "[[Security-Groups]]"]
 ---
 
 # Security Group vs NACL

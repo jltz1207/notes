@@ -1,6 +1,9 @@
 ---
+title: 資源限制與 Log 管理
+aliases: [memory limit, CPU limit, log rotation, restart policy]
 tags: [docker, resource-limits, logging, observability, loki]
 created: 2026-08-04
+related: ["[[03-healthcheck]]", "[[03-container-inspection]]", "[[04-security-hardening]]"]
 updated: 2026-10-29
 ---
 # 資源限制與 Log 管理

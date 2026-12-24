@@ -23,17 +23,17 @@ Git 的基本概念、常用指令與進階功能（stash、worktree、detached 
 ---
 ### stash（建議依序閱讀）
 
-- [advanced-concept/stash/1_stash-vs-commit.md](advanced-concept/stash/1_stash-vs-commit.md) — stash 的用法、`pop` 與 `apply`、`--index`、衝突處理、底層 commit 結構，以及和 WIP commit 的比較
-- [advanced-concept/stash/2_stash-with-sourcetree.md](advanced-concept/stash/2_stash-with-sourcetree.md) — 在 SourceTree 建立、查看、套用、刪除 stash，對應的 CLI 選項
+- [advanced-concept/stash/01-stash-vs-commit.md](advanced-concept/stash/01-stash-vs-commit.md) — stash 的用法、`pop` 與 `apply`、`--index`、衝突處理、底層 commit 結構，以及和 WIP commit 的比較
+- [advanced-concept/stash/02-stash-with-sourcetree.md](advanced-concept/stash/02-stash-with-sourcetree.md) — 在 SourceTree 建立、查看、套用、刪除 stash，對應的 CLI 選項
 
 ---
 ### worktree（建議依序閱讀）
 
-- [advanced-concept/worktree/1_concept.md](advanced-concept/worktree/1_concept.md) — worktree 要解決的問題、共用與獨立的部分、基本指令與實測、內部結構、同一 branch 不能 checkout 兩次
-- [advanced-concept/worktree/2_metaphor-to-learn.md](advanced-concept/worktree/2_metaphor-to-learn.md) — 「檔案庫 + 辦公桌」比喻，拆解 `git worktree add -b ... ../dir start` 每個部分
-- [advanced-concept/worktree/3_remark.md](advanced-concept/worktree/3_remark.md) — 在 SourceTree 使用 worktree 的錯誤與誤會：branch 被佔用、手動搬移後 `move` 失敗、改動看不到
-- [advanced-concept/worktree/4_demo-merge.md](advanced-concept/worktree/4_demo-merge.md) — 把另一個 worktree 的 branch merge 回 main worktree（SourceTree 步驟）
-- [advanced-concept/worktree/5_restore-from-remote.md](advanced-concept/worktree/5_restore-from-remote.md) — 另一台電腦 push 了 worktree 的 branch 後，在這台用 `fetch` + `worktree add` 還原；常見錯誤、兩台輪流工作的同步、收尾
+- [advanced-concept/worktree/01-concept.md](advanced-concept/worktree/01-concept.md) — worktree 要解決的問題、共用與獨立的部分、基本指令與實測、內部結構、同一 branch 不能 checkout 兩次
+- [advanced-concept/worktree/02-metaphor-to-learn.md](advanced-concept/worktree/02-metaphor-to-learn.md) — 「檔案庫 + 辦公桌」比喻，拆解 `git worktree add -b ... ../dir start` 每個部分
+- [advanced-concept/worktree/03-remark.md](advanced-concept/worktree/03-remark.md) — 在 SourceTree 使用 worktree 的錯誤與誤會：branch 被佔用、手動搬移後 `move` 失敗、改動看不到
+- [advanced-concept/worktree/04-demo-merge.md](advanced-concept/worktree/04-demo-merge.md) — 把另一個 worktree 的 branch merge 回 main worktree（SourceTree 步驟）
+- [advanced-concept/worktree/05-restore-from-remote.md](advanced-concept/worktree/05-restore-from-remote.md) — 另一台電腦 push 了 worktree 的 branch 後，在這台用 `fetch` + `worktree add` 還原；常見錯誤、兩台輪流工作的同步、收尾
 - [advanced-concept/worktree/self-notes/operation.md](advanced-concept/worktree/self-notes/operation.md) — SourceTree 截圖：從 detached HEAD 用 `git worktree add -b` 建立 branch 和 worktree
 
 ---

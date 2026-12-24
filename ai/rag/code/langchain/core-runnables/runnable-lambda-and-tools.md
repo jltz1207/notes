@@ -1,3 +1,11 @@
+---
+title: RunnableLambda 與 bind_tools()
+aliases: [RunnableLambda, bind_tools]
+tags: [rag, langchain, runnable, tools]
+created: 2026-08-03
+related: ["[[runnable-generator]]", "[[lcel-basics]]", "[[runnable-basics]]"]
+---
+
 # RunnableLambda 與 bind_tools()
 
 ## 是什麼、為什麼需要

@@ -1,3 +1,11 @@
+---
+title: Token 基礎
+aliases: [token, token basics]
+tags: [llm, token, langchain]
+created: 2026-08-03
+related: ["[[01-cjk-basics]]", "[[02-usage-metadata]]"]
+---
+
 # Token
 
 模型讀的不是單字，也不是一個個字母，而是 **token**：代表常見文字序列的一小段字元。

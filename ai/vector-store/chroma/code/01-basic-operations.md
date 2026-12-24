@@ -1,3 +1,11 @@
+---
+title: ChromaDB 基本操作
+aliases: [ChromaDB CRUD, PersistentClient, collection.query]
+tags: [vector-store, chroma]
+created: 2026-08-17
+related: ["[[02-fastapi-integration]]"]
+---
+
 # ChromaDB Code — Basic Operations
 
 ## 初始化與 collection 管理（本機）

@@ -3,7 +3,7 @@ title: Async Engine and Pool
 aliases: [AsyncEngine, AsyncSession, create_async_engine, async_sessionmaker, AsyncAdaptedQueuePool, asyncio.gather session]
 tags: [database, postgresql, sqlalchemy, asyncio, connection-pool, fastapi, langgraph]
 created: 2026-11-06
-related: ["[[Connection Pooling]]", "[[SQLAlchemy Session]]", "[[Request Lifecycle]]", "[[asyncpg vs psycopg]]", "[[Stale Singleton Connection]]"]
+related: ["[[03-connection-pooling]]", "[[04-sqlalchemy-session]]", "[[05-request-lifecycle]]", "[[03-asyncpg-vs-psycopg]]", "[[05-stale-singleton-connection]]"]
 ---
 
 # Async Engine and Pool

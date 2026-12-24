@@ -3,7 +3,7 @@ title: Request Lifecycle
 aliases: [request flow, place order flow, connection lifecycle, session lifecycle]
 tags: [database, postgresql, sqlalchemy, fastapi, connection-pool, transaction]
 created: 2026-09-18
-related: ["[[Connection and Session]]", "[[Transactions and Autocommit]]", "[[Connection Pooling]]", "[[SQLAlchemy Session]]"]
+related: ["[[01-connection-and-session]]", "[[02-transactions-and-autocommit]]", "[[03-connection-pooling]]", "[[04-sqlalchemy-session]]"]
 ---
 
 # 一個 Request 的完整生命週期

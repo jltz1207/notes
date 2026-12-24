@@ -1,3 +1,11 @@
+---
+title: Pass by Object Reference
+aliases: [pass by object reference, mutable vs immutable]
+tags: [python, syntax]
+created: 2026-08-03
+related: ["[[none-null]]", "[[type-hinting]]"]
+---
+
 # Pass by Object Reference
 
 ## 核心規則

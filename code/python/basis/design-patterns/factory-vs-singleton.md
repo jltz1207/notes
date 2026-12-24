@@ -1,3 +1,11 @@
+---
+title: Factory pattern 與 singleton pattern
+aliases: [factory pattern, singleton pattern]
+tags: [python, design-pattern]
+created: 2026-08-03
+related: ["[[when-to-use-singleton]]", "[[static-vs-singleton]]"]
+---
+
 # factory pattern vs singleton pattern
 
 **Factory pattern** 和 **singleton pattern** 都是 creational design pattern，也就是都在處理物件怎麼建立。但它們解決的問題完全不同，目標也相反。

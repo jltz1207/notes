@@ -3,10 +3,7 @@ title: CLAUDE.md 07 — The Enforcement Boundary（引導與強制的界線）
 aliases: [guidance vs enforcement, enforcement boundary]
 tags: [claude-code, claude-md, hooks, permissions]
 created: 2026-08-04
-related:
-  - "[[08-debugging-playbook]]"
-  - "[[0_basic]]"
-  - "[[0_concept]]"
+related: ["[[08-debugging-playbook]]", "[[00-basic]]", "[[claude-code/permissions/00-concept]]"]
 source: https://code.claude.com/docs/en/memory
 ---
 

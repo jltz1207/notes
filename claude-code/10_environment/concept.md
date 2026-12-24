@@ -1,3 +1,11 @@
+---
+title: Claude Code Desktop 的 Environment
+aliases: [Claude Code environment, environment selector]
+tags: [claude-code, desktop, environment]
+created: 2026-11-28
+related: ["[[claude-code/11_remote-control/concept]]", "[[claude-code/12_cloud/concept]]"]
+---
+
 # Claude Code Desktop 的 Environment
 
 在 Desktop app 的 Code tab 裡，**environment** 指的是：

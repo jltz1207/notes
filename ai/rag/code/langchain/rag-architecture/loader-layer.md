@@ -1,3 +1,11 @@
+---
+title: Loader Layer
+aliases: [loader layer]
+tags: [rag, langchain, architecture, ingestion]
+created: 2026-08-03
+related: ["[[embeddings-layer]]", "[[pipeline-layer]]"]
+---
+
 # Loader Layer
 
 ## Load Layer

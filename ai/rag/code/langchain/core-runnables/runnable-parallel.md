@@ -1,3 +1,11 @@
+---
+title: RunnableParallel
+aliases: [RunnableParallel, implicit dict conversion]
+tags: [rag, langchain, runnable, concurrency]
+created: 2026-08-03
+related: ["[[runnable-binding]]", "[[runnable-passthrough]]", "[[runnable-each]]"]
+---
+
 # RunnableParallel
 
 ## 是什麼

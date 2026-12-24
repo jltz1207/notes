@@ -1,3 +1,11 @@
+---
+title: LangChain Vector Store — 取得全部 documents
+aliases: [vectorstore.get, get all documents]
+tags: [vector-store, chroma, langchain]
+created: 2026-08-22
+related: ["[[02-basic-operations]]"]
+---
+
 # LangChain Vector Store — 取得全部 documents
 
 ## TL;DR

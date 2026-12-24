@@ -3,7 +3,7 @@ title: Multiple heads 怎麼處理
 aliases: [multiple heads, alembic merge, merge heads, branchpoint, mergepoint]
 tags: [python, alembic, database]
 created: 2026-12-20
-related: ["[[檢查 model 和 DB schema 是否一致]]", "[[Workflow]]"]
+related: ["[[schema-check]]", "[[core-workflow]]"]
 ---
 
 # Multiple heads 怎麼處理

@@ -1,9 +1,13 @@
 ---
+title: Baseline Router 稽核協定
+aliases: [baseline router audit]
+tags: [rag, routing, decision]
+created: 2026-08-07
+related: ["[[01-baseline-router-findings.log]]", "[[03-route-vs-no-route-expected-cost.model]]"]
 type: build-spec
 status: draft
 concept_id: "3.6"
 prerequisites: []
-related: ["[[01-baseline-router-findings.log]]", "[[03-route-vs-no-route-expected-cost.model]]"]
 last_reviewed: 2026-08-07
 ---
 

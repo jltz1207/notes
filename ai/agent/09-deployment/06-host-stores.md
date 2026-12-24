@@ -1,6 +1,9 @@
 ---
+title: Stores（client.stores）
+aliases: [client.stores, LangGraph SDK store]
 tags: [langgraph, agent, deployment, langgraph-sdk, store]
 created: 2026-08-17
+related: ["[[02-memory-store]]", "[[05-host-time-travel-and-runs]]"]
 updated: 2026-10-28
 ---
 # Stores（`client.stores`）

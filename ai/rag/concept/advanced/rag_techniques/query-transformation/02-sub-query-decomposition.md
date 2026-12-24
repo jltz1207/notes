@@ -3,11 +3,7 @@ title: Sub-Query Decomposition（子查詢拆解）
 aliases: [sub-query decomposition, query decomposition, multi-query retrieval, bucket allocation, MMR]
 tags: [rag, query-transformation, retrieval, reranking]
 created: 2026-08-17
-related:
-  - "[[01-hyde]]"
-  - "[[03-agentic-routing]]"
-  - "[[01-cross-encoders-and-rerankers]]"
-  - "[[01-context-window-management]]"
+related: ["[[01-hyde]]", "[[ai/rag/concept/advanced/rag_techniques/routing/03-agentic-routing]]", "[[01-cross-encoders-and-rerankers]]", "[[01-context-window-management]]"]
 ---
 # Sub-Query Decomposition
 

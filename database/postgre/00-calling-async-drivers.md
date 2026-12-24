@@ -3,7 +3,7 @@ title: Calling Async SQL Drivers
 aliases: [async driver, await, asyncio.run, coroutine never awaited]
 tags: [database, postgresql, python, asyncio, driver]
 created: 2026-11-26
-related: ["[[asyncpg vs psycopg]]", "[[Async Engine and Pool]]"]
+related: ["[[03-asyncpg-vs-psycopg]]", "[[06-async-engine-and-pool]]"]
 ---
 
 # Calling Async SQL Drivers

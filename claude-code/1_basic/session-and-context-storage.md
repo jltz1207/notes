@@ -4,7 +4,7 @@ aliases: [transcript, session storage, context window storage]
 tags: [claude-code, session, context, resume]
 created: 2026-08-04
 related:
-  - "[[1_compaction-threshold]]"
+  - "[[01-compaction-threshold]]"
   - "[[05-auto-memory]]"
 ---
 
@@ -31,8 +31,8 @@ Claude Code 的所有狀態資訊和聊天紀錄，預設存在你的**使用者
 - **對話紀錄（transcript）**：每個 session 一個 JSONL 檔，放在 `~/.claude/projects/<project-slug>/<session-id>.jsonl`。
     - `<project-slug>` 是啟動時的 cwd 把 `/` 和 `.` 都換成 `-`。
     - 例如 cwd `/mnt/c/Users/me/notes/.claude/worktrees/x` → `-mnt-c-Users-me-notes--claude-worktrees-x`（**實測**，2026-09-29，Claude Code 2.1.285）。
-    - 更完整的規則是**所有非英數字元**都換成 `-`（Windows 的 `:`、`\` 也是），見 [../memory/0_concept.md](../memory/0_concept.md) <u>Section 1.2</u>。
-    - CLI 和 desktop 的 session 各存了什麼、換帳號的影響，見 [../session/0_cli-vs-desktop.md](../session/0_cli-vs-desktop.md)。
+    - 更完整的規則是**所有非英數字元**都換成 `-`（Windows 的 `:`、`\` 也是），見 [../memory/00-concept.md](../memory/00-concept.md) <u>Section 1.2</u>。
+    - CLI 和 desktop 的 session 各存了什麼、換帳號的影響，見 [../session/00-cli-vs-desktop.md](../session/00-cli-vs-desktop.md)。
 - **自動記憶（Auto-Memory）**：如果啟用了記憶功能，跨 session 的個人筆記和專案紀錄會存放在：
     - **`~/.claude/projects/<workspace-slug>/memory/`**
 - **本地保存期限**：這些對話紀錄預設保留 **30 天**。
@@ -45,7 +45,7 @@ Claude Code 的所有狀態資訊和聊天紀錄，預設存在你的**使用者
 和磁碟上的檔案不同，**當前 context window 本身並不存在任何資料夾中**：
 
 - **運作機制**：context window 是存在於**對話過程中的即時狀態（in-memory）**。
-    - 大小依 model 而定，部分 model 可到 1M token；見 [2_context-and-cost/1_compaction-threshold.md](../2_context-and-cost/1_compaction-threshold.md)。
+    - 大小依 model 而定，部分 model 可到 1M token；見 [2_context-and-cost/01-compaction-threshold.md](../2_context-and-cost/01-compaction-threshold.md)。
 - **非持久性**：來源明確指出，plan mode 下的計畫或對話中的即時推理過程是**「保存在對話上下文中，不會寫入磁碟」**。
 - **Session 重置**：除了磁碟上已有的檔案（如 `CLAUDE.md` 或程式碼檔案）外，一旦開啟全新 session，模型內部的 context 就會清空。
     - 除非使用 `--resume` 或 `--continue`，否則系統不會把上一次 session 的「思維狀態」從資料夾載入到新視窗中。

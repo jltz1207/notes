@@ -1,3 +1,11 @@
+---
+title: Multi-tenant 的 collection 設計（案例）
+aliases: [multi-tenant collection, tenant isolation]
+tags: [vector-store, chroma, multi-tenant]
+created: 2026-08-17
+related: ["[[03-pdf-ingestion]]"]
+---
+
 # Multi-tenant 的 collection 設計（案例）
 
 ## NotebookLM

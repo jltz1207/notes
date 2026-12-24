@@ -1,3 +1,11 @@
+---
+title: 按下送出按鈕的完整流程
+aliases: [button click flow, postback sequence]
+tags: [dotnet, web-forms, lifecycle]
+created: 2026-09-10
+related: ["[[lifecycle]]"]
+---
+
 # 按下送出按鈕的完整流程
 
 ```mermaid

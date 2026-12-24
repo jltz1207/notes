@@ -1,3 +1,11 @@
+---
+title: Routing 四週動手計畫
+aliases: [four-week plan]
+tags: [rag, routing, learning-path]
+created: 2026-08-04
+related: ["[[01-first-principles]]", "[[anti-patterns]]", "[[01-reading-list]]"]
+---
+
 # 10.1 四週動手計畫
 
 ---

@@ -3,10 +3,7 @@ title: Semantic Routing（用 embedding 相似度決定 RAG 策略）
 aliases: [semantic routing, embedding router, utterance routing, intent routing]
 tags: [rag, routing, orchestration, embedding]
 created: 2026-10-19
-related:
-  - "[[01-rule-based-routing]]"
-  - "[[03-agentic-routing]]"
-  - "[[01-hyde]]"
+related: ["[[01-rule-based-routing]]", "[[ai/rag/concept/advanced/rag_techniques/routing/03-agentic-routing]]", "[[01-hyde]]"]
 ---
 # Semantic Routing
 

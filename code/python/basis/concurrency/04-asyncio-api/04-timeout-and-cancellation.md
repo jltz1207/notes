@@ -3,7 +3,7 @@ title: Timeout and Cancellation
 aliases: [asyncio.timeout, wait_for, CancelledError, task.cancel, shield]
 tags: [python, concurrency, asyncio]
 created: 2026-09-18
-related: ["[[Task and Future]]", "[[TaskGroup]]", "[[asyncio.to_thread]]"]
+related: ["[[04-task-and-future]]", "[[02-taskgroup]]", "[[01-to-thread]]"]
 ---
 
 # Timeout and Cancellation

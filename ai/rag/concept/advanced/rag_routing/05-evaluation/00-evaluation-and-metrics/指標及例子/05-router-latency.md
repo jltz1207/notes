@@ -1,3 +1,11 @@
+---
+title: Router latency p50/p95
+aliases: [router latency, p50, p95]
+tags: [rag, routing, evaluation, latency]
+created: 2026-08-07
+related: ["[[04-cost-weighted-error]]", "[[06-confidence-distribution]]"]
+---
+
 # 5. Router latency p50/p95
 
 ```text

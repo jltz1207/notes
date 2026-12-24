@@ -1,3 +1,11 @@
+---
+title: Virtual Environment（venv）
+aliases: [venv, virtual environment]
+tags: [python, environment]
+created: 2026-08-03
+related: ["[[uv-and-pip]]"]
+---
+
 # Virtual Environment (venv)
 
 - 專案裡的一個資料夾，有自己的 Python interpreter 和自己的一組 library

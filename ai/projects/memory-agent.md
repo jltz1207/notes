@@ -1,6 +1,9 @@
 ---
+title: Memory Agent 專案
+aliases: [memory agent, task_mAIstro]
 tags: [langgraph, agent, python, project, memory, trustcall]
 created: 2026-08-17
+related: ["[[04-parallel-tool-calls]]", "[[07-debugging-with-listeners]]", "[[02-tools]]"]
 updated: 2026-10-28
 ---
 # Memory Agent 專案

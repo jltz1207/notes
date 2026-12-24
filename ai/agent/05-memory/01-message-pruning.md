@@ -1,6 +1,9 @@
 ---
+title: Message Pruning
+aliases: [trim_messages, RemoveMessage, message pruning]
 tags: [langgraph, agent, python, context-window, pruning, summarization]
 created: 2026-08-17
+related: ["[[02-memory-store]]", "[[02-langgraph-json-and-agent]]", "[[03-context-budget-in-apps]]"]
 updated: 2026-10-28
 ---
 # Message Pruning

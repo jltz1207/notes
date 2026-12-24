@@ -133,7 +133,7 @@ These apply to notes about a tool's behavior (e.g. `claude-code/7_worktree-with-
 - **Include negative results.** What was *not* blocked / *not* released / *not* loaded is as useful as what was. If a test was inconclusive because something else interfered, say that instead of drawing a conclusion.
 - **Use callouts for consequences, not decoration**: `> [!warning]` for anything that loses work or silently removes a safety net (e.g. "remove deletes the branch too", "after resume the session is no longer isolated"); `> [!note]` for doc differences.
 - **Keep the TL;DR in sync with the body.** After rewriting a section, re-read the TL;DR bullet that summarizes it; if a measurement changed the conclusion, the TL;DR changes too.
-- **Section cross-references must stay correct** (`[2_lifecycle.md](2_lifecycle.md) <u>Section 3</u>`). After renumbering a file, grep sibling notes for `Section` references to it (and for legacy `§` references in older notes).
+- **Section cross-references must stay correct** (`[02-lifecycle.md](02-lifecycle.md) <u>Section 3</u>`). After renumbering a file, grep sibling notes for `Section` references to it (and for legacy `§` references in older notes).
 
 ## Working style expected in this repo
 

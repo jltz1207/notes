@@ -1,3 +1,11 @@
+---
+title: usage_metadata（LangChain）
+aliases: [usage_metadata, input_tokens, output_tokens]
+tags: [llm, token, langchain, cost]
+created: 2026-08-03
+related: ["[[01-token-basics]]", "[[03-advanced-token-architectures]]"]
+---
+
 # usage_metadata（Langchain）
 
 ## Token 用量的 3 個指標

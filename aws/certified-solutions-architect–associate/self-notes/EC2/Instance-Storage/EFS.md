@@ -1,3 +1,11 @@
+---
+title: EFS（Elastic File System）
+aliases: [EFS, Elastic File System, Mount Target]
+tags: [aws, ec2, efs, storage]
+created: 2026-10-17
+related: ["[[01-S3-Basics]]", "[[EBS]]", "[[Instance-Store]]"]
+---
+
 # EFS (Elastic File System)
 
 ## 是什麼

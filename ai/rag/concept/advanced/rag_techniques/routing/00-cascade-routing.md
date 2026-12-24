@@ -3,10 +3,7 @@ title: Cascade Routing（便宜的 router 先判斷，沒把握才往下傳）
 aliases: [cascade routing, tiered routing, router cascade, fallback routing]
 tags: [rag, routing, orchestration, cascade]
 created: 2026-10-19
-related:
-  - "[[01-rule-based-routing]]"
-  - "[[02-semantic-routing]]"
-  - "[[03-agentic-routing]]"
+related: ["[[01-rule-based-routing]]", "[[02-semantic-routing]]", "[[ai/rag/concept/advanced/rag_techniques/routing/03-agentic-routing]]"]
 ---
 # Cascade Routing
 

@@ -1,3 +1,11 @@
+---
+title: "*args 與 **kwargs"
+aliases: [args, kwargs]
+tags: [python, arguments]
+created: 2026-08-25
+related: ["[[keyword-only&positional-only]]", "[[unpacking]]"]
+---
+
 ## **kwargs
 
 - `**kwargs` 讓 function 接收任意數量的 keyword arguments，全部打包成一個 dict。名字 kwargs 只是慣例（keyword arguments），`關鍵是那兩個 **`；叫 **options、**config 都行。

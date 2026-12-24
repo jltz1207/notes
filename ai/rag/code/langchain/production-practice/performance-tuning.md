@@ -1,3 +1,11 @@
+---
+title: LangChain 效能調校
+aliases: [performance tuning, LLM cache, model timeout, max_retries]
+tags: [rag, langchain, performance, production]
+created: 2026-08-03
+related: ["[[timeout]]"]
+---
+
 # Practice
 
 ---

@@ -1,3 +1,11 @@
+---
+title: __name__ 與 "__main__"
+aliases: [__name__, __main__]
+tags: [python, syntax, module]
+created: 2026-08-03
+related: ["[[lambda]]", "[[none-null]]"]
+---
+
 # `__name__` 和 "`__main__`"
 
 - `__name__` 是內建的 attribute

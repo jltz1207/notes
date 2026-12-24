@@ -1,9 +1,13 @@
 ---
+title: 誤判成本矩陣
+aliases: [misclassification cost matrix]
+tags: [rag, routing, decision, cost]
+created: 2026-08-07
+related: ["[[03-route-vs-no-route-expected-cost.model]]", "[[07-refusal-cost-asymmetry-rule.model]]", "[[06-router-tier-cost-tradeoff.model]]", "[[02-eval-set-construction.spec]]", "[[01-baseline-router-findings.log]]"]
 type: decision-model
 status: draft
 concept_id: "3.1"
-prerequisites: ["[[02-eval-set-construction.spec]]", "[[01-baseline-router-findings.log]]"]
-related: ["[[03-route-vs-no-route-expected-cost.model]]", "[[07-refusal-cost-asymmetry-rule.model]]", "[[06-router-tier-cost-tradeoff.model]]"]
+prerequisites: [02-eval-set-construction.spec, 01-baseline-router-findings.log]
 last_reviewed: 2026-08-07
 ---
 

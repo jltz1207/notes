@@ -1,3 +1,11 @@
+---
+title: Prompt Layer
+aliases: [prompt layer]
+tags: [rag, langchain, architecture, prompt]
+created: 2026-08-03
+related: ["[[project-overview]]", "[[retriever-layer]]"]
+---
+
 # Prompt Layer
 
 ## Prompt Layer

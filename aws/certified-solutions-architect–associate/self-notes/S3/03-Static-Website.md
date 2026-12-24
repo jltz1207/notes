@@ -3,7 +3,7 @@ title: 用 S3 放靜態網站
 aliases: [S3 static website hosting, website endpoint, S3 CORS]
 tags: [aws, s3, cloudfront, frontend, cors]
 created: 2026-12-22
-related: [01-S3-Basics.md, 02-Access-Control.md, ../CloudFront/04-Origins.md, ../CloudFront/03-Caching.md]
+related: ["[[01-S3-Basics]]", "[[02-Access-Control]]", "[[04-Origins]]", "[[03-Caching]]"]
 ---
 
 # 用 S3 放靜態網站

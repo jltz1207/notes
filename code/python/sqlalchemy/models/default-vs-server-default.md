@@ -1,3 +1,11 @@
+---
+title: default 與 server_default
+aliases: [server_default, default]
+tags: [python, sqlalchemy, model]
+created: 2026-08-03
+related: ["[[column-vs-mapped-column]]", "[[enum]]"]
+---
+
 # default vs server\_ default
 
 ## default vs server\_ default

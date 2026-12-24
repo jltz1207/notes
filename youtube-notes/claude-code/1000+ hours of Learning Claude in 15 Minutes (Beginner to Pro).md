@@ -1,8 +1,11 @@
 ---
+title: 1000+ 小時使用 Claude 的心得：從新手到高手的六個等級
+aliases: [1000+ hours of Learning Claude, Claude 六個等級]
+tags: [AI, Claude, Claude-Code, productivity, skills, agents, automation]
+created: 2026-10-19
+related: ["[[claude2.0]]"]
 source_audio: 1000+ hours of Learning Claude in 15 Minutes (Beginner to Pro).mp3
 duration: "14:57"
-created: 2026-10-19
-tags: [AI, Claude, Claude-Code, productivity, skills, agents, automation]
 status: draft
 ---
 

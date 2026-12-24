@@ -3,7 +3,7 @@ title: Race Condition and Lock
 aliases: [race condition, threading.Lock, RLock, thread-safe, asyncio.Lock]
 tags: [python, concurrency, threading]
 created: 2026-09-18
-related: ["[[Thread Basics]]", "[[GIL]]", "[[Process vs Thread vs Coroutine]]"]
+related: ["[[01!-thread-basics]]", "[[04-gil]]", "[[03!-process-thread-coroutine]]"]
 ---
 
 # Race Condition and Lock

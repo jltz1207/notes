@@ -1,3 +1,11 @@
+---
+title: 線上 route 分佈漂移
+aliases: [route distribution drift, drift]
+tags: [rag, routing, evaluation, monitoring]
+created: 2026-08-07
+related: ["[[07-downstream-success-by-route]]"]
+---
+
 # 8. 線上 route 分佈漂移
 
 ```text

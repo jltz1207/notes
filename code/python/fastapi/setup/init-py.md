@@ -1,3 +1,11 @@
+---
+title: __init__.py
+aliases: [__init__.py, package marker]
+tags: [python, fastapi, package]
+created: 2026-08-03
+related: ["[[folder-structure]]", "[[package-dependencies]]"]
+---
+
 # `__init__.py`
 
 ## 定義

@@ -1,3 +1,11 @@
+---
+title: FastAPI 專案的資料夾結構
+aliases: [folder structure, app layout]
+tags: [python, fastapi, setup]
+created: 2026-08-03
+related: ["[[init-py]]"]
+---
+
 # Folder Structure
 
 ```text

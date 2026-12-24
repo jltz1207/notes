@@ -1,3 +1,11 @@
+---
+title: Python 的 None 與 null
+aliases: ["None", "null"]
+tags: [python, syntax]
+created: 2026-08-04
+related: ["[[name-and-main]]", "[[pass-by-object-reference]]"]
+---
+
 ## 1. Python 的 `None` 是什麼？
 
 `None` 是 Python 的特殊常數，代表**沒有值**，也就是 **null**。

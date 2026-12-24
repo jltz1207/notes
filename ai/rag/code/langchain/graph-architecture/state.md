@@ -1,3 +1,11 @@
+---
+title: Graph Architecture 與全域 State
+aliases: [graph architecture, global state, RAG state]
+tags: [rag, langgraph, architecture, state]
+created: 2026-08-03
+related: ["[[nodes-layer]]", "[[tools-layer]]"]
+---
+
 # Graph Architecture
 
 ---

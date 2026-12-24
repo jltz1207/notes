@@ -1,3 +1,11 @@
+---
+title: ConversationService
+aliases: [ConversationService, chat history, chat messages]
+tags: [rag, langchain, chat]
+created: 2026-08-03
+related: ["[[document-loaders]]"]
+---
+
 # ConversationService
 
 ## ConversationServices

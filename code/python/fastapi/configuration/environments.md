@@ -1,3 +1,11 @@
+---
+title: FastAPI 設定與環境
+aliases: [pydantic-settings, dev vs prod]
+tags: [python, fastapi, config]
+created: 2026-08-03
+related: ["[[pydantic-settings-deep-dive]]"]
+---
+
 # Configuration and Environments
 
 ## 總覽

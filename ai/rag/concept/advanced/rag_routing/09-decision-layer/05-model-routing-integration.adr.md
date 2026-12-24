@@ -1,9 +1,13 @@
 ---
+title: Model Routing 是否併入同一層
+aliases: [model routing ADR]
+tags: [rag, routing, decision, adr]
+created: 2026-08-07
+related: ["[[06-router-tier-cost-tradeoff.model]]", "[[03-route-vs-no-route-expected-cost.model]]", "[[02-eval-set-construction.spec]]"]
 type: architecture-decision
 status: draft
 concept_id: "2.6/6.1"
-prerequisites: ["[[03-route-vs-no-route-expected-cost.model]]", "[[02-eval-set-construction.spec]]"]
-related: ["[[06-router-tier-cost-tradeoff.model]]"]
+prerequisites: [03-route-vs-no-route-expected-cost.model, 02-eval-set-construction.spec]
 last_reviewed: 2026-08-07
 ---
 

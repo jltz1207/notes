@@ -1,3 +1,11 @@
+---
+title: yield 與 generator
+aliases: [yield, generator]
+tags: [python, syntax, generator]
+created: 2026-08-03
+related: ["[[with-statement]]"]
+---
+
 # yield
 
 `yield` 是用在 function 裡的 keyword：把一個值回傳給呼叫端，並暫停 function 的執行，同時保存它的整個 state。

@@ -1,6 +1,9 @@
 ---
+title: Time Travel
+aliases: [time travel, replay, fork, checkpoint_id]
 tags: [langgraph, agent, python, checkpointer, time-travel, update-state]
 created: 2026-08-17
+related: ["[[01-static-breakpoints]]", "[[05-host-time-travel-and-runs]]", "[[02-get-state]]", "[[04-async-checkpointer]]"]
 updated: 2026-10-28
 ---
 # Time Travel

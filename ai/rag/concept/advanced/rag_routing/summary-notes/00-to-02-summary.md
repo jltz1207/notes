@@ -1,3 +1,11 @@
+---
+title: 00–02 總結：為什麼要 Routing → 分幾類 → 怎麼判斷
+aliases: [routing 00-02 summary]
+tags: [rag, routing, summary]
+created: 2026-08-07
+related: ["[[static-vs-agentic]]"]
+---
+
 # 00–02 總結：為什麼要 Routing → 分幾類 → 怎麼判斷
 
 > 涵蓋範圍：[00-foundations](../00-foundations/) · [01-taxonomy](../01-taxonomy/) · [02-implementation](../02-implementation/)

@@ -1,3 +1,11 @@
+---
+title: Splitter Layer
+aliases: [splitter layer, text splitter]
+tags: [rag, langchain, architecture, chunking]
+created: 2026-08-03
+related: ["[[retriever-layer]]"]
+---
+
 # Splitter Layer
 
 ## Splitter Layer

@@ -3,7 +3,7 @@ title: Connection and Session
 aliases: [database connection, database session, backend process, pg_backend_pid]
 tags: [database, postgresql, connection, session]
 created: 2026-09-18
-related: ["[[Transactions and Autocommit]]", "[[Connection Pooling]]", "[[SQLAlchemy Session]]", "[[MVCC and Snapshots]]", "[[Row Locking]]"]
+related: ["[[02-transactions-and-autocommit]]", "[[03-connection-pooling]]", "[[04-sqlalchemy-session]]", "[[01-mvcc-and-snapshots]]", "[[02-row-locking]]"]
 ---
 
 # Connection 與 Session

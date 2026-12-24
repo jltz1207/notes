@@ -1,8 +1,11 @@
 ---
+title: Harness Engineering 到底是什麼？概念、實戰與爭議
+aliases: [harness engineering]
+tags: [AI, agent, harness-engineering, context-engineering, prompt-engineering, OpenAI, Anthropic, Codex, Claude]
+created: 2026-10-19
+related: []
 source_audio: Harness Engineering 到底是什么？概念、实战与争议，一次全部讲清楚.mp3
 duration: "37:24"
-created: 2026-10-19
-tags: [AI, agent, harness-engineering, context-engineering, prompt-engineering, OpenAI, Anthropic, Codex, Claude]
 status: draft
 ---
 

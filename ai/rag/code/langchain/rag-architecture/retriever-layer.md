@@ -1,3 +1,11 @@
+---
+title: Retriever Layer
+aliases: [retriever layer]
+tags: [rag, langchain, architecture, retrieval]
+created: 2026-08-03
+related: ["[[prompt-layer]]", "[[splitter-layer]]"]
+---
+
 # Retriever Layer
 
 ## Retriever Layer

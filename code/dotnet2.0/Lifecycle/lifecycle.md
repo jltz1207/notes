@@ -1,3 +1,11 @@
+---
+title: ASP.NET Web Forms — Page Lifecycle 與 ViewState 全流程
+aliases: [page lifecycle, ViewState flow]
+tags: [dotnet, web-forms, lifecycle, viewstate]
+created: 2026-09-10
+related: ["[[button-click-flow]]"]
+---
+
 # ASP.NET Web Forms — Page Lifecycle 與 ViewState 全流程
 
 ## 1. 完整 Lifecycle 流程圖

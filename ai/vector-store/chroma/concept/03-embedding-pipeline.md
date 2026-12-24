@@ -1,3 +1,11 @@
+---
+title: ChromaDB Embedding Pipeline
+aliases: [embedding function, dimension lock]
+tags: [vector-store, chroma, embedding]
+created: 2026-08-17
+related: ["[[02-querying-and-filtering]]", "[[04-production-architecture]]"]
+---
+
 # Embedding Pipeline Management
 
 ## Embedding function

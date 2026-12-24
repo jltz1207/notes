@@ -1,6 +1,9 @@
 ---
+title: Conditional Edges
+aliases: [conditional edge, add_conditional_edges, routing function]
 tags: [langgraph, agent, python, routing, react]
 created: 2026-08-17
+related: ["[[02-tools]]"]
 updated: 2026-10-28
 ---
 # Conditional Edges

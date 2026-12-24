@@ -1,4 +1,9 @@
 ---
+title: 前端 MVP 與 AWS 部署計劃
+aliases: [AsistApp 部署計劃, frontend MVP]
+tags: [aws, deployment, frontend, plan]
+created: 2026-12-20
+related: ["[[aws-deployment-explained]]", "[[03-Static-Website]]"]
 status: in-progress
 ---
 

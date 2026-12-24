@@ -3,7 +3,7 @@ title: Route Tables
 aliases: [Route Table, RT]
 tags: [aws, vpc, networking]
 created: 2026-12-21
-related: [VPC-Basics.md, Internet-Gateway.md, NAT-Gateway.md]
+related: ["[[VPC-Basics]]", "[[Internet-Gateway]]", "[[NAT-Gateway]]"]
 ---
 
 # Route Tables

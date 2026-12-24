@@ -1,3 +1,11 @@
+---
+title: Retriever 介面
+aliases: [Retriever, as_retriever]
+tags: [rag, langchain, retrieval]
+created: 2026-08-03
+related: ["[[base-retriever-and-callbacks]]", "[[retriever-parameters]]"]
+---
+
 # Retriever
 
 ---

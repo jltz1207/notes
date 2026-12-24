@@ -1,3 +1,11 @@
+---
+title: RunnableBinding：.bind() 與 .with_config()
+aliases: [RunnableBinding, bind, with_config]
+tags: [rag, langchain, runnable]
+created: 2026-08-31
+related: ["[[runnable-lambda-and-tools]]", "[[with-retry]]", "[[with-fallbacks]]", "[[callbacks]]"]
+---
+
 # RunnableBinding — `.bind()` / `.with_config()` 等修飾方法
 
 > 所有 `.with_*()` / `.bind*()` 方法都回傳一個新的 `RunnableBinding` 包住原物件，**原物件不變**，所以可以無限串下去。

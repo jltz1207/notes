@@ -3,7 +3,7 @@ title: Calling Async from Sync
 aliases: [asyncio.run, run_coroutine_threadsafe, call_soon_threadsafe, asyncio.Runner, event loop is already running]
 tags: [python, concurrency, asyncio, threading]
 created: 2026-09-18
-related: ["[[asyncio.to_thread]]", "[[Event Loop 架構（Async + Sync）]]", "[[Task and Future]]", "[[ThreadPoolExecutor]]"]
+related: ["[[01-to-thread]]", "[[02!-event-loop-architecture]]", "[[04-task-and-future]]", "[[03-thread-pool-executor]]"]
 ---
 
 # Calling Async from Sync

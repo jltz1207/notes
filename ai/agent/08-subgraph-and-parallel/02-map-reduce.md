@@ -1,6 +1,9 @@
 ---
+title: Map-Reduce
+aliases: [Send, Send API, fan-out, map-reduce]
 tags: [langgraph, agent, python, map-reduce, send, parallel]
 created: 2026-08-17
+related: ["[[04-reducers]]", "[[01-sub-graph]]", "[[03-parallel-branch]]"]
 updated: 2026-10-28
 ---
 # Map-Reduce

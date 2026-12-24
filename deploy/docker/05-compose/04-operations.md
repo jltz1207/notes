@@ -1,6 +1,9 @@
 ---
+title: Compose 操作
+aliases: [docker compose up, docker compose down, "--scale"]
 tags: [docker, docker-compose, scaling]
 created: 2026-08-04
+related: ["[[01-compose-file]]", "[[04-networking]]", "[[03-healthcheck]]", "[[05-examples]]"]
 updated: 2026-10-29
 ---
 # Compose 操作

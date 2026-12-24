@@ -1,6 +1,9 @@
 ---
+title: Image 管理指令
+aliases: [docker build, docker images, docker pull]
 tags: [docker, cli, image]
 created: 2026-08-04
+related: ["[[02-container-lifecycle]]", "[[03-components-and-workflow]]", "[[04-security-hardening]]"]
 updated: 2026-10-29
 ---
 # Image 管理指令

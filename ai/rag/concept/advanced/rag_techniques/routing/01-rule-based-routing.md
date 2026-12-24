@@ -3,10 +3,7 @@ title: Rule-based Routing（用 deterministic 規則決定 RAG 策略）
 aliases: [rule-based routing, regex routing, keyword routing, deterministic router]
 tags: [rag, routing, orchestration, regex]
 created: 2026-10-19
-related:
-  - "[[02-semantic-routing]]"
-  - "[[03-agentic-routing]]"
-  - "[[01-cjk-basics]]"
+related: ["[[02-semantic-routing]]", "[[ai/rag/concept/advanced/rag_techniques/routing/03-agentic-routing]]", "[[01-cjk-basics]]"]
 ---
 # Rule-based Routing
 

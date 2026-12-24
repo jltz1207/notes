@@ -1,3 +1,11 @@
+---
+title: Concept Index — agentic_rag 詳細索引
+aliases: [agentic_rag index, concept index]
+tags: [rag, routing, index]
+created: 2026-08-10
+related: ["[[ai/rag/concept/advanced/rag_routing/gap-analysis]]", "[[01-query-taxonomy-design]]"]
+---
+
 # Concept Index — agentic_rag 詳細索引
 
 > 非 eager-loaded。`CLAUDE.md` 只放「會改變行為的決策」，完整 concept 表、逐 note 摘要、folder↔concept 對照都在這裡。

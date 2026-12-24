@@ -7,8 +7,8 @@
 ## viewstate/
 
 依序閱讀：
-1. [viewstate/1_background.md](viewstate/1_background.md) — 為什麼需要 ViewState：server 每次 request 都會忘記狀態
-2. [viewstate/2_example.md](viewstate/2_example.md) — 用 Label + TextBox + Button 完整走一次 GET 和 postback
+1. [viewstate/01-background.md](viewstate/01-background.md) — 為什麼需要 ViewState：server 每次 request 都會忘記狀態
+2. [viewstate/02-example.md](viewstate/02-example.md) — 用 Label + TextBox + Button 完整走一次 GET 和 postback
 
 ---
 ## Lifecycle/

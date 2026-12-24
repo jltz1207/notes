@@ -1,3 +1,11 @@
+---
+title: Router 組合例子
+aliases: [APIRouter example, api.py]
+tags: [python, fastapi, routing]
+created: 2026-08-03
+related: ["[[router-structure-and-tags]]"]
+---
+
 # 例子
 
 ## `api.py`（組合主要的 router）

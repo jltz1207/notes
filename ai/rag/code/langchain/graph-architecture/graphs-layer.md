@@ -1,3 +1,11 @@
+---
+title: Graphs Layer
+aliases: [graphs layer, adaptive RAG graph, corrective RAG graph]
+tags: [rag, langgraph, architecture]
+created: 2026-08-03
+related: ["[[edges-layer]]", "[[nodes-layer]]"]
+---
+
 # Graphs Layer
 
 ```text

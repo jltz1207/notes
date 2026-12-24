@@ -1,3 +1,11 @@
+---
+title: AMI（Amazon Machine Image）
+aliases: [AMI, Amazon Machine Image]
+tags: [aws, ec2, ami]
+created: 2026-10-17
+related: ["[[Overview]]", "[[EBS]]", "[[EBS-Encryption]]"]
+---
+
 # AMI (Amazon Machine Image)
 
 ## 是什麼

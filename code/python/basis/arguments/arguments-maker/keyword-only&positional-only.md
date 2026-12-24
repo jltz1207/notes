@@ -1,3 +1,11 @@
+---
+title: Keyword-only 與 positional-only 參數
+aliases: [keyword-only, positional-only]
+tags: [python, arguments]
+created: 2026-08-25
+related: ["[[args-kwargs]]", "[[unpacking]]"]
+---
+
 ## keyword-only arguments marker（僅限關鍵字參數分隔符）
 
 `*` 之後的所有參數，呼叫時一律只能用 keyword 傳入，不能用 positional

@@ -1,3 +1,11 @@
+---
+title: RunnablePassthrough
+aliases: [RunnablePassthrough, assign]
+tags: [rag, langchain, runnable]
+created: 2026-08-03
+related: ["[[runnable-pick]]", "[[runnable-parallel]]"]
+---
+
 # RunnablePassthrough
 
 讓資料「原封不動通過」，有兩種經典用法。

@@ -1,3 +1,11 @@
+---
+title: Python 繼承
+aliases: [inheritance, multiple inheritance, MRO]
+tags: [python, oop]
+created: 2026-08-25
+related: ["[[decorators]]", "[[init&call]]"]
+---
+
 ## 什麽是繼承
 
 在 Python，class 可以「繼承」另一個 class，拿到它的能力：

@@ -1,6 +1,9 @@
 ---
+title: Docker Engine 架構
+aliases: [Docker Engine, dockerd, containerd, runc]
 tags: [docker, docker-engine, architecture]
 created: 2026-08-04
+related: ["[[01-what-is-docker]]", "[[03-components-and-workflow]]"]
 updated: 2026-10-29
 ---
 # Docker Engine 架構

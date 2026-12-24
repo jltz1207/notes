@@ -1,3 +1,11 @@
+---
+title: Claude Code 知識缺口分析
+aliases: [Claude Code gap analysis]
+tags: [claude-code, gap-analysis]
+created: 2026-08-06
+related: ["[[plan]]"]
+---
+
 # Claude Code 知識缺口分析
 
 > 分析日期:2026-08-06

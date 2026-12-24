@@ -3,7 +3,7 @@ title: SQLAlchemy Session
 aliases: [ORM session, sessionmaker, Session.begin, get_db, unit of work]
 tags: [database, sqlalchemy, orm, session, fastapi]
 created: 2026-09-18
-related: ["[[Connection and Session]]", "[[Connection Pooling]]", "[[Transactions and Autocommit]]", "[[Request Lifecycle]]"]
+related: ["[[01-connection-and-session]]", "[[03-connection-pooling]]", "[[02-transactions-and-autocommit]]", "[[05-request-lifecycle]]"]
 ---
 
 # SQLAlchemy `Session` ≠ Database Session

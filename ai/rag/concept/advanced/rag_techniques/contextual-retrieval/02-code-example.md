@@ -3,10 +3,7 @@ title: Contextual Retrieval — LangChain ingestion pipeline code
 aliases: [contextual retrieval code, contextual ingestion LangChain]
 tags: [rag, contextual-retrieval, langchain, code]
 created: 2026-08-17
-related:
-  - "[[01-concept]]"
-  - "[[03-when-to-use]]"
-  - "[[02-ensemble-retriever-rrf]]"
+related: ["[[ai/rag/concept/advanced/rag_techniques/contextual-retrieval/01-concept]]", "[[03-when-to-use]]", "[[02-ensemble-retriever-rrf]]"]
 ---
 # Contextual Retrieval — LangChain code
 

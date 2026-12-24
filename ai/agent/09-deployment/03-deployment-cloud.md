@@ -1,6 +1,9 @@
 ---
+title: Deployment（Cloud）
+aliases: [langgraph build, LangGraph Platform, Docker deployment]
 tags: [langgraph, agent, deployment, docker, redis, postgres]
 created: 2026-08-17
+related: ["[[04-host-connecting-and-threads]]", "[[02-langgraph-json-and-agent]]"]
 updated: 2026-10-28
 ---
 # Deployment（Cloud）

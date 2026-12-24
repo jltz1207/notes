@@ -3,9 +3,7 @@ title: 醫療保險理賠審核 Agent：Design Spec
 aliases: [claims-agent, 理賠 agent]
 tags: [langgraph, agent, python, fastapi, mcp, eval, human-in-the-loop, project]
 created: 2026-12-22
-related:
-  - ../../07-human-in-the-loop/02-dynamic-breakpoints.md
-  - ../../../eval-set/02-building.md
+related: ["[[02-dynamic-breakpoints]]", "[[02-building]]"]
 ---
 
 # 醫療保險理賠審核 Agent：Design Spec

@@ -1,3 +1,11 @@
+---
+title: NotebookLM 的 chunking 做法
+aliases: [NotebookLM chunking, multi-level indexing]
+tags: [rag, chunking, notebooklm]
+created: 2026-08-03
+related: ["[[chunking-classification]]", "[[chunk-size-selection]]"]
+---
+
 # Chunking (Notebooklm)
 
 adaptive splitter

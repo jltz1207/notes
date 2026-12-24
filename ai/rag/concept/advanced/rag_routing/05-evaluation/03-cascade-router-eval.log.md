@@ -1,9 +1,13 @@
 ---
+title: Cascade Router 實測記錄
+aliases: [cascade router eval]
+tags: [rag, routing, evaluation, log]
+created: 2026-08-07
+related: ["[[04-embedding-router-threshold-curve.log]]", "[[04-route-vs-no-route-decision.log]]", "[[02-eval-set-construction.spec]]", "[[02-misclassification-cost-matrix.model]]"]
 type: evidence-log
 status: needs-data
 concept_id: "2.3"
-prerequisites: ["[[02-eval-set-construction.spec]]", "[[02-misclassification-cost-matrix.model]]"]
-related: ["[[04-embedding-router-threshold-curve.log]]", "[[04-route-vs-no-route-decision.log]]"]
+prerequisites: [02-eval-set-construction.spec, 02-misclassification-cost-matrix.model]
 last_reviewed: 2026-08-07
 evidence_status: pending
 ---

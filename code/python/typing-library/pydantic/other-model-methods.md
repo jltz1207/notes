@@ -1,3 +1,11 @@
+---
+title: Pydantic 其他 model method
+aliases: [model_validate, model_dump_json]
+tags: [python, pydantic]
+created: 2026-08-03
+related: ["[[model-dump]]", "[[code/python/typing-library/pydantic/overview]]"]
+---
+
 # 其他 function
 
 ## model_dump_json()

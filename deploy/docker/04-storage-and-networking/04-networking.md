@@ -1,6 +1,9 @@
 ---
+title: Docker Networking
+aliases: [bridge network, host network, port mapping]
 tags: [docker, networking, bridge, dns]
 created: 2026-08-04
+related: ["[[01-compose-file]]", "[[03-what-to-store]]"]
 updated: 2026-10-29
 ---
 # Docker Networking

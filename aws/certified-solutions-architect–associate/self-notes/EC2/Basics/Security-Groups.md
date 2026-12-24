@@ -1,3 +1,11 @@
+---
+title: Security Groups
+aliases: [security group, inbound rules]
+tags: [aws, ec2, security, networking]
+created: 2026-10-17
+related: ["[[ENI]]", "[[Security-Group-vs-NACL]]"]
+---
+
 # Security Groups
 
 ## 基本功能

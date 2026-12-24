@@ -1,3 +1,11 @@
+---
+title: langchain-chroma 基本操作
+aliases: [add_documents, similarity_search]
+tags: [vector-store, chroma, langchain]
+created: 2026-08-17
+related: ["[[ai/vector-store/chroma/langchain-chroma/01-overview]]", "[[03-get-documents]]"]
+---
+
 # 基本操作的 code
 
 ## 初始化與載入

@@ -1,3 +1,11 @@
+---
+title: AI Engineer Roadmap (2026)
+aliases: [AI engineer roadmap, AI 學習路線]
+tags: [ai, roadmap, career]
+created: 2026-08-03
+related: ["[[concept-map]]"]
+---
+
 # AI Engineer Roadmap (2026)
 
 This is [the roadmap I would personally follow](https://youtu.be/O2UmHpNlwUw) if I wanted to become an AI Engineer and get hired fast in 2026\.  

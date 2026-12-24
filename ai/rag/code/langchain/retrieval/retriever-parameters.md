@@ -1,3 +1,11 @@
+---
+title: Retriever 參數：search_type 與 search_kwargs
+aliases: [search_type, search_kwargs, MMR, similarity_score_threshold]
+tags: [rag, langchain, retrieval]
+created: 2026-08-03
+related: ["[[retriever-interface]]"]
+---
+
 # Parameter
 
 ---

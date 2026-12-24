@@ -1,3 +1,11 @@
+---
+title: RunnableEach（.map()）
+aliases: [RunnableEach, map vs batch]
+tags: [rag, langchain, runnable]
+created: 2026-08-31
+related: ["[[runnable-parallel]]", "[[lcel-basics]]", "[[runnable-sequence]]"]
+---
+
 # RunnableEach（`.map()`）
 
 > 把 `Runnable[In, Out]` 變成 `Runnable[list[In], list[Out]]` —— 同一條 chain 套用到 list 的每個元素。

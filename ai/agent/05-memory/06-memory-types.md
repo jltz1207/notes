@@ -1,6 +1,9 @@
 ---
+title: Memory 的資料結構
+aliases: [profile, collection, memory types]
 tags: [langgraph, agent, python, memory, trustcall]
 created: 2026-08-17
+related: ["[[05-trustcall]]", "[[07-debugging-with-listeners]]"]
 updated: 2026-10-28
 ---
 # Memory 的資料結構

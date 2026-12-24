@@ -1,6 +1,9 @@
 ---
+title: BuildKit
+aliases: [BuildKit, cache mount, secret mount]
 tags: [docker, buildkit, build-cache]
 created: 2026-08-04
+related: ["[[02-layers-and-caching]]", "[[02-minimal-base-images]]", "[[04-security-hardening]]"]
 updated: 2026-10-29
 ---
 # BuildKit

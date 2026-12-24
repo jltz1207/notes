@@ -1,6 +1,9 @@
 ---
+title: Static Breakpoints
+aliases: [interrupt_before, interrupt_after, static breakpoint]
 tags: [langgraph, agent, python, human-in-the-loop, breakpoint]
 created: 2026-08-17
+related: ["[[01-checkpointer-and-thread-id]]", "[[03-time-travel]]", "[[02-dynamic-breakpoints]]"]
 updated: 2026-10-28
 ---
 # Static Breakpoints

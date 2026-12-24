@@ -1,3 +1,11 @@
+---
+title: FastAPI 的 async 與 streaming
+aliases: [async def, StreamingResponse]
+tags: [python, fastapi, asyncio, streaming]
+created: 2026-08-03
+related: ["[[06-async-iterators-and-generators]]"]
+---
+
 # Asynchronous & Streaming
 
 ## 為什麼用 async？

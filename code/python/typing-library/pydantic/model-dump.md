@@ -1,3 +1,11 @@
+---
+title: model_dump
+aliases: [model_dump, exclude_unset]
+tags: [python, pydantic]
+created: 2026-08-03
+related: ["[[field]]", "[[other-model-methods]]"]
+---
+
 # Model Namespace
 
 Pydantic V2 的內建 method 都以 `model_` 開頭，避免和你自己的欄位名稱（例如 id 或 schema）衝突。

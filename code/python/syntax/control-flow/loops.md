@@ -1,3 +1,11 @@
+---
+title: Python Loops
+aliases: [for loop]
+tags: [python, syntax, control-flow]
+created: 2026-08-03
+related: ["[[if-else]]"]
+---
+
 # Loop
 
 ## For Loop

@@ -1,3 +1,11 @@
+---
+title: 讓 session 進入 worktree
+aliases: [session link worktree, claude --worktree]
+tags: [claude-code, worktree, session]
+created: 2026-11-30
+related: ["[[operation-guide]]"]
+---
+
 **1. 用 `--worktree` flag 讓 Claude Code 幫你建（最省事）**
 
 ```bash

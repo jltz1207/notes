@@ -3,7 +3,7 @@ title: asyncio.Event
 aliases: [Event, asyncio.Event, wait_for event, wake up worker]
 tags: [python, concurrency, asyncio]
 created: 2026-12-20
-related: ["[[Task and Future]]", "[[Timeout and Cancellation]]", "[[asyncio.Queue]]", "[[gather 併發限流（Semaphore）]]"]
+related: ["[[04-task-and-future]]", "[[04-timeout-and-cancellation]]", "[[05-queue]]", "[[03-semaphore]]"]
 ---
 
 # asyncio.Event

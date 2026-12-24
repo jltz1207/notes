@@ -1,6 +1,9 @@
 ---
+title: 透過 host API 做 Time Travel 與管理 Runs
+aliases: [client.runs, multitask_strategy, background run]
 tags: [langgraph, agent, deployment, langgraph-sdk, time-travel, runs]
 created: 2026-08-17
+related: ["[[03-time-travel]]", "[[04-host-connecting-and-threads]]", "[[03-deployment-cloud]]", "[[06-host-stores]]"]
 updated: 2026-10-28
 ---
 # 透過 host API 做 Time Travel 與管理 Runs

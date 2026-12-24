@@ -1,3 +1,11 @@
+---
+title: 什麼時候用 singleton
+aliases: [when to use singleton]
+tags: [python, fastapi, singleton]
+created: 2026-08-03
+related: ["[[static-vs-singleton]]"]
+---
+
 # 什麼時候用 singleton
 
 **適合用 singleton：**

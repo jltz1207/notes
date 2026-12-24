@@ -1,6 +1,9 @@
 ---
+title: Image Layer 與 Build Cache
+aliases: [build cache, image layer, layer caching]
 tags: [docker, dockerfile, image-layer, build-cache]
 created: 2026-08-04
+related: ["[[01-multi-stage-builds]]", "[[03-buildkit]]", "[[01-instructions]]", "[[03-image-references]]"]
 updated: 2026-10-29
 ---
 # Image Layer 與 Build Cache

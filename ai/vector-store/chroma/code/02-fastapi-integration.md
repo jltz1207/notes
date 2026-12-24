@@ -1,3 +1,11 @@
+---
+title: ChromaDB 與 FastAPI 整合
+aliases: [ChromaDB FastAPI]
+tags: [vector-store, chroma, fastapi]
+created: 2026-08-17
+related: ["[[01-basic-operations]]", "[[03-pdf-ingestion]]"]
+---
+
 # FastAPI Integration
 
 ## 流程

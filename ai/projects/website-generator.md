@@ -1,6 +1,9 @@
 ---
+title: Website Generator 專案
+aliases: [website generator, 網站產生器]
 tags: [langgraph, agent, project, map-reduce, human-in-the-loop, rag]
 created: 2026-08-17
+related: ["[[02-dynamic-breakpoints]]", "[[02-map-reduce]]"]
 updated: 2026-10-28
 ---
 # Website Generator 專案

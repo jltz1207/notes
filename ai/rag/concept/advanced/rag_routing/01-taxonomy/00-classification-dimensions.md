@@ -1,3 +1,11 @@
+---
+title: Part 2：Routing 的分類維度
+aliases: [routing taxonomy dimensions, static vs agentic]
+tags: [rag, routing, taxonomy]
+created: 2026-08-04
+related: ["[[01-first-principles]]", "[[01-query-taxonomy-design]]"]
+---
+
 # Part 2 — 分類學
 
 Routing 在文獻與工業實作中有多種形態。用五個正交的座標維度來理解，比記憶名詞有效得多。

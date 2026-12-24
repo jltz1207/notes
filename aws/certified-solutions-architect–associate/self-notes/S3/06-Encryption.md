@@ -3,7 +3,7 @@ title: S3 的加密
 aliases: [SSE-S3, SSE-KMS, DSSE-KMS, SSE-C, client-side encryption]
 tags: [aws, s3, encryption, kms, security]
 created: 2026-12-22
-related: [02-Access-Control.md, 07-Sharing-and-Protection.md]
+related: ["[[02-Access-Control]]", "[[07-Sharing-and-Protection]]"]
 ---
 
 # S3 的加密

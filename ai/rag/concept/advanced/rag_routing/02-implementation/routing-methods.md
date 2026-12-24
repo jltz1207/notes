@@ -1,3 +1,11 @@
+---
+title: Part 4：Routing 實作方法
+aliases: [routing methods, embedding router, LLM router, cascade router]
+tags: [rag, routing, implementation]
+created: 2026-08-04
+related: ["[[langgraph-implementation]]", "[[01-query-taxonomy-design]]"]
+---
+
 # Part 4 — 實作方法
 
 ## 4.1 方法總覽

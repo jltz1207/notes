@@ -3,7 +3,7 @@ title: MVCC and Snapshots
 aliases: [MVCC, Multi-Version Concurrency Control, snapshot, isolation level, read committed, repeatable read, xmin, xmax]
 tags: [database, postgresql, concurrency, mvcc, transaction]
 created: 2026-11-06
-related: ["[[Row Locking]]", "[[Transactions and Autocommit]]", "[[Connection and Session]]"]
+related: ["[[02-row-locking]]", "[[02-transactions-and-autocommit]]", "[[01-connection-and-session]]"]
 ---
 
 # MVCC 與 Snapshot

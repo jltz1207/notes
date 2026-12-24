@@ -1,3 +1,11 @@
+---
+title: Python Dictionaries
+aliases: [dictionary, dict]
+tags: [python, syntax, collections]
+created: 2026-08-03
+related: ["[[lists]]"]
+---
+
 # Dictionaries
 
 - key:value 的配對

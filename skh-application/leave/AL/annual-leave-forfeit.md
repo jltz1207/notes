@@ -9,9 +9,8 @@ tags:
   - hr
   - annual-leave
 created: 2026-11-11
-related:
-  - "[[annual-leave-init-date]]"
-  - "Ticket #LOG/IT/046787"
+related: ["[[annual-leave-init-date]]"]
+source: "Ticket #LOG/IT/046787"
 ---
 
 # Forfeit AL（年假過期作廢）

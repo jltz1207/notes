@@ -3,10 +3,7 @@ title: 怎麼建一份 eval set
 aliases: [build eval set, held-out set, grader, LLM-as-judge]
 tags: [ai, evaluation, eval-set]
 created: 2026-12-21
-related:
-  - "[[01-concept]]"
-  - "[[01-eval-set-sample-size.model]]"
-  - "[[02-eval-set-construction.spec]]"
+related: ["[[ai/eval-set/01-concept]]", "[[01-eval-set-sample-size.model]]", "[[02-eval-set-construction.spec]]"]
 ---
 # 怎麼建一份 eval set
 

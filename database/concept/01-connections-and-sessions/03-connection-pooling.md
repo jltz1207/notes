@@ -3,7 +3,7 @@ title: Connection Pooling
 aliases: [connection pool, psycopg_pool, QueuePool, pool_size, max_overflow, pool_pre_ping]
 tags: [database, postgresql, connection-pool, psycopg, sqlalchemy]
 created: 2026-09-18
-related: ["[[Connection and Session]]", "[[Transactions and Autocommit]]", "[[SQLAlchemy Session]]", "[[Request Lifecycle]]"]
+related: ["[[01-connection-and-session]]", "[[02-transactions-and-autocommit]]", "[[04-sqlalchemy-session]]", "[[05-request-lifecycle]]"]
 ---
 
 # Connection Pooling

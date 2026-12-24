@@ -10,11 +10,8 @@ tags:
   - leave
   - db
 created: 2026-11-25
-related:
-  - "[[leave-application-tables]]"
-  - "[[hrm-leave-balance]]"
-  - "[[apply-leave]]"
-  - "Ticket #LOG/IT/046787"
+related: ["[[leave-application-tables]]", "[[hrm-leave-balance]]", "[[apply-leave]]"]
+source: "Ticket #LOG/IT/046787"
 ---
 
 # HRESS 甚麼時候寫 breakdown、bal_txn、balance

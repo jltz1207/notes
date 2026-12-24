@@ -7,9 +7,7 @@ aliases:
 tags:
   - git
 created: 2026-09-29
-related:
-  - "[git add 的範圍](../basic-cmd/stage.md)"
-  - "[stop tracking](stop-tracking.md)"
+related: ["[[stage]]", "[[stop-tracking]]"]
 ---
 ## TL;DR
 

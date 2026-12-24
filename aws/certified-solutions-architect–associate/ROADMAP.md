@@ -1,3 +1,11 @@
+---
+title: AWS SAA-C03 學習 Roadmap
+aliases: [SAA-C03, Solutions Architect Associate]
+tags: [aws, certification, roadmap]
+created: 2026-10-17
+related: ["[[Global-Infrastructure]]", "[[Overview]]"]
+---
+
 # AWS Certified Solutions Architect – Associate（SAA-C03）學習 Roadmap
 
 來源：[AWS Certified Solutions Architect Slides v49.pdf](<slides/AWS Certified Solutions Architect Slides v49.pdf>)，共 **879 頁**，分成 **30 個 section**（目錄在 p.3–5）。

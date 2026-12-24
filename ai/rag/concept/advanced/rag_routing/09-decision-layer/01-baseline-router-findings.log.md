@@ -1,9 +1,13 @@
 ---
+title: Baseline Router 實測記錄
+aliases: [baseline router findings]
+tags: [rag, routing, decision, log]
+created: 2026-08-07
+related: ["[[03-route-vs-no-route-expected-cost.model]]", "[[00-baseline-router-audit-protocol.spec]]"]
 type: evidence-log
 status: needs-data
 concept_id: "3.6"
-prerequisites: ["[[00-baseline-router-audit-protocol.spec]]"]
-related: ["[[03-route-vs-no-route-expected-cost.model]]"]
+prerequisites: [00-baseline-router-audit-protocol.spec]
 last_reviewed: 2026-08-07
 evidence_status: pending
 ---

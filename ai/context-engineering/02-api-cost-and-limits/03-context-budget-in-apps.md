@@ -3,13 +3,7 @@ title: 在應用程式裡控制 context window（預算、裁剪、計數、結�
 aliases: [context budget, token budget, trim_messages, SummarizationMiddleware, 控制 context window, context window good practice]
 tags: [context-engineering, tokens, langchain, ollama, claude, prompt-caching]
 created: 2026-10-26
-related:
-  - "[[01-token-counting]]"
-  - "[[02-latency]]"
-  - "[[04-long-context-quality]]"
-  - "[[01-context-window-management]]"
-  - "[[04-context-window]]"
-  - "[[02-pruning]]"
+related: ["[[01-token-counting]]", "[[02-latency]]", "[[04-long-context-quality]]", "[[01-context-window-management]]", "[[04-context-window]]", "[[01-message-pruning]]"]
 ---
 # 在應用程式裡控制 context window
 
@@ -464,7 +458,7 @@ pinned = trim_messages(req2, max_tokens=INPUT_BUDGET, token_counter=qwen_count,
 > Prefix cache 是嚴格的前綴比對，開頭一變 -> 後面全部要重算：
 
 - 開頭多一個字元，Ollama 的 TTFT 就從 0.27 秒回到 48 秒（[02-latency.md](02-latency.md) <u>Section 3.3</u>，7,783 tokens 實測）。
-- Claude 的 prompt caching 也是前綴比對（[0_prompt-cache-invalidation.md](../../../claude-code/2_context-and-cost/0_prompt-cache-invalidation.md)）。
+- Claude 的 prompt caching 也是前綴比對（[00-prompt-cache-invalidation.md](../../../claude-code/2_context-and-cost/00-prompt-cache-invalidation.md)）。
 
 **輸入預算 `INPUT_BUDGET` 1,728**
 
@@ -534,7 +528,7 @@ Compact 是另一種縮短歷史的做法：叫 LLM 把舊的部分寫成一段�
 - **兩種都會丟資訊**：第 1 輪的 `A-1024` 被 trim 掉就沒了；摘要沒寫到的話，compact 也一樣會丟。
     - 一定要留的事實，照 <u>Section 3.4</u> 另外釘進 system 或結構化 state，不要只靠歷史。
 - 兩者可以一起用：平常往後加，到門檻時 compact；compact 後仍超過預算時，再用 trim 兜底（**推論**，沒有實測組合後的行為）。
-- Claude Code 的 `/compact` 屬於 compact，觸發門檻見 [1_compaction-threshold.md](../../../claude-code/2_context-and-cost/1_compaction-threshold.md)。
+- Claude Code 的 `/compact` 屬於 compact，觸發門檻見 [01-compaction-threshold.md](../../../claude-code/2_context-and-cost/01-compaction-threshold.md)。
 
 ---
 ## 4. Good practice 3：`token_counter` 要用模型自己的

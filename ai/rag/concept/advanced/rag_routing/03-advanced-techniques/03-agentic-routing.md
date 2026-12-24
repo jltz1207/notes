@@ -1,3 +1,11 @@
+---
+title: Agentic Routing / ReAct
+aliases: [agentic routing, ReAct]
+tags: [rag, routing, agent]
+created: 2026-08-04
+related: ["[[langgraph-implementation]]", "[[00-production-considerations]]", "[[02-self-rag]]"]
+---
+
 # 5.4 Agentic Routing / ReAct
 
 最泛用也最貴。Agent 在迴圈中反覆決定呼叫什麼工具：

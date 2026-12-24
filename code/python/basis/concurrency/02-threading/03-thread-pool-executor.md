@@ -3,7 +3,7 @@ title: ThreadPoolExecutor
 aliases: [concurrent.futures, ThreadPoolExecutor, Future, as_completed, thread pool]
 tags: [python, concurrency, threading]
 created: 2026-09-18
-related: ["[[Thread Basics]]", "[[asyncio.to_thread]]", "[[Task and Future]]", "[[Process Pool and Workers]]"]
+related: ["[[01!-thread-basics]]", "[[01-to-thread]]", "[[04-task-and-future]]", "[[02-process-pool-and-workers]]"]
 ---
 
 # ThreadPoolExecutor（`concurrent.futures`）

@@ -1,3 +1,11 @@
+---
+title: RAG Routing 知識缺口分析
+aliases: [RAG routing gap analysis]
+tags: [rag, routing, gap-analysis]
+created: 2026-08-07
+related: ["[[00-evaluation-and-metrics]]"]
+---
+
 # RAG Routing 知識缺口分析
 
 > 分析對象：`advanced/rag_routing/`（19 篇筆記 + 1 個 README 索引）

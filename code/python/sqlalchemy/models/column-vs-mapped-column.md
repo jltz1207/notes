@@ -1,3 +1,11 @@
+---
+title: Column 與 mapped_column
+aliases: [Column, mapped_column, Mapped]
+tags: [python, sqlalchemy, model]
+created: 2026-08-03
+related: ["[[default-vs-server-default]]"]
+---
+
 # 2.0 Setup
 
 ## Column vs mapped_column

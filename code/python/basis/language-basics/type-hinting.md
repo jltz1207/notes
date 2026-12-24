@@ -1,3 +1,11 @@
+---
+title: Type Hinting
+aliases: [type hint, annotation]
+tags: [python, typing]
+created: 2026-08-03
+related: ["[[pass-by-object-reference]]", "[[unpacking]]"]
+---
+
 # Type Hinting
 
 - introduced in **Python version 3.5**   

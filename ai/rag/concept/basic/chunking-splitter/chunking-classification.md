@@ -1,3 +1,11 @@
+---
+title: Chunking 分類
+aliases: [chunking classification, 切分策略]
+tags: [rag, chunking]
+created: 2026-08-03
+related: ["[[chunk-size-selection]]", "[[token-vs-character-splitting]]"]
+---
+
 # Chunking 分類 (Tutorial)
 
 ## Lookup

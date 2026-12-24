@@ -1,3 +1,11 @@
+---
+title: langchain-chroma 總覽
+aliases: [langchain-chroma]
+tags: [vector-store, chroma, langchain]
+created: 2026-08-17
+related: ["[[02-basic-operations]]"]
+---
+
 # langchain-chroma
 
 ## 和 chromadb 一起使用

@@ -1,6 +1,9 @@
 ---
+title: Reducer
+aliases: [LangGraph reducer, operator.add, add_messages]
 tags: [langgraph, agent, python, state, reducer]
 created: 2026-08-17
+related: ["[[03-multiple-schema]]", "[[01-node-signatures]]", "[[01-checkpointer-and-thread-id]]"]
 updated: 2026-10-28
 ---
 # Reducer

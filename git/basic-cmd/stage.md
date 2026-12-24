@@ -6,8 +6,7 @@ aliases:
 tags:
   - git
 created: 2026-09-29
-related:
-  - "[檔案狀態](../basic-concept/status.md)"
+related: ["[[status]]"]
 ---
 ## TL;DR
 

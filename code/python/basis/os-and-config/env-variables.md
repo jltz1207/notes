@@ -1,3 +1,11 @@
+---
+title: 環境變數（.env）
+aliases: [environment variables, .env, dotenv]
+tags: [python, config]
+created: 2026-08-03
+related: ["[[os-module]]"]
+---
+
 # Environment Variables (.env)
 
 - a simple text file used to store **Environment Variables**.  

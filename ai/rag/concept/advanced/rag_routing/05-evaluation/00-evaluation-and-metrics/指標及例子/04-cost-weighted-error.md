@@ -1,3 +1,11 @@
+---
+title: Cost-weighted error
+aliases: [cost-weighted error, 誤判代價]
+tags: [rag, routing, evaluation, metrics]
+created: 2026-08-07
+related: ["[[03-confusion-matrix]]", "[[05-router-latency]]"]
+---
+
 # 4. Cost-weighted error
 
 用這組權重（寫死在 repo 的那種）：

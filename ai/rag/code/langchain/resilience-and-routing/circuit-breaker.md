@@ -1,3 +1,11 @@
+---
+title: 共用的 Circuit Breaker class
+aliases: [circuit breaker, 熔斷器]
+tags: [rag, langchain, resilience]
+created: 2026-08-03
+related: ["[[callbacks]]", "[[with-fallbacks]]"]
+---
+
 # 共用的 Circuit Breaker class
 
 ---

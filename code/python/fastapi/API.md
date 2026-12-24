@@ -1,3 +1,11 @@
+---
+title: FastAPI 筆記原始 export
+aliases: [API.md, FastAPI export]
+tags: [python, fastapi]
+created: 2026-08-03
+related: ["[[code/python/fastapi/overview]]"]
+---
+
 # Overview
 
 | Feature | ASP.NET Core (.NET) | FastAPI (Python) | Why it matters for AI |

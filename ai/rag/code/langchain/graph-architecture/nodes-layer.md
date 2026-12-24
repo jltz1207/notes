@@ -1,3 +1,11 @@
+---
+title: Nodes Layer
+aliases: [nodes layer, rewriter, grader]
+tags: [rag, langgraph, architecture]
+created: 2026-08-03
+related: ["[[graphs-layer]]", "[[state]]"]
+---
+
 # Nodes Layer
 
 ```text

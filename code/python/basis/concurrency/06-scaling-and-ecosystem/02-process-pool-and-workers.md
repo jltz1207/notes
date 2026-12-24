@@ -3,7 +3,7 @@ title: Process Pool and Workers
 aliases: [ProcessPoolExecutor, multiprocessing, uvicorn workers, start method]
 tags: [python, concurrency, multiprocessing, fastapi]
 created: 2026-09-18
-related: ["[[GIL]]", "[[ThreadPoolExecutor]]", "[[Event Loop 架構（Async + Sync）]]", "[[Concurrency vs Parallelism]]"]
+related: ["[[04-gil]]", "[[03-thread-pool-executor]]", "[[02!-event-loop-architecture]]", "[[01-concurrency-vs-parallelism]]"]
 ---
 
 # Process Pool and Workers

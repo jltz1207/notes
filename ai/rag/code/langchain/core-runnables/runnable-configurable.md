@@ -1,3 +1,11 @@
+---
+title: 執行期可配置：configurable_fields 與 configurable_alternatives
+aliases: [configurable_fields, configurable_alternatives, RunnableConfigurable]
+tags: [rag, langchain, runnable, config]
+created: 2026-08-31
+related: ["[[runnable-serializable]]", "[[runnable-binding]]"]
+---
+
 # 執行期可配置：`configurable_fields` / `configurable_alternatives`
 
 > `.bind()` 是建構時定死；這兩個是「先留一個旋鈕，`invoke()` 時才轉」。

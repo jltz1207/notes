@@ -1,6 +1,9 @@
 ---
+title: Healthcheck
+aliases: [healthcheck, service_healthy]
 tags: [docker, healthcheck, docker-compose, self-healing]
 created: 2026-08-04
+related: ["[[02-env-and-depends-on]]", "[[04-operations]]"]
 updated: 2026-10-29
 ---
 # Healthcheck

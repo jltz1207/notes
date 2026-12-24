@@ -1,6 +1,9 @@
 ---
+title: Compose 範例
+aliases: [compose example]
 tags: [docker, docker-compose, redis, postgresql, langgraph]
 created: 2026-08-04
+related: ["[[03-healthcheck]]", "[[02-env-and-depends-on]]", "[[04-operations]]"]
 updated: 2026-10-29
 ---
 # Compose 範例

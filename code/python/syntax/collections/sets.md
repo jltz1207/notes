@@ -1,3 +1,11 @@
+---
+title: Python Sets
+aliases: [set]
+tags: [python, syntax, collections]
+created: 2026-08-03
+related: ["[[lists]]", "[[tuples]]"]
+---
+
 # Set
 
 - unchangeable

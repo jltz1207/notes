@@ -1,6 +1,9 @@
 ---
+title: 連線到 LangGraph host 與 Thread 管理
+aliases: [langgraph_sdk, get_client, client.threads]
 tags: [langgraph, agent, deployment, langgraph-sdk, threads]
 created: 2026-08-17
+related: ["[[03-deployment-cloud]]", "[[03-time-travel]]", "[[05-host-time-travel-and-runs]]"]
 updated: 2026-10-28
 ---
 # 連線到 LangGraph host 與 Thread 管理

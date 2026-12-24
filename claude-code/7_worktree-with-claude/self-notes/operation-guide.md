@@ -4,7 +4,7 @@ aliases: [claude -w operations, delete worktree]
 tags: [claude-code, git-worktree, self-notes]
 created: 2026-09-29
 related:
-  - "[[2_lifecycle]]"
+  - "[[02-lifecycle]]"
   - "[[discovery]]"
 ---
 

@@ -3,7 +3,7 @@ title: NAT Gateway
 aliases: [NAT GW, Network Address Translation]
 tags: [aws, vpc, networking, nat]
 created: 2026-12-21
-related: [VPC-Basics.md]
+related: ["[[VPC-Basics]]"]
 ---
 
 # NAT Gateway

@@ -1,3 +1,11 @@
+---
+title: "[CLS] 與 [SEP] token"
+aliases: [CLS token, SEP token]
+tags: [rag, reranking, transformer, token]
+created: 2026-10-17
+related: ["[[walkthrough]]"]
+---
+
 兩個都是 tokenizer 自動加進序列的 **special token**，不是原文裡的字，是 BERT 系列模型的格式約定。
 
 ---

@@ -92,7 +92,7 @@ flowchart LR
 | Prompt caching | [rag_techniques/prompt-caching/01-radix-tries-and-caching.md](../rag/concept/advanced/rag_techniques/prompt-caching/01-radix-tries-and-caching.md) | 機制、radix trie、TTL（Claude 預設 5 分鐘、可選 1 小時）、為什麼 cache hit 常發生 |
 | Prompt caching | [rag_techniques/prompt-caching/02-langchain-example.md](../rag/concept/advanced/rag_techniques/prompt-caching/02-langchain-example.md) | `cache_control` 斷點、最低可快取長度；只驗證 payload，未實際呼叫 API |
 | Prompt caching | [tokens-and-context/03-advanced-token-architectures.md](../rag/code/langchain/tokens-and-context/03-advanced-token-architectures.md) | `cache_read` / `cache_creation`、reasoning tokens 在 usage 裡的位置 |
-| Prompt caching | [claude-code/2_context-and-cost/0_prompt-cache-invalidation.md](../../claude-code/2_context-and-cost/0_prompt-cache-invalidation.md) | Claude Code 中 prompt cache 失效的觸發條件 |
+| Prompt caching | [claude-code/2_context-and-cost/00-prompt-cache-invalidation.md](../../claude-code/2_context-and-cost/00-prompt-cache-invalidation.md) | Claude Code 中 prompt cache 失效的觸發條件 |
 | Latency | [tokens-and-context/05-misc-concepts.md](../rag/code/langchain/tokens-and-context/05-misc-concepts.md) <u>Section 4</u> | TTFT vs throughput 定義 |
 | Latency | [rag_routing/.../05-router-latency.md](../rag/concept/advanced/rag_routing/05-evaluation/00-evaluation-and-metrics/指標及例子/05-router-latency.md) | router 這一層的 latency 指標 |
 
@@ -143,9 +143,9 @@ flowchart LR
 | 主題 | 既有筆記 | 已涵蓋 |
 | :-- | :-- | :-- |
 | 對話歷史策略 | [agent/05-memory/01-message-pruning.md](../agent/05-memory/01-message-pruning.md) | LangGraph：`RemoveMessage` 刪訊息、summary 欄位 + summarizer node 定期摘要 |
-| 對話歷史策略 | [claude-code/2_context-and-cost/1_compaction-threshold.md](../../claude-code/2_context-and-cost/1_compaction-threshold.md) | Claude Code compaction 觸發閾值、什麼會留下 |
+| 對話歷史策略 | [claude-code/2_context-and-cost/01-compaction-threshold.md](../../claude-code/2_context-and-cost/01-compaction-threshold.md) | Claude Code compaction 觸發閾值、什麼會留下 |
 | 對話歷史策略 | [claude-code/2_context-and-cost/claude-md/06b-compaction.md](../../claude-code/2_context-and-cost/claude-md/06b-compaction.md) | `/compact` 後 root CLAUDE.md 會重新注入、子資料夾 CLAUDE.md 不會 |
-| 對話歷史策略 | [claude-code/1_basic/workflows/0_long-session-best-practices.md](../../claude-code/1_basic/workflows/0_long-session-best-practices.md) <u>Section 2</u> | Precompact |
+| 對話歷史策略 | [claude-code/1_basic/workflows/00-long-session-best-practices.md](../../claude-code/1_basic/workflows/00-long-session-best-practices.md) <u>Section 2</u> | Precompact |
 | 結構化狀態 | [agent/01-graph-basics/02-state-schema.md](../agent/01-graph-basics/02-state-schema.md) | LangGraph state schema |
 | 結構化狀態 | [agent/05-memory/04-schema-structured-output.md](../agent/05-memory/04-schema-structured-output.md) | 用 `with_structured_output` 抽出 user profile |
 | 結構化狀態 | [agent/05-memory/05-trustcall.md](../agent/05-memory/05-trustcall.md) | TrustCall 建立與更新 schema |
@@ -171,11 +171,11 @@ flowchart LR
 | 主題 | 既有筆記 | 已涵蓋 |
 | :-- | :-- | :-- |
 | Tool output | [agent/02-tools-and-routing/02-tools.md](../agent/02-tools-and-routing/02-tools.md) | `AIMessage`、`tool_calls` 結構 |
-| Sub-agent 隔離 | [claude-code/subagents/0_context-isolation.md](../../claude-code/subagents/0_context-isolation.md) | subagent 不繼承對話記憶、context 成本、失效模式 |
-| Sub-agent 隔離 | [claude-code/decisions/4_subagent-vs-solo.md](../../claude-code/decisions/4_subagent-vs-solo.md) | 何時委派給 subagent 划得來 |
+| Sub-agent 隔離 | [claude-code/subagents/00-context-isolation.md](../../claude-code/subagents/00-context-isolation.md) | subagent 不繼承對話記憶、context 成本、失效模式 |
+| Sub-agent 隔離 | [claude-code/decisions/04-subagent-vs-solo.md](../../claude-code/decisions/04-subagent-vs-solo.md) | 何時委派給 subagent 划得來 |
 | Sub-agent 隔離 | [agent/08-subgraph-and-parallel/01-sub-graph.md](../agent/08-subgraph-and-parallel/01-sub-graph.md) | LangGraph sub-graph：manager graph 分派給 worker graph |
 | 狀態持久化 | [agent/04-persistence/01-checkpointer-and-thread-id.md](../agent/04-persistence/01-checkpointer-and-thread-id.md) | LangGraph checkpointer、SQLite / Postgres |
-| 狀態持久化 | [claude-code/1_basic/workflows/0_long-session-best-practices.md](../../claude-code/1_basic/workflows/0_long-session-best-practices.md) <u>Section 3</u> | TodoWrite |
+| 狀態持久化 | [claude-code/1_basic/workflows/00-long-session-best-practices.md](../../claude-code/1_basic/workflows/00-long-session-best-practices.md) <u>Section 3</u> | TodoWrite |
 
 ---
 ### 4.6 第 6 階段：評估與監控（`06-eval-and-monitoring/`）
@@ -227,6 +227,6 @@ flowchart LR
   - NIAH 每格只有 3 次，60 次只錯 3 次，不足以畫 U 形曲線；要加次數、加更多相似干擾，或換多跳任務（[04-long-context-quality.md](01-fundamentals/04-long-context-quality.md) <u>Section 2.6</u>）。
   - Ollama 能保留幾份前綴 cache、多久清掉（[02-latency.md](02-api-cost-and-limits/02-latency.md) <u>Section 3.5</u>）。2026-10-21 只確認了「至少 2 份」（[01-context-ordering.md](03-content-selection/01-context-ordering.md) <u>Section 4.5</u>）。
 - **既有筆記的缺口**（決定補進既有筆記或在本資料夾新開一篇）：
-  - compaction 頻率與 prompt cache 失效的取捨：[0_prompt-cache-invalidation.md](../../claude-code/2_context-and-cost/0_prompt-cache-invalidation.md) 與 [1_compaction-threshold.md](../../claude-code/2_context-and-cost/1_compaction-threshold.md) 各講一半，沒有放在一起比較。
+  - compaction 頻率與 prompt cache 失效的取捨：[00-prompt-cache-invalidation.md](../../claude-code/2_context-and-cost/00-prompt-cache-invalidation.md) 與 [01-compaction-threshold.md](../../claude-code/2_context-and-cost/01-compaction-threshold.md) 各講一半，沒有放在一起比較。
   - 長期 memory 的遺忘 / 淘汰策略：[agent/05-memory/](../agent/05-memory/) 只寫到存、取、更新。
   - Prompt caching 的實際 `cache_read` 數字：沿用 [rag_techniques/progress.md](../rag/concept/advanced/rag_techniques/progress.md) 的待辦，有 API key 時補實測。

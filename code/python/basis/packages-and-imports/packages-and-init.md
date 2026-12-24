@@ -1,3 +1,11 @@
+---
+title: Package 與 __init__.py
+aliases: [package, __init__.py, __pycache__, __all__]
+tags: [python, import, package]
+created: 2026-08-03
+related: ["[[import-styles]]"]
+---
+
 # Packages & `__init__.py`
 
 ---

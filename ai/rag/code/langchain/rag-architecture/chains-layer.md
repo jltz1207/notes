@@ -1,3 +1,11 @@
+---
+title: Chains Layer
+aliases: [chains layer, RAG chain]
+tags: [rag, langchain, architecture]
+created: 2026-08-03
+related: ["[[embeddings-layer]]"]
+---
+
 # Chains Layer
 
 ```text

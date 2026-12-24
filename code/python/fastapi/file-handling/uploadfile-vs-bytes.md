@@ -1,3 +1,11 @@
+---
+title: UploadFile 與 bytes
+aliases: [UploadFile, SpooledTemporaryFile]
+tags: [python, fastapi, file-handling]
+created: 2026-08-03
+related: ["[[file-upload-setup]]"]
+---
+
 # UploadFile & bytes
 
 ## FastAPI 的檔案處理

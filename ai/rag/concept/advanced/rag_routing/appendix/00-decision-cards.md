@@ -1,3 +1,11 @@
+---
+title: Routing 快速決策卡
+aliases: [decision cards]
+tags: [rag, routing, decision]
+created: 2026-08-04
+related: ["[[02-interview-qa]]", "[[01-glossary]]"]
+---
+
 # 附錄 A — 快速決策卡
 
 **要不要做 router？**

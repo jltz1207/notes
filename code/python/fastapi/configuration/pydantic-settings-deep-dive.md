@@ -1,3 +1,11 @@
+---
+title: pydantic-settings 深入：config 與 .env
+aliases: [BaseSettings, settings priority]
+tags: [python, fastapi, config, pydantic]
+created: 2026-08-03
+related: ["[[02-env-and-depends-on]]", "[[environments]]"]
+---
+
 # config (.env)
 
 ## core/config.py

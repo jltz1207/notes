@@ -1,3 +1,11 @@
+---
+title: SQLAlchemy ORM Setup（FastAPI）
+aliases: [ORM setup, database entity]
+tags: [python, fastapi, sqlalchemy]
+created: 2026-08-03
+related: ["[[04-sqlalchemy-session]]", "[[sqlite-notes]]"]
+---
+
 # SQLAlchemy ORM Setup（說明）
 
 ## Database entity / database schema

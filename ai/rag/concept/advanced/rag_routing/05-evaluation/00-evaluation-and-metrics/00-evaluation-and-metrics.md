@@ -1,3 +1,11 @@
+---
+title: Part 7：Routing 評估
+aliases: [router evaluation, routing metrics]
+tags: [rag, routing, evaluation]
+created: 2026-08-04
+related: ["[[langgraph-implementation]]", "[[00-production-considerations]]"]
+---
+
 # Part 7 — 評估
 
 ## 7.1 為什麼必須獨立評估 (Router Classify Result)

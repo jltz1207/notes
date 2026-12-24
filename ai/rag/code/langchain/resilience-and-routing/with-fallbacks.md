@@ -1,3 +1,11 @@
+---
+title: with_fallbacks
+aliases: [with_fallbacks, fallback, model fallback]
+tags: [rag, langchain, resilience]
+created: 2026-08-03
+related: ["[[runnable-binding]]", "[[runnable-branch]]", "[[circuit-breaker]]"]
+---
+
 # Resilience & Dynamic Routing
 
 ---

@@ -3,7 +3,7 @@ title: Concurrency vs Parallelism
 aliases: [concurrency, parallelism, 並發, 平行]
 tags: [python, concurrency, foundations]
 created: 2026-09-18
-related: ["[[IO-bound vs CPU-bound]]", "[[Process vs Thread vs Coroutine]]", "[[asyncio.gather]]"]
+related: ["[[02!-io-bound-vs-cpu-bound]]", "[[03!-process-thread-coroutine]]", "[[01-gather]]"]
 ---
 
 # Concurrency vs Parallelism

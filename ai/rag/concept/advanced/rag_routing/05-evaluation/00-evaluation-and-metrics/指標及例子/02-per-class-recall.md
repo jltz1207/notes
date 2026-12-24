@@ -1,3 +1,11 @@
+---
+title: Per-class recall 與 precision
+aliases: [per-class recall, precision]
+tags: [rag, routing, evaluation, metrics]
+created: 2026-08-07
+related: ["[[01-overall-accuracy]]", "[[03-confusion-matrix]]"]
+---
+
 # 2. Per-class recall（配 precision）
 
 資料見 [README 的 Eval Set 例子](README.md#eval-set-例子)；recall / precision 的定義見 [README 的定義](README.md#定義)。

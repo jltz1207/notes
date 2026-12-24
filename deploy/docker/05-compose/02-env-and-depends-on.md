@@ -1,6 +1,9 @@
 ---
+title: 環境變數與啟動順序
+aliases: [env_file, depends_on]
 tags: [docker, docker-compose, env, depends-on]
 created: 2026-08-04
+related: ["[[05-examples]]", "[[03-healthcheck]]", "[[01-compose-file]]"]
 updated: 2026-12-20
 ---
 # 環境變數與啟動順序

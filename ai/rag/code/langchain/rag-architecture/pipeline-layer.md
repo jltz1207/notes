@@ -1,3 +1,11 @@
+---
+title: Pipeline Layer
+aliases: [pipeline layer, RAG pipeline]
+tags: [rag, langchain, architecture]
+created: 2026-08-03
+related: ["[[loader-layer]]", "[[project-overview]]"]
+---
+
 # Pipeline Layer
 
 ```python

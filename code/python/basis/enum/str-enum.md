@@ -1,3 +1,11 @@
+---
+title: str 與 Enum 一起繼承
+aliases: [str Enum, StrEnum]
+tags: [python, enum]
+created: 2026-08-25
+related: ["[[enum]]"]
+---
+
 ## 同時繼承 str 和 Enum
 ```python
 from enum import Enum

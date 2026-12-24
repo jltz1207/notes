@@ -1,3 +1,11 @@
+---
+title: chromadb 與 langchain-chroma 的分別
+aliases: [chromadb vs langchain-chroma]
+tags: [vector-store, chroma, langchain]
+created: 2026-08-17
+related: ["[[ai/vector-store/chroma/langchain-chroma/01-overview]]", "[[ai/vector-store/chroma/concept/00-overview]]"]
+---
+
 # chromadb vs. langchain-chroma
 
 ## 該用哪一個？

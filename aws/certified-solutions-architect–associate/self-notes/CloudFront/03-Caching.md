@@ -3,7 +3,7 @@ title: CloudFront 的 cache
 aliases: [CloudFront caching, edge location, invalidation, TTL]
 tags: [aws, cloudfront, cdn, cache]
 created: 2026-12-22
-related: [01-CloudFront-Basics.md, 02-Behaviors.md, 04-Origins.md, ../S3/04-Versioning-and-Replication.md]
+related: ["[[01-CloudFront-Basics]]", "[[02-Behaviors]]", "[[04-Origins]]", "[[04-Versioning-and-Replication]]"]
 ---
 
 # CloudFront 的 cache

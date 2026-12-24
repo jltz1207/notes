@@ -3,7 +3,7 @@ title: IO-bound vs CPU-bound
 aliases: [I/O-bound, CPU-bound, blocking]
 tags: [python, concurrency, foundations]
 created: 2026-09-18
-related: ["[[Concurrency vs Parallelism]]", "[[GIL]]", "[[asyncio.to_thread]]"]
+related: ["[[01-concurrency-vs-parallelism]]", "[[04-gil]]", "[[01-to-thread]]"]
 ---
 
 # I/O-bound vs CPU-bound

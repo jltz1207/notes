@@ -3,7 +3,7 @@ title: S3 的 versioning 和 replication
 aliases: [S3 versioning, delete marker, MFA Delete, CRR, SRR]
 tags: [aws, s3, backup, replication]
 created: 2026-12-22
-related: [01-S3-Basics.md, 05-Storage-Classes.md, 07-Sharing-and-Protection.md]
+related: ["[[01-S3-Basics]]", "[[05-Storage-Classes]]", "[[07-Sharing-and-Protection]]"]
 ---
 
 # S3 的 versioning 和 replication

@@ -1,3 +1,11 @@
+---
+title: Cloud Session 的使用情境
+aliases: [cloud session usecases]
+tags: [claude-code, cloud, usecase]
+created: 2026-11-30
+related: ["[[claude-code/12_cloud/concept]]", "[[slash-cmd]]", "[[claude-code/11_remote-control/concept]]"]
+---
+
 # Cloud Session 的使用情境
 
 Cloud session 的強項只有三個（見 [concept.md](concept.md) <u>Section 2</u>）：

@@ -1,6 +1,9 @@
 ---
+title: 發佈 Image
+aliases: [docker push, Docker Hub, registry]
 tags: [docker, registry, docker-hub, image-tag]
 created: 2026-08-04
+related: ["[[03-image-references]]", "[[03-components-and-workflow]]", "[[cheatsheet]]"]
 updated: 2026-11-04
 ---
 # 發佈 Image

@@ -1,3 +1,11 @@
+---
+title: EBS Volume 與 Snapshot
+aliases: [EBS, EBS snapshot, Multi-Attach]
+tags: [aws, ec2, ebs, storage]
+created: 2026-10-17
+related: ["[[AMI]]", "[[EBS-Encryption]]", "[[01-S3-Basics]]"]
+---
+
 # EBS Volume 與 Snapshot
 
 ## EBS Volume 是什麼

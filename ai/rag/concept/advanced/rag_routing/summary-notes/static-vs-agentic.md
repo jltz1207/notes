@@ -1,3 +1,11 @@
+---
+title: Static routing 與 agentic routing
+aliases: [static vs agentic, static router, agentic router]
+tags: [rag, routing, agent]
+created: 2026-08-10
+related: ["[[00-to-02-summary]]"]
+---
+
 ### Question
 ```用add_conditional_edges，去根據llm的result 去route，是agentic router 還是static router```
 

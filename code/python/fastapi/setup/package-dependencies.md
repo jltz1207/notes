@@ -1,3 +1,11 @@
+---
+title: Package Dependencies
+aliases: [pyproject.toml, uv.lock, lock file]
+tags: [python, fastapi, setup, uv]
+created: 2026-08-03
+related: ["[[init-py]]", "[[uv-and-project-init]]"]
+---
+
 # Package Dependencies
 
 ## Package 對照

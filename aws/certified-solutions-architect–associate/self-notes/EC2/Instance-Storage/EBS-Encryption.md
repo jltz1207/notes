@@ -1,3 +1,11 @@
+---
+title: EBS Encryption
+aliases: [EBS encryption, encrypted snapshot]
+tags: [aws, ec2, ebs, encryption]
+created: 2026-10-17
+related: ["[[EBS]]", "[[AMI]]"]
+---
+
 # EBS Encryption
 
 確保附加在 EC2 上的 EBS volume，不論在**靜態儲存**、**資料傳輸**還是**備份**狀態下，都不會被未授權的第三方或底層物理硬件看到。

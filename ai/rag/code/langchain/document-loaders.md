@@ -1,3 +1,11 @@
+---
+title: Document Loader
+aliases: [document loader, PyPDFLoader, Document]
+tags: [rag, langchain, ingestion]
+created: 2026-08-03
+related: ["[[chat-and-messages]]"]
+---
+
 # Document-loader
 
 ---

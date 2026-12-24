@@ -1,9 +1,13 @@
 ---
+title: Eval Set 建構協定
+aliases: [eval set construction, 標註協定]
+tags: [rag, routing, evaluation]
+created: 2026-08-07
+related: ["[[02-misclassification-cost-matrix.model]]", "[[03-cascade-router-eval.log]]", "[[01-eval-set-sample-size.model]]"]
 type: build-spec
 status: draft
 concept_id: "4.3"
-prerequisites: ["[[01-eval-set-sample-size.model]]"]
-related: ["[[02-misclassification-cost-matrix.model]]", "[[03-cascade-router-eval.log]]"]
+prerequisites: [01-eval-set-sample-size.model]
 last_reviewed: 2026-08-07
 ---
 

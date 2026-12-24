@@ -1,3 +1,11 @@
+---
+title: Timeout：asyncio.timeout 與 with_config
+aliases: [asyncio.timeout, step_timeout, request timeout]
+tags: [rag, langchain, timeout, production]
+created: 2026-08-03
+related: ["[[performance-tuning]]"]
+---
+
 # Timeout
 
 ## asyncio.timeout vs with_fallbacks

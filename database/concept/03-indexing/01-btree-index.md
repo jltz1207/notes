@@ -3,7 +3,7 @@ title: B-Tree Index
 aliases: [index, B-Tree, btree, Seq Scan, Index Scan, CREATE INDEX, EXPLAIN]
 tags: [database, postgresql, index, performance]
 created: 2026-11-06
-related: ["[[Transactions and Autocommit]]", "[[Row Locking]]"]
+related: ["[[02-transactions-and-autocommit]]", "[[02-row-locking]]"]
 ---
 
 # B-Tree Index

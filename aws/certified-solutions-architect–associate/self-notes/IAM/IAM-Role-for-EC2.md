@@ -1,3 +1,11 @@
+---
+title: 用 IAM Role 授權 EC2 存取 AWS
+aliases: [EC2 IAM role, instance profile]
+tags: [aws, iam, ec2]
+created: 2026-10-17
+related: ["[[Concept]]", "[[Hands-On]]"]
+---
+
 # 用 IAM Role 授權 EC2 存取 AWS
 
 概念見 [Concept.md](Concept.md) <u>Section IAM Roles</u>。
