@@ -3,7 +3,7 @@ title: 用 S3 放靜態網站
 aliases: [S3 static website hosting, website endpoint, S3 CORS]
 tags: [aws, s3, cloudfront, frontend, cors]
 created: 2026-12-22
-related: [01-S3-Basics.md, 02-Access-Control.md, ../CloudFront/Origins.md, ../CloudFront/Caching.md]
+related: [01-S3-Basics.md, 02-Access-Control.md, ../CloudFront/04-Origins.md, ../CloudFront/03-Caching.md]
 ---
 
 # 用 S3 放靜態網站
@@ -97,7 +97,7 @@ aws cloudfront create-invalidation --distribution-id <ID> --paths "/index.html"
 
 - **先傳 `assets/`，後傳 `index.html`**：反過來的話，新的 `index.html` 會指向還沒上傳的 JS。
 - `sync` 只上傳有改動的檔案，並按檔名猜 `Content-Type` **[文件]**。
-- 為什麼要分兩種 `Cache-Control`，見 [Caching.md](../CloudFront/Caching.md) <u>Section 4</u>。
+- 為什麼要分兩種 `Cache-Control`，見 [03-Caching.md](../CloudFront/03-Caching.md) <u>Section 4</u>。
 
 > [!warning] 小心 `--delete`
 > 它會刪掉 bucket 裡有、但本機沒有的檔案 **[文件]**。還開著舊網頁的使用者，可能需要舊的 JS，刪了就會壞掉（推論）。

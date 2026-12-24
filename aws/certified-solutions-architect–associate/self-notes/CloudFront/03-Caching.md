@@ -3,12 +3,12 @@ title: CloudFront 的 cache
 aliases: [CloudFront caching, edge location, invalidation, TTL]
 tags: [aws, cloudfront, cdn, cache]
 created: 2026-12-22
-related: [CloudFront-Basics.md, Behaviors.md, Origins.md]
+related: [01-CloudFront-Basics.md, 02-Behaviors.md, 04-Origins.md, ../S3/04-Versioning-and-Replication.md]
 ---
 
 # CloudFront 的 cache
 
-> [!note] 查證日期：2026-12-22
+> [!note] 查證日期：2026-12-22（<u>Section 4.1</u>、<u>Section 5</u>：2026-12-23）
 > - <u>Section 2</u> 的 header 是用 `curl` 實測真實網址的結果。
 > - 標 **[文件]** 的說法對照過 AWS 官方文件，來源在文末。其他是一般做法或推論。
 
@@ -117,7 +117,7 @@ Age: 1145450
 - Origin 沒有送：用 Default TTL，預設是 **1 天**。
 
 > [!warning] `/api/*` 要明確關掉 cache
-> `GET /api/v1/knowledgeBases` 每個使用者的內容都不同。如果 cache 了，A 的列表可能送給 B。用 managed cache policy `CachingDisabled`，詳見 [Behaviors.md](Behaviors.md) <u>Section 3</u>。
+> `GET /api/v1/knowledgeBases` 每個使用者的內容都不同。如果 cache 了，A 的列表可能送給 B。用 managed cache policy `CachingDisabled`，詳見 [02-Behaviors.md](02-Behaviors.md) <u>Section 3</u>。
 
 ---
 
@@ -137,8 +137,45 @@ Age: 1145450
 > - `index.html`：`no-cache`，瀏覽器每次都先問有沒有新版。
 > - 檔名帶 hash 的 JS / CSS：`max-age=31536000`，內容改了檔名就會變，可以放心存一年。
 
+---
+
+### 4.1 Invalidation 的路徑怎麼寫
+
+假設改了 `/images/` 裡的圖片：
+
+| 路徑 | 清掉什麼 |
+|---|---|
+| `/index.html` | 只有這個檔案 |
+| `/images/*` | `/images/` 底下全部，包括子資料夾 |
+| `/images/logo.*` | `logo.png`、`logo.jpg` 等 |
+| `/*` | 整個 distribution |
+
+- `*` 只能放在**最後**。放在中間會當成普通字元，例如 `/images/*.png` 不會清掉所有 PNG **[文件]**。
+- 分大小寫 **[文件]**。
+- 有 `*` 的路徑只算 **1 個** path，就算清掉幾千個檔案 **[文件]**。
+- 用 AWS CLI 時，有 `*` 的路徑要加引號：`--paths "/images/*"` **[文件]**。
+
+> `/*` 最簡單，但所有檔案都要重新回 origin 拿一次，之後一段時間會較慢（推論）。
+
+---
+
+## 5. CloudFront 還是 S3 Cross-Region Replication？
+
+兩個都是把內容放近使用者，但做法不同：
+
+| | CloudFront | S3 Cross-Region Replication（CRR） |
+|---|---|---|
+| 放在哪裡 | 全球的 edge location | 你選的幾個 region，每個都要設定 |
+| 怎麼過去 | 有人要才去拿，存到 TTL 過期 | 新檔案自動複製過去 |
+| 更新後 | TTL 內可能是舊版 | 接近即時；要保證 15 分鐘內，要另開 Replication Time Control **[文件]** |
+| 適合 | 給全世界看、不常改的檔案，例如 `logo.png` | 經常更新、只有幾個 region 要用的檔案 |
+
+- AsistAI 的 React build 用 CloudFront。
+- CRR 的細節見 [04-Versioning-and-Replication.md](../S3/04-Versioning-and-Replication.md) <u>Section 2</u>。
+
 > **官方文件來源**：
 > - [How CloudFront works](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/HowCloudFrontWorks.html)
 > - [Cache behavior settings](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/DownloadDistValuesCacheBehavior.html)
 > - [Expiration](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Expiration.html)
-> - [Invalidation](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Invalidation.html)、[費用](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/PayingForInvalidation.html)
+> - [Invalidation](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Invalidation.html)、[路徑寫法](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/invalidation-specifying-objects.html)、[費用](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/PayingForInvalidation.html)
+> - [S3 replication](https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication.html)

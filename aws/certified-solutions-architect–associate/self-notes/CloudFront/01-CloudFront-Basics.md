@@ -3,7 +3,7 @@ title: CloudFront 基礎
 aliases: [CloudFront, CDN, Distribution, Behavior]
 tags: [aws, cloudfront, cdn, networking]
 created: 2026-12-21
-related: [Behaviors.md, Caching.md, Origins.md, ../VPC/VPC-Basics.md]
+related: [02-Behaviors.md, 03-Caching.md, 04-Origins.md, ../VPC/VPC-Basics.md]
 ---
 
 # CloudFront 基礎
@@ -18,8 +18,8 @@ related: [Behaviors.md, Caching.md, Origins.md, ../VPC/VPC-Basics.md]
 
 - **CloudFront** 是 AWS 的 CDN（Content Delivery Network，內容傳遞網路）。
 - 它做兩件事：
-  - 在靠近使用者的地方 **cache** 內容，見 [Caching.md](Caching.md)。
-  - 當**入口**，把 request 轉到正確的 origin，見 [Origins.md](Origins.md)。
+  - `cache`: 在靠近使用者的地方 **cache** 內容，見 [03-Caching.md](03-Caching.md)。
+  - `reverse-proxy/path-based routing`: 當**入口**，把 request 轉到正確的 origin，見 [04-Origins.md](04-Origins.md)。
 - 應用程式**不一定要放在 AWS**，也可以用 CloudFront。
 
 ---
@@ -39,12 +39,30 @@ flowchart LR
 |---|---|---|
 | **Distribution** | 你建立的一個 CloudFront 設定 | 整個 `app.example.com` |
 | **Origin** | 內容的真正來源 | S3、EC2 |
-| **Behavior** | 哪個路徑送去哪個 origin、要不要 cache，見 [Behaviors.md](Behaviors.md) | `/*`、`/api/*` |
+| **Behavior** | 哪個路徑送去哪個 origin、要不要 cache，見 [02-Behaviors.md](02-Behaviors.md) | `/*`、`/api/*` |
 
 **好處**：
 - **不用處理 CORS**：網頁和 API 在同一個網域。
 - **HTTPS**：使用者到 CloudFront 這段的憑證由 ACM 提供和自動更新。
-- **保護後面的機器**：S3 不用公開，EC2 可以設成只接受 CloudFront 的連線。
+- **保護後面的機器**：S3 不用公開，EC2 可以設成只接受 CloudFront 的連線，見 [05-Security.md](05-Security.md)。
+
+---
+
+### 1.1 使用者看到的網址，和實際的 origin
+
+| 使用者看到的網址 | 實際的 origin |
+|---|---|
+| `app.example.com/index.html` | S3：`asistai-frontend` |
+| `app.example.com/assets/index-a1b2.js` | S3：`asistai-frontend` |
+| `app.example.com/api/v1/chats/chat` | EC2：FastAPI |
+
+瀏覽器的網址不會變，因為這是**轉發**，不是 redirect：
+- **轉發**：CloudFront 自己去 origin 拿內容，再回傳。使用者只連到 CloudFront。
+- **Redirect（301 / 302）**：叫瀏覽器自己去另一個網址，網址列會變。
+
+有 cache 時，連 origin 都不用去，由 edge location 直接回應。
+
+> 這種做法叫 **reverse proxy**，和 Nginx 把 `/api` 轉去後端是同一個概念。CloudFront 多了 cache 和全球節點。
 
 ---
 
@@ -59,7 +77,7 @@ CloudFront 是 AWS 的其中一項服務，和 EC2、S3 一樣，用同一個 AW
 | 用 AWS 一定要用 CloudFront 嗎？ | 不用，使用者也可以直接連 EC2 |
 | 要選 region 嗎？ | 不用，它的節點分佈在世界各地 |
 
-> CloudFront **不在你的 VPC 裡面**：VPC 屬於某一個 region，CloudFront 是全球網路。所以它怎麼連到 VPC 裡的 EC2 要另外設計，見 [Origins.md](Origins.md) <u>Section 2</u>。
+> CloudFront **不在你的 VPC 裡面**：VPC 屬於某一個 region，CloudFront 是全球網路。所以它怎麼連到 VPC 裡的 EC2 要另外設計，見 [04-Origins.md](04-Origins.md) <u>Section 2</u>。
 
 <br/>
 

@@ -3,7 +3,7 @@ title: CloudFront 的 behavior
 aliases: [CloudFront behavior, cache behavior, path pattern, origin request policy]
 tags: [aws, cloudfront, behavior, cache]
 created: 2026-12-22
-related: [CloudFront-Basics.md, Origins.md, Caching.md]
+related: [01-CloudFront-Basics.md, 04-Origins.md, 03-Caching.md]
 ---
 
 # CloudFront 的 behavior
@@ -48,7 +48,7 @@ flowchart TD
 
 | 設定 | 決定什麼 | `/api/*` 的選擇 |
 |---|---|---|
-| **Origin** | 送去哪裡，見 [Origins.md](Origins.md) | EC2 |
+| **Origin** | 送去哪裡，見 [04-Origins.md](04-Origins.md) | EC2 |
 | **Viewer protocol policy** | HTTP 怎麼處理 | 只准 HTTPS，或轉去 HTTPS |
 | **Allowed methods** | 准許哪些 method | 全部 |
 | **Cache policy** | TTL 和 cache key | `CachingDisabled`（TTL 全部是 0 **[文件]**） |
@@ -84,7 +84,7 @@ sequenceDiagram
 - **會過時**：Alice 新增 knowledge base 後，TTL 內仍然看到舊列表。
 - **很少命中**：每人一份 cache，幾乎不會重複使用。
 
-> Chat 本來就 cache 不到：它用 `POST`，見 [Caching.md](Caching.md) <u>Section 3</u>。
+> Chat 本來就 cache 不到：它用 `POST`，見 [03-Caching.md](03-Caching.md) <u>Section 3</u>。
 
 ---
 
