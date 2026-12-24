@@ -3,7 +3,7 @@ title: S3 的存取控制
 aliases: [bucket policy, Block Public Access, S3 permissions, S3 ACL]
 tags: [aws, s3, iam, security]
 created: 2026-12-22
-related: ["[[01-S3-Basics]]", "[[03-Static-Website]]", "[[Concept]]", "[[04-Origins]]"]
+related: ["[[01-S3-Basics]]", "[[03-Static-Website]]", "[[aws/certified-solutions-architect–associate/self-notes/IAM/01-Concept]]", "[[04-Origins]]"]
 ---
 
 # S3 的存取控制
@@ -142,7 +142,7 @@ flowchart TD
 - 這是簡化版，只適用於 IAM user 和 role **[文件]**。
 - **跨帳號要兩邊同意**：bucket 的擁有者允許對方帳號，對方帳號也要允許自己的 user。
 
-> **程式要讀 S3，用 role，不要用 access key**：EC2 掛 IAM role 就有權限，見 [IAM-Role-for-EC2.md](../IAM/IAM-Role-for-EC2.md)。
+> **程式要讀 S3，用 role，不要用 access key**：EC2 掛 IAM role 就有權限，見 [03-IAM-Role-for-EC2.md](../IAM/03-IAM-Role-for-EC2.md)。
 
 ---
 ## 4. Block Public Access

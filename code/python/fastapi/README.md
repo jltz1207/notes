@@ -10,16 +10,16 @@
 ---
 ## Setup & Project Structure
 
-- [setup/uv-and-project-init.md](setup/uv-and-project-init.md) — `uv` package manager, project init, folder scaffolding
-- [setup/package-dependencies.md](setup/package-dependencies.md) — `pyproject.toml`, `uv.lock`, NuGet/npm comparisons
-- [setup/folder-structure.md](setup/folder-structure.md) — Recommended `app/` layout
-- [setup/init-py.md](setup/init-py.md) — `__init__.py` as package marker and init script
+- [setup/01-uv-and-project-init.md](setup/01-uv-and-project-init.md) — `uv` package manager, project init, folder scaffolding
+- [setup/02-package-dependencies.md](setup/02-package-dependencies.md) — `pyproject.toml`, `uv.lock`, NuGet/npm comparisons
+- [setup/03-folder-structure.md](setup/03-folder-structure.md) — Recommended `app/` layout
+- [setup/04-init-py.md](setup/04-init-py.md) — `__init__.py` as package marker and init script
 
 ---
 ## Configuration
 
-- [configuration/environments.md](configuration/environments.md) — `.env` files, `pydantic-settings`, Dev vs Prod
-- [configuration/pydantic-settings-deep-dive.md](configuration/pydantic-settings-deep-dive.md) — `core/config.py`, settings priority（環境變數優先於 `.env` 檔，含 Docker 實測）, `BaseSettings`
+- [configuration/01-environments.md](configuration/01-environments.md) — `.env` files, `pydantic-settings`, Dev vs Prod
+- [configuration/02-pydantic-settings-deep-dive.md](configuration/02-pydantic-settings-deep-dive.md) — `core/config.py`, settings priority（環境變數優先於 `.env` 檔，含 Docker 實測）, `BaseSettings`
 
 ---
 ## Lifespan
@@ -29,10 +29,10 @@
 ---
 ## Dependency Injection
 
-- [dependency-injection/three-ways-to-use-objects.md](dependency-injection/three-ways-to-use-objects.md) — Import vs `Depends` vs global singletons vs static class
-- [dependency-injection/di-concept-and-lifecycle.md](dependency-injection/di-concept-and-lifecycle.md) — `Depends()` pull-model vs IoC container, request-scoped graph
-- [dependency-injection/simple-example.md](dependency-injection/simple-example.md) — Minimal `Depends` example
-- [dependency-injection/lifetime-scoped-vs-transient.md](dependency-injection/lifetime-scoped-vs-transient.md) — `use_cache=True/False`
+- [dependency-injection/01-three-ways-to-use-objects.md](dependency-injection/01-three-ways-to-use-objects.md) — Import vs `Depends` vs global singletons vs static class
+- [dependency-injection/02-di-concept-and-lifecycle.md](dependency-injection/02-di-concept-and-lifecycle.md) — `Depends()` pull-model vs IoC container, request-scoped graph
+- [dependency-injection/03-simple-example.md](dependency-injection/03-simple-example.md) — Minimal `Depends` example
+- [dependency-injection/04-lifetime-scoped-vs-transient.md](dependency-injection/04-lifetime-scoped-vs-transient.md) — `use_cache=True/False`
 
 ---
 ## Async & Streaming
@@ -42,8 +42,8 @@
 ---
 ## Routing
 
-- [routing/router-structure-and-tags.md](routing/router-structure-and-tags.md) — `include_router()`, API versioning, Tags & Metadata
-- [routing/router-assembly-example.md](routing/router-assembly-example.md) — `api.py` assembly, endpoints, query params, status codes
+- [routing/01-router-structure-and-tags.md](routing/01-router-structure-and-tags.md) — `include_router()`, API versioning, Tags & Metadata
+- [routing/02-router-assembly-example.md](routing/02-router-assembly-example.md) — `api.py` assembly, endpoints, query params, status codes
 
 ---
 ## Database
@@ -81,14 +81,14 @@
 ---
 ## File Handling
 
-- [file-handling/file-upload-setup.md](file-handling/file-upload-setup.md) — Static file mounting, form-data + `File`, saving uploads
-- [file-handling/uploadfile-vs-bytes.md](file-handling/uploadfile-vs-bytes.md) — `bytes` vs `UploadFile`
-- [file-handling/bytes-vs-stream.md](file-handling/bytes-vs-stream.md) — In-memory vs chunked/streamed data
-- [file-handling/file-form-dependencies.md](file-handling/file-form-dependencies.md) — `Form(...)`/`File(...)`, content-type routing
+- [file-handling/01-bytes-vs-stream.md](file-handling/01-bytes-vs-stream.md) — In-memory vs chunked/streamed data
+- [file-handling/02-uploadfile-vs-bytes.md](file-handling/02-uploadfile-vs-bytes.md) — `bytes` vs `UploadFile`
+- [file-handling/03-file-form-dependencies.md](file-handling/03-file-form-dependencies.md) — `Form(...)`/`File(...)`, content-type routing
+- [file-handling/04-file-upload-setup.md](file-handling/04-file-upload-setup.md) — Static file mounting, form-data + `File`, saving uploads
 
 ---
 ## Patterns
 
-- [patterns/static-vs-singleton.md](patterns/static-vs-singleton.md) — Static class vs singleton
-- [patterns/when-to-use-singleton.md](patterns/when-to-use-singleton.md) — When singletons help vs hurt
-- [patterns/singleton-race-conditions.md](patterns/singleton-race-conditions.md) — State vs stateless, race conditions, `lru_cache` singleton, fixes
+- [patterns/01-static-vs-singleton.md](patterns/01-static-vs-singleton.md) — Static class vs singleton
+- [patterns/02-when-to-use-singleton.md](patterns/02-when-to-use-singleton.md) — When singletons help vs hurt
+- [patterns/03-singleton-race-conditions.md](patterns/03-singleton-race-conditions.md) — State vs stateless, race conditions, `lru_cache` singleton, fixes

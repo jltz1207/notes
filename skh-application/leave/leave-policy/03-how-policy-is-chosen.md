@@ -10,10 +10,7 @@ tags:
   - hress
   - leave
 created: 2026-11-12
-related:
-  - "[[01-policy-and-rank]]"
-  - "[[02-policy-columns]]"
-  - "[[annual-leave-schedule-job]]"
+related: ["[[01-policy-and-rank]]", "[[02-policy-columns]]", "[[02-annual-leave-schedule-job]]"]
 ---
 
 # 系統怎樣揀同工的 leave policy

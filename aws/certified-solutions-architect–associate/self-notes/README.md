@@ -40,8 +40,8 @@
 ---
 ## VPC
 
-- [VPC/VPC-Basics.md](VPC/VPC-Basics.md) — VPC 概念與架構圖、CIDR（`/16`、`/24`）、Subnets、保留的 5 個 IP
-- [VPC/Internet-Gateway.md](VPC/Internet-Gateway.md) — IGW 的作用
-- [VPC/Route-Tables.md](VPC/Route-Tables.md) — Route table 的作用、public 和 private subnet 的規則
-- [VPC/NAT-Gateway.md](VPC/NAT-Gateway.md) — NAT Gateway 詳解：用 AsistAI 部署方案 B 當例子、route table 設定、和 IGW 的分別、費用與限制
-- [VPC/Security-Group-vs-NACL.md](VPC/Security-Group-vs-NACL.md) — 作用層級、stateful / stateless、Allow / Deny、規則評估方式
+- [VPC/01-VPC-Basics.md](VPC/01-VPC-Basics.md) — VPC 概念與架構圖、CIDR（`/16`、`/24`）、Subnets、保留的 5 個 IP
+- [VPC/02-Internet-Gateway.md](VPC/02-Internet-Gateway.md) — IGW 的作用
+- [VPC/03-Route-Tables.md](VPC/03-Route-Tables.md) — Route table 的作用、public 和 private subnet 的規則
+- [VPC/04-NAT-Gateway.md](VPC/04-NAT-Gateway.md) — NAT Gateway 詳解：用 AsistAI 部署方案 B 當例子、route table 設定、和 IGW 的分別、費用與限制
+- [VPC/05-Security-Group-vs-NACL.md](VPC/05-Security-Group-vs-NACL.md) — 作用層級、stateful / stateless、Allow / Deny、規則評估方式

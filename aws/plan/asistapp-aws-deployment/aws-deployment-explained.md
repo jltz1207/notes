@@ -134,7 +134,7 @@ function handler(event) {
 **B 的細節**：
 - EC2 可以在 private subnet，但 VPC 仍要有 Internet Gateway **[文件]**，只是流量不經過它。
 - Security group 允許 `CloudFront-VPCOrigins-Service-SG` 進來。它要等 VPC origin 建好才存在 **[文件]**。
-- EC2 要主動呼叫 Gemini / Groq / Tavily，所以需要 NAT。原理見 [NAT-Gateway.md](../../certified-solutions-architect–associate/self-notes/VPC/NAT-Gateway.md)。
+- EC2 要主動呼叫 Gemini / Groq / Tavily，所以需要 NAT。原理見 [04-NAT-Gateway.md](../../certified-solutions-architect–associate/self-notes/VPC/04-NAT-Gateway.md)。
 
 <br/>
 
@@ -145,7 +145,7 @@ function handler(event) {
 ---
 ## 5. 網路和資料庫
 
-VPC、subnet、NAT 的基本概念見 [VPC-Basics.md](../../certified-solutions-architect–associate/self-notes/VPC/VPC-Basics.md)。
+VPC、subnet、NAT 的基本概念見 [01-VPC-Basics.md](../../certified-solutions-architect–associate/self-notes/VPC/01-VPC-Basics.md)。
 
 **Security group 一層只信任上一層**：
 
@@ -177,7 +177,7 @@ flowchart LR
 - 每次部署都會換掉 container，所以 `chroma_data` 和 `storages` 要放在 EBS。
 - **用獨立的 data volume，不要放 root volume**：root volume 預設會跟著 instance 一起刪除。
 - EBS 綁定一個 AZ，新 EC2 要開在同一個 AZ 才能掛上。
-- DLM 每日做 snapshot。概念見 [EBS.md](../../certified-solutions-architect–associate/self-notes/EC2/Instance-Storage/EBS.md)。
+- DLM 每日做 snapshot。概念見 [01-EBS.md](../../certified-solutions-architect–associate/self-notes/EC2/Instance-Storage/01-EBS.md)。
 
 > [!warning] RDS 和 EBS 的備份時間點不同
 > 只還原其中一邊，資料會對不上：例如 RDS 有文件紀錄，Chroma 卻沒有它的 chunks（推論）。還原後要檢查，必要時重新 ingest。
@@ -185,7 +185,7 @@ flowchart LR
 ---
 ### 6.2 IAM role：機器上不放 access key
 
-EC2 掛一個 role，自動拿到短期憑證。原理見 [IAM-Role-for-EC2.md](../../certified-solutions-architect–associate/self-notes/IAM/IAM-Role-for-EC2.md)。
+EC2 掛一個 role，自動拿到短期憑證。原理見 [03-IAM-Role-for-EC2.md](../../certified-solutions-architect–associate/self-notes/IAM/03-IAM-Role-for-EC2.md)。
 
 | 要做的事 | 權限 |
 |---|---|

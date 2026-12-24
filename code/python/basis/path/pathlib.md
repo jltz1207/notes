@@ -3,7 +3,7 @@ title: pathlib
 aliases: [pathlib, Path]
 tags: [python, path]
 created: 2026-08-22
-related: ["[[os-module]]"]
+related: ["[[01-os-module]]"]
 ---
 
 ## 核心概念：路徑是物件，不是字串

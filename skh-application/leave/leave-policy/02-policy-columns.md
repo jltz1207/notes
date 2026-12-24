@@ -10,10 +10,7 @@ tags:
   - hress
   - leave
 created: 2026-11-12
-related:
-  - "[[01-policy-and-rank]]"
-  - "[[03-how-policy-is-chosen]]"
-  - "[[annual-leave-schedule-job]]"
+related: ["[[01-policy-and-rank]]", "[[03-how-policy-is-chosen]]", "[[02-annual-leave-schedule-job]]"]
 ---
 
 # HRM_LP_LEAVE_POLICY 的主要欄位

@@ -3,7 +3,7 @@ title: ChatPromptTemplate
 aliases: [ChatPromptTemplate, BasePromptTemplate, prompt template]
 tags: [rag, langchain, prompt]
 created: 2026-08-03
-related: ["[[lcel-basics]]", "[[prompt-layer]]"]
+related: ["[[03-lcel-basics]]", "[[06-prompt-layer]]"]
 ---
 
 # Prompt

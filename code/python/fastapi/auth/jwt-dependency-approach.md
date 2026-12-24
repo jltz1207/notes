@@ -3,7 +3,7 @@ title: JWT（dependency 做法）
 aliases: [JWT, python-jose, get_current_user]
 tags: [python, fastapi, auth, jwt]
 created: 2026-08-03
-related: ["[[di-concept-and-lifecycle]]"]
+related: ["[[02-di-concept-and-lifecycle]]"]
 ---
 
 # JWT (Dependency Approach)

@@ -119,7 +119,7 @@ INFO:     Started server process [36722]
 | 東西 | 後果 | 對策 |
 |---|---|---|
 | module 層級的 dict / cache | 各 worker 的內容不同 | 放 Redis 等外部儲存 |
-| singleton | 各 worker 各一個 | 設計成 stateless，見 [singleton-race-conditions.md](../patterns/singleton-race-conditions.md) |
+| singleton | 各 worker 各一個 | 設計成 stateless，見 [03-singleton-race-conditions.md](../patterns/03-singleton-race-conditions.md) |
 | rate limiter 計數器 | 實際上限變成 N 倍 | 用 Redis 做集中計數 |
 | lifespan 載入的 model | memory × N | 評估 memory，或改成獨立的 model service |
 | DB connection pool | 總連線數 = pool size × N | 設定 pool size 時要乘上 worker 數 |

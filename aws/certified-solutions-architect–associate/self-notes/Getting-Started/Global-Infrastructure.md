@@ -3,7 +3,7 @@ title: AWS Global Infrastructure：Regions、Availability Zones
 aliases: [Region, Availability Zone, AZ]
 tags: [aws, global-infrastructure]
 created: 2026-10-17
-related: ["[[VPC-Basics]]", "[[Overview]]"]
+related: ["[[01-VPC-Basics]]", "[[aws/certified-solutions-architect–associate/self-notes/EC2/Basics/01-Overview]]"]
 ---
 
 # AWS Global Infrastructure：Regions、Availability Zones

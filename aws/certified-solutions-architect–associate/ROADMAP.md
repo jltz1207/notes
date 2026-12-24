@@ -3,7 +3,7 @@ title: AWS SAA-C03 學習 Roadmap
 aliases: [SAA-C03, Solutions Architect Associate]
 tags: [aws, certification, roadmap]
 created: 2026-10-17
-related: ["[[Global-Infrastructure]]", "[[Overview]]"]
+related: ["[[Global-Infrastructure]]", "[[aws/certified-solutions-architect–associate/self-notes/EC2/Basics/01-Overview]]"]
 ---
 
 # AWS Certified Solutions Architect – Associate（SAA-C03）學習 Roadmap

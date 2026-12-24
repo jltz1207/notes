@@ -9,10 +9,10 @@
 - [basic/chunking-notebooklm.md](basic/chunking-notebooklm.md) — NotebookLM 式應用的 chunking 與檢索：固定切法入庫、依勾選的文件數在 query time 換策略
 
 chunking-splitter/：
-- [basic/chunking-splitter/chunking-classification.md](basic/chunking-splitter/chunking-classification.md) — chunking 的 4 個 level、為什麼重要、五種主流切分策略
-- [basic/chunking-splitter/basic-syntax.md](basic/chunking-splitter/basic-syntax.md) — 切完寫進 vector store 的 code、splitter 回傳的 `Document`
-- [basic/chunking-splitter/chunk-size-selection.md](basic/chunking-splitter/chunk-size-selection.md) — chunk size 的取捨、依資料類型的經驗值、怎麼用 benchmark 選
-- [basic/chunking-splitter/token-vs-character-splitting.md](basic/chunking-splitter/token-vs-character-splitting.md) — 用 token 數切 vs 用字元數切
+- [basic/chunking-splitter/01-chunking-classification.md](basic/chunking-splitter/01-chunking-classification.md) — chunking 的 4 個 level、為什麼重要、五種主流切分策略
+- [basic/chunking-splitter/02-token-vs-character-splitting.md](basic/chunking-splitter/02-token-vs-character-splitting.md) — 用 token 數切 vs 用字元數切
+- [basic/chunking-splitter/03-chunk-size-selection.md](basic/chunking-splitter/03-chunk-size-selection.md) — chunk size 的取捨、依資料類型的經驗值、怎麼用 benchmark 選
+- [basic/chunking-splitter/04-basic-syntax.md](basic/chunking-splitter/04-basic-syntax.md) — 切完寫進 vector store 的 code、splitter 回傳的 `Document`
 - [basic/chunking-splitter/advanced/chunking-techniques.md](basic/chunking-splitter/advanced/chunking-techniques.md) — 各種切法的細節：fixed-size、recursive、Markdown / code、table、multi-vector、parent-child、semantic、late chunking
 
 ---

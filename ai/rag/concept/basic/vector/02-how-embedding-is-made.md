@@ -454,7 +454,7 @@ pooling config: {'embedding_dimension': 384, 'pooling_mode': 'mean', 'include_pr
 ---
 ### 4.5 細節
 
-- **長度上限**：實測 `max_seq_length = 256`（token）。超過的部分會被截斷，不會進入 vector（截斷行為引自 sentence-transformers 文件，未實測）。這也是 chunk 不能太大的原因之一，見 [chunk-size-selection.md](../chunking-splitter/chunk-size-selection.md)。
+- **長度上限**：實測 `max_seq_length = 256`（token）。超過的部分會被截斷，不會進入 vector（截斷行為引自 sentence-transformers 文件，未實測）。這也是 chunk 不能太大的原因之一，見 [03-chunk-size-selection.md](../chunking-splitter/03-chunk-size-selection.md)。
 - **API model 的 pooling 不公開**：OpenAI、Gemini 沒有說它們用哪種 pooling；用 API 時你拿到的就是最終 vector，不需要也無法自己 pool。
 
 ---

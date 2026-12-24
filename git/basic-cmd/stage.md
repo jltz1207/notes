@@ -6,7 +6,7 @@ aliases:
 tags:
   - git
 created: 2026-09-29
-related: ["[[status]]"]
+related: ["[[01-status]]"]
 ---
 ## TL;DR
 

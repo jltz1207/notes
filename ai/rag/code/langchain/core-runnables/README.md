@@ -5,35 +5,35 @@
 ---
 ## 基礎
 
-- [runnable-basics.md](runnable-basics.md) — `Runnable` 介面、`.invoke()`/`.stream()`/`.batch()`、`Runnable[In, Out]` 型別參數、自訂 Runnable
-- [runnable-serializable.md](runnable-serializable.md) — `RunnableSerializable`、Pydantic 限制、序列化 API、該不該繼承
-- [lcel-basics.md](lcel-basics.md) — LCEL 語法與資料流總覽
+- [01-runnable-basics.md](01-runnable-basics.md) — `Runnable` 介面、`.invoke()`/`.stream()`/`.batch()`、`Runnable[In, Out]` 型別參數、自訂 Runnable
+- [02-runnable-serializable.md](02-runnable-serializable.md) — `RunnableSerializable`、Pydantic 限制、序列化 API、該不該繼承
+- [03-lcel-basics.md](03-lcel-basics.md) — LCEL 語法與資料流總覽
 
 ---
 ## 組合（Composition）
 
-- [runnable-sequence.md](runnable-sequence.md) — `a | b | c`、In/Out 對齊、型別退化
-- [runnable-parallel.md](runnable-parallel.md) — `RunnableParallel`、dict 隱式轉換、並行執行
-- [runnable-each.md](runnable-each.md) — `.map()`，以及它跟 `.batch()` 的差別
+- [04-runnable-sequence.md](04-runnable-sequence.md) — `a | b | c`、In/Out 對齊、型別退化
+- [05-runnable-parallel.md](05-runnable-parallel.md) — `RunnableParallel`、dict 隱式轉換、並行執行
+- [06-runnable-each.md](06-runnable-each.md) — `.map()`，以及它跟 `.batch()` 的差別
 
 ---
 ## 包裝（Adapter）
 
-- [runnable-lambda-and-tools.md](runnable-lambda-and-tools.md) — `RunnableLambda`、隱式轉換、只吃一個位置參數、`bind_tools()`
-- [runnable-generator.md](runnable-generator.md) — `RunnableGenerator`，串流中做 transform
+- [07-runnable-lambda-and-tools.md](07-runnable-lambda-and-tools.md) — `RunnableLambda`、隱式轉換、只吃一個位置參數、`bind_tools()`
+- [08-runnable-generator.md](08-runnable-generator.md) — `RunnableGenerator`，串流中做 transform
 
 ---
 ## 資料流控制
 
-- [runnable-passthrough.md](runnable-passthrough.md) — `RunnablePassthrough`、`.assign()`
-- [runnable-pick.md](runnable-pick.md) — `RunnablePick`，從 dict 抽出欄位
+- [09-runnable-passthrough.md](09-runnable-passthrough.md) — `RunnablePassthrough`、`.assign()`
+- [10-runnable-pick.md](10-runnable-pick.md) — `RunnablePick`，從 dict 抽出欄位
 
 ---
 ## 分支與設定
 
-- [runnable-branch.md](runnable-branch.md) — `RunnableBranch`，LCEL 的 if/elif/else
-- [runnable-binding.md](runnable-binding.md) — `.bind()` / `.with_config()` / `.with_types()` / `.with_listeners()`
-- [runnable-configurable.md](runnable-configurable.md) — `configurable_fields` / `configurable_alternatives`
+- [11-runnable-branch.md](11-runnable-branch.md) — `RunnableBranch`，LCEL 的 if/elif/else
+- [12-runnable-binding.md](12-runnable-binding.md) — `.bind()` / `.with_config()` / `.with_types()` / `.with_listeners()`
+- [13-runnable-configurable.md](13-runnable-configurable.md) — `configurable_fields` / `configurable_alternatives`
 
 > 容錯（`with_retry` / `with_fallbacks` / callbacks）在隔壁 [../resilience-and-routing/](../resilience-and-routing/)。
 

@@ -3,7 +3,7 @@ title: CloudFront 基礎
 aliases: [CloudFront, CDN, Distribution, Behavior]
 tags: [aws, cloudfront, cdn, networking]
 created: 2026-12-21
-related: ["[[02-Behaviors]]", "[[03-Caching]]", "[[04-Origins]]", "[[VPC-Basics]]"]
+related: ["[[02-Behaviors]]", "[[03-Caching]]", "[[04-Origins]]", "[[01-VPC-Basics]]"]
 ---
 
 # CloudFront 基礎

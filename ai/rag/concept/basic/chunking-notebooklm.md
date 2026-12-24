@@ -3,7 +3,7 @@ title: NotebookLM 的 chunking 做法
 aliases: [NotebookLM chunking, multi-level indexing]
 tags: [rag, chunking, notebooklm]
 created: 2026-08-03
-related: ["[[chunking-classification]]", "[[chunk-size-selection]]"]
+related: ["[[01-chunking-classification]]", "[[03-chunk-size-selection]]"]
 ---
 
 # Chunking (Notebooklm)

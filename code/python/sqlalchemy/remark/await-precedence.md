@@ -3,7 +3,7 @@ title: await 的優先順序
 aliases: [await precedence]
 tags: [python, sqlalchemy, asyncio]
 created: 2026-09-04
-related: ["[[async-operations]]"]
+related: ["[[03-async-operations]]"]
 ---
 
 ## 問題

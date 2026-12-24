@@ -9,11 +9,7 @@ tags:
   - hrmis2
   - leave
 created: 2026-11-12
-related:
-  - "[[hrm-leave-balance]]"
-  - "[[annual-leave-init-date]]"
-  - "[[annual-leave-schedule-job]]"
-  - "[[hrmis2-vs-hress]]"
+related: ["[[01-hrm-leave-balance]]", "[[01-annual-leave-init-date]]", "[[02-annual-leave-schedule-job]]", "[[hrmis2-vs-hress]]"]
 ---
 
 # createStaff 怎樣建立 leave balance
@@ -167,7 +163,7 @@ where spi_seq_num = @spiSeqNum
 - AL 那一行（`lt_seq_num = 100000000`）的 `forfeit_dt`、`next_forfeit_dt`、`exemption_dt` 也設成入職日；其他 leave type 這三欄設成 `NULL`。
 - `bal`、`overflow_bal`、`acc_bal` 不在 `set` 裡，所以結餘保持不變。
 
-重設後 AL 那行的 `init_dt` 和 `next_init_dt` 都是入職日，兩者相等。下一次 AL job 的 `handleNewBalance()` 會當它是新的 balance，由 `cal_start_dt` 重新計算四個日期（見 [../AL/annual-leave-init-date.md](../AL/annual-leave-init-date.md) <u>Section 1.2</u>）。
+重設後 AL 那行的 `init_dt` 和 `next_init_dt` 都是入職日，兩者相等。下一次 AL job 的 `handleNewBalance()` 會當它是新的 balance，由 `cal_start_dt` 重新計算四個日期（見 [../AL/01-annual-leave-init-date.md](../AL/01-annual-leave-init-date.md) <u>Section 1.2</u>）。
 
 <br/>
 
@@ -204,4 +200,4 @@ createStaff 完成後，balance 是 0，日期全部 = 入職日。到下一個�
 2. `grantLeave()`：派第一次 accrual。
 3. `handleNewBalance()`：見到 `init_dt == next_init_dt`，計算 `init_dt`、`next_init_dt`、`forfeit_dt`、`next_forfeit_dt`。
 
-詳細見 [../AL/annual-leave-schedule-job.md](../AL/annual-leave-schedule-job.md) <u>Section 3</u>、<u>Section 6</u>。
+詳細見 [../AL/02-annual-leave-schedule-job.md](../AL/02-annual-leave-schedule-job.md) <u>Section 3</u>、<u>Section 6</u>。

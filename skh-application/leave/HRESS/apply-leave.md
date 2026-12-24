@@ -8,10 +8,7 @@ tags:
   - hress
   - leave
 created: 2026-11-13
-related:
-  - "[[leave-application-tables]]"
-  - "[[03-how-policy-is-chosen]]"
-  - "[[hrmis2-vs-hress]]"
+related: ["[[02-leave-application-tables]]", "[[03-how-policy-is-chosen]]", "[[hrmis2-vs-hress]]"]
 ---
 
 # HRESS 申請假期的流程
@@ -88,7 +85,7 @@ ApplyLeave 頁按呈交（LD 2189669：AL 2026-05-28 至 06-01）
 | 產假 | 沒有 | `GenBreakdownDayTaken()` |
 | 其他 | 沒有；先 `CheckOtherLeave()` `:3385` | `GenBreakdownDayTaken()` |
 
-- AL 的分段原則：先用快到期那份（`bal`），用完才扣下一份（`overflow_bal`）。詳見 [../leave-tables/leave-application-tables.md](../leave-tables/leave-application-tables.md) <u>Section 2</u>。
+- AL 的分段原則：先用快到期那份（`bal`），用完才扣下一份（`overflow_bal`）。詳見 [../leave-tables/02-leave-application-tables.md](../leave-tables/02-leave-application-tables.md) <u>Section 2</u>。
 - 分段只是放在 memory 的 list，Step 7 才寫進 `HRM_LDB_LEAVE_DETAIL_BREAKDOWN`。
 
 **例子：LD 2189669 的 `Balance` 類分段**
@@ -99,7 +96,7 @@ ApplyLeave 頁按呈交（LD 2189669：AL 2026-05-28 至 06-01）
 | 2 | 2027-06-01（`next_forfeit_dt` → `overflow_bal`） | 1.25 天 | 3 天 |
 
 - 第 1 段少了 1.75 天，令 `bal` 剩下 1.75 天，2026-06-01 被 forfeit。
-- 原因推論是計時數時扣了日曆假期，未查證（見 [../AL/annual-leave-forfeit.md](../AL/annual-leave-forfeit.md)）。
+- 原因推論是計時數時扣了日曆假期，未查證（見 [../AL/03-annual-leave-forfeit.md](../AL/03-annual-leave-forfeit.md)）。
 
 ---
 ### 3.1 `GetBreakdownBalAL()` <u>LeaveService.cs:2139</u>
@@ -353,7 +350,7 @@ return 0;                                   // 出錯時 catch，breakdowns = nu
 
 - 這裏的 ref 是年度的開始日（init date），不是 `forfeit_dt`；只用來統計，不扣結餘。
 - 不看結餘，也不看 pending，只按日期切。
-- 用途：HRESS 顯示結餘時，用 `TakenFiscalYear` 而且 ref = `LV_CUR_INIT_DATE` 的分段計「今年已放」（`LeaveBalanceViewModel.cs:105`）。意思見 [../leave-tables/leave-application-tables.md](../leave-tables/leave-application-tables.md) <u>Section 2.3</u>。
+- 用途：HRESS 顯示結餘時，用 `TakenFiscalYear` 而且 ref = `LV_CUR_INIT_DATE` 的分段計「今年已放」（`LeaveBalanceViewModel.cs:105`）。意思見 [../leave-tables/02-leave-application-tables.md](../leave-tables/02-leave-application-tables.md) <u>Section 2.3</u>。
 
 <br/>
 
@@ -412,7 +409,7 @@ AL 的做法：
 4. 即批時才有：`HRM_LBT_LEAVE_BAL_TXN`、`HRM_LAT_LEAVE_APP_TXN`、`HRM_LEAVE_BALANCE`。
 5. 有附件時：`HRM_LEAVE_ATTACHMENT`。
 
-- 各表的欄位見 [../leave-tables/leave-application-tables.md](../leave-tables/leave-application-tables.md)。
+- 各表的欄位見 [../leave-tables/02-leave-application-tables.md](../leave-tables/02-leave-application-tables.md)。
 - LD 2189669 是一般情況：申請時只寫了 LD、LDB、LAF，批核後才扣 `bal` 2 天、`overflow_bal` 3 天。
 
 ---

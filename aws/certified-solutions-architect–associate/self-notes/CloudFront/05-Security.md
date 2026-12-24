@@ -3,7 +3,7 @@ title: CloudFront 的安全防護
 aliases: [CloudFront security, Shield, WAF, Geo Restriction, managed prefix list]
 tags: [aws, cloudfront, security, waf, shield]
 created: 2026-12-23
-related: ["[[04-Origins]]", "[[06-Signed-URLs]]", "[[07-Global-Accelerator]]", "[[Security-Groups]]"]
+related: ["[[04-Origins]]", "[[06-Signed-URLs]]", "[[07-Global-Accelerator]]", "[[03-Security-Groups]]"]
 ---
 
 # CloudFront 的安全防護

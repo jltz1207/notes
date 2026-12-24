@@ -140,7 +140,7 @@ uvicorn 相關內容放在 `code/python/fastapi/server/`（01 uvicorn 與 ASGI�
 - [x] `05-event-loop-meets-threads/01-to-thread.md` <u>Section 3.3</u> → 加上 link 到 `04-gil.md`
 - [x] `03-asyncio-core/01-overview.md` <u>Section 2</u> → 加上 link 到 `03-process-thread-coroutine.md`
 - [ ] （待決定）`01-gather.md` <u>Section 2.5</u> 是否真的精簡成只剩 link
-- [ ] （待決定）`oop-fundamentals/decorators.md` 的 race condition demo 要不要搬到 `02-race-condition-and-lock.md`；目前只是從新 note 引用它
+- [ ] （待決定）`oop-fundamentals/03-decorators.md` 的 race condition demo 要不要搬到 `02-race-condition-and-lock.md`；目前只是從新 note 引用它
 
 ---
 ## 5. 已知問題（範圍外，未處理）
@@ -148,5 +148,5 @@ uvicorn 相關內容放在 `code/python/fastapi/server/`（01 uvicorn 與 ASGI�
 - **wikilink**：2026-12-24 起，內文的 wikilink 已改成相對路徑的 markdown link，新 note 也用這個寫法。
 
 - `code/python/basis/README.md` 有兩個原本就壞掉的 link：
-  - `oop-fundamentals/special-methods.md`（實際檔名應為 `init&call.md`）
+  - `oop-fundamentals/special-methods.md`（實際檔名應為 `01-init&call.md`）
   - `language-basics/f-strings-and-exceptions.md`（內容應在 `exceptions.md`）

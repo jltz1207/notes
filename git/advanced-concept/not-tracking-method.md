@@ -6,7 +6,7 @@ aliases:
 tags:
   - git
 created: 2026-09-29
-related: ["[[stop-tracking]]"]
+related: ["[[02-stop-tracking]]"]
 ---
 # Git：只在本機忽略檔案（不改 .gitignore）
 
@@ -15,7 +15,7 @@ related: ["[[stop-tracking]]"]
 - 未被 track 的檔案 → 寫進 `.git/info/exclude`（語法同 `.gitignore`，不會被 commit）。
 - 已被 track、只想忽略本機修改 → `git update-index --skip-worktree <file>`。
 - 所有 repo 都要忽略 → `core.excludesFile`。
-- 要讓檔案徹底離開 repo → `git rm --cached`（見 [stop-tracking.md](../basic-concept/stop-tracking.md)）。
+- 要讓檔案徹底離開 repo → `git rm --cached`（見 [02-stop-tracking.md](../basic-concept/02-stop-tracking.md)）。
 
 ---
 ## 先判斷檔案是否已被 track
@@ -79,7 +79,7 @@ git config --global core.excludesFile ~/.gitignore_global
 ## 情況 2：已被 track 的檔案 → `skip-worktree`
 
 `.git/info/exclude` 對已 track 的檔案**無效**。
-若是要讓檔案徹底離開 repo（所有人都不再追蹤），用 `git rm --cached`，見 [stop-tracking.md](../basic-concept/stop-tracking.md)。
+若是要讓檔案徹底離開 repo（所有人都不再追蹤），用 `git rm --cached`，見 [02-stop-tracking.md](../basic-concept/02-stop-tracking.md)。
 若檔案要繼續留在 repo，只是不想記錄本機修改（例如 `web.config`、`appsettings.json` 的本機連線字串），用 `skip-worktree`。
 
 ---

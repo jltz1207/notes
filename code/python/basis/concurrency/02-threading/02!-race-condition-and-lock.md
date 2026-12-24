@@ -60,7 +60,7 @@ sequenceDiagram
 > 這**不代表它是 thread-safe**。thread 切換點是 interpreter 的實作細節，版本、負載或 free-threaded build 都可能改變它。
 > `sleep` 只是讓切換必然發生在「讀」和「寫」之間，好把問題重現出來。
 
-`oop-fundamentals/decorators.md` 裡的 `@lru_cache` + 共享變數 demo，也是同一個 read-modify-write 模式。
+`oop-fundamentals/03-decorators.md` 裡的 `@lru_cache` + 共享變數 demo，也是同一個 read-modify-write 模式。
 
 ---
 ## 2. 解法：`threading.Lock`
@@ -167,7 +167,7 @@ flowchart LR
 | 3. lock | 保護必須共享的狀態 | cache、counter、connection 管理 |
 | 4. 不可變資料 | 只讀的設定物件 | `frozen=True` 的 dataclass、Pydantic model |
 
-這也是 FastAPI singleton 的核心問題：singleton 被所有 request 的 thread 共用，只要它有可變狀態就要處理 race condition，見 `code/python/fastapi/patterns/singleton-race-conditions.md`。
+這也是 FastAPI singleton 的核心問題：singleton 被所有 request 的 thread 共用，只要它有可變狀態就要處理 race condition，見 `code/python/fastapi/patterns/03-singleton-race-conditions.md`。
 
 ---
 ## 6. asyncio 裡的 race condition

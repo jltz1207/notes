@@ -10,12 +10,7 @@ tags:
   - hr-api
   - annual-leave
 created: 2026-11-19
-related:
-  - "[[02-grant-al-job]]"
-  - "[[03-projected-al]]"
-  - "[[04-vs-mbx]]"
-  - "[[05-version-history]]"
-  - "[[annual-leave-schedule-job]]"
+related: ["[[02-grant-al-job]]", "[[03-projected-al]]", "[[04-vs-mbx]]", "[[05-version-history]]", "[[02-annual-leave-schedule-job]]"]
 ---
 
 # HR.API 架構（grant AL）

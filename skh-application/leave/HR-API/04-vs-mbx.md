@@ -9,10 +9,7 @@ tags:
   - hr-api
   - annual-leave
 created: 2026-11-19
-related:
-  - "[[02-grant-al-job]]"
-  - "[[annual-leave-schedule-job]]"
-  - "[[annual-leave-init-date]]"
+related: ["[[02-grant-al-job]]", "[[02-annual-leave-schedule-job]]", "[[01-annual-leave-init-date]]"]
 ---
 
 # HR.API 與 mbx AL 排程的差異
@@ -23,7 +20,7 @@ related:
 - 最大分別：**派假日由「每月 1 日」改為「每人 `cal_start_dt` 的日」**，txn 日期也由每月 1 日改為實際派假日；並新增 pro-rata（轉職、不足月）。
 - 新同工開帳的 init date 由「月初（過了 `incrementDay` 就下月 1 日）」改為「開帳當日」。
 - 寫 DB 由逐筆 insert / update 改為 TVP 批次，並新增 `HRM_LBH_LEAVE_BALANCE_HISTORY` 和 `LBT_REMARK`。
-- mbx 版說明見 [../AL/annual-leave-schedule-job.md](../AL/annual-leave-schedule-job.md)。
+- mbx 版說明見 [../AL/02-annual-leave-schedule-job.md](../AL/02-annual-leave-schedule-job.md)。
 
 ---
 ## 1. 對照表

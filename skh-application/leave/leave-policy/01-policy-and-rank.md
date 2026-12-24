@@ -63,4 +63,4 @@ HRM_SPI_STAFF_PERSONAL_INFO（同工）
 
 > [!note] 推論，未查證
 > - `LP_DT_EFFECT`、`LP_DT_EXPY`、`LP_CURRENT_FLAG` 看似用來分版本，但 mbx 修改時是覆蓋同一行。DB 裏同一個 `LP_POLICY_NUM` 有沒有多行（例如 v1.0 搬過來的資料），未查。
-> - 這個同工的 `forfeitPeriod` 由 2 個月變成 12 個月（見 [../AL/annual-leave-init-date.md](../AL/annual-leave-init-date.md) <u>Section 2</u>），可能就是有人在 `editLeavePolicy.aspx` 改了 `LP_FORFEIT_PERIOD`。
+> - 這個同工的 `forfeitPeriod` 由 2 個月變成 12 個月（見 [../AL/01-annual-leave-init-date.md](../AL/01-annual-leave-init-date.md) <u>Section 2</u>），可能就是有人在 `editLeavePolicy.aspx` 改了 `LP_FORFEIT_PERIOD`。

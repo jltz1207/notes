@@ -3,7 +3,7 @@ title: Python asyncio
 aliases: [asyncio, asyncio overview]
 tags: [python, asyncio, concurrency]
 created: 2026-09-17
-related: ["[[03!-process-thread-coroutine]]", "[[async-operations]]", "[[02-coroutine-object]]"]
+related: ["[[03!-process-thread-coroutine]]", "[[03-async-operations]]", "[[02-coroutine-object]]"]
 ---
 
 # Python asyncio
@@ -89,4 +89,4 @@ asyncio.run(main())
 
 ---
 ## 4. 生態系
-建立在 asyncio 之上：[FastAPI](../../../fastapi/README.md)、[LangChain](../../../../../ai/rag/code/langchain/README.md) async API、[SQLAlchemy async](../../../sqlalchemy/operations/async-operations.md)、`httpx`、`aiohttp`。
+建立在 asyncio 之上：[FastAPI](../../../fastapi/README.md)、[LangChain](../../../../../ai/rag/code/langchain/README.md) async API、[SQLAlchemy async](../../../sqlalchemy/operations/03-async-operations.md)、`httpx`、`aiohttp`。

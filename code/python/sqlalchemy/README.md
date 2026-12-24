@@ -3,9 +3,9 @@
 > Split from a single `SQLAlchemy & Alembic.md` export into per-topic files. Images that were inline base64 now live as real files in an `images/` folder next to the note. Alembic-specific notes live in [../alembic/](../alembic/).
 
 **fundamentals/**
-- [orm-vs-core.md](fundamentals/orm-vs-core.md) — ORM vs Core, Dapper/Entity-Framework comparison
-- [version-1-vs-2.md](fundamentals/version-1-vs-2.md) — SQLAlchemy 1.0 vs 2.0, `Session` as statement runner
-- [base.md](fundamentals/base.md) — Declarative `Base` class, `Base.metadata`
+- [01-orm-vs-core.md](fundamentals/01-orm-vs-core.md) — ORM vs Core, Dapper/Entity-Framework comparison
+- [02-version-1-vs-2.md](fundamentals/02-version-1-vs-2.md) — SQLAlchemy 1.0 vs 2.0, `Session` as statement runner
+- [03-base.md](fundamentals/03-base.md) — Declarative `Base` class, `Base.metadata`
 
 **setup/**
 - [setup-and-session.md](setup/setup-and-session.md) — `DBSession`, connection pool, open/run/close, `create_all`
@@ -17,10 +17,10 @@
 - [default-vs-server-default.md](models/default-vs-server-default.md) — `default` vs `server_default`, hybrid approach
 
 **operations/**
-- [crud-operations.md](operations/crud-operations.md) — Insert, Select/`scalars()`, Update, Delete
-- [joins-and-grouping.md](operations/joins-and-grouping.md) — Manual join syntax, `GROUP BY`, `HAVING`
-- [async-operations.md](operations/async-operations.md) — Async select/insert/update/delete/commit
-- [flush-vs-commit.md](operations/flush-vs-commit.md) — `flush()` vs `commit()`
+- [01-crud-operations.md](operations/01-crud-operations.md) — Insert, Select/`scalars()`, Update, Delete
+- [02-joins-and-grouping.md](operations/02-joins-and-grouping.md) — Manual join syntax, `GROUP BY`, `HAVING`
+- [03-async-operations.md](operations/03-async-operations.md) — Async select/insert/update/delete/commit
+- [04-flush-vs-commit.md](operations/04-flush-vs-commit.md) — `flush()` vs `commit()`
 
 **remark/**
 - [await-precedence.md](remark/await-precedence.md) — `await` precedence: why `await db.execute(stmt).scalars().all()` fails

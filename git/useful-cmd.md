@@ -5,7 +5,7 @@ aliases:
 tags:
   - git
 created: 2026-09-29
-related: ["[[sourcetree-to-git-cmd]]"]
+related: ["[[03-sourcetree-to-git-cmd]]"]
 ---
 ## TL;DR
 

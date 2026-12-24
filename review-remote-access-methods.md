@@ -44,7 +44,7 @@ related: ["[[claude-code/11_remote-control/concept]]"]
 
 ### 3.1 原理：Claude Code 改了 note，手機怎麼看到？
 
-例子：Claude Code 在筆電新增了 `git/basic-concept/sourcetree-to-git-cmd.md`。
+例子：Claude Code 在筆電新增了 `git/basic-concept/03-sourcetree-to-git-cmd.md`。
 
 ```mermaid
 sequenceDiagram
@@ -52,7 +52,7 @@ sequenceDiagram
     participant OD as Obsidian 筆電
     participant S as Sync 伺服器
     participant OM as Obsidian 手機
-    CC->>OD: 寫入 sourcetree-to-git-cmd.md
+    CC->>OD: 寫入 03-sourcetree-to-git-cmd.md
     OD->>S: 偵測到檔案變動，加密後上傳
     S->>OM: 通知有新版本
     OM->>OM: 下載、解密，寫進手機本機 vault
@@ -126,7 +126,7 @@ sequenceDiagram
 ---
 ### 4.1 Google Drive 會即時上傳嗎？
 
-例子：Claude Code 在筆電寫入 `sourcetree-to-git-cmd.md`（未實測）。
+例子：Claude Code 在筆電寫入 `03-sourcetree-to-git-cmd.md`（未實測）。
 
 - **筆電 → Drive：接近即時**
     - Drive for desktop 是開機自動啟動的背景程式，監看同步資料夾，通常幾秒到幾分鐘內上傳

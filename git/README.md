@@ -5,9 +5,9 @@ Git 的基本概念、常用指令與進階功能（stash、worktree、detached 
 ---
 ## basic-concept
 
-- [basic-concept/status.md](basic-concept/status.md) — 檔案的 untracked / unstaged / staged 狀態，各自對 `commit -a`、`diff`、`stash`、`restore` 的影響，以及 unstage
-- [basic-concept/stop-tracking.md](basic-concept/stop-tracking.md) — 用 `git rm --cached` 讓已追蹤的檔案不再被 Git 管理，本機檔案保留
-- [basic-concept/sourcetree-to-git-cmd.md](basic-concept/sourcetree-to-git-cmd.md) — SourceTree 的 History 圖、File Status、工具列按鈕各自對應哪條 git 指令
+- [basic-concept/01-status.md](basic-concept/01-status.md) — 檔案的 untracked / unstaged / staged 狀態，各自對 `commit -a`、`diff`、`stash`、`restore` 的影響，以及 unstage
+- [basic-concept/02-stop-tracking.md](basic-concept/02-stop-tracking.md) — 用 `git rm --cached` 讓已追蹤的檔案不再被 Git 管理，本機檔案保留
+- [basic-concept/03-sourcetree-to-git-cmd.md](basic-concept/03-sourcetree-to-git-cmd.md) — SourceTree 的 History 圖、File Status、工具列按鈕各自對應哪條 git 指令
 
 ---
 ## basic-cmd

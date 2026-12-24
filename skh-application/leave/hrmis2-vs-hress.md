@@ -10,10 +10,7 @@ tags:
   - hress
   - leave
 created: 2026-11-12
-related:
-  - "[[hrm-leave-balance]]"
-  - "[[annual-leave-init-date]]"
-  - "[[annual-leave-schedule-job]]"
+related: ["[[01-hrm-leave-balance]]", "[[01-annual-leave-init-date]]", "[[02-annual-leave-schedule-job]]"]
 ---
 
 # HRMIS2（MsgBox）和 HRESS 的分工（Leave）

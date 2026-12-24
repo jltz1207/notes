@@ -3,7 +3,7 @@ title: FastAPI Middleware
 aliases: [middleware, BaseHTTPMiddleware]
 tags: [python, fastapi, middleware]
 created: 2026-08-03
-related: ["[[di-concept-and-lifecycle]]", "[[misc-and-request]]"]
+related: ["[[02-di-concept-and-lifecycle]]", "[[misc-and-request]]"]
 ---
 
 # Middleware

@@ -3,7 +3,7 @@ title: Factory pattern 與 singleton pattern
 aliases: [factory pattern, singleton pattern]
 tags: [python, design-pattern]
 created: 2026-08-03
-related: ["[[when-to-use-singleton]]", "[[static-vs-singleton]]"]
+related: ["[[02-when-to-use-singleton]]", "[[01-static-vs-singleton]]"]
 ---
 
 # factory pattern vs singleton pattern

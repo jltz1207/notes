@@ -3,11 +3,7 @@ title: Vector 在 RAG 裡怎麼用（存進 DB、indexing、querying）
 aliases: [vector database, indexing, querying, RAG pipeline, distance metric]
 tags: [rag, embedding, vector-store, chroma]
 created: 2026-10-21
-related:
-  - "[[01-what-is-embedding]]"
-  - "[[02-how-embedding-is-made]]"
-  - "[[03-tokenizer-model-pairing]]"
-  - "[[chunk-size-selection]]"
+related: ["[[01-what-is-embedding]]", "[[02-how-embedding-is-made]]", "[[03-tokenizer-model-pairing]]", "[[03-chunk-size-selection]]"]
 ---
 # Vector 在 RAG 裡怎麼用
 
@@ -80,7 +76,7 @@ related:
 
 > 重疊確保一個跨兩句的重點，至少會完整出現在某一筆裡。
 
-- 怎麼選 chunk size 和 overlap 比例，見 [chunk-size-selection.md](../chunking-splitter/chunk-size-selection.md)；embedding model 的長度上限（MiniLM 是 256 tokens）見 [02-how-embedding-is-made.md](02-how-embedding-is-made.md) <u>Section 4.5</u>。
+- 怎麼選 chunk size 和 overlap 比例，見 [03-chunk-size-selection.md](../chunking-splitter/03-chunk-size-selection.md)；embedding model 的長度上限（MiniLM 是 256 tokens）見 [02-how-embedding-is-made.md](02-how-embedding-is-made.md) <u>Section 4.5</u>。
 
 ---
 ## 2. Phase 1：Indexing（建索引，做一次）

@@ -10,7 +10,7 @@ tags:
   - leave
   - db
 created: 2026-11-12
-related: ["[[hrm-leave-balance]]", "[[hrmis2-vs-hress]]", "[[create-staff-leave]]"]
+related: ["[[01-hrm-leave-balance]]", "[[hrmis2-vs-hress]]", "[[create-staff-leave]]"]
 source: "Ticket #LOG/IT/046787"
 ---
 
@@ -250,7 +250,7 @@ erDiagram
 ---
 ### 2.4 請假
 
-各表的欄位和狀態值見 [leave-application-tables.md](leave-application-tables.md)。
+各表的欄位和狀態值見 [02-leave-application-tables.md](02-leave-application-tables.md)。
 
 | 從 | 欄位 | 到 | 欄位 |
 |---|---|---|---|

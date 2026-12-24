@@ -31,5 +31,5 @@ flowchart LR
 
 - Tokenizer、BPE 的原理：[01-tokenization.md](../../../../context-engineering/01-fundamentals/01-tokenization.md)、[01b-bpe.md](../../../../context-engineering/01-fundamentals/01b-bpe.md)
 - Self-attention 的原理：[02-attention.md](../../../../context-engineering/01-fundamentals/02-attention.md)
-- Chunk size 怎麼選：[chunk-size-selection.md](../chunking-splitter/chunk-size-selection.md)
+- Chunk size 怎麼選：[03-chunk-size-selection.md](../chunking-splitter/03-chunk-size-selection.md)
 - Chroma 實作：[vector-store/chroma/README.md](../../../../vector-store/chroma/README.md)

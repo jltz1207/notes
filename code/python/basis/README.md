@@ -5,23 +5,23 @@
 ---
 ## OOP Fundamentals
 
-- [oop-fundamentals/init&call.md](oop-fundamentals/init&call.md) — `__init__`, `__call__`
-- [oop-fundamentals/inherit.md](oop-fundamentals/inherit.md) — Inheritance and multiple inheritance
-- [oop-fundamentals/decorators.md](oop-fundamentals/decorators.md) — `@abstractmethod`, `@classmethod`, `@staticmethod`, `@property`, `@lru_cache` & singleton
+- [oop-fundamentals/01-init&call.md](oop-fundamentals/01-init&call.md) — `__init__`, `__call__`
+- [oop-fundamentals/02-inherit.md](oop-fundamentals/02-inherit.md) — Inheritance and multiple inheritance
+- [oop-fundamentals/03-decorators.md](oop-fundamentals/03-decorators.md) — `@abstractmethod`, `@classmethod`, `@staticmethod`, `@property`, `@lru_cache` & singleton
 
 ---
 ## Packages & Imports
 
-- [packages-and-imports/packages-and-init.md](packages-and-imports/packages-and-init.md) — Packages, import flow, pycache, `__init__.py`, `__all__`
-- [packages-and-imports/import-styles.md](packages-and-imports/import-styles.md) — Absolute vs relative imports, accessing package objects
+- [packages-and-imports/01-packages-and-init.md](packages-and-imports/01-packages-and-init.md) — Packages, import flow, pycache, `__init__.py`, `__all__`
+- [packages-and-imports/02-import-styles.md](packages-and-imports/02-import-styles.md) — Absolute vs relative imports, accessing package objects
 - [syspath.md](syspath.md) — `python -m` vs running a file directly, `sys.path[0]`
 
 ---
 ## Environments
 
-- [environments/project-environments.md](environments/project-environments.md) — Why every project needs its own dependency list
-- [environments/uv-and-pip.md](environments/uv-and-pip.md) — `uv` vs `pip`
-- [environments/venv.md](environments/venv.md) — Virtual environments, setup with `uv` and with `pip`
+- [environments/01-project-environments.md](environments/01-project-environments.md) — Why every project needs its own dependency list
+- [environments/02-uv-and-pip.md](environments/02-uv-and-pip.md) — `uv` vs `pip`
+- [environments/03-venv.md](environments/03-venv.md) — Virtual environments, setup with `uv` and with `pip`
 
 ---
 ## Language Basics
@@ -54,8 +54,8 @@
 ---
 ## OS & Config
 
-- [os-and-config/os-module.md](os-and-config/os-module.md) — `os` module, `os.environ`, `os.getenv`
-- [os-and-config/env-variables.md](os-and-config/env-variables.md) — `.env` files, `python-dotenv`
+- [os-and-config/01-os-module.md](os-and-config/01-os-module.md) — `os` module, `os.environ`, `os.getenv`
+- [os-and-config/02-env-variables.md](os-and-config/02-env-variables.md) — `.env` files, `python-dotenv`
 - [path/pathlib.md](path/pathlib.md) — `pathlib`: paths as objects, the `/` operator, `.resolve()`
 
 ---

@@ -3,7 +3,7 @@ title: Serverless 與 Lambda 概念
 aliases: [Lambda, serverless]
 tags: [aws, serverless, lambda]
 created: 2026-10-17
-related: ["[[Overview]]"]
+related: ["[[aws/certified-solutions-architect–associate/self-notes/EC2/Basics/01-Overview]]"]
 ---
 
 # Serverless 與 Lambda 概念
@@ -50,4 +50,4 @@ flowchart LR
 - 從 EC2 換到 Lambda，你交出去的是 Runtime 和 OS 兩層，換來自動 scaling 和按使用量計費。
 
 > [!note] 和原筆記截圖的差異
-> 原筆記的對照圖把 EC2 的五層（包括 Virtualization、Hardware）全部畫在「YOUR RESPONSIBILITY」框內。按照 AWS Shared Responsibility Model，EC2 的 virtualization 和 hardware 由 AWS 負責，用戶負責 OS 以上，所以上表做了修正。（推論：依據 EC2 屬 IaaS，見 [../EC2/Basics/Overview.md](../EC2/Basics/Overview.md)）
+> 原筆記的對照圖把 EC2 的五層（包括 Virtualization、Hardware）全部畫在「YOUR RESPONSIBILITY」框內。按照 AWS Shared Responsibility Model，EC2 的 virtualization 和 hardware 由 AWS 負責，用戶負責 OS 以上，所以上表做了修正。（推論：依據 EC2 屬 IaaS，見 [../EC2/Basics/01-Overview.md](../EC2/Basics/01-Overview.md)）

@@ -3,7 +3,7 @@ title: S3 基礎
 aliases: [S3, Simple Storage Service, bucket, object, key]
 tags: [aws, s3, storage]
 created: 2026-12-22
-related: ["[[02-Access-Control]]", "[[03-Static-Website]]", "[[EBS]]", "[[EFS]]"]
+related: ["[[02-Access-Control]]", "[[03-Static-Website]]", "[[01-EBS]]", "[[05-EFS]]"]
 ---
 
 # S3 基礎
@@ -89,7 +89,7 @@ Bucket 是平的，裡面只有一個個 key **[文件]**：
 ---
 ## 4. 什麼時候用 S3，什麼時候用 EBS 或 EFS？
 
-| | S3 | [EBS](../EC2/Instance-Storage/EBS.md) | [EFS](../EC2/Instance-Storage/EFS.md) |
+| | S3 | [01-EBS](../EC2/Instance-Storage/01-EBS.md) | [05-EFS](../EC2/Instance-Storage/05-EFS.md) |
 |---|---|---|---|
 | 是什麼 | 用 HTTP API 存取的檔案庫 | 接在 EC2 上的硬碟 | 多台 EC2 共用的網路檔案系統 |
 | 誰能用 | 有權限的人或服務 | 通常是一台 EC2 | 多台 EC2 |

@@ -12,26 +12,26 @@
 
 See [core-runnables/README.md](core-runnables/README.md) for the folder index, the selection guide, and the shared pitfalls table.
 
-- [core-runnables/runnable-basics.md](core-runnables/runnable-basics.md) — The `Runnable` interface, `.invoke()`/`.stream()`/`.batch()`, `Runnable[In, Out]` type parameters, custom Runnables
-- [core-runnables/runnable-serializable.md](core-runnables/runnable-serializable.md) — `RunnableSerializable`, Pydantic constraints, serialization API, whether to subclass
-- [core-runnables/lcel-basics.md](core-runnables/lcel-basics.md) — LCEL syntax and composition
-- [core-runnables/runnable-sequence.md](core-runnables/runnable-sequence.md) — `RunnableSequence`, In/Out alignment, type erasure
-- [core-runnables/runnable-parallel.md](core-runnables/runnable-parallel.md) — `RunnableParallel`, implicit dict conversion, concurrency
-- [core-runnables/runnable-each.md](core-runnables/runnable-each.md) — `RunnableEach` / `.map()` vs `.batch()`
-- [core-runnables/runnable-lambda-and-tools.md](core-runnables/runnable-lambda-and-tools.md) — `RunnableLambda`, single-positional-arg limit, `bind_tools()`
-- [core-runnables/runnable-generator.md](core-runnables/runnable-generator.md) — `RunnableGenerator`, transforming a stream without blocking it
-- [core-runnables/runnable-passthrough.md](core-runnables/runnable-passthrough.md) — `RunnablePassthrough`, `.assign()`
-- [core-runnables/runnable-pick.md](core-runnables/runnable-pick.md) — `RunnablePick`
-- [core-runnables/runnable-branch.md](core-runnables/runnable-branch.md) — `RunnableBranch`, when to switch to LangGraph
-- [core-runnables/runnable-binding.md](core-runnables/runnable-binding.md) — `.bind()`, `.with_config()`, `.with_types()`, `.with_listeners()`
-- [core-runnables/runnable-configurable.md](core-runnables/runnable-configurable.md) — `configurable_fields`, `configurable_alternatives`
+- [core-runnables/01-runnable-basics.md](core-runnables/01-runnable-basics.md) — The `Runnable` interface, `.invoke()`/`.stream()`/`.batch()`, `Runnable[In, Out]` type parameters, custom Runnables
+- [core-runnables/02-runnable-serializable.md](core-runnables/02-runnable-serializable.md) — `RunnableSerializable`, Pydantic constraints, serialization API, whether to subclass
+- [core-runnables/03-lcel-basics.md](core-runnables/03-lcel-basics.md) — LCEL syntax and composition
+- [core-runnables/04-runnable-sequence.md](core-runnables/04-runnable-sequence.md) — `RunnableSequence`, In/Out alignment, type erasure
+- [core-runnables/05-runnable-parallel.md](core-runnables/05-runnable-parallel.md) — `RunnableParallel`, implicit dict conversion, concurrency
+- [core-runnables/06-runnable-each.md](core-runnables/06-runnable-each.md) — `RunnableEach` / `.map()` vs `.batch()`
+- [core-runnables/07-runnable-lambda-and-tools.md](core-runnables/07-runnable-lambda-and-tools.md) — `RunnableLambda`, single-positional-arg limit, `bind_tools()`
+- [core-runnables/08-runnable-generator.md](core-runnables/08-runnable-generator.md) — `RunnableGenerator`, transforming a stream without blocking it
+- [core-runnables/09-runnable-passthrough.md](core-runnables/09-runnable-passthrough.md) — `RunnablePassthrough`, `.assign()`
+- [core-runnables/10-runnable-pick.md](core-runnables/10-runnable-pick.md) — `RunnablePick`
+- [core-runnables/11-runnable-branch.md](core-runnables/11-runnable-branch.md) — `RunnableBranch`, when to switch to LangGraph
+- [core-runnables/12-runnable-binding.md](core-runnables/12-runnable-binding.md) — `.bind()`, `.with_config()`, `.with_types()`, `.with_listeners()`
+- [core-runnables/13-runnable-configurable.md](core-runnables/13-runnable-configurable.md) — `configurable_fields`, `configurable_alternatives`
 
 ---
 ## Retrieval
 
-- [retrieval/retriever-interface.md](retrieval/retriever-interface.md) — `Retriever`, `as_retriever`, `retriever.invoke()`
-- [retrieval/retriever-parameters.md](retrieval/retriever-parameters.md) — `search_type`, `search_kwargs`, metadata filters
-- [retrieval/base-retriever-and-callbacks.md](retrieval/base-retriever-and-callbacks.md) — `BaseRetriever`, `CallbackManagerForRetrieverRun`
+- [retrieval/01-retriever-interface.md](retrieval/01-retriever-interface.md) — `Retriever`, `as_retriever`, `retriever.invoke()`
+- [retrieval/02-retriever-parameters.md](retrieval/02-retriever-parameters.md) — `search_type`, `search_kwargs`, metadata filters
+- [retrieval/03-base-retriever-and-callbacks.md](retrieval/03-base-retriever-and-callbacks.md) — `BaseRetriever`, `CallbackManagerForRetrieverRun`
 
 ---
 ## Prompts
@@ -41,16 +41,16 @@ See [core-runnables/README.md](core-runnables/README.md) for the folder index, t
 ---
 ## Resilience & Dynamic Routing
 
-- [resilience-and-routing/with-fallbacks.md](resilience-and-routing/with-fallbacks.md) — `with_fallbacks`
-- [resilience-and-routing/callbacks.md](resilience-and-routing/callbacks.md) — Callback event lifecycle
-- [resilience-and-routing/with-retry.md](resilience-and-routing/with-retry.md) — `with_retry`
-- [resilience-and-routing/circuit-breaker.md](resilience-and-routing/circuit-breaker.md) — Shared circuit breaker pattern
+- [resilience-and-routing/01-with-retry.md](resilience-and-routing/01-with-retry.md) — `with_retry`
+- [resilience-and-routing/02-with-fallbacks.md](resilience-and-routing/02-with-fallbacks.md) — `with_fallbacks`
+- [resilience-and-routing/03-circuit-breaker.md](resilience-and-routing/03-circuit-breaker.md) — Shared circuit breaker pattern
+- [resilience-and-routing/04-callbacks.md](resilience-and-routing/04-callbacks.md) — Callback event lifecycle
 
 ---
 ## Structured Output
 
-- [structured-output/output-parsers.md](structured-output/output-parsers.md) — `StrOutputParser`, `PydanticOutputParser`, `JsonOutputParser`
-- [structured-output/with-structured-output.md](structured-output/with-structured-output.md) — `with_structured_output`
+- [structured-output/01-output-parsers.md](structured-output/01-output-parsers.md) — `StrOutputParser`, `PydanticOutputParser`, `JsonOutputParser`
+- [structured-output/02-with-structured-output.md](structured-output/02-with-structured-output.md) — `with_structured_output`
 
 ---
 ## LangGraph
@@ -60,23 +60,23 @@ See [core-runnables/README.md](core-runnables/README.md) for the folder index, t
 ---
 ## RAG Architecture (chain-based Knowledge Base Project)
 
-- [rag-architecture/project-overview.md](rag-architecture/project-overview.md) — Full project layout
-- [rag-architecture/prompt-layer.md](rag-architecture/prompt-layer.md)
-- [rag-architecture/loader-layer.md](rag-architecture/loader-layer.md)
-- [rag-architecture/splitter-layer.md](rag-architecture/splitter-layer.md)
-- [rag-architecture/embeddings-layer.md](rag-architecture/embeddings-layer.md)
-- [rag-architecture/retriever-layer.md](rag-architecture/retriever-layer.md)
-- [rag-architecture/chains-layer.md](rag-architecture/chains-layer.md)
-- [rag-architecture/pipeline-layer.md](rag-architecture/pipeline-layer.md)
+- [rag-architecture/01-project-overview.md](rag-architecture/01-project-overview.md) — Full project layout
+- [rag-architecture/02-loader-layer.md](rag-architecture/02-loader-layer.md)
+- [rag-architecture/03-splitter-layer.md](rag-architecture/03-splitter-layer.md)
+- [rag-architecture/04-embeddings-layer.md](rag-architecture/04-embeddings-layer.md)
+- [rag-architecture/05-retriever-layer.md](rag-architecture/05-retriever-layer.md)
+- [rag-architecture/06-prompt-layer.md](rag-architecture/06-prompt-layer.md)
+- [rag-architecture/07-chains-layer.md](rag-architecture/07-chains-layer.md)
+- [rag-architecture/08-pipeline-layer.md](rag-architecture/08-pipeline-layer.md)
 
 ---
 ## Graph Architecture (LangGraph-based Knowledge Base Project)
 
-- [graph-architecture/state.md](graph-architecture/state.md) — Global state object
-- [graph-architecture/graphs-layer.md](graph-architecture/graphs-layer.md) — `base.py`, `adaptive_rag.py`, `corrective_rag.py`, `self_rag.py`
-- [graph-architecture/nodes-layer.md](graph-architecture/nodes-layer.md) — `rewriter.py`, `retrieval.py`, `grader.py`, `fallback.py`
-- [graph-architecture/edges-layer.md](graph-architecture/edges-layer.md) — `conditional.py`
-- [graph-architecture/tools-layer.md](graph-architecture/tools-layer.md) — `web_search.py`, `database_query.py`, `factory.py`
+- [graph-architecture/01-state.md](graph-architecture/01-state.md) — Global state object
+- [graph-architecture/02-tools-layer.md](graph-architecture/02-tools-layer.md) — `web_search.py`, `database_query.py`, `factory.py`
+- [graph-architecture/03-nodes-layer.md](graph-architecture/03-nodes-layer.md) — `rewriter.py`, `retrieval.py`, `grader.py`, `fallback.py`
+- [graph-architecture/04-edges-layer.md](graph-architecture/04-edges-layer.md) — `conditional.py`
+- [graph-architecture/05-graphs-layer.md](graph-architecture/05-graphs-layer.md) — `base.py`, `adaptive_rag.py`, `corrective_rag.py`, `self_rag.py`
 
 ---
 ## Chat & Messages
