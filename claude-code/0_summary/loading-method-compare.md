@@ -50,7 +50,7 @@ Hooks 不做目錄 walk-up，它跟著 **settings 的固定 scope**：
 | Project | repo 的 `.claude/settings.json`，**從 session 執行的目錄讀** |
 | Local | `.claude/settings.local.json`，v2.1.211 起在 **git repo root**（經 worktree 解析），涵蓋任何子目錄啟動的 session |
 
-**推論**（依上表的 Project scope 定義）：
+**實測**（2026-12-24，Claude Code 2.1.332，見 [6_only-subfolder.md](../3_hooks/6_only-subfolder.md)）：
 - 有 `parent/.claude/settings.json` 和 `parent/sub/.claude/settings.json` 兩份
 - 在 `sub/` 啟動 → 只有 `sub` 那份算 project scope
 - parent 的 hooks 不存在

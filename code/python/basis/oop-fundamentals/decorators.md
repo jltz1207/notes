@@ -34,8 +34,25 @@ def fetch_users():
 
 - In python, it doesn’t have a separate **interface** keyword like C\#
 
-| class VectorStore(ABC):     """Common interface for all vector database backends."""     @abstractmethod     def upsert(self, vectors: list\[VectorRecord\]) \-\> None:         """Insert or update vectors in the store."""         ...     @abstractmethod     def query(         self,         embedding: list\[float\],         top\_k: int \= 5,         filters: Optional\[dict\] \= None,     ) \-\> list\[QueryResult\]:         """Return the top\_k most similar vectors, optionally filtered by metadata."""         ... |
-| :---- |
+```python
+class VectorStore(ABC):
+    """Common interface for all vector database backends."""
+
+    @abstractmethod
+    def upsert(self, vectors: list[VectorRecord]) -> None:
+        """Insert or update vectors in the store."""
+        ...
+
+    @abstractmethod
+    def query(
+        self,
+        embedding: list[float],
+        top_k: int = 5,
+        filters: Optional[dict] = None,
+    ) -> list[QueryResult]:
+        """Return the top_k most similar vectors, optionally filtered by metadata."""
+        ...
+```
 
 ```python
 from vectorstore.base import VectorStore, VectorRecord, QueryResult

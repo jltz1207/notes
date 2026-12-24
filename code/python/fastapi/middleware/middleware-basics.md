@@ -54,20 +54,22 @@ async def add_process_time_header(request: Request, call_next):
 
 - predefined by fastapi
 
+```python
 from fastapi.middleware.cors import CORSMiddleware
 
-app \= FastAPI()
+app = FastAPI()
 
-origins \= \[  
-    "http://localhost:3000",  \# Your React/Frontend URL  
-    "https://yourdomain.com",  
-\]
+origins = [
+    "http://localhost:3000",  # Your React/Frontend URL
+    "https://yourdomain.com",
+]
 
-app.add\_middleware(  
-    CORSMiddleware,  
-    allow\_origins=origins,  
-    allow\_credentials=True,  
-    allow\_methods=\["\*"\],  
-    allow\_headers=\["\*"\],  
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
+```
 

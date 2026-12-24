@@ -20,24 +20,26 @@ def upgrade() -> None:
 
 **(B) set nullable first**
 
-def upgrade() \-\> None:  
-    \# Step 1: add as nullable first — existing rows can't satisfy NOT NULL yet  
-    op.add\_column(  
-        'AsistantKnowledgeBases',  
-        sa.Column('created\_by', sa.String(length=255), nullable=True)  
+```python
+def upgrade() -> None:
+    # Step 1: add as nullable first — existing rows can't satisfy NOT NULL yet
+    op.add_column(
+        'AsistantKnowledgeBases',
+        sa.Column('created_by', sa.String(length=255), nullable=True)
     )
 
-    \# Step 2: one-time backfill for all existing rows  
-    op.execute(  
-        "UPDATE \\"AsistantKnowledgeBases\\" SET created\_by \= 'system' WHERE created\_by IS NULL"  
+    # Step 2: one-time backfill for all existing rows
+    op.execute(
+        "UPDATE \"AsistantKnowledgeBases\" SET created_by = 'system' WHERE created_by IS NULL"
     )
 
-    \# Step 3: now safe to enforce NOT NULL — every row has a value  
-    op.alter\_column(  
-        'AsistantKnowledgeBases',  
-        'created\_by',  
-        nullable=False  
-    )  
+    # Step 3: now safe to enforce NOT NULL — every row has a value
+    op.alter_column(
+        'AsistantKnowledgeBases',
+        'created_by',
+        nullable=False
+    )
+```
 
 ---
 
@@ -64,12 +66,16 @@ change the automatic script
 
 - reuse the enum variable inside the postgre
 
-    op.create\_table('AsistantKnowledgeBases',  
-    sa.Column(  
-            'status',  
-            postgresql.ENUM('ACTIVE', 'ARCHIVED', 'DELETED', name\='statusenum', create\_type\=False), \# \<-- CRITICAL  
-            nullable\=False  
-        ),
+```python
+op.create_table('AsistantKnowledgeBases',
+sa.Column(
+        'status',
+        postgresql.ENUM('ACTIVE', 'ARCHIVED', 'DELETED', name='statusenum', create_type=False), # <-- CRITICAL
+        nullable=False
+    ),
+    # ... other columns
+)
+```
 
 ---
 

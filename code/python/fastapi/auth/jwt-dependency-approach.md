@@ -39,20 +39,22 @@ def read_user_me(current_user: str = Depends(get_current_user)):
 ---
 ## 2\. createToken function (jwtService)
 
-from datetime import datetime, timedelta, timezone  
-from jose import jwt  
-from core import settings 
+```python
+from datetime import datetime, timedelta, timezone
+from jose import jwt
+from core import settings
 
-class JwtService:  
-    @staticmethod  
-    def create\_token(payload: dict) \-\> str:  
-         
-        to\_encode \= payload.copy()  
-        expire \= datetime.now(timezone.utc) \+ timedelta(minutes=settings.ACCESS\_TOKEN\_EXPIRE\_MINUTES)  
-        to\_encode.update({"exp": expire})  
-        return jwt.encode(to\_encode, settings.SECRET\_KEY, algorithm=settings.ALGORITHM)
+class JwtService:
+    @staticmethod
+    def create_token(payload: dict) -> str:
 
-jwt\_service \= JwtService()
+        to_encode = payload.copy()
+        expire = datetime.now(timezone.utc) + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
+        to_encode.update({"exp": expire})
+        return jwt.encode(to_encode, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
+
+jwt_service = JwtService()
+```
 
 ---
 ## 3\. get\_current\_user function
@@ -63,34 +65,38 @@ jwt\_service \= JwtService()
 ---
 ### **First Approach: Security Dependencies (RECOMMEND)**
 
-from datetime import datetime, timedelta, timezone  
-from fastapi import FastAPI, Depends, HTTPException, status  
-from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm  
-from jose import JWTError, jwt  
-from database import get\_db \# Assuming you have a get\_db dependency
+```python
+from datetime import datetime, timedelta, timezone
+from fastapi import FastAPI, Depends, HTTPException, status
+from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
+from jose import JWTError, jwt
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+from database import get_db # Assuming you have a get_db dependency
 
-oauth2\_scheme \= OAuth2PasswordBearer(tokenUrl="token")
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
 
-SECRET\_KEY \= "your-super-secret-key-change-me"   
-ALGORITHM \= "HS256"
+SECRET_KEY = "your-super-secret-key-change-me"
+ALGORITHM = "HS256"
 
-async def get\_current\_user(token: str \= Depends(oauth2\_scheme), db:Session \= Depends(get\_db)):  
-    credentials\_exception \= HTTPException(  
-        status\_code=status.HTTP\_401\_UNAUTHORIZED,  
-        detail="Could not validate credentials",  
-        headers={"WWW-Authenticate": "Bearer"},  
-    )  
-    try:  
-        payload \= jwt.decode(token, SECRET\_KEY, algorithms=\[ALGORITHM\])  
-        payloadEmail: str \= payload.get("sub")  
-        if payloadEmail is None:  
-            raise credentials\_exception  
-    except JWTError:  
-        raise credentials\_exception  
-      
-    user \= db.execute(select(User).where(User.email \== payloadEmail)).scalars().first()  
-      
+async def get_current_user(token: str = Depends(oauth2_scheme), db:Session = Depends(get_db)):
+    credentials_exception = HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Could not validate credentials",
+        headers={"WWW-Authenticate": "Bearer"},
+    )
+    try:
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        payloadEmail: str = payload.get("sub")
+        if payloadEmail is None:
+            raise credentials_exception
+    except JWTError:
+        raise credentials_exception
+
+    user = db.execute(select(User).where(User.email == payloadEmail)).scalars().first()
+
     return user
+```
 
 - dependencies approach  
 - **2. It creates the "Lock" Icon in Swagger Docs**
@@ -106,34 +112,36 @@ async def get\_current\_user(token: str \= Depends(oauth2\_scheme), db:Session \
 ---
 ## 4\. Routes
 
-from datetime import datetime, timedelta, timezone  
-from fastapi import FastAPI, Depends, HTTPException, status  
-from app.services import OAuth2PasswordBearer  
-from jose import JWTError, jwt  
-from passlib.context import CryptContext  
-from pydantic import BaseModel  
+```python
+from datetime import datetime, timedelta, timezone
+from fastapi import FastAPI, Depends, HTTPException, status
+from jose import JWTError, jwt
+from passlib.context import CryptContext
+from pydantic import BaseModel
+from sqlalchemy.orm import Session
 from app.jwtService import JwtService
 
-@app.post("/token")  
-async def login(loginModel: UserLogin, db: Session \= Depends(get\_db)):  
-      
-   …  
-  \# after success  
-   jwtToken \= JwtService.createToken({"sub": loginModel.email})  
-      
-    return {  
-        "jwtToken ": jwtToken ,   
-        "token\_type": "bearer"  
+@app.post("/token")
+async def login(loginModel: UserLogin, db: Session = Depends(get_db)):
+
+    ...
+  # after success
+    jwtToken = JwtService.create_token({"sub": loginModel.email})
+
+    return {
+        "jwtToken": jwtToken,
+        "token_type": "bearer"
     }
 
-\#\#\#\#\#\#\#\#\#\#\#\#\#\#\#\#\#\#\#\#\#\#\#\#\#\#\#\#\#\#\#\#\#\#\#\#\#\#\#\#\#\#\#\#\#\#\#\#\#
+#################################################
 
-@app.get("/users/me")  
-async def read\_users\_me(current\_user: dict \= Depends(get\_current\_user)):  
-    """  
-    A protected route that requires a valid JWT.  
-    """  
-    return {"message": "Success\!", "user": current\_user}
+@app.get("/users/me")
+async def read_users_me(current_user: dict = Depends(get_current_user)):
+    """
+    A protected route that requires a valid JWT.
+    """
+    return {"message": "Success!", "user": current_user}
+```
 
 ---
 

@@ -30,14 +30,14 @@ engine = create_engine('mysql+mysqlconnector://root:password@localhost:3306/test
 DBSession = sessionmaker(bind=engine)
 ```
 
-| init table with Base ```python
+Init table with Base:
+
+```python
 class School(Base):
     __tablename__ = 'school'
     id = ...
     name = ...
 ```
- |
-| :---- |
 
 ---
 
@@ -61,10 +61,12 @@ session.close()
 
 app/main.py
 
-from app.models import Base  \# Import to register models
+```python
+from app.models import Base  # Import to register models
 
-\# Create tables on startup (development only; use Alembic for production)  
-Base.metadata.create\_all(bind\=engine)
+# Create tables on startup (development only; use Alembic for production)
+Base.metadata.create_all(bind=engine)
+```
 
 - **Table Creation:** Base.metadata.create\_all() creates all tables defined in your models  
 - **Model Registration**: Importing Base ensures all models are registered

@@ -9,7 +9,7 @@ from abc import ABC, abstractmethod
 
 class BaseRouter(ABC):
     @abstractmethod
-    async def route(self, query: str, ctx: RouterContext) -> RouteDecision: ...
+    async def route(self, query: str, ctx: RouterContext) -> RouteResult: ...
 
 class RuleRouter(BaseRouter): ...
 class EmbeddingRouter(BaseRouter): ...
@@ -18,8 +18,10 @@ class CascadeRouter(BaseRouter):        # 組合上述三者
     def __init__(self, routers: list[BaseRouter]): ...
 class NoOpRouter(BaseRouter):           # ← 關鍵
     async def route(self, query, ctx):
-        return RouteDecision(route="LOOKUP", confidence=1.0)
+        return RouteResult(route="LOOKUP", confidence=1.0)
 ```
+
+`RouteResult` 的定義見 [routing-methods.md](../02-implementation/routing-methods.md) <u>Section 4.5</u>。
 
 **`NoOpRouter` 很關鍵。** 有了它，「關掉 router」和「開啟 router」走的是同一條程式碼路徑，不會有 `if router is not None` 散落各處，ablation 實驗才不會被汙染。
 
@@ -51,7 +53,7 @@ class RAGState(TypedDict):
     query: str
     resolved_query: str
     route: str
-    confidence: float
+    confidence: float | None      # None：L3 LLM 決定的，沒有可信的分數
     filters: dict
     documents: list
     answer: str
@@ -60,15 +62,17 @@ class RAGState(TypedDict):
 async def resolve_query(state): ...
 async def route_query(state):
     d = await router.route(state["resolved_query"], ctx)
+    conf = "n/a" if d.confidence is None else f"{d.confidence:.2f}"
     return {
         "route": d.route, "confidence": d.confidence, "filters": d.filters,
-        "trace": state["trace"] + [f"route={d.route} conf={d.confidence:.2f}"],
+        "trace": state["trace"] + [f"route={d.route} conf={conf}"],
     }
 
 THRESHOLD = 0.70
 
 def select_branch(state) -> Literal["lookup", "global", "metadata", "multi_hop", "refuse"]:
-    if state["confidence"] < THRESHOLD:
+    conf = state["confidence"]
+    if conf is not None and conf < THRESHOLD:
         return "lookup"                      # 保底
     return {
         "LOOKUP": "lookup", "GLOBAL": "global", "METADATA": "metadata",

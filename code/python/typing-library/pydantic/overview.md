@@ -204,14 +204,20 @@ return db_staff
 ---
 ## Highlighted function
 
-data.model\_dump()
+```python
+data.model_dump()
+```
 
 - convert **Pydantic model** to **python dictionary**
 
-data.model\_dump\_json()
+```python
+data.model_dump_json()
+```
 
 - convert Pydantic model to JSON-formatted string
 
-user\_pydantic \= UserResponse..model\_validate(db\_user)
+```python
+user_pydantic = UserResponse.model_validate(db_user)
+```
 
 - convert db model to pydantic model

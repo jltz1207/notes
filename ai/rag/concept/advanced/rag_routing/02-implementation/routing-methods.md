@@ -121,6 +121,7 @@ class EmbeddingRouter:
 冷啟動最快，適合驗證 taxonomy 是否合理。
 
 ```python
+from langchain_core.prompts import ChatPromptTemplate
 from pydantic import BaseModel, Field
 from typing import Literal
 
@@ -142,7 +143,7 @@ OUT_OF_SCOPE: 與知識庫無關。
 
 問題：{query}"""
 
-router_chain = prompt | llm.with_structured_output(RouteDecision)
+router_chain = ChatPromptTemplate.from_template(ROUTER_PROMPT) | llm.with_structured_output(RouteDecision)
 ```
 
 ---
@@ -166,19 +167,30 @@ LLM 自報的 confidence 普遍過度自信，不要用。替代方案：
 ## 4.5 混合式（實務最佳解）
 
 ```python
-async def route(query: str) -> RouteDecision:
+class RouteResult(BaseModel):
+    route: str
+    confidence: float | None = None     # None：LLM 決定的，不用它自報的分數
+    filters: dict = Field(default_factory=dict)
+
+async def route(query: str) -> RouteResult:
     # L1: 規則 fast path（~30% 命中，<1ms）
     if r := rule_route(query):
-        return RouteDecision(route=r, confidence=1.0)
+        return RouteResult(route=r, confidence=1.0)
 
     # L2: embedding（~60% 命中，20ms）
     r, score = emb_router.route(query)
-    if score >= 0.75:
-        return RouteDecision(route=r, confidence=score)
+    if score >= emb_router.threshold:   # 0.70，和 4.3 同一個值
+        return RouteResult(route=r, confidence=score)
 
     # L3: LLM（~10% 流量，500ms）
-    return await llm_router.ainvoke(query)
+    d = await router_chain.ainvoke({"query": query})
+    return RouteResult(route=d.route, filters=d.filters)
 ```
+
+- `RouteDecision`（4.4）是 LLM 的輸出 schema，刻意沒有 `confidence`。
+- `RouteResult` 是整個 router 的回傳值，只有 L1、L2 會填 `confidence`。
+- 下游用 `confidence < 0.70` 保底走 `LOOKUP` 時，要先處理 `None`，否則比較會出錯（見 [langgraph-implementation.md](../04-engineering/langgraph-implementation.md) <u>Section 6.3</u>）。
+- `None` 時直接採用 LLM 的 route，不走保底（推論）：L3 只收 L2 低於門檻的 query，全部保底等於白跑 L3。要對 L3 也設門檻，就用 4.4 的 logprobs 填 `confidence`。
 
 三層串接讓平均延遲降到 ~70ms，同時保有 LLM 在困難案例上的準確率。
 

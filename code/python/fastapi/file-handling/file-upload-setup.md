@@ -4,11 +4,13 @@
 
 ### 1\. Image Folder
 
-from fastapi.staticfiles import StaticFiles  
+```python
+from fastapi.staticfiles import StaticFiles
 from fastapi import FastAPI
 
-app \= FastAPI()  
+app = FastAPI()
 app.mount("/images", StaticFiles(directory="app/static/images"), name="images")
+```
 
 - “/images” \=\> **url subfolder**  
 - “app/static/images” \=\> relative path from **starting point (webapi)**  
@@ -84,11 +86,14 @@ async def profile_upload(
 
 #### (B) Upload data
 
+```python
 from fastapi import UploadFile
 
-async def create\_profile(  
-    data:UploadFile  
+async def create_profile(
+    data:UploadFile
 ):
+    ...
+```
 
 **or** 
 

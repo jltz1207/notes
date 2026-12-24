@@ -35,39 +35,41 @@ Callbacks work as **asynchronous/synchronous event listeners** bound to the exec
 ---
 ## Code
 
-from langchain\_core.callbacks import BaseCallbackHandler
+```python
+from langchain_core.callbacks import BaseCallbackHandler
 
-class TokenAndLatencyTracker(BaseCallbackHandler):  
-     
-    \# 1\. Runs BEFORE the call  
-    def on\_llm\_start(self, serialized, prompts, \*\*kwargs):  
-        print("🚀 Sending prompt to model...")  
-        \# Inspect the exact payload going out  
-        for p in prompts:  
-            print(f"Prompt preview: {p\[:50\]}...")
+class TokenAndLatencyTracker(BaseCallbackHandler):
 
-    \# 2\. Runs AFTER a successful call  
-    def on\_llm\_end(self, response, \*\*kwargs):  
-        print("✅ Model returned a response.")  
-        \# Extract token usage from response metadata  
-        token\_usage \= response.llm\_output.get("token\_usage", {})  
-        print(f"Tokens used: {token\_usage}")
+    # 1. Runs BEFORE the call
+    def on_llm_start(self, serialized, prompts, **kwargs):
+        print("🚀 Sending prompt to model...")
+        # Inspect the exact payload going out
+        for p in prompts:
+            print(f"Prompt preview: {p[:50]}...")
 
-    \# 3\. Runs if the call FAILS  
-    def on\_llm\_error(self, error, \*\*kwargs):  
+    # 2. Runs AFTER a successful call
+    def on_llm_end(self, response, **kwargs):
+        print("✅ Model returned a response.")
+        # Extract token usage from response metadata
+        token_usage = response.llm_output.get("token_usage", {})
+        print(f"Tokens used: {token_usage}")
+
+    # 3. Runs if the call FAILS
+    def on_llm_error(self, error, **kwargs):
         print(f"❌ Error during execution: {error}")
 
-\# Option A: Attach the callback to the model directly  
-tracker \= TokenAndLatencyTracker()  
-model \= ChatOpenAI(model\="gpt-4o", callbacks\=\[tracker\])
+# Option A: Attach the callback to the model directly
+tracker = TokenAndLatencyTracker()
+model = ChatOpenAI(model="gpt-4o", callbacks=[tracker])
 
-\# Option B: Propagates through the entire chain execution just for this invocation  
-chain.invoke(  
-    {"input": "Explain quantum computing"},  
-    config\={"callbacks": \[tracker\]}  
+# Option B: Propagates through the entire chain execution just for this invocation
+chain.invoke(
+    {"input": "Explain quantum computing"},
+    config={"callbacks": [tracker]}
 )
 
-\# Option C: Pseudo-code inside LangChain core  
-for handler in self.callback\_manager.handlers:  
-    handler.on\_llm\_start(serialized, prompts, \*\*kwargs)
+# Option C: Pseudo-code inside LangChain core
+for handler in self.callback_manager.handlers:
+    handler.on_llm_start(serialized, prompts, **kwargs)
+```
 

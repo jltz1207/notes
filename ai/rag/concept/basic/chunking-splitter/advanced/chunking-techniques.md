@@ -133,7 +133,9 @@ Concept: Pros (vs Fixed-Length) — It prevents the "Mid-Sentence Cut" from Leve
 
 #### Example 
 
-splitter \= RecursiveCharacterTextSplitter(chunk\_size=500, chunk\_overlap=200, separators=\["\\n\\n", "\\n", " ", ""\])
+```python
+splitter = RecursiveCharacterTextSplitter(chunk_size=500, chunk_overlap=200, separators=["\n\n", "\n", " ", ""])
+```
 
 ```
 [ Document Start ] ----------------------------------------------------------->

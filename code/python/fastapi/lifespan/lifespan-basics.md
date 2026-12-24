@@ -34,26 +34,32 @@ async with lifespan(app):
 ### Example
 
 **client.py**  
-@asynccontextmanager  
-async def checkpointer\_lifespan():  
-    global \_saver  
-    clean\_url \= settings.DATABASE\_URL.replace("postgresql+psycopg://", "postgresql://")  
-    async with AsyncPostgresSaver.from\_conn\_string(clean\_url) as saver:  
-        await saver.setup()  
-        \_saver \= saver  
-        yield  
-        \_saver \= None
+
+```python
+@asynccontextmanager
+async def checkpointer_lifespan():
+    global _saver
+    clean_url = settings.DATABASE_URL.replace("postgresql+psycopg://", "postgresql://")
+    async with AsyncPostgresSaver.from_conn_string(clean_url) as saver:
+        await saver.setup()
+        _saver = saver
+        yield
+        _saver = None
+```
 
 - when start up, runs til **yield**  
 - when shut down, resume from **yield**
 
 **main.py**  
-@asynccontextmanager  
-async def lifespan(app: FastAPI):  
-    async with checkpointer\_lifespan():  
+
+```python
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    async with checkpointer_lifespan():
         yield
 
-app \= FastAPI(openapi\_tags\=tags\_metadata, lifespan\=lifespan)
+app = FastAPI(openapi_tags=tags_metadata, lifespan=lifespan)
+```
 
 ---
 

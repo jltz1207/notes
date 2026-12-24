@@ -177,20 +177,22 @@ When a document is uploaded, process it independently of everything else. It doe
 ---
 ### **A. Tag Every Vector with Universal Metadata**
 
-Store every vector with a standard schema that allows for multi-tenant and multi-file filtering.  
-JSON  
-{  
-  "id": "vector\_99812",  
-  "values": \[0.012, \-0.453, "..."\],  
-  "metadata": {  
-    "user\_id": "usr\_456",  
-    "notebook\_id": "nb\_88",  
-    "document\_id": "doc\_102",  
-    "parent\_id": "parent\_doc\_102\_sec3",  
-    "chunk\_type": "child", // "child", "parent", or "summary"  
-    "token\_count": 256  
-  }  
+Store every vector with a standard schema that allows for multi-tenant and multi-file filtering.
+
+```jsonc
+{
+  "id": "vector_99812",
+  "values": [0.012, -0.453, "..."],
+  "metadata": {
+    "user_id": "usr_456",
+    "notebook_id": "nb_88",
+    "document_id": "doc_102",
+    "parent_id": "parent_doc_102_sec3",
+    "chunk_type": "child", // "child", "parent", or "summary"
+    "token_count": 256
+  }
 }
+```
 
 ---
 ### **B. Index Hierarchically (Parent-Child Strategy)**
@@ -213,89 +215,86 @@ Since the index remains static, **the query pipeline is what adapts** based on t
 
 Read the front-end state:
 
-1. $N$ \= How many sources are **currently checked ON** by the user.  
-2. $T$ \= The current prompt token limit of your LLM (e.g., 128k or 1M context window).
+1. $N$ = How many sources are **currently checked ON** by the user.  
+2. $T$ = The current prompt token limit of your LLM (e.g., 128k or 1M context window).
 
-Python  
-active\_doc\_ids \= get\_user\_selected\_doc\_ids() \# e.g., \["doc\_1", "doc\_5", "doc\_12"\]  
-active\_doc\_count \= len(active\_doc\_ids)
+```python
+active_doc_ids = get_user_selected_doc_ids() # e.g., ["doc_1", "doc_5", "doc_12"]
+active_doc_count = len(active_doc_ids)
+```
 
 ---
 ### **Step 2: Dynamically Route Retrieval Strategy**
 
 Because you pre-indexed using hierarchical chunks, you can change retrieval strategies instantly at query time based on $N$:
 
-#### **Case A: Single Document Active ($N \= 1$)**
+#### **Case A: Single Document Active ($N = 1$)**
 
 * **Strategy:** High-depth retrieval.  
 * **Vector Target:** Retrieve top child chunks, but immediately swap them for their **Parent Chunks** or read full sections.  
 * **Query Payload:**  
-* Python
 
-filter \= {"notebook\_id": "nb\_88", "document\_id": active\_doc\_ids\[0\]}  
-top\_k \= 5  
-\# Fetch parent chunks for deep analysis
+```python
+filter = {"notebook_id": "nb_88", "document_id": active_doc_ids[0]}
+top_k = 5
+# Fetch parent chunks for deep analysis
+```
 
-*   
-* 
-
-#### **Case B: Moderate Documents Active ($N \= 2 \\text{ to } 10$)**
+#### **Case B: Moderate Documents Active ($N = 2 \text{ to } 10$)**
 
 * **Strategy:** Balanced precision RAG.  
-* **Vector Target:** Retrieve top child chunks, fetch adjacent surrounding paragraphs, and distribute budget proportionally ($Top\\\_K \\text{ per doc} \= \\frac{\\text{Total Context Budget}}{N}$).  
+* **Vector Target:** Retrieve top child chunks, fetch adjacent surrounding paragraphs, and distribute budget proportionally ($Top\_K \text{ per doc} = \frac{\text{Total Context Budget}}{N}$).  
 * **Query Payload:**  
-* Python
 
-filter \= {  
-    "notebook\_id": "nb\_88",   
-    "document\_id": {"$in": active\_doc\_ids},  
-    "chunk\_type": "child"  
-}  
-top\_k \= 15 \# Spread across active sources
+```python
+filter = {
+    "notebook_id": "nb_88",
+    "document_id": {"$in": active_doc_ids},
+    "chunk_type": "child"
+}
+top_k = 15 # Spread across active sources
+```
 
-*   
-* 
-
-#### **Case C: Mass Active Documents ($N \= 10 \\text{ to } 50+$)**
+#### **Case C: Mass Active Documents ($N = 10 \text{ to } 50+$)**
 
 * **Strategy:** High-breadth summary/snippet search.  
 * **Vector Target:** If $N$ is very large, retrieve **Document Summaries** first to identify which documents even matter, OR retrieve strictly small child snippets without parent expansion.  
 * **Query Payload:**  
-* Python
 
-\# Optional Stage 1: Search ONLY summary chunks across all 50 docs  
-filter \= {  
-    "notebook\_id": "nb\_88",   
-    "document\_id": {"$in": active\_doc\_ids},  
-    "chunk\_type": "summary"  
+```python
+# Optional Stage 1: Search ONLY summary chunks across all 50 docs
+filter = {
+    "notebook_id": "nb_88",
+    "document_id": {"$in": active_doc_ids},
+    "chunk_type": "summary"
 }
-
-*   
-* 
+```
 
 ---
 ## **Summary Architecture**
 
-                      \[ Document Uploaded \]  
-                                │  
-                  ┌─────────────┴─────────────┐  
-                  ▼                           ▼  
-        \[ Store Parent Chunks \]      \[ Vectorize Child Chunks \]  
-        (KV/Document Store)           (Vector Database)  
-                  │                           │  
-                  └─────────────┬─────────────┘  
-                                │  
-                    (Wait for User Query...)  
-                                │  
-                    \[ User Prompt Sent \]  
-                                │  
-               \[ Read Active Selected Doc IDs (N) \]  
-                                │  
-    ┌───────────────────────────┼───────────────────────────┐  
-    ▼                           ▼                           ▼  
-(N \= 1\)                     (N \= 2–10)                  (N \= 10+)  
-Fetch Child \-\>              Fetch Child \-\>              Fetch Child ONLY /  
+```text
+                      [ Document Uploaded ]
+                                │
+                  ┌─────────────┴─────────────┐
+                  ▼                           ▼
+        [ Store Parent Chunks ]      [ Vectorize Child Chunks ]
+        (KV/Document Store)           (Vector Database)
+                  │                           │
+                  └─────────────┬─────────────┘
+                                │
+                    (Wait for User Query...)
+                                │
+                    [ User Prompt Sent ]
+                                │
+               [ Read Active Selected Doc IDs (N) ]
+                                │
+    ┌───────────────────────────┼───────────────────────────┐
+    ▼                           ▼                           ▼
+(N = 1)                     (N = 2–10)                  (N = 10+)
+Fetch Child ->              Fetch Child ->              Fetch Child ONLY /
 Expand to Parents           Fetch Paragraphs            Summary Chunks
+```
 
 By decoupling storage from execution:
 

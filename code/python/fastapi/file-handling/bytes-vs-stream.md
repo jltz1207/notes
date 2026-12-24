@@ -10,7 +10,9 @@
 
 - Use **Bytes** when the data is small, and you need to inspect, modify, or pass the *whole* thing around instantly (like a small JSON string or a user avatar) 
 
-\[ Client \] \====( Entire 100MB File )====\> \[ Server RAM \] \====\> \[ Your Code Processes It \] 
+```text
+[ Client ] ====( Entire 100MB File )====> [ Server RAM ] ====> [ Your Code Processes It ]
+```
 
 ```python
 # The 'data' variable holds all 50 Megabytes right now
@@ -32,8 +34,10 @@ async def process_bytes(data: bytes = File(...)):
   
 
 
-\[ Client \] \===(chunk 3)=== (chunk 2)=== (chunk 1)===\> \[ Your Code Processes Chunk 1 \]  
-                                                    				  \[ Server RAM stays empty/low \]
+```text
+[ Client ] ===(chunk 3)=== (chunk 2)=== (chunk 1)===> [ Your Code Processes Chunk 1 ]
+                                                      [ Server RAM stays empty/low ]
+```
 
 ```python
 @app.post("/stream")

@@ -154,7 +154,7 @@ flowchart TD
     Q["Query"] --> L1{"L1 規則 fast path<br/>~30% 命中, 低於 1ms"}
     L1 -->|"命中"| OUT1["回傳 route"]
     L1 -->|"未命中"| L2{"L2 Embedding 相似度<br/>~60% 命中, ~20ms"}
-    L2 -->|"score ≥ 門檻(如0.75)"| OUT2["回傳 route + score當confidence"]
+    L2 -->|"score ≥ 門檻(0.70)"| OUT2["回傳 route + score當confidence"]
     L2 -->|"低於門檻"| L3["L3 LLM structured output<br/>~10% 流量, ~500ms"]
     L3 --> OUT3["回傳 route + reasoning<br/>+ 順便抽取 filters"]
 ```

@@ -14,7 +14,8 @@ related:
 > - 方法一：把 hook 設定移到 subfolder 的 `.claude/settings.json`，從那個目錄啟動才會載入。
 > - 方法二：在 script 裡用 stdin payload 的 `cwd` 判斷，不在目標資料夾就 `sys.exit(0)` 早退。
 > - 方法三：把方法二的判斷抽成共用函式。
-> - 建議方法一 + 方法二一起用：cwd 守衛當保險絲，以防 settings 的多層載入行為跟預期不同。
+> - 建議方法一 + 方法二一起用：cwd 守衛當保險絲，以防有人把設定放錯層。
+> - 實測：project 的 `settings.json` 不會往上層找，只看啟動的那個目錄。
 
 ---
 ## 方法一（最推薦）:把設定檔放進那個 subfolder
@@ -35,11 +36,23 @@ notes/
 
 這樣當你 `cd` 到 `claude-code` 再開 Claude Code,它才會載到這個 hook;在 `notes` 其他地方開就不會。
 
-> ⚠️ 這裡有個**我必須讓你查證**的點:Claude Code「往上層走(walk-up)找 settings、以及多層 settings 如何疊加/覆蓋」的精確行為,正是官方會調整、我記憶不保證跟得上現行版的東西。上層 `notes/.claude/settings.json` 的 hook **會不會**在你進 subfolder 時「連同」子層一起生效(疊加),還是「只用最近那層」,這會直接影響你要不要清掉上層那段。強烈建議照你的老習慣核一次官方 settings 文件的 precedence 規則。要我幫你查可以直接說。
+---
+### 實測：上層的 hook 不會一起載入
 
-<br/>
+兩份設定都有 `SessionStart` hook，各自把名稱寫進 log（2026-12-24，Claude Code 2.1.332，Windows 11，`claude -p`）：
 
-> **相關的既有推論**：[loading-method-compare.md](../0_summary/loading-method-compare.md) <u>Section 2</u> 依 Project scope 的定義推論：hooks 完全不 walk-up，從 `sub/` 啟動時只有 `sub` 那份 `.claude/settings.json` 算 project scope，parent 的 hooks 不會載入。這也是推論，未實測。
+| 從哪裡啟動 | 觸發的 hook |
+|---|---|
+| `notes/` | 只有 `notes/.claude/settings.json` |
+| `notes/claude-code/` | 只有 `notes/claude-code/.claude/settings.json` |
+| `notes/other/`（自己沒有設定檔） | 都沒有 |
+
+- Project 的 `settings.json` **不會往上層找，也不會疊加**，只看啟動的那個目錄。
+- `notes/` 是不是 git repo，後兩列的結果都一樣。
+- 所以在 `claude-code/` 啟動時，上層那份不會重複觸發。仍然要從上層移除，是為了避免在 `notes/` 啟動時觸發。
+
+> [!warning] 反過來也成立：從子資料夾啟動，上層的 project hook 全部不生效
+> 如果上層有安全檢查之類的 hook，要改放 `~/.claude/settings.json`，才會在每個目錄都觸發（引自官方文件的 User scope 定義，未實測）。
 
 ---
 ## 方法二:在 script 內部自己判斷 cwd(最保險、跨層級都可控)
@@ -64,7 +77,7 @@ if "claude-code" not in os.path.normpath(cwd).split(os.sep):
 ```
 
 重點:
-- 用 `payload.get("cwd")` 拿當前工作目錄(你查證過 `cwd` 是通用欄位,一定有)。
+- 用 `payload.get("cwd")` 拿當前工作目錄(`cwd` 是所有 hook event 的通用欄位)。
 - `os.path.normpath(...).split(os.sep)` 把路徑切成一段段,檢查 `claude-code` 是不是其中一層——比單純 `in` 字串比對更嚴謹(避免 `claude-code-backup` 這種誤中)。
 - 不符就 `sys.exit(0)` **乾淨退出**(不是 exit 2,因為 SessionStart 本來就不能擋,你只是「不想做事」而已)。
 
@@ -99,8 +112,8 @@ if not in_target_folder(payload.get("cwd", "")):
 
 | 方法 | 原理 | 適合時機 | 缺點 |
 |---|---|---|---|
-| **一、設定檔放 subfolder** | 靠 Claude Code 找設定檔的機制 | 你能接受動目錄結構,想最乾淨 | walk-up 疊加行為需查證 |
+| **一、設定檔放 subfolder** | 靠 Claude Code 找設定檔的機制 | 你能接受動目錄結構,想最乾淨 | 只看啟動目錄；從更深的子資料夾啟動就不觸發 |
 | **二、script 判斷 cwd** | 靠 script 自己看 `cwd` 早退 | 想要精確控制、不動設定結構 | 每支 script 要加守衛 |
 | **三、抽共用函式** | 同方法二但去重複 | script 變多時 | 多一個檔案 |
 
-**我的建議:方法一 + 方法二一起用。** 方法一負責「設定檔載入範圍」,方法二的 cwd 守衛當**保險絲**——就算哪天 settings 的 walk-up 行為跟你想的不一樣(這正是待查證的風險),script 內的 cwd 檢查也能兜底,確保絕不會在錯的資料夾亂載 progress.md。這種「不完全信任單一機制、加一層防呆」的做法,跟你做知識庫標 [VERIFY] 是同一種紀律。
+**建議:方法一 + 方法二一起用。** 方法一負責「設定檔載入範圍」,方法二的 cwd 守衛當**保險絲**——就算設定檔被放到上層,或日後 Claude Code 改了載入行為,script 內的 cwd 檢查也能兜底,確保不會在錯的資料夾載入 progress.md。

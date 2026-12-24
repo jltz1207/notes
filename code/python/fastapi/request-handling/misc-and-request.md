@@ -1,7 +1,9 @@
 # highlighted function
 
-user \= dict(username="jose", age=25)  
-user \= {“username”: “jose”, “age”: 25}
+```python
+user = dict(username="jose", age=25)
+user = {"username": "jose", "age": 25}
+```
 
 - to py dictionary
 
@@ -24,10 +26,13 @@ async def upload_raw(request: Request):
 
 ### request.base\_url
 
+```python
 from fastapi import APIRouter, Depends, HTTPException, Request
 
-@router.post("/login", response\_model \= UserDto)  
-async def login(loginModel: LoginModel, request:Request, db:Session \= Depends(get\_db)):
+@router.post("/login", response_model = UserDto)
+async def login(loginModel: LoginModel, request:Request, db:Session = Depends(get_db)):
+    ...
+```
 
 ---
 ### Keys

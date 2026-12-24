@@ -25,22 +25,24 @@
 
 ## Example Code (Race Condition)
 
-class store\_indexer:  
-    def \_\_init\_\_(self):  
-        self.collections \= Collection\_manager()
+```python
+class store_indexer:
+    def __init__(self):
+        self.collections = Collection_manager()
 
-    def add\_documents(self, docs: list\[Document\], user\_id: str, metadata: dict | None \= None):  
-        metadata \= metadata or {}  
-        user\_collection \= self.collections.get\_or\_create\_collection(user\_id)  
-        user\_collection.add\_documents(\[Document(page\_content \= doc.page\_content, metadata\= metadata | doc.metadata) for doc in docs\])  
-     
-    def query(self, query: str, user\_id: str):  
-        user\_collection \= self.collections.get\_or\_create\_collection(user\_id)  
-        user\_collection.query
+    def add_documents(self, docs: list[Document], user_id: str, metadata: dict | None = None):
+        metadata = metadata or {}
+        user_collection = self.collections.get_or_create_collection(user_id)
+        user_collection.add_documents([Document(page_content = doc.page_content, metadata= metadata | doc.metadata) for doc in docs])
 
-@lru\_cache(maxsize\=1)  
-def get\_vector\_store\_indexer() \-\> store\_indexer:  
-    return store\_indexer()
+    def query(self, query: str, user_id: str):
+        user_collection = self.collections.get_or_create_collection(user_id)
+        user_collection.query
+
+@lru_cache(maxsize=1)
+def get_vector_store_indexer() -> store_indexer:
+    return store_indexer()
+```
 
 ---
 ### Explanation

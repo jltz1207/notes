@@ -21,11 +21,17 @@ These use dots (.) to indicate the current and parent packages.
 # Accessing Package Object
 
 General Case  
+
+```python
 from app.db.session import Base
+```
 
 Directly Acess Object (Example)  
-import app  
+
+```python
+import app
 app.db.session.Base
+```
 
 ---
 

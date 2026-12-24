@@ -24,20 +24,28 @@ uv
 ---
 ### \# 2\. Initialize the pyproject.toml (Your .csproj)
 
+```shell
 uv init
+```
 
 ---
 ### \# 3\. Add the Core Dependencies
 
-uv add \-r requirements.txt
+```shell
+uv add -r requirements.txt
+```
 
 ---
 ### \# add Folder Structure
 
-mkdir app, app/api, app/api/v1, app/api/v1/endpoints, app/core, app/db, app/models, app/schemas, app/services, app/tests; new-item app/\_\_init\_\_.py, app/main.py, app/api/\_\_init\_\_.py, app/api/v1/\_\_init\_\_.py, app/api/v1/api.py, app/core/\_\_init\_\_.py, app/core/config.py, app/db/\_\_init\_\_.py, app/db/session.py, app/models/\_\_init\_\_.py, app/schemas/\_\_init\_\_.py, app/services/\_\_init\_\_.py, .env \-ItemType File
+```powershell
+mkdir app, app/api, app/api/v1, app/api/v1/endpoints, app/core, app/db, app/models, app/schemas, app/services, app/tests; new-item app/__init__.py, app/main.py, app/api/__init__.py, app/api/v1/__init__.py, app/api/v1/api.py, app/core/__init__.py, app/core/config.py, app/db/__init__.py, app/db/session.py, app/models/__init__.py, app/schemas/__init__.py, app/services/__init__.py, .env -ItemType File
+```
 
 ---
 ### START COMMAND
 
- uv run fastapi dev app/main.py \--app app
+```shell
+uv run fastapi dev app/main.py --app app
+```
 

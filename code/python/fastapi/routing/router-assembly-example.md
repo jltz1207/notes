@@ -43,28 +43,30 @@ async def create_user():
 ---
 ## Connection (In [`main.py`](http://main.py))
 
-\# app/main.py  
-from fastapi import FastAPI  
-from app.api import users, items  \# Import your modules
+```python
+# app/main.py
+from fastapi import FastAPI
+from app.api import users, items  # Import your modules
 
-app \= FastAPI()
+app = FastAPI()
 
-\# Include the routers with prefixes and tags  
-app.include\_router(  
-    users.router,   
-    prefix="/users",   
-    tags=\["Users"\]  
+# Include the routers with prefixes and tags
+app.include_router(
+    users.router,
+    prefix="/users",
+    tags=["Users"]
 )
 
-app.include\_router(  
-    items.router,   
-    prefix="/items",   
-    tags=\["Items"\]  
+app.include_router(
+    items.router,
+    prefix="/items",
+    tags=["Items"]
 )
 
-@app.get("/")  
-async def root():  
+@app.get("/")
+async def root():
     return {"message": "Main Entry Point"}
+```
 
 ---
 
@@ -73,12 +75,14 @@ async def root():
 - url: http://127.0.0.1:8000/api/v1/users/info?id=1\&value=data  
 - 
 
-@router.get("/info")  
-async def getInfo(  
-    id:int \= 0,  
-    value:str | None \= None  
-):  
-    return {"id": id, "value": value}  
+```python
+@router.get("/info")
+async def getInfo(
+    id:int = 0,
+    value:str | None = None
+):
+    return {"id": id, "value": value}
+```
 
 ---
 

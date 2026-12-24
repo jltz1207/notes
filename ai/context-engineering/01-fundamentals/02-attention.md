@@ -315,7 +315,7 @@ no mask: max |Δ| of first 4 outputs = 0.269
 
 ### 3.1 為什麼要注意
 
-一個 head 只有一組權重分配。Multi-head 讓每個 head 都讀完整的 `d_model` 輸入，用自己的 Q/K/V 投影成 `d_model / h` 維，各自決定看誰，最後再把 h 個輸出接回來；被切開的是輸出，不是輸入（見 [02b-qkv.md](02b-qkv.md) <u>Section 8.4</u>）。不同 head 可以專門處理不同關係（例如前一個字、主詞、對應的括號）。對 context 成本的影響是：**每一層、每一個 head 都有一張 n × n 的權重矩陣**。
+一個 head 只有一組權重分配。Multi-head 讓每個 head 都讀完整的 `d_model` 輸入，用自己的 Q/K/V 投影成 `d_model / h` 維，各自決定看誰，最後再把 h 個輸出接回來；被切開的是輸出，不是輸入（見 [02b-qkv.md](02b-qkv.md) <u>Section 4.5</u>）。不同 head 可以專門處理不同關係（例如前一個字、主詞、對應的括號）。對 context 成本的影響是：**每一層、每一個 head 都有一張 n × n 的權重矩陣**。
 
 ---
 ### 3.2 實測：shape 怎麼變

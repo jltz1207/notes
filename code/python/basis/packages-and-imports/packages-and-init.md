@@ -188,8 +188,11 @@ __all__ = ["UserBase", "UserCreate", "UserUpdate", "UserLogin", "UserRe...
 ---
 ### Without  \_\_all\_\_
 
-from package import \*  
-\=\> import everything 
+```python
+from package import *
+```
+
+- import everything 
 
 Example
 

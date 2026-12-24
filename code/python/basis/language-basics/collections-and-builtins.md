@@ -39,9 +39,11 @@ print(shipping_tiers)
 
 ## To check if a key is inside a dictionary
 
-my\_dict \= {"name": "Alice", "age": 25}   
-if "name" in my\_dict:   
-print("Key exists\!") 
+```python
+my_dict = {"name": "Alice", "age": 25}
+if "name" in my_dict:
+    print("Key exists!")
+```
 
 ---
 # getattr, get
@@ -126,12 +128,16 @@ for name, score in zip(names, scores):
 ---
 # copy(), for dict, list, set
 
-user \= dict(username="jose", age=25)  
-user \= {“username”: “jose”, “age”: 25}
+```python
+user = dict(username="jose", age=25)
+user = {"username": "jose", "age": 25}
+```
 
 - py object to py dictionary
 
-user2 \= user.copy()
+```python
+user2 = user.copy()
+```
 
 - create a shallow copy of most mutable built-in collections  
 - e.g. dict, list, set

@@ -43,7 +43,7 @@ related:
 ---
 ### 0.2 一步一步看：19 tokens 怎麼變成 187
 
-`qwen2.5:1.5b`，數字都是 server 回報的 `prompt_eval_count`（<u>Section 1.3</u> 實測）：
+`qwen2.5:1.5b`，數字都是 server 回報的 `prompt_eval_count`（實測）：
 
 ```text
 步驟 1 使用者文字：上下文工程決定每次要把什麼放進 prompt。請用一句話解釋 KV cache。
@@ -97,7 +97,7 @@ Context window 和帳單算的是**模型實際看到的 token**，包括你沒�
 ---
 ### 1.2 圖解：同一個問題，三種 request
 
-問題固定是「Context Engineering 決定每次要把什麼放進 prompt。請用一句話解釋 KV cache。」（<u>Section 1.3</u> 輸出 ①）：
+問題固定是「上下文工程決定每次要把什麼放進 prompt。請用一句話解釋 KV cache。」（實測，和 <u>Section 0.2</u> 同一批數字）：
 
 ```mermaid
 flowchart LR

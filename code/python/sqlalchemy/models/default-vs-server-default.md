@@ -52,7 +52,9 @@ created_at: Mapped[datetime] = mapped_column(
 
 一旦你的程式碼嘗試讀取這個欄位（例如列印日誌，或者將其傳遞給 Pydantic 的回應模型返回給前端）：
 
-print(new\_doc.created\_at) 
+```python
+print(new_doc.created_at)
+```
 
 SQLAlchemy 發現本地快取為空，就會立刻**暫停目前業務，被迫向資料庫發送一條額外的、同步的 `SELECT` 查詢**來獲取這個值。
 
@@ -71,8 +73,11 @@ SQLAlchemy 發現本地快取為空，就會立刻**暫停目前業務，被迫�
 3\. Prevent timing bugs
 
 在處理 created\_at（建立時間）等時間戳記欄位時，初學者很容易寫出這樣的錯誤程式碼  
-\# ❌ 在生產環境中非常危險  
-created\_at \= mapped\_column(DateTime, default=datetime.utcnow)
+
+```python
+# ❌ 在生產環境中非常危險
+created_at = mapped_column(DateTime, default=datetime.utcnow)
+```
 
 ---
 

@@ -25,32 +25,34 @@ In the `models/` folder, you define the **Database Schema**.
 ---
 ### db/session.py (SQLAlchemy version 2.0)
 
-from sqlalchemy import create\_engine  
-from sqlalchemy.orm import sessionmaker, Session  
-from sqlalchemy.ext.declarative import declarative\_base
+```python
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker, Session
+from sqlalchemy.ext.declarative import declarative_base
 
-SQLALCHEMY\_DATABASE\_URL \= "sqlite:///./test.db"
+SQLALCHEMY_DATABASE_URL = "sqlite:///./test.db"
 
-\# CHANGE HERE: Add 'future=True'  
-engine \= create\_engine(  
-    SQLALCHEMY\_DATABASE\_URL,   
-    connect\_args={"check\_same\_thread": False}, \# Specific for SQLite  
-    echo=True,                                 \# Optional: Logs all SQL to your terminal  
-    future=True                                \# Forces SQLAlchemy 2.0 behaviors  
+# CHANGE HERE: Add 'future=True'
+engine = create_engine(
+    SQLALCHEMY_DATABASE_URL,
+    connect_args={"check_same_thread": False}, # Specific for SQLite
+    echo=True,                                 # Optional: Logs all SQL to your terminal
+    future=True                                # Forces SQLAlchemy 2.0 behaviors
 )
 
-\# This remains the same  
-SessionLocal \= sessionmaker(autocommit=False, autoflush=False, bind=engine)
+# This remains the same
+SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
-Base \= declarative\_base()
+Base = declarative_base()
 
-\# Your dependency for FastAPI  
-def get\_db():  
-    db \= SessionLocal()  
-    try:  
-        yield db  
-    finally:  
+# Your dependency for FastAPI
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
         db.close()
+```
 
 - **Engine**: Manages database connections and SQL execution  
 - **SessionLocal**: Factory for creating database sessions (like database cursors)  
@@ -61,22 +63,24 @@ def get\_db():
 
 ### schemas/user.py
 
-from sqlalchemy import Column, Integer, String, Boolean, DateTime  
-from sqlalchemy.sql import func  
+```python
+from sqlalchemy import Column, Integer, String, Boolean, DateTime
+from sqlalchemy.sql import func
 from app.models import Base
 
-class User(Base):  
-    \_\_tablename\_\_ \= "users"
+class User(Base):
+    __tablename__ = "users"
 
-    id \= Column(Integer, primary\_key\=True, index\=True)  
-    email \= Column(String, unique\=True, index\=True, nullable\=False)  
-    first\_name \= Column(String, nullable\=True)  
-    last\_name \= Column(String, nullable\=True)  
-    full\_name \= Column(String, nullable\=True)  
-    hashed\_password \= Column(String, nullable\=False)  
-    is\_active \= Column(Boolean, default\=True)  
-    created\_at \= Column(DateTime(timezone\=True), server\_default\=func.now())  
-    updated\_at \= Column(DateTime(timezone\=True), onupdate\=func.now())
+    id = Column(Integer, primary_key=True, index=True)
+    email = Column(String, unique=True, index=True, nullable=False)
+    first_name = Column(String, nullable=True)
+    last_name = Column(String, nullable=True)
+    full_name = Column(String, nullable=True)
+    hashed_password = Column(String, nullable=False)
+    is_active = Column(Boolean, default=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+```
 
 - create a users table in database
 

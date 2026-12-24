@@ -48,8 +48,10 @@ In LangChain, the "Retriever" blueprint only says one thing
 
 - Input: database-specific parameters 
 
-vector\_store.similarity\_search(query, k=4, filter={...})  
-vector\_store.max\_marginal\_relevance\_search(...)
+```python
+vector_store.similarity_search(query, k=4, filter={...})
+vector_store.max_marginal_relevance_search(...)
+```
 
 ---
 ## Retriever Interface (High-Level Framework Standard) 
@@ -59,7 +61,9 @@ When you use `as_retriever`, you are creating an object that fits perfectly into
 - Input: query prompt  
 - It doesn't care *where* the data comes from (it could be a vector database, a Google Search API, a SQL database, or a local text file) 
 
-retriever.invoke(query) 
+```python
+retriever.invoke(query)
+```
 
 \- \- \- \- \- \-
 
@@ -106,7 +110,9 @@ retriever.invoke(query)
 ---
 ## Code
 
-query \= "Tell me about the 401k match."   
-docs \= retriever.invoke(query) 
+```python
+query = "Tell me about the 401k match."
+docs = retriever.invoke(query)
+```
 
 ---

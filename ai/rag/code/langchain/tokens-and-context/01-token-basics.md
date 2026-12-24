@@ -16,16 +16,16 @@ When text is sent to an LLM, it passes through a specialized preprocessing scrip
 ---
 ### Visual Example of Tokenization:
 
-Take the phrase: `"Learning FastAPI is fantastic!"` A tokenizer doesn't see a string. It fragments the sentence into chunks and maps them to an array of integers:
+Take the phrase: `"Learning FastAPI is fantastic!"` A tokenizer doesn't see a string. It fragments the sentence into chunks and maps them to an array of integers（實測 2026-12-24，tiktoken 0.14.0，`o200k_base`；換一個 tokenizer，ID 就不同）:
 
 | Text Fragment | Token ID | Type |
 | :---- | :---- | :---- |
-| Learning | 46302 | Whole Word |
-| Fast | 6112 | Word Fragment (with space) |
-| API | 8241 | Word Fragment |
-| is | 318 | Common Short Word |
-| fantastic | 14120 | Whole Word |
-| \! | 0 | Punctuation Character |
+| `Learning` | 54609 | Whole Word |
+| `" Fast"` | 21597 | Word Fragment (with space) |
+| `API` | 8180 | Word Fragment |
+| `" is"` | 382 | Common Short Word (with space) |
+| `" fantastic"` | 14667 | Whole Word (with space) |
+| `!` | 0 | Punctuation Character |
 
 ---
 
@@ -35,9 +35,12 @@ Tokenization rules are highly dependent on pattern frequency. Because LLM vocabu
 
 * **Spaces and Punctuation:** Spaces are usually absorbed into the beginning of the next word (e.g., `" cat"` is 1 token, but `"cat"` without a space might map differently depending on context).
 
-* **Non-English Languages:** Because languages like Chinese, Japanese, Arabic, or Spanish appear less frequently in the initial training corpuses, they are broken into smaller fragments. A single Chinese character often costs **2 to 3 tokens**, whereas a single English word costs **1 token**.  
+* **Non-English Languages:** Because languages like Chinese, Japanese, Arabic, or Spanish appear less frequently in the initial training corpuses, they can be broken into smaller fragments. How much depends on the tokenizer:
+    - 實測平均：一個中文字在 `cl100k_base` 約 **1.13 tokens**，在 `o200k_base` 約 **0.72 tokens**，見 [01-cjk-basics.md](../../../concept/advanced/rag_techniques/chunking/01-cjk-basics.md) <u>Section 3</u>。
+    - 「一個中文字要 2–3 tokens」只適用於個別的字：例如罕見字 `龘`，在這兩個 tokenizer 都是 2 tokens（實測）；常用字 `我`、`你` 都是 1 token（實測）。
+    - A common English word usually costs **1 token**.  
     
-* **Code and Whitespace:** Indentations (like 4 spaces in Python) or repetitive brackets (`{{{}}}`) can quickly inflate token counts if the tokenizer has to evaluate each space individually.
+* **Code and Whitespace:** Indentations (like 4 spaces in Python) or repetitive brackets (`{{{}}}`) can inflate token counts when the tokenizer has no merged token for them. 實測：4 個空格在兩個 tokenizer 都只要 1 token；`{{{}}}` 在 `cl100k_base` 是 2 tokens，在 `o200k_base` 是 4 tokens。
 
 ---
 
