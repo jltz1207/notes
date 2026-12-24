@@ -50,7 +50,6 @@ Hybrid search + reranking
 * 檢索到的 chunk 放進 prompt 之前，先壓縮成緊湊的 Markdown（去掉樣板文字、統一標題），讓 token 用得更有效率。
 
 ---
-
 ## **Multi-Level Indexing (Global vs. Local Retrieval)**
 
 標準的 vector search 擅長找特定細節（「What was the Q3 revenue in Doc A?」），但碰到大範圍的綜合問題就會嚴重失敗（「Compare the main arguments across all uploaded PDFs」）。
@@ -60,7 +59,6 @@ Hybrid search + reranking
   * 主題式或跨文件的 query 先送去查這些大範圍摘要，不要撈 20 個零碎的小 chunk。
 
 ---
-
 ## **Active-Source Vector Filtering (Metadata Filtering)**
 
 Workspace 裡有幾十份文件時，對整個 database 做 similarity search 很浪費，也可能撈到沒勾選的檔案裡的不相關資訊。
@@ -128,7 +126,6 @@ Query transformation：**Query rewriting 與 HyDE（Hypothetical Document Embedd
   * 先立刻串流 LLM 的回答和行內 citation。生成後的查核放在背景 task 執行，完成後即時在畫面上標示通過查核的 citation。
 
 ---
-
 ## **Conversation Memory vs. Source Context Isolation**
 
 在文件 notebook 裡多輪對話，如果把之前的對話和原始來源混在一起，品質很容易變差。

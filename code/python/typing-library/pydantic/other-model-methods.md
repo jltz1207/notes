@@ -10,7 +10,6 @@ json_string = user.model_dump_json()
 ```
 
 ---
-
 ## model_validate()
 
 - 把 dictionary 轉成 Pydantic object
@@ -22,7 +21,6 @@ user = User.model_validate(raw_data)
 ```
 
 ---
-
 ## model_validate_json()
 
 - 把原始的 JSON 字串解析成 Pydantic object
@@ -33,7 +31,6 @@ user = User.model_validate_json(raw_json)
 ```
 
 ---
-
 ## model_copy()（複製）
 
 - 複製整個 model instance
@@ -45,7 +42,6 @@ new_user = user.model_copy(update={"name": "Bob"})
 ```
 
 ---
-
 ## model_json_schema()
 
 - 回傳一個 dictionary，代表這個 model 的 JSON Schema

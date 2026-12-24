@@ -315,23 +315,3 @@ n=3: rank_bm25 raw=-0.847  lucene=0.357
 ### 4.4 分數全為 0 時仍會回傳 `k` 筆
 
 `get_top_n` 對分數做排序後直接取前 `k` 筆，不檢查分數是否 > 0。實測 query `snake`（文件裡只有 `Snakes`，對不到）時，BM25 仍回傳 `Snakes are limbless…` 排第一：所有分數都是 0，`argsort` 對同分取了索引最大的那份，剛好是它。**這是巧合，不是 BM25 找到的。** 詳細輸出見 [03-hybrid-code-example.md](03-hybrid-code-example.md) <u>Section 2</u>。
-
----
-## Self-Test
-
-1. Dense 和 sparse retrieval 各自的弱點是什麼？為什麼合起來互補？
-2. BM25 公式裡的 IDF、`k1`、`b` 各自控制什麼？
-3. WAND 怎麼加速查詢？
-4. LangChain `BM25Retriever` 預設的 tokenizer 是什麼？會造成哪三種漏抓？
-5. 為什麼 `rank_bm25` 在只有 4 份文件的語料裡，`programming` 對分數沒有貢獻？
-
-<details>
-<summary>答案</summary>
-
-1. Dense 對罕見詞、料號、精確字串弱；sparse 不懂同義詞與意圖。一個補語意、一個補精確比對。
-2. IDF：罕見詞權重高；`k1`：詞頻飽和速度（避免 keyword stuffing）；`b`：長文件的懲罰程度。
-3. 先算每份文件的分數上限，上限低於目前 top-k 門檻的文件直接跳過，不必算完整分數。
-4. `text.split()`。大小寫不同（`python` vs `Python`）、詞形不同（`reptile` vs `reptiles`）、沒有空白的語言（中文整句一個 token）；另外標點會黏在詞上。
-5. `programming` 出現在 2/4 份文件，`rank_bm25` 的 IDF `ln(N−n+0.5) − ln(n+0.5)` = `ln(2.5) − ln(2.5)` = 0。
-
-</details>

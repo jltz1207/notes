@@ -11,7 +11,6 @@ related: ["[[asyncpg vs psycopg]]", "[[Async Engine and Pool]]"]
 > 查證日期：2026-11-26 ｜ 實測（離線，沒有連線到 PostgreSQL）：Python 3.14.4、psycopg 3.3.9。DB 呼叫用 `asyncio.sleep(0)` 代替，路徑以 `<scratch>` 代表。
 
 ---
-
 ## TL;DR
 
 - async driver 的函式（例如 `await conn.execute(...)`）回傳的是 **coroutine**，要被 `await` 才會執行。
@@ -20,7 +19,6 @@ related: ["[[asyncpg vs psycopg]]", "[[Async Engine and Pool]]"]
 - 忘了 `await` 不會報錯，只有一個 `RuntimeWarning`，SQL 根本沒執行。
 
 ---
-
 ## 1. 為什麼要注意
 
 async driver 的函式被呼叫時，不會馬上執行，只會回傳一個 coroutine 物件。要交給 event loop 跑，才會真的送 SQL。
@@ -29,7 +27,6 @@ async driver 的函式被呼叫時，不會馬上執行，只會回傳一個 cor
 - 在 sync function 裡：沒有 event loop，要用 `asyncio.run()` 開一個。
 
 ---
-
 ## 2. 實測：五種呼叫方式
 
 `fetch_email()` 代替真正的 async DB 呼叫：
@@ -99,7 +96,6 @@ RuntimeWarning: Enable tracemalloc to get the object allocation traceback
 - **5**：真的 driver 也一樣，`AsyncConnection.connect()` 不 `await` 就不會連線。
 
 ---
-
 ## 3. 判斷流程：要呼叫 async driver 時
 
 ```mermaid
@@ -116,26 +112,8 @@ flowchart TD
 - ⚠️ 那條最難發現：程式不會停，只會少做一件事。
 
 ---
-
 ## 4. 反過來：async 程式裡用 sync 的東西
 
 - **`async def` 裡呼叫 sync driver**：可以執行，但等 DB 回應的時候會卡住整個 event loop，其他 request 都要等（推論，未實測）。
 - **SQLAlchemy 的 `AsyncSession.run_sync()`**：在 async 程式裡跑 sync 風格的 ORM code。SQLAlchemy 內部靠 `greenlet` 在 sync 寫法底下呼叫 async driver（引自 SQLAlchemy 文件，未實測）。
 - 哪些 driver 有 async、怎麼選，見 [03-asyncpg-vs-psycopg.md](03-asyncpg-vs-psycopg.md) <u>Section 2.4</u>。
-
----
-
-## Self-Test
-
-1. sync function 裡寫 `fetch_email()`，沒有 `await`，會發生什麼？
-2. 在 FastAPI 的 async route 裡呼叫 sync helper，helper 裡用 `asyncio.run()`，結果是？
-3. 腳本裡沒有 `async def`，要怎麼呼叫 async driver？
-
-<details>
-<summary>答案</summary>
-
-1. 只拿到 coroutine 物件，SQL 沒有執行。只會有 `RuntimeWarning: coroutine ... was never awaited`，不會報錯。
-2. `RuntimeError: asyncio.run() cannot be called from a running event loop`。要把 helper 改成 `async def` 再 `await`。
-3. 用 `asyncio.run(fetch_email())` 開一個 event loop 來跑。
-
-</details>

@@ -12,7 +12,6 @@ related: [04-Origins.md, 06-Signed-URLs.md, 07-Global-Accelerator.md, ../EC2/Bas
 > 標 **[文件]** 的說法對照過 AWS 官方文件，來源在文末。沒有在 AWS 上實測，例子來自 [AsistAI 部署計劃](../../../plan/asistapp-aws-deployment/aws-deployment-explained.md)。
 
 ---
-
 ## TL;DR
 
 - **Shield Standard**：擋常見的 DDoS，自動開啟、免費。
@@ -21,7 +20,6 @@ related: [04-Origins.md, 06-Signed-URLs.md, 07-Global-Accelerator.md, ../EC2/Bas
 - 這些都在 CloudFront 上。有人**直接連 EC2** 就全部繞過，所以 security group 也要限制。
 
 ---
-
 ## 1. 不同的壞 request，由誰擋？
 
 ```mermaid
@@ -45,7 +43,6 @@ flowchart LR
 > **DDoS**（Distributed Denial of Service）：用很多台機器同時送流量，令網站癱瘓。
 
 ---
-
 ## 2. Shield：擋 DDoS
 
 | | Shield Standard | Shield Advanced |
@@ -58,7 +55,6 @@ flowchart LR
 - AsistAI 用 Standard 就夠。
 
 ---
-
 ## 3. WAF：看 request 的內容
 
 **WAF（Web Application Firewall）** 用一組規則檢查每個 HTTP request。這組規則叫 **web ACL**。
@@ -74,7 +70,6 @@ flowchart LR
 > 對 AsistAI：EC2 前面沒有 ALB，要用 WAF 就掛在 CloudFront。
 
 ---
-
 ## 4. Geo Restriction：按國家擋
 
 例子：影片只有香港的版權，所以 allowlist 只放香港。
@@ -90,7 +85,6 @@ flowchart LR
 - **整個 distribution 一起生效** **[文件]**，不能只限制 `/videos/*`。要分開就建立另一個 distribution。
 
 ---
-
 ## 5. 不讓人繞過 CloudFront
 
 EC2 有 public IP 時，任何人都可以直接連它，前面的 WAF 和 Geo Restriction 就沒有用。
@@ -116,7 +110,6 @@ flowchart LR
 > **為什麼加了 prefix list 就不能再加很多規則**：它佔 55 條，而一個 security group 預設上限是 60 條，只剩 5 條 **[文件]**。可以申請提高上限。
 
 ---
-
 ### 5.1 Origin 是 ALB 時
 
 | | 誰要有 public IP | Security group |

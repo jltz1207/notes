@@ -11,7 +11,6 @@
 - Primary key 大量用在 index 裡，所以用原生 UUID 可以大幅減少 index 佔用的記憶體，database 查詢也更快。
 
 ---
-
 ## UUID(as_uuid=True)
 
 控制資料在 Python code 和 PostgreSQL database 之間來回時怎麼轉換：

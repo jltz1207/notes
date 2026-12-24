@@ -34,7 +34,6 @@ app.db.session.Base
 ```
 
 ---
-
 ## 使用情境
 
 ### 不同 package 有同名的 object

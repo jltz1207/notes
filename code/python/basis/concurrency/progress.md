@@ -6,13 +6,12 @@
 最後更新：2026-12-20
 
 ---
-
 ## 1. 架構決策
 
 - 資料夾依**學習順序（dependency order）**編號：01 → 06。
 - 檔名統一為 `NN-name.md`（與 vault 其他地方一致），取代舊的 `0_basic.md`、`function/`。
 - `to_thread` 從「API」分類移到 `05-event-loop-meets-threads/`：它是 event loop 與 worker thread 的交會點，也是本次學習重點。
-- note 格式沿用既有的 asyncio notes：frontmatter（`title`／`aliases`／`tags`／`created`／`related`）→ TL;DR → 編號章節 → mermaid 圖 → Self-Test（附 `<details>` 答案）。
+- note 格式沿用既有的 asyncio notes：frontmatter（`title`／`aliases`／`tags`／`created`／`related`）→ TL;DR → 編號章節 → mermaid 圖。不加 Self-Test（2026-12-24 全部移除，依 vault `CLAUDE.md`）。
 - 內文用繁體中文，技術術語、code、comment 用英文。
 
 ```mermaid
@@ -26,7 +25,6 @@ flowchart LR
 ```
 
 ---
-
 ## 2. 已完成
 
 ### 2.1 重整（2026-09-18）
@@ -50,7 +48,6 @@ flowchart LR
 - [x] `06-scaling-and-ecosystem/01-aiohttp.md`
 
 ---
-
 ## 3. 新寫 notes（2026-09-18，依撰寫順序）
 
 | # | 檔案 | 重點 | 狀態 |
@@ -93,7 +90,6 @@ flowchart LR
 依版本而定的說法（free-threaded build 的狀態、`get_event_loop` 的 deprecation、uvicorn / AnyIO 的預設值）沒有逐一查官方文件，之後如果依賴這些細節，要再查證。
 
 ---
-
 ### 3.2 相關：FastAPI server notes（2026-09-18）
 
 uvicorn 相關內容放在 `code/python/fastapi/server/`（01 uvicorn 與 ASGI、02 啟動與選項、03 process 與 event loop 模型），不放進 concurrency。理由：concurrency 保持與 framework 無關；這邊只用 link 連過去。
@@ -125,20 +121,19 @@ uvicorn 相關內容放在 `code/python/fastapi/server/`（01 uvicorn 與 ASGI�
 
 #### 格式統一（舊 notes）
 
-| note | frontmatter | Self-Test |
-|---|---|---|
-| `03-asyncio-core/01-overview.md` | ❌ | ✅ |
-| `03-asyncio-core/02-coroutine-object.md` | ❌ | ❌ |
-| `03-asyncio-core/03-event-loop-vs-asyncio.md` | ❌ | ✅ |
-| `03-asyncio-core/05-async-context-managers.md` | ❌ | ❌ |
-| `05-event-loop-meets-threads/02-event-loop-architecture.md` | ❌ | ❌ |
-| `06-scaling-and-ecosystem/01-aiohttp.md` | ❌ | ❌（#18 會重寫） |
+| note | frontmatter |
+|---|---|
+| `03-asyncio-core/01-overview.md` | ❌ |
+| `03-asyncio-core/02-coroutine-object.md` | ❌ |
+| `03-asyncio-core/03-event-loop-vs-asyncio.md` | ❌ |
+| `03-asyncio-core/05-async-context-managers.md` | ❌ |
+| `05-event-loop-meets-threads/02-event-loop-architecture.md` | ❌ |
+| `06-scaling-and-ecosystem/01-aiohttp.md` | ❌（#18 會重寫） |
 
-- [ ] 補 frontmatter（含 `aliases`，順便解決 <u>Section 5</u> 的 wikilink 問題）與 Self-Test
+- [ ] 補 frontmatter（含 `aliases`）
 - [ ] `02-event-loop-architecture.md` 第 290 行「約 40 條」統一為「上限 40」
 
 ---
-
 ## 4. 後續清理（寫完 notes 之後）
 
 - [x] `04-asyncio-api/01-gather.md` <u>Section 2.5</u> → 加上 link 到 `01-concurrency-vs-parallelism.md`（原內容保留，未精簡）
@@ -146,13 +141,11 @@ uvicorn 相關內容放在 `code/python/fastapi/server/`（01 uvicorn 與 ASGI�
 - [x] `03-asyncio-core/01-overview.md` <u>Section 2</u> → 加上 link 到 `03-process-thread-coroutine.md`
 - [ ] （待決定）`01-gather.md` <u>Section 2.5</u> 是否真的精簡成只剩 link
 - [ ] （待決定）`oop-fundamentals/decorators.md` 的 race condition demo 要不要搬到 `02-race-condition-and-lock.md`；目前只是從新 note 引用它
-- [ ] 讀完一輪後，依 Self-Test 答錯的地方補強對應的 note
 
 ---
-
 ## 5. 已知問題（範圍外，未處理）
 
-- **wikilink 解析**：這個資料夾的 note 用的是 title 形式的 wikilink（`[[asyncio.gather]]`、`[[GIL]]`），新 note 也沿用這個慣例。Obsidian 預設用**檔名**解析，所以大多數 wikilink 不會連到檔案。要修的話有兩個選擇：在 frontmatter 的 `aliases` 補上 title，或改用相對路徑的 markdown link。`02-event-loop-architecture.md`、`01-overview.md` 沒有 frontmatter，要一起處理。
+- **wikilink**：2026-12-24 起，內文的 wikilink 已改成相對路徑的 markdown link，新 note 也用這個寫法。
 
 - `code/python/basis/README.md` 有兩個原本就壞掉的 link：
   - `oop-fundamentals/special-methods.md`（實際檔名應為 `init&call.md`）

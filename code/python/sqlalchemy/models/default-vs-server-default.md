@@ -19,7 +19,6 @@ The core difference is where the calculation happens: default executes inside yo
 - **Best used for:** High-performance database functions (like timestamps), default text flags, or tables that are modified by multiple applications outside of Python.
 
 ---
-
 ## Example (Code)
 
 ```python
@@ -80,7 +79,6 @@ created_at = mapped_column(DateTime, default=datetime.utcnow)
 ```
 
 ---
-
 ## Flow \- Create
 
 **Step 1: Python Instantiation**

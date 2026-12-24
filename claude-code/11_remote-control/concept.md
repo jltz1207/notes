@@ -9,7 +9,6 @@
 > CLI help 內容是實測（Claude Code 2.1.332，Windows 11，2026-11-28）。其他標「引自官方文件，未實測」的部分沒有實際連手機測過。
 
 ---
-
 ## 1. 為什麼要注意
 
 在 claude.ai/code 和手機 app 上，Remote Control session 和 Cloud session **看起來一樣**。差別在 session 實際跑在哪裡：
@@ -22,7 +21,6 @@
 > 用 Remote Control 時，電腦不能關。
 
 ---
-
 ## 2. 圖解
 
 ```mermaid
@@ -38,7 +36,6 @@ flowchart LR
 - 網路流量怎麼走、關掉 app 後會怎樣，見 [network-and-offline.md](network-and-offline.md)。
 
 ---
-
 ## 3. 怎麼開
 
 ### 3.1 三種開法
@@ -50,7 +47,6 @@ flowchart LR
   - `claude remote-control`：開一個**常駐 server**，下一節說明。
 
 ---
-
 ### 3.2 `claude remote-control` server 模式
 
 以下都出自實測的 `claude remote-control --help`。
@@ -79,7 +75,6 @@ flowchart LR
 > 用 `--settings <file>` 時，從專案開的 session **不會**有 auto-compact，auto mode 也不會優先於這台電腦自己的設定。沒有 `--settings` 時，這兩項 Remote Control 會幫你打開。
 
 ---
-
 ## 4. 限制
 
 - 電腦要保持開機（不能睡眠），`claude` process 也要一直跑。
@@ -88,7 +83,6 @@ flowchart LR
   - 沒有 terminal 可以回答時，要先在那個資料夾跑一次 `claude`。
 
 ---
-
 ## 5. 什麼時候用
 
 - 本機做到一半，離開座位後想用手機或另一台電腦**繼續操作**。

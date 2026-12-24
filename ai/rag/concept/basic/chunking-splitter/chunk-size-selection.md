@@ -14,7 +14,6 @@
 | 大：1,500 – 2,048+ tokens（~6,000+ 字元） | • 保留深層的上下文<br>• 較不會漏掉相依內容 | • 稀釋 embedding 的語意焦點<br>• 每次呼叫的 token 成本較高 | • 複雜的 codebase<br>• 法律合約 / 學術論文<br>• 綜合與深度分析的 query |
 
 ---
-
 ## 依資料類型的經驗法則
 
 不要用猜的，讓 chunk size 配合來源資料的自然結構：
@@ -25,7 +24,6 @@
 * **Source code**：用懂語言的 splitter（例如 `RecursiveCharacterTextSplitter.from_language(...)`），目標 `512 - 1,024 tokens`，才會依 function / class 的邊界切。
 
 ---
-
 ## 選擇的步驟
 
 ### Step 1：分析 query（使用者意圖）
@@ -59,7 +57,6 @@ Embedding model 對準確度有硬性或軟性的上限：
 **為什麼有效**：既有小 chunk 的精準搜尋，又保留 LLM 綜合回答需要的豐富 context。
 
 ---
-
 ## 怎麼用實驗測出 chunk size
 
 要找出適合你 production pipeline 的數值：

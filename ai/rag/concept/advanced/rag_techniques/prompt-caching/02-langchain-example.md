@@ -124,21 +124,3 @@ print({k: v for k, v in p.items() if k != "messages"})
 ### 2.2 其他廠商
 
 原筆記：OpenAI、DeepSeek 會**自動**快取，不需要 `cache_control`（**未查證**各自的最低長度與 TTL）。
-
----
-## Self-Test
-
-1. `cache_control` 快取的是那一個 block，還是到那個 block 為止的整段 prefix？
-2. 把這個範例換成 `claude-sonnet-5-5` 時，原筆記哪個參數要拿掉？為什麼？
-3. 在 LangChain 裡要看哪個欄位判斷 cache hit？LangChain 的 `input_tokens` 和 Anthropic 原生的有什麼不同？
-4. system prompt 只有 300 tokens 時，加了 `cache_control` 會怎樣？
-
-<details>
-<summary>答案</summary>
-
-1. 到那個 block 為止的整段 prefix（tools → system → messages 的順序）。
-2. `temperature=0`。Claude Sonnet 5.5 對非預設的 sampling 參數回 400。
-3. `usage_metadata["input_token_details"]["cache_read"]`（> 0 代表 hit）。LangChain 的 `input_tokens` = 未快取 + cache_read + cache_creation；Anthropic 原生的 `input_tokens` 只有未快取的部分。
-4. 低於最低長度（Sonnet 5.5 為 512），不會快取也不會報錯，`cache_creation` 為 0。
-
-</details>

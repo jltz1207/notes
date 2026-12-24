@@ -174,21 +174,3 @@ prompt_context = "\n---\n".join(doc.metadata["raw_chunk"] for doc in results)
 ```
 
 選 B 的代價是 LLM 看不到 context 裡的公司名、年份；如果 chunk 本身充滿代名詞，生成品質可能下降（**推論**）。
-
----
-## Self-Test
-
-1. 這個 pipeline 裡，哪一步會呼叫 LLM？呼叫幾次？
-2. 在 LangChain 1.x，`EnsembleRetriever` 要從哪裡 import？
-3. `raw_chunk` 存在 metadata 裡有什麼用？Option B 的風險是什麼？
-4. 為什麼在這個 2-chunk 範例裡，BM25 對 `ACME` 的分數是負的？
-
-<details>
-<summary>答案</summary>
-
-1. `generate_contextual_documents` 裡的 `chain.abatch`，每個 chunk 一次（這裡 2 次），只在 ingestion 時發生。
-2. `from langchain_classic.retrievers import EnsembleRetriever`（`langchain.retrievers` 在 langchain 1.4.6 已不存在）。
-3. 檢索用 context + 原文，生成時可以只餵原文，省 token、prompt 乾淨。風險是 LLM 看不到 context 補上的實體資訊，遇到代名詞多的 chunk 可能答錯。
-4. 兩個 chunk 都含 `ACME`，出現在「超過一半」的文件中，`rank_bm25` 的 IDF 公式 `ln((N−n+0.5)/(n+0.5))` 變成負值。
-
-</details>

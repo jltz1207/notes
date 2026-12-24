@@ -27,7 +27,6 @@ related:
 Auto memory 本身（誰寫、200 行上限、開關）見 [05-auto-memory.md](../2_context-and-cost/claude-md/05-auto-memory.md)；這篇只講「放在哪」和「什麼時候載入」。
 
 ---
-
 ## 1. Memory 存在哪裡
 
 ### 1.1 一個專案一個資料夾
@@ -52,7 +51,6 @@ Claude Code 在 `~/.claude/projects/` 底下為每個專案開一個資料夾，
 - 其他 `.md`：一個檔一筆 memory，內容在這裡。
 
 ---
-
 ### 1.2 資料夾名稱怎麼來：非英數字元一律換成 `-`
 
 > 為什麼是 `c--Users-...`，兩個 `-`？
@@ -80,7 +78,6 @@ C:\Users\jthlee\Documents\Jason-storage\notes\ai\agent -> C--Users-jthlee-Docume
 > - 在 Linux / macOS 這類分大小寫的檔案系統上，兩者會是不同資料夾（推論）。
 
 ---
-
 ### 1.3 同一個 repo，WSL 和 Windows 是兩份
 
 同一個 notes 資料夾：
@@ -93,7 +90,6 @@ C:\Users\jthlee\Documents\Jason-storage\notes\ai\agent -> C--Users-jthlee-Docume
 > 而且 WSL 的 `~/.claude` 是 Linux 的 home，和 Windows 的 `<home>\.claude` 本來就不是同一個資料夾。兩邊寫的 memory 互相看不到。
 
 ---
-
 ## 2. 什麼時候載入
 
 ### 2.1 圖解：在 notes 開 session
@@ -111,7 +107,6 @@ flowchart TD
 - ③ 是虛線：個別 memory 檔不預先載入，Claude 看了索引覺得相關才讀。
 
 ---
-
 ### 2.2 決定用哪份 memory 的是 git repo，不是 cwd
 
 > 在 notes 的 worktree（`<notes>\.claude\worktrees\notes-refactor-claude`）開 session，會用哪份 memory？
@@ -141,7 +136,6 @@ flowchart LR
 > - 只有**不在 git repo 裡**的資料夾，才會用 cwd（project root）本身編碼（官方文件，未實測）。
 
 ---
-
 ### 2.3 不會載入的情況
 
 | 情況 | 例子 | 原因 | 依據 |
@@ -151,7 +145,6 @@ flowchart LR
 | 不在 git repo 的子資料夾 | 某個非 repo 資料夾的子資料夾 | 沒有 repo 根目錄可用，改用 cwd 本身 | 官方文件，未實測 |
 
 ---
-
 ## 3. 限制與細節
 
 - **Memory 只在本機**：預設不跨機器、不進 git。要跨裝置共用，得自己把 `memory\` 接到別的地方，做法見 [1_dotfiles-junction.md](1_dotfiles-junction.md)。

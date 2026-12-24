@@ -62,7 +62,6 @@ retriever_threshold = vector_store.as_retriever(
 ```
 
 ---
-
 ## 各 search_type 的 search_kwargs 詳解
 
 ### k vs fetch_k
@@ -157,7 +156,6 @@ retriever = vector_store.as_retriever(
 - 結果：要求 *k* = 5，但其中 4 個屬於別的 tenant 或 notebook 時，retriever 只會回傳 1 個 document 給 node，context pipeline 就壞了。
 
 ---
-
 ## 任何 search_type 都可以加 metadata filter
 
 - 在上面任一種 search type 加 filter，把搜尋限制在特定的文件或部門。

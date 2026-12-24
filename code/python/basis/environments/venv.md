@@ -7,7 +7,6 @@
 **有 venv**：每個專案都有自己獨立的一組 library。
 
 ---
-
 ## 用 uv 設定 venv（最新的做法）
 
 1. pip install uv（在全域環境安裝 uv），**uv self update**（更新到最新版）
@@ -24,7 +23,6 @@
 `uv` 會自動尋找 virtual environment。找不到時，它會一次完成：**自動建立**、啟用、安裝 library，並產生 lockfile（記錄版本）。
 
 ---
-
 ## 用 pip 設定 venv（舊的做法）
 
 1. python -m venv venv

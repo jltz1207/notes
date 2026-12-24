@@ -52,7 +52,6 @@ lblBalance.ViewState["Text"] = "12.5";
 ```
 
 ---
-
 ## Request 1：使用者第一次開啟頁面（GET）
 
 **Server 端：**
@@ -86,7 +85,6 @@ Render
 **Server 銷毀 Page 物件。記憶體清空。**
 
 ---
-
 ## 使用者操作
 
 在 TextBox 打了「發燒」，按下「送出」。
@@ -96,7 +94,6 @@ Render
 ![span lblBalance 不合格，改走通道 A：和其他 field 一起打包進 __VIEWSTATE；合格送出的有 hidden input __VIEWSTATE、text input txtReason=發燒、submit btnSubmit=送出，POST 到 Leave.aspx](images/viewstate-form-fields.png)
 
 ---
-
 ## Request 2：Server 收到 POST
 
 **此刻 server 手上只有這三筆資料**，
@@ -164,7 +161,6 @@ txtReason.Text  → "發燒"   （來自通道 B）
 **兩個值都在，但它們是走不同路徑回來的。**
 
 ---
-
 # 第六部分：一句話的判斷法
 
 以後看到任何控制項，問自己：

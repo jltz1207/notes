@@ -14,7 +14,6 @@ related: ["[[Docker Networking]]", "[[VPC Basics]]", "[[Security Groups]]"]
 > 用 PowerShell 讀 root CA 清單的檢查被 auto mode 擋下，沒有執行。
 
 ---
-
 ## TL;DR
 
 - 公司能看到多少，取決於**你的裝置上被裝了什麼**，不是你連的是哪個 Wi-Fi。
@@ -31,7 +30,6 @@ related: ["[[Docker Networking]]", "[[VPC Basics]]", "[[Security Groups]]"]
     - `netsh` 和 `curl -v` 的結果都不足以下判斷，見 <u>Section 4.1</u>、<u>Section 4.2</u>。
 
 ---
-
 ## 1. 你的資料經過哪些地方
 
 ### 1.1 為什麼要注意
@@ -45,7 +43,6 @@ related: ["[[Docker Networking]]", "[[VPC Basics]]", "[[Security Groups]]"]
 接下來每一節都回答同一個問題：這個 request 的哪些部分會被公司看到？
 
 ---
-
 ### 1.2 圖解
 
 ```mermaid
@@ -62,7 +59,6 @@ flowchart LR
 - `10.62.225.145`、`10.0.0.243`、`142.251.150.119` 都是 <u>Section 2.2</u> 的實測值。③ 的廠商名稱是示意。
 
 ---
-
 ## 2. 四種情況，公司各看到什麼
 
 ### 2.1 HTTP：沒有加密
@@ -157,7 +153,6 @@ Connection: keep-alive
 現在主流網站都強制使用 HTTPS，所以這個情況主要出現在舊的內部系統。Google 對 port 80 仍然回 `200 OK`（見上面的實測），但 Chrome 預設會先把網址升級成 HTTPS 再連（未實測），所以平常用 browser 不會走到這一步。
 
 ---
-
 ### 2.2 HTTPS，沒有 TLS inspection
 
 HTTPS 是在 HTTP 外面包一層 **TLS（Transport Layer Security）** 加密。<u>Section 2.1</u> 那整段 request 都會被包在加密層裡面。
@@ -300,7 +295,6 @@ first 48 bytes: 17 03 03 00 a3 b0 c6 90 dc ce d4 98 93 3d 68 ab 4b a5 7c a8 cf c
 > 公司知道「什麼時候、去了哪個 domain、傳了多少」，但不知道「在裡面做了什麼」。
 
 ---
-
 ### 2.3 HTTPS + TLS inspection
 
 TLS inspection 也叫 **SSL decryption**，是大公司最常見的做法。它要先解決一個問題：
@@ -390,7 +384,6 @@ Proxy 最後寫進 log 的大概是這樣（示意，欄位依廠商而不同）
 - **QUIC / HTTP/3**：走 UDP 443，很多 proxy 解不開。常見做法是直接封鎖 UDP 443，逼 browser 退回 TCP + TLS，也就是 <u>Section 2.2</u> 那種連線，才能進行 inspection。
 
 ---
-
 ### 2.4 Endpoint agent / MDM
 
 公司電腦上常會裝這類軟體：
@@ -441,7 +434,6 @@ connection   10.62.225.145:19740 → 142.251.150.119:443
 > 對公司電腦來說，加密、VPN、無痕模式都擋不住 ④。無痕模式只是不在本機留下瀏覽記錄。
 
 ---
-
 ### 2.5 總整理
 
 | 公司能看到的 | HTTP | HTTPS | HTTPS + TLS inspection | Endpoint agent |
@@ -454,7 +446,6 @@ connection   10.62.225.145:19740 → 142.251.150.119:443
 | 螢幕、本機檔案 | ❌ | ❌ | ❌ | 視軟體而定 |
 
 ---
-
 ## 3. 用自己的手機連公司 Wi-Fi
 
 ### 3.1 公司通常只看到 metadata
@@ -469,7 +460,6 @@ connection   10.62.225.145:19740 → 142.251.150.119:443
 - 所以公司的 log 只會有 <u>Section 2.2</u> 那一行：`www.google.com`、IP、時間、bytes。
 
 ---
-
 ### 3.2 例外
 
 - 你曾經**安裝公司給的 profile 或 certificate**，例如為了收公司 email 而登記了 MDM。這種情況下要看 profile 的內容，可能已經回到 <u>Section 2.3</u> 的情況。
@@ -483,7 +473,6 @@ connection   10.62.225.145:19740 → 142.251.150.119:443
 - `請假理由` 仍然不在裡面，但「誰在什麼時間用 Google」已經和你的帳號綁在一起了。
 
 ---
-
 ## 4. 實測：這台電腦
 
 ### 4.1 `netsh winhttp show proxy`
@@ -505,7 +494,6 @@ Current WinHTTP proxy settings:
 > `Direct access` 只證明 WinHTTP 沒有設定 explicit proxy，不能證明沒有 TLS inspection。
 
 ---
-
 ### 4.2 `curl -v https://www.google.com`
 
 **實測**（節錄）：
@@ -541,7 +529,6 @@ Current WinHTTP proxy settings:
 > - schannel 版本的 `curl -v` **不會印出 certificate 的 Issuer**，所以無法從這裡讀到 <u>Section 2.3</u> 的破綻。<u>Section 4.3</u> 改用 Python 讀取。
 
 ---
-
 ### 4.3 看 Issuer：這個網路有沒有 TLS inspection
 
 **實測**：用 <u>Section 2.2</u> 的 Python 腳本，在 handshake 完成後讀取 server 給的 certificate：
@@ -602,13 +589,11 @@ Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Setti
 - 都是空的時，仍然可能有 transparent proxy。最後還是要回到 Issuer 來判斷。
 
 ---
-
 ## 5. 限制與細節
 
 以下 3 種技術都套用在同一個搜尋上，看 <u>Section 2.2</u> 的 ① 到 ④ 還剩下哪些看得到。本章全部**未實測**。
 
 ---
-
 ### 5.1 Encrypted DNS（DoH）
 
 **DoH（DNS over HTTPS）** 把 DNS query 包在 HTTPS 裡，送到例如 Cloudflare 的 `1.1.1.1`。
@@ -624,7 +609,6 @@ Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Setti
 - Firefox 會查詢 canary domain `use-application-dns.net`。如果網路回應說這個 domain 不存在，Firefox 就會自動關閉 DoH。
 
 ---
-
 ### 5.2 ECH（Encrypted Client Hello）
 
 ECH 把 `ClientHello` 分成兩層：
@@ -644,7 +628,6 @@ ECH 把 `ClientHello` 分成兩層：
 - 就算 SNI 被加密，② 的目的地 IP `142.251.150.119` 仍然是 Google 的 IP。查一下 IP 屬於誰，就知道你去了 Google。
 
 ---
-
 ### 5.3 VPN
 
 私人 VPN 會把所有流量包進一條加密 tunnel，送到 VPN server。
@@ -657,7 +640,6 @@ ECH 把 `ClientHello` 分成兩層：
 - 在公司電腦上，④ 的 agent 仍然看得到 `chrome.exe`、視窗標題「請假理由 - Google 搜尋」。
 
 ---
-
 ### 5.4 總整理
 
 | 同一個搜尋的哪部分 | 什麼都不做 | DoH | ECH | VPN |

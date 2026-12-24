@@ -163,21 +163,3 @@ server log（`log_statement = 'all'`，方括號是 backend PID）：
 | 借出時送「Cleaning Handshake」清掉 temp table | SQLAlchemy 在**歸還**時 rollback；commit 過的 `SET` 與 temp table **不會**被清掉（實測下一個借用者仍看得到） | [03](03-connection-pooling.md) <u>Section 4</u> |
 | 離開 `with Session(...)` 成功就 COMMIT | 只 close，不 commit（有借 connection 才 rollback）；要用 `begin()` 或明確 `commit()` | [04](04-sqlalchemy-session.md) <u>Section 3</u> |
 | Connection Manager 把 connection 分給 worker thread | PostgreSQL 為每條 connection fork 一個 backend process | [01](01-connection-and-session.md) <u>Section 3</u> |
-
----
-## Self-Test
-
-1. 在有 pool 的 FastAPI app 裡，database session 什麼時候誕生、什麼時候結束？
-2. 一個 request 裡，哪三樣東西會「開始 → 結束」？
-3. request 2 的 `INSERT INTO orders2` 已經執行成功，為什麼最後 `orders` 只有 1 筆？
-4. 為什麼 request 1 和 request 2 的 log 都是 `[43682]`？
-
-<details>
-<summary>答案</summary>
-
-1. pool 建立 connection 時誕生（SQLAlchemy 是 lazy 的，第一次需要時才建立），pool 關閉（`dispose()`）、汰換或 connection 斷線時結束。它會跨越很多個 request。
-2. SQLAlchemy `Session` 物件（`get_db()` 建立 → `close()`）、connection 的借出 → 歸還、transaction 的 `BEGIN` → `COMMIT` / `ROLLBACK`。
-3. 同一個 transaction 裡的 `UPDATE` 違反 `CHECK (stock >= 0)`，`db.begin()` 的 block 收到 exception 就 `ROLLBACK`，連已執行的 `INSERT` 一起撤銷。
-4. 兩個 request 先後從 pool 借到同一條 connection，也就是同一個 backend process。
-
-</details>

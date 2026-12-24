@@ -13,7 +13,7 @@ last_reviewed: 2026-08-07
 
 這個模型回答:哪些 (真實類別, 預測類別) 混淆對需要不對稱代價權重,哪些可以當成一般錯誤處理。適用於已經有 taxonomy(≥2 類)、想從「overall accuracy」升級到「cost-weighted error」的階段。
 
-**不適用**於 taxonomy 尚未定案時——先完成 [[02-eval-set-construction.spec]] 依賴的類別定義,再回來標權重;也不適用於還沒有任何 baseline 或 router 實測數據時,因為權重需要對照真實失敗案例校準,不能憑空拍。
+**不適用**於 taxonomy 尚未定案時——先完成 [02-eval-set-construction.spec.md](../05-evaluation/02-eval-set-construction.spec.md) 依賴的類別定義,再回來標權重;也不適用於還沒有任何 baseline 或 router 實測數據時,因為權重需要對照真實失敗案例校準,不能憑空拍。
 
 ---
 ## 公式與輸入變數
@@ -63,6 +63,6 @@ confusion_counts = {
 ---
 ## 與其他決策模型的關係
 
-- 是 [[03-route-vs-no-route-expected-cost.model]] 計算 E[cost] 的必要輸入
-- [[07-refusal-cost-asymmetry-rule.model]] 是本篇在 `OUT_OF_SCOPE` 這個特例上的規則萃取,不重複本篇的一般方法論
-- [[06-router-tier-cost-tradeoff.model]] 用本篇的成本矩陣去比較「值不值得升級 router 層級」
+- 是 [03-route-vs-no-route-expected-cost.model.md](03-route-vs-no-route-expected-cost.model.md) 計算 E[cost] 的必要輸入
+- [07-refusal-cost-asymmetry-rule.model.md](07-refusal-cost-asymmetry-rule.model.md) 是本篇在 `OUT_OF_SCOPE` 這個特例上的規則萃取,不重複本篇的一般方法論
+- [06-router-tier-cost-tradeoff.model.md](06-router-tier-cost-tradeoff.model.md) 用本篇的成本矩陣去比較「值不值得升級 router 層級」

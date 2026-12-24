@@ -14,7 +14,6 @@ related: [frontend-and-aws-deployment-20261220.md]
 > - 全部還沒在 AWS 上實測。網域 `app.example.com` 是示意。
 
 ---
-
 ## TL;DR
 
 - **CloudFront 是唯一入口**：網頁走 S3，`/api/*` 走 EC2。同一個網域，所以不用設 CORS。
@@ -25,7 +24,6 @@ related: [frontend-and-aws-deployment-20261220.md]
 - **CloudFront 怎麼連 EC2 還沒決定**，兩個方案的比較在 <u>Section 4</u>。
 
 ---
-
 ## 1. 為什麼只用一台 EC2
 
 如果開兩台，同一個使用者的 request 可能落在不同機器：
@@ -46,7 +44,6 @@ flowchart LR
 > 先把這三樣搬走（計劃的 Phase 4），才能換成 ECS 多開。
 
 ---
-
 ## 2. 一個 request 怎麼走
 
 ```mermaid
@@ -76,7 +73,6 @@ CloudFront 用 **behavior**（路徑規則）決定 request 送去哪個 **origi
   - 如果轉發了 `Authorization` 又開 cache，A 的回應可能送給 B **[文件]**。
 
 ---
-
 ## 3. 前端：S3 + CloudFront
 
 ### 3.1 S3 bucket 不公開
@@ -84,7 +80,6 @@ CloudFront 用 **behavior**（路徑規則）決定 request 送去哪個 **origi
 **OAC**（Origin Access Control）讓 CloudFront 用自己的身分讀 bucket。Bucket policy 只允許你的 distribution，所以沒有人能繞過 CloudFront 直接讀 S3。
 
 ---
-
 ### 3.2 重新整理 `/kb/123` 會壞掉
 
 `/kb/123` 是 React Router 的路徑，S3 裡沒有這個檔案，所以重新整理時 S3 會回錯誤。
@@ -117,7 +112,6 @@ function handler(event) {
 ```
 
 ---
-
 ## 4. CloudFront 怎麼連到 EC2（待決定）
 
 使用者到 CloudFront 已經是 HTTPS。問題在下一段：如果 CloudFront 用 HTTP 連 EC2，密碼和 JWT 在這段沒有加密。
@@ -149,7 +143,6 @@ function handler(event) {
 > - Public IPv4：0.005 × 730 = USD 3.65。
 
 ---
-
 ## 5. 網路和資料庫
 
 VPC、subnet、NAT 的基本概念見 [VPC-Basics.md](../../certified-solutions-architect–associate/self-notes/VPC/VPC-Basics.md)。
@@ -177,7 +170,6 @@ flowchart LR
 - 不用管 SSH key，權限由 IAM 控制。
 
 ---
-
 ## 6. EC2 上的資料和權限
 
 ### 6.1 EBS：container 可以丟，資料不能丟
@@ -191,7 +183,6 @@ flowchart LR
 > 只還原其中一邊，資料會對不上：例如 RDS 有文件紀錄，Chroma 卻沒有它的 chunks（推論）。還原後要檢查，必要時重新 ingest。
 
 ---
-
 ### 6.2 IAM role：機器上不放 access key
 
 EC2 掛一個 role，自動拿到短期憑證。原理見 [IAM-Role-for-EC2.md](../../certified-solutions-architect–associate/self-notes/IAM/IAM-Role-for-EC2.md)。
@@ -206,7 +197,6 @@ EC2 掛一個 role，自動拿到短期憑證。原理見 [IAM-Role-for-EC2.md](
 金鑰用 Parameter Store 的 `SecureString` 存。
 
 ---
-
 ## 7. SSE 和 30 秒 timeout
 
 CloudFront 等 origin 的時間預設是 30 秒。它算的是**兩次收到資料之間的間隔** **[文件]**，不是整個回答的長度：
@@ -232,7 +222,6 @@ sequenceDiagram
 > 不要另外設 response completion timeout：它限制的是整個回應的時間 **[文件]**。
 
 ---
-
 ## 8. 部署：push 之後發生什麼
 
 ```mermaid
@@ -258,7 +247,6 @@ sequenceDiagram
 - Rollback 是換回舊 SHA，但 **DB migration 不會跟著退回**。所以 migration 要讓舊版程式也能跑，例如先加欄位，下一版才刪舊欄位。
 
 ---
-
 ## 9. 建置順序和驗證
 
 每一步先驗證再往下，出錯時只需要查剛加的那一層。

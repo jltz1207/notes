@@ -41,7 +41,6 @@ print(client.list_collections())
 ```
 
 ---
-
 ## 新增 / 更新 collection 的資料
 
 - **.upsert()**：檢查 ID 存不存在；存在就更新，不存在就新增。適合用來同步資料。
@@ -68,7 +67,6 @@ for doc in documents:
 ```
 
 ---
-
 ## Query
 
 ```python
@@ -134,7 +132,6 @@ results = chroma_service.collection.query(
 ```
 
 ---
-
 ## 限制：高並行會碰到 database lock
 
 `PersistentClient` 底層用 SQLite 存 metadata。**多個操作同時**修改 database（尤其是寫入或平行的 async task）時，容易出現 **database lock**（`Timeout` 或 `Locked` 錯誤）。

@@ -219,23 +219,3 @@ flowchart LR
 ```
 
 - 以這個例子，若用 TinyBERT 或 MultiBERT，N=1 會把**錯的** chunk（C）送進去；N=2 才保險。**推論**：rerank 後的 top-N 不要設得太緊，或至少在自己的資料上量過再決定。
-
----
-## Self-Test
-
-1. Cross-encoder 和 reranker 分別是什麼層次的概念？
-2. 為什麼 bi-encoder 可以預先計算，cross-encoder 不行？
-3. Cross-encoder 的分數通常怎麼正規化？怎麼從實測輸出判斷不是 softmax？
-4. 實測裡為什麼有模型把 C 排在 B 前面？這對 top-N 的設定有什麼啟示？
-5. 除了 cross-encoder，還有哪三種 reranker 做法？
-
-<details>
-<summary>答案</summary>
-
-1. Cross-encoder 是模型架構（query + document 一起進 transformer）；reranker 是 pipeline 的功能步驟（重新排序候選）。
-2. Bi-encoder 的文件向量和 query 無關，可以事先算好存起來；cross-encoder 的分數取決於「這個 query + 這份文件」的組合，只能在查詢時算。
-3. 對每一對的 logit 做 sigmoid。實測三筆分數總和 2.67 ≠ 1，只送一筆時分數是 0.916 而不是 1。
-4. C 字面上有「side effects」，和 query 字面重疊高，模型被吸引；但它講的是藥物 Y。top-N 設太小（如 1）可能把錯的 chunk 送進 LLM，要在自己的資料上驗證。
-5. LLM-as-a-reranker、late-interaction（ColBERT）、規則 / 啟發式（metadata、時間、BM25 分數）。
-
-</details>

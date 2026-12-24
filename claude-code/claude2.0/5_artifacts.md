@@ -24,7 +24,6 @@ related:
 > - 需要 Pro、Max、Ultra、Team 或 Enterprise 方案，以及 desktop 1.13576.0 以上；Amazon Bedrock、Google Cloud、Microsoft Foundry 不支援（官方文件）。
 
 ---
-
 ## 1. 它是什麼
 
 ### 1.1 官方文件的定義
@@ -36,7 +35,6 @@ related:
 > 和一般的檔案輸出不同：artifact 不是存在專案資料夾裡的 `.html`，而是 claude.ai 上的一頁，可以分享（推論，依定義）。
 
 ---
-
 ## 2. 有哪些類型
 
 ### 2.1 影片 B 的五類
@@ -56,7 +54,6 @@ related:
 - 原本獨立的 Claude Design 會在今年 12 月關閉，併進 artifact 的「設計」類型。
 
 ---
-
 ### 2.2 實測：目前帳號可用的類型
 
 用 Artifact 工具列出這個帳號可用的類型（`action: list`、`scope: types`）：
@@ -78,7 +75,6 @@ related:
 > 影片 B 說有五類；這個帳號實測有 7 種類型，其中 4 種對得上影片，Motion 沒有，另外多了 3 種。類型清單依帳號而定，不同方案看到的可能不同。
 
 ---
-
 ## 3. AI 驅動的 artifact 與分享
 
 ### 3.1 在 artifact 裡內嵌 Claude 對話框
@@ -98,7 +94,6 @@ flowchart LR
 - 引自影片 B（示意），本篇沒有建立 artifact 測試。
 
 ---
-
 ### 3.2 分享
 
 - 影片 B：這些 artifact 都可以分享給同事或客戶。
@@ -106,7 +101,6 @@ flowchart LR
 - 分享的權限怎麼設定，本篇未查證。
 
 ---
-
 ## 4. 限制
 
 - **方案差異沒有實測**：<u>Section 2.1</u> 的方案對照全部引自影片 B；這個帳號是什麼方案，本篇沒有查。

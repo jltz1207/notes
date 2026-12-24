@@ -40,7 +40,6 @@ def get_db():
 ```
 
 ---
-
 ## app/models/user.py
 
 ```python

@@ -24,7 +24,6 @@ related:
 > - 所以換帳號後 desktop 側欄看不到舊 session，CLI 的 `claude --resume` 卻看得到，見 [3_account-switching.md](3_account-switching.md)。
 
 ---
-
 ## 1. 為什麼要分清楚
 
 > 在 desktop 開的 session，換了帳號就從側欄消失了，對話是不是不見了？
@@ -34,7 +33,6 @@ related:
 要判斷「哪些東西會跟著帳號走、哪些不會」，得先知道 CLI 和 desktop 各寫了什麼、寫在哪。
 
 ---
-
 ## 2. 兩邊各寫什麼
 
 ### 2.1 圖解：同一個 notes session，CLI 和 desktop 各寫到哪
@@ -51,7 +49,6 @@ flowchart LR
 - 只有 desktop 多一條線到 `local_*.json`，而且路徑裡帶著帳號 uuid。
 
 ---
-
 ### 2.2 整體目錄結構
 
 ```
@@ -95,7 +92,6 @@ flowchart LR
 > - 路徑裡帶著帳號 uuid，但那只是 cwd 碰巧含有 uuid，不是依帳號分區（推論）。
 
 ---
-
 ## 3. 逐項對照
 
 | 項目 | CLI | Desktop（Code 分頁） |
@@ -113,7 +109,6 @@ flowchart LR
 - 「CLI 的 session-owner 比較多」是本機現況；成因（版本差異、登入方式）未查證。
 
 ---
-
 ## 4. 限制與細節
 
 - **CLAUDE.md 和 memory 不屬於 session**：兩者在 session 啟動時依 cwd（memory 依 git repo）載入，不存在 transcript 或 metadata 裡，見 [../memory/0_concept.md](../memory/0_concept.md)。

@@ -11,10 +11,10 @@ last_reviewed: 2026-08-07
 
 ## 目的與觸發時機
 
-量測 AsistAi 現有的隱性路由層──per-user ChromaDB collection(`user_<id>`)+ `knowledge_base_id` metadata filter──在真實 query 上的行為,作為「要不要加一層 semantic router」的成本比較基準(見 [[03-route-vs-no-route-expected-cost.model]])。
+量測 AsistAi 現有的隱性路由層──per-user ChromaDB collection(`user_<id>`)+ `knowledge_base_id` metadata filter──在真實 query 上的行為,作為「要不要加一層 semantic router」的成本比較基準(見 [03-route-vs-no-route-expected-cost.model.md](03-route-vs-no-route-expected-cost.model.md))。
 
 觸發時機:
-- 著手設計新 router 之前,一次性執行,產出 [[01-baseline-router-findings.log]]
+- 著手設計新 router 之前,一次性執行,產出 [01-baseline-router-findings.log.md](01-baseline-router-findings.log.md)
 - 之後每次現有 filter 邏輯(collection 命名規則、metadata schema)改動時重跑
 
 ---
@@ -24,7 +24,7 @@ last_reviewed: 2026-08-07
 2. 對每條 query 記錄:目前 baseline 實際檢索到的文件是否命中 ground truth
 3. 用 `01-taxonomy/01-query-taxonomy-design.md` 的類別體系,為每條 query 標註 `expected_route`
 4. 依類別分組統計:baseline 在哪些 taxonomy 類別上系統性失敗(例如 `GLOBAL` 類的 query 用 top-k 語意檢索天生撈不到全文)
-5. 對每個失敗案例寫一句定性描述失敗的代價(量化留給 [[02-misclassification-cost-matrix.model]],本協定只負責蒐集原始觀察)
+5. 對每個失敗案例寫一句定性描述失敗的代價(量化留給 [02-misclassification-cost-matrix.model.md](02-misclassification-cost-matrix.model.md),本協定只負責蒐集原始觀察)
 
 ---
 ## 可執行程式碼
@@ -80,7 +80,7 @@ def audit_baseline(
 
 - 至少涵蓋 taxonomy 6 個類別各有樣本(除非某類別在目前流量中確實掛零,需在結果中明確註記,而非略過)
 - 每條 query 都有明確的 `satisfied_by_baseline` 判定,不可有「不確定」的灰色地帶超過 10%
-- 產出一份可以直接餵給 [[01-baseline-router-findings.log]] 的結構化結果(如上述 `list[dict]`)
+- 產出一份可以直接餵給 [01-baseline-router-findings.log.md](01-baseline-router-findings.log.md) 的結構化結果(如上述 `list[dict]`)
 
 ---
 ## 已知限制

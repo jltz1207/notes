@@ -9,7 +9,6 @@
 3. **測試 / mock**：unit test 時想把真的 email service 換成 mock（FastAPI 可以輕鬆 override dependency）。
 
 ---
-
 ## Dependency Injection (DI)
 
 C# 用的是 constructor injection pattern 和 IServiceCollection（例如 `services.AddScoped<IMyService, MyService>()`）。
@@ -44,7 +43,6 @@ App 啟動時，FastAPI 用 Python 的 `inspect` library 檢查每個 route。
 ![DAG 範例：a 指向 b、c、d、e；b 指向 d；c 指向 d、e；d 指向 e，沒有循環](../images/image16.png)
 
 ---
-
 ## 和 ASP.NET Core 對照
 
 | 概念 | ASP.NET Core | FastAPI |

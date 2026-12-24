@@ -9,7 +9,6 @@
 5. 在 README 加一小節，說明環境變數和呼叫範例。
 
 ---
-
 ## 新增的 code
 
 | 檔案 | 用途 |
@@ -160,7 +159,6 @@ async def query_documents(
 ```
 
 ---
-
 ## 沒有 OpenAI key 時
 
 - **有 OpenAI key**：embedding function 在 OpenAI 那邊執行。

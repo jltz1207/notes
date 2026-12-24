@@ -18,12 +18,12 @@ last_reviewed: 2026-08-07
 ---
 ## 步驟/協定
 
-1. 讀取 [[02-eval-set-construction.spec]] 產出的標註集
+1. 讀取 [02-eval-set-construction.spec.md](02-eval-set-construction.spec.md) 產出的標註集
 2. 對每條 query 跑目前版本的 router,得到 `predicted_route`
 3. 計算 overall accuracy、per-class recall、confusion matrix
-4. 用 [[02-misclassification-cost-matrix.model]] 算 cost-weighted error
+4. 用 [02-misclassification-cost-matrix.model.md](../09-decision-layer/02-misclassification-cost-matrix.model.md) 算 cost-weighted error
 5. 與上一個 baseline(通常是上一次 merge 到 main 的結果)比較;若 accuracy 掉幅超過門檻,CI fail
-6. 門檻設定必須參考 [[01-eval-set-sample-size.model]] 算出的信賴區間寬度——不能設得比雜訊區間還窄
+6. 門檻設定必須參考 [01-eval-set-sample-size.model.md](01-eval-set-sample-size.model.md) 算出的信賴區間寬度——不能設得比雜訊區間還窄
 
 ---
 ## 可執行程式碼
@@ -73,7 +73,7 @@ jobs:
       - run: python scripts/run_router_eval.py --eval-set eval/router_eval_set.jsonl --baseline eval/baseline_result.json
 ```
 
-> [VERIFY]: `max_drop=0.03`(掉 3% 擋 merge)沿用 `05-evaluation/00-evaluation-and-metrics.md` <u>Section 7.6</u> 的既有建議,但那個數字未經 [[01-eval-set-sample-size.model]] 的信賴區間驗證——若 eval set 每類只有 15–20 條,3% 的變動可能完全落在雜訊範圍內,門檻需要重新校準。
+> [VERIFY]: `max_drop=0.03`(掉 3% 擋 merge)沿用 `05-evaluation/00-evaluation-and-metrics.md` <u>Section 7.6</u> 的既有建議,但那個數字未經 [01-eval-set-sample-size.model.md](01-eval-set-sample-size.model.md) 的信賴區間驗證——若 eval set 每類只有 15–20 條,3% 的變動可能完全落在雜訊範圍內,門檻需要重新校準。
 > [VERIFY]: 上面的 CI workflow yaml 只是示意結構,實際 CI 系統是否為 GitHub Actions、實際腳本路徑,需要核對 AsistAi 目前用的 CI 設定。
 
 ---
@@ -88,4 +88,4 @@ jobs:
 
 - 若 router 包含 LLM 呼叫,每個 PR 都跑完整 eval set 的成本與延遲可能不划算,需考慮條件式觸發(只在改動 router 相關檔案時跑)或取樣子集
 - drift 門檻(3%)是否合理,取決於 eval set 實際規模與類別分佈,見上方 [VERIFY]
-- 本篇不包含 cascade router 架構本身的設計(見既有 `02-implementation/routing-methods.md`),也不包含租戶隔離測試(見 [[01-tenant-isolation-test-protocol.spec]])
+- 本篇不包含 cascade router 架構本身的設計(見既有 `02-implementation/routing-methods.md`),也不包含租戶隔離測試(見 [01-tenant-isolation-test-protocol.spec.md](../06-production/01-tenant-isolation-test-protocol.spec.md))

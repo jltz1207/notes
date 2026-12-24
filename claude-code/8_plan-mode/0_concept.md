@@ -12,7 +12,7 @@ source: https://code.claude.com/docs/en/permission-modes#analyze-before-you-edit
 > - `plan` 是一個 **permission mode**（跟 `default`/`acceptEdits`/`auto` 同一層）：Claude 可以讀檔、跑 shell 指令探索、寫計畫，但**不改你的 source**，要等你核准計畫才會開始改。
 > - 進入方式：`Shift+Tab` 循環切換、`/plan [description]`、`claude --permission-mode plan`、`defaultMode: "plan"`。
 > - 計畫寫好後 Claude 呼叫 `ExitPlanMode` 交給你審核。核准 = **離開 plan mode 並切換到你選的 mode**，接著開始改 code。
-> - 「edit 被擋」是 client 端強制執行，不是靠 prompt 請 Claude 自律。**唯一例外**：在 interactive terminal 中、而且 `bypassPermissions` 在 mode cycle 裡時，plan mode 的封鎖不會被強制執行（見 [[1_bash-and-enforcement]]）。
+> - 「edit 被擋」是 client 端強制執行，不是靠 prompt 請 Claude 自律。**唯一例外**：在 interactive terminal 中、而且 `bypassPermissions` 在 mode cycle 裡時，plan mode 的封鎖不會被強制執行（見 [1_bash-and-enforcement.md](1_bash-and-enforcement.md)）。
 
 ---
 ## 1. 在 permission modes 中的位置
@@ -39,7 +39,7 @@ source: https://code.claude.com/docs/en/permission-modes#analyze-before-you-edit
 | `/plan` | 直接進入 plan mode |
 | `/plan fix the auth bug` | 進入 plan mode，並**馬上開始**處理這個任務 |
 | `claude --permission-mode plan` | session 一開始就在 plan mode |
-| `permissions.defaultMode: "plan"` | 設成新 session 的起始 mode（詳見 [[2_settings-and-model]]） |
+| `permissions.defaultMode: "plan"` | 設成新 session 的起始 mode（詳見 [2_settings-and-model.md](2_settings-and-model.md)） |
 | Claude 呼叫 `EnterPlanMode` tool | Claude 自己切進去，**不需要**你核准（見 `tools/1_all-tools.md:738`） |
 
 ---

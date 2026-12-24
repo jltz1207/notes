@@ -20,7 +20,6 @@ chain = prompt | model | parser | RunnableLambda(lambda x: x.upper())
 這對一般 `def` function 和 `lambda` 都成立。
 
 ---
-
 ## 使用情境
 
 ### 1. 放在 dict 裡（作為某個 key 的值）
@@ -73,7 +72,6 @@ final_chain = prompt | model | StrOutputParser() | save_to_database_and_format
 ```
 
 ---
-
 ## 進階範例：RAG 管線
 
 搭配 `RunnablePassthrough.assign()`，在管線中途插入純函數做檢索、格式化、log：
@@ -121,7 +119,6 @@ ans = rag_chain.invoke("LangChain是什麼？")
 > 原筆記中 `context=lambda x: mock_retriever(x["question"]) | format_my_documents` 語法有誤（`mock_retriever` 回傳 `list`，不能直接 `|` 一個 function），上面已修正為 `format_my_documents(mock_retriever(x["question"]))`。
 
 ---
-
 ## 限制 1：只吃一個位置參數
 
 `RunnableLambda` 包的函式**只能收一個位置參數**（就是上游傳下來的那個值）。需要多個輸入時，用 dict 當載體：
@@ -168,7 +165,6 @@ r = RunnableLambda(retriever.retrieve).with_config(run_name="hybrid_rerank")
 > 只是想要一個 tracing span，這樣就夠了 —— 不需要自訂 `Runnable` 子類，也不需要繼承 `RunnableSerializable`。
 
 ---
-
 # bind_tools()
 
 ## 完整範例

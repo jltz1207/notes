@@ -16,7 +16,6 @@ related: ["[[Coroutine Object]]", "[[Event Loop vs asyncio]]", "[[asyncio.gather
 - 對 `create_task` 回傳的 Task **一定要保留 reference**，否則可能被 garbage collect。
 
 ---
-
 ## 1. 三者的關係
 
 ```mermaid
@@ -57,7 +56,6 @@ classDiagram
 | 典型用途 | 一般呼叫 | 並發執行 | library 內部橋接 callback / thread |
 
 ---
-
 ## 2. `await coro` vs `create_task`
 
 ```python
@@ -164,10 +162,9 @@ sequenceDiagram
 >
 > 實際例子：FastAPI lifespan 裡先 `create_task(worker_loop())` 再 `yield`。Worker 要等 uvicorn 開始 `await` 等待連線後才會開始跑（推論：自 AsistAI ingestion worker 的實測，`yield` 後約 20 ms worker 才第一次執行）。Lifespan 見 [lifespan-basics.md](../../../fastapi/lifespan/lifespan-basics.md)。
 
-`asyncio.gather(coro_a, coro_b)` 做的事，基本上就是替每個 coroutine 建立 Task，再等全部完成，見 [[asyncio.gather]]。
+`asyncio.gather(coro_a, coro_b)` 做的事，基本上就是替每個 coroutine 建立 Task，再等全部完成，見 [asyncio.gather](../04-asyncio-api/01-gather.md)。
 
 ---
-
 ## 3. Task 的狀態與結果
 
 ```python
@@ -188,7 +185,7 @@ async def main():
 | `task.done()` | 是否已結束（成功、失敗或取消） |
 | `task.result()` | 已完成才能呼叫，否則拋出 `InvalidStateError` |
 | `task.exception()` | 取得 exception（沒有就是 `None`） |
-| `task.cancel()` | 請求取消，見 [[Timeout and Cancellation]] |
+| `task.cancel()` | 請求取消，見 [Timeout and Cancellation](../04-asyncio-api/04-timeout-and-cancellation.md) |
 | `task.add_done_callback(fn)` | 完成時呼叫 `fn(task)` |
 | `task.get_name()` / `set_name()` | debug 用 |
 
@@ -200,7 +197,6 @@ async def main():
 > 這代表錯誤被**默默吞掉**了。
 
 ---
-
 ## 4. fire-and-forget 的陷阱
 
 ```python
@@ -220,10 +216,9 @@ async def handler():
     task.add_done_callback(background_tasks.discard)
 ```
 
-更好的做法通常是用 [[TaskGroup]]：由 `async with` 區塊負責這些 task 的生命週期，不會有漏掉的 task。
+更好的做法通常是用 [TaskGroup](../04-asyncio-api/02-taskgroup.md)：由 `async with` 區塊負責這些 task 的生命週期，不會有漏掉的 task。
 
 ---
-
 ## 5. Future：底層的「結果佔位」
 
 大多數時候**不需要自己建立 Future**。它是 asyncio 內部，以及 library 用來把 callback 或 thread 橋接成 `await` 的工具。
@@ -236,32 +231,10 @@ async def main():
     print(await fut)                                # "hello"
 ```
 
-`asyncio.to_thread` 就是這樣運作的：worker thread 做完後，透過 `call_soon_threadsafe` 在 event loop thread 上呼叫 `set_result`，喚醒正在 `await` 的 coroutine。見 [[asyncio.to_thread]]。
+`asyncio.to_thread` 就是這樣運作的：worker thread 做完後，透過 `call_soon_threadsafe` 在 event loop thread 上呼叫 `set_result`，喚醒正在 `await` 的 coroutine。見 [asyncio.to_thread](../05-event-loop-meets-threads/01-to-thread.md)。
 
 | | `asyncio.Future` | `concurrent.futures.Future` |
 |---|---|---|
 | 等待方式 | `await`（不阻塞 thread） | `.result()`（阻塞 thread） |
 | thread-safe | 否，只能在 event loop thread 操作 | 是 |
 | 互轉 | `asyncio.wrap_future(cf_future)` | `asyncio.run_coroutine_threadsafe()` 回傳這種 |
-
----
-
-## Self-Test
-1. `await work()` 和 `asyncio.create_task(work())` 的差別是什麼？
-2. `create_task` 之後，task 什麼時候真正開始執行？
-3. 建立 task 但從不 `await`，task 會執行嗎？如果它 raise 了會怎樣？
-4. 為什麼 fire-and-forget 的 task 要保留 reference？
-5. Task 和 Future 是什麼關係？
-6. 為什麼不能在 worker thread 裡直接呼叫 `asyncio.Future.set_result()`？
-
-<details>
-<summary>答案</summary>
-
-1. `await work()` 在目前位置依序執行完；`create_task` 立即排程，讓它和目前的 coroutine 並發執行。
-2. 目前的 coroutine 碰到 `await`、讓出控制權之後。
-3. 會執行。若 raise 了且沒人取結果，被回收時會印出 "Task exception was never retrieved"，錯誤被吞掉。
-4. event loop 只對 task 保留 weak reference，沒有其他 reference 的 task 可能在執行中被 garbage collect。
-5. Task 是 Future 的 subclass：一個由 event loop 驅動 coroutine、並把結果填進自己的 Future。
-6. `asyncio.Future` 不是 thread-safe；要用 `loop.call_soon_threadsafe(fut.set_result, value)`。
-
-</details>

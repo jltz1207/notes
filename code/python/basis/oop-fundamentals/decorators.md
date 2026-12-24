@@ -79,7 +79,6 @@ class PineconeStore(VectorStore):
 ```
 
 ---
-
 ## 用 pass 表示什麼都不做
 
 ```python
@@ -282,7 +281,6 @@ client.timeout = -5     # CRASHES safely with: ValueError: Timeout must be a pos
 - 用來做 singleton 時，前提是參數不會改變
 
 ---
-
 ## 例子（maxsize=20）
 
 ```
@@ -316,7 +314,6 @@ client.timeout = -5     # CRASHES safely with: ValueError: Timeout must be a pos
 ```
 
 ---
-
 ## 例子（maxsize=1）
 
 - 用相同的參數時就是 singleton（只 cache 一個）
@@ -403,7 +400,6 @@ Final Value in Database: 1
 - 解法：改成回傳 immutable object，或在修改之前先對回傳的 object 做 deep copy，才不會改到 cache 裡的 object。
 
 ---
-
 ## 提高效能
 
 Cache 的最終目標是高的 **hit rate**：在 cache 裡找到需要的東西，不用重算或查 database 的比例。

@@ -23,7 +23,6 @@ related:
 - WSL 曾經在 10:06 整個重啟過，VPN 跟著換 IP，openvpn 要手動重跑。
 
 ---
-
 ## 1. 驗證步驟
 
 ### 1.1 圖解：從近到遠
@@ -79,7 +78,6 @@ CF-RAY: a60d8ac5dc5353f5-MIA
 > 測 Claude 時改用 `api.anthropic.com/v1/models`。它回的 `401` 和 `403 Request not allowed` 分得很清楚。
 
 ---
-
 ## 2. 經 proxy 回 HTTP 000
 
 ### 2.1 為什麼要注意
@@ -145,7 +143,6 @@ rtt min/avg/max/mdev = 1.113/1.423/1.866/0.321 ms
 - 重跑 openvpn：`sudo openvpn --config ~/vpn/cyberghost.ovpn --auth-user-pass ~/vpn/auth.txt`
 
 ---
-
 ## 3. WSL 重啟
 
 ### 3.1 實測
@@ -170,7 +167,6 @@ Nov 27 10:06:23 (tinyproxy)[187]: ...
 > VPN 沒起來時，tinyproxy 一樣是 `active`，流量會照 `default via eth0` 從 `<home-ip>` 出去。所以除了看服務狀態，一定要用 <u>Section 1.2</u> 的 `ifconfig.me` 確認出口 IP。
 
 ---
-
 ## 4. 附帶發現：登錄檔裡的舊 proxy
 
 ```text

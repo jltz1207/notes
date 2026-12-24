@@ -12,7 +12,6 @@ related: [01-S3-Basics.md, 02-Access-Control.md, ../CloudFront/04-Origins.md, ..
 > 標 **[文件]** 的說法對照過 AWS 官方文件，來源在文末。沒有在 AWS 上實測，網域和 bucket 名稱是示意。
 
 ---
-
 ## TL;DR
 
 - **Static website hosting** 是 bucket 的一個設定，讓 S3 直接當網站。
@@ -22,7 +21,6 @@ related: [01-S3-Basics.md, 02-Access-Control.md, ../CloudFront/04-Origins.md, ..
 - 網頁經 CloudFront 用同一個網域，S3 **不用設 CORS**。
 
 ---
-
 ## Static website hosting 是什麼？
 
 **它是 S3 的一個 bucket 設定**。開了之後，bucket 會有一個網站網址，瀏覽器可以直接開，不用另外架伺服器：
@@ -46,7 +44,6 @@ http://asistai-frontend.s3-website-us-east-1.amazonaws.com
 > **把網站檔案放在 S3，不等於要開 static website hosting**。AsistAI 的 S3 只負責存檔案，由 CloudFront 當網站入口。
 
 ---
-
 ## 1. 兩種做法
 
 ```mermaid
@@ -74,7 +71,6 @@ flowchart LR
 > - Website endpoint：`asistai-frontend.s3-website-<region>.amazonaws.com`，不能用 OAC **[文件]**。有些 region 是 `s3-website.<region>`。
 
 ---
-
 ## 2. 設定 AsistAI 的 bucket
 
 1. 建立 bucket，Block Public Access **保持開啟**。
@@ -85,7 +81,6 @@ flowchart LR
 > `/kb/123` 這種 React Router 路徑在 S3 沒有檔案，要用 CloudFront Function 改寫。見 [aws-deployment-explained.md](../../../plan/asistapp-aws-deployment/aws-deployment-explained.md) <u>Section 3</u>。
 
 ---
-
 ## 3. 上傳新版本
 
 ```bash
@@ -108,7 +103,6 @@ aws cloudfront create-invalidation --distribution-id <ID> --paths "/index.html"
 > 它會刪掉 bucket 裡有、但本機沒有的檔案 **[文件]**。還開著舊網頁的使用者，可能需要舊的 JS，刪了就會壞掉（推論）。
 
 ---
-
 ## 4. 開網頁出現 403
 
 | 原因 | 怎麼處理 |
@@ -119,7 +113,6 @@ aws cloudfront create-invalidation --distribution-id <ID> --paths "/index.html"
 | 用 website endpoint，但 bucket 沒公開 | 改用 CloudFront + OAC |
 
 ---
-
 ## 5. S3 什麼時候要設 CORS？
 
 **CORS** 是瀏覽器的限制：網頁的 JS 要讀**另一個 origin** 的內容，對方要用 header 表示允許。Origin 是「協定 + 網域 + port」。

@@ -38,7 +38,6 @@ total_tokens = token_usage.get("total_tokens")
 ```
 
 ---
-
 ## 說明
 
 #### A. Input Tokens（Prompt Tokens）

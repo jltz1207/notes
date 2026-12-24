@@ -12,7 +12,6 @@ related: [01-CloudFront-Basics.md, 04-Origins.md, 03-Caching.md]
 > 標 **[文件]** 的說法對照過 AWS 官方文件，來源在文末。其他是一般做法或推論。沒有在 AWS 上實測，例子來自 [AsistAI 部署計劃](../../../plan/asistapp-aws-deployment/aws-deployment-explained.md)。
 
 ---
-
 ## TL;DR
 
 - **Behavior** 是 CloudFront 的路由規則：看 URL path，決定 request 送去哪個 origin、怎麼處理。
@@ -20,7 +19,6 @@ related: [01-CloudFront-Basics.md, 04-Origins.md, 03-Caching.md]
 - `/api/*` 不 cache，因為回應每個人都不同，cache 了可能把 A 的資料送給 B。
 
 ---
-
 ## 1. 一個 request 會用哪個 behavior？
 
 AsistAI 有兩個 behavior：
@@ -43,7 +41,6 @@ flowchart TD
 - 所以**越具體的要放越前**：`/api/public/*` 放在 `/api/*` 後面，就永遠不會用到。
 
 ---
-
 ## 2. 每個 behavior 可以設定什麼
 
 | 設定 | 決定什麼 | `/api/*` 的選擇 |
@@ -58,7 +55,6 @@ flowchart TD
 > **Cache key** 是 CloudFront 用來分辨「是不是同一份內容」的依據。預設只有 distribution 的網域和 URL path **[文件]**，不包括 header、cookie 和 query string。
 
 ---
-
 ## 3. 為什麼 `/api/*` 不 cache？
 
 網頁檔案所有人拿到的都一樣，API 的回應通常**每個人、每次都不同**。假設 `/api/*` 開了 cache，而 cache key 用預設值：
@@ -87,7 +83,6 @@ sequenceDiagram
 > Chat 本來就 cache 不到：它用 `POST`，見 [03-Caching.md](03-Caching.md) <u>Section 3</u>。
 
 ---
-
 ### 3.1 不 cache，為什麼還要經過 CloudFront？
 
 - **同一個網域**：網頁和 API 都在 `app.example.com`，不用設 CORS。
@@ -95,7 +90,6 @@ sequenceDiagram
 - **保護 EC2**：可以設成只接受 CloudFront 的連線。
 
 ---
-
 ### 3.2 例外
 
 「API 不 cache」是安全的預設，不是硬性規定。符合兩個條件就可以 cache：
@@ -105,7 +99,6 @@ sequenceDiagram
 例如 `GET /api/public/models`（示意）：另開一個 behavior，給它短 TTL，放在 `/api/*` 前面。
 
 ---
-
 ## 4. 容易踩的坑
 
 - **Path 不會被刪短**：CloudFront 把原本的 path 送去 origin **[文件]**。所以 FastAPI 的 route 要包含 `/api`。

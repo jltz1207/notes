@@ -26,7 +26,6 @@ result = parallel_chain.invoke({"input": "大熊貓"})
 ```
 
 ---
-
 ## 隱式轉換：`dict 自動變成 RunnableParallel`
 
 原生 Python 字典不能用 `|`（`{} | prompt` 會直接報錯）。但在 LCEL 裡，只要滿足下面任一觸發條件，dict 就會自動被包成 `RunnableParallel`：
@@ -54,7 +53,6 @@ print(chain.invoke("Hello"))
 ```
 
 ---
-
 ## 完整流程範例
 
 ```python
@@ -99,7 +97,6 @@ rag_chain = (
 `ChatPromptTemplate` 若發現 `{context}` 收到的不是字串而是 `List[Document]`，會自動用類似 `str(doc)` 的方式硬轉成字串。可以動，但轉出來的字串會夾雜 `Document(page_content='...', metadata={...})` 這類雜訊 —— 浪費 token，也可能干擾模型理解。
 
 ---
-
 ## 型別與執行模型
 
 | 建構語法 | IN → OUT | 執行方式 |
@@ -123,7 +120,6 @@ chain = setup | prompt | llm
 > 併發上限可用 `.with_config(max_concurrency=N)` 控制，見 [runnable-binding.md](runnable-binding.md)。
 
 ---
-
 ## 相關
 
 - 要保留原輸入、只追加欄位（不用手動複製舊 key）→ [runnable-passthrough.md](runnable-passthrough.md)

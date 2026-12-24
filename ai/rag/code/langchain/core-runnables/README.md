@@ -38,7 +38,6 @@
 > 容錯（`with_retry` / `with_fallbacks` / callbacks）在隔壁 [../resilience-and-routing/](../resilience-and-routing/)。
 
 ---
-
 ## 選用判準
 
 | 情境 | 選擇 |
@@ -58,7 +57,6 @@
 | 其他自訂類別 | 純 Python class + Protocol，需要時再 lift |
 
 ---
-
 ## 共通陷阱
 
 | 陷阱 | 說明 |

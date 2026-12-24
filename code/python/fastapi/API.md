@@ -30,7 +30,6 @@ uv
 | **Binary Check** | Checks `npm-shrinkwrap.json` (optional) | Checks cryptographic hashes (always) |
 
 ---
-
 ## Setup
 
 ### \# 1.download uv on web
@@ -144,7 +143,6 @@ def get_settings():
 | **Scripts** | "scripts": { "start": "..." } | \[tool.uv.scripts\] |
 
 ---
-
 ## why Lock File?
 
 **1. The Problem: "It Works on My Machine"**
@@ -167,7 +165,6 @@ The lock file solves this by recording the **exact version** and the **exact has
 | **Security** | None. | Contains **Hashes** to prevent malicious code injection. |
 
 ---
-
 ## The `pyproject.toml` (Your new `.csproj`)
 
 ```toml
@@ -189,7 +186,6 @@ dev-dependencies = [
 ```
 
 ---
-
 ## uv (CLI)
 
 **3. The Tool You Must Use:** `uv` **(The "Dotnet CLI" of Python)**
@@ -261,7 +257,6 @@ async with lifespan(app):
 6. runs remaining code (after yield)
 
 ---
-
 ### Example
 
 **client.py**  
@@ -287,7 +282,6 @@ async def lifespan(app: FastAPI):
 app \= FastAPI(openapi\_tags\=tags\_metadata, lifespan\=lifespan)
 
 ---
-
 ### Two yield operation
 
 ```text
@@ -360,7 +354,6 @@ from app.core.ai_client import client # Use the same instance everywhere
 ### Method D: Static class
 
 ---
-
 ## When To Use DI
 
 You should use `Depends` instead of a simple import in these three scenarios:
@@ -370,7 +363,6 @@ You should use `Depends` instead of a simple import in these three scenarios:
 3. **Testing/Mocking:** If you want to easily swap a "Real Email Service" for a "Mock Email Service" during unit testing (FastAPI allows you to override dependencies easily).
 
 ---
-
 ## Dependency Injection (DI)
 
 In C\#, you are used to the Constructor Injection pattern and the IServiceCollection (e.g., services.AddScoped\<IMyService, MyService\>()).
@@ -410,7 +402,6 @@ This is the most important part for a backend engineer. By default, FastAPI uses
 | **Lifetime: Singleton** | AddSingleton\<T\> | app.state or Global module variables |
 
 ---
-
 ## Simple Example
 
 **Step 1: Define the "Provider" function**
@@ -445,7 +436,6 @@ async def ask_question(
 - ai\_client (from di)
 
 ---
-
 ## LifeTime (Scoped vs Transient)
 
 ### **Scoped** (default)
@@ -527,7 +517,6 @@ def checkout(
 ```
 
 ---
-
 # Asynchronous & Streaming
 
 ## Why async?
@@ -682,7 +671,6 @@ The code inside `__init__.py` runs **automatically** the very first time anyone 
 ```
 
 ---
-
 ## Key Concept to Master
 
 **1. Routing: The "Navigation" Layer**
@@ -698,7 +686,6 @@ In FastAPI, routing is more than just URL paths; it's about how you organize you
 - **Status Codes:** Learning when to return a `201 Created` vs. a `200 OK` using the `status_code` parameter in your decorator.
 
 ---
-
 ## include\_router()
 
 ### app.include\_router()
@@ -729,13 +716,11 @@ api_router.include_router(users.router, prefix="/users", tags=["Users"])
 - allows you to take a group of routes defined in a separate file (a sub-router) and plug them into a larger router or the main application.
 
 ---
-
 ### v1
 
 - **The `v1` Solution:** You keep the old logic at `/v1/users` and put the new, improved logic at `/v2/users`. This gives your users time to migrate without their apps breaking.
 
 ---
-
 ## Tags and Metadata
 
 They are the tools you use to transform a functional API into a professional, well-documented product. They primarily control how your API is presented in the auto-generated **Swagger UI**
@@ -790,7 +775,6 @@ app = FastAPI(openapi_tags=tags_metadata)
 **![Swagger UI 的 AI tag：旁邊有描述 Powerful AI processing endpoints. 和連結 Learn more about our AI Model](images/image32.png)**  
 
 ---
-
 # Example
 
 ## `api.py` (The "Main Router Assembly")
@@ -859,7 +843,6 @@ async def root():
     return {"message": "Main Entry Point"}
 
 ---
-
 ## Query parameters
 
 - url: http://127.0.0.1:8000/api/v1/users/info?id=1\&value=data  
@@ -873,7 +856,6 @@ async def getInfo(
     return {"id": id, "value": value}  
 
 ---
-
 ## Status code
 
 ### raise HTTPException(...)
@@ -988,7 +970,6 @@ can’t comment out keys \-\> keys have to match with .env’s
 | <pre># 🟢 想要跑 Dev 環境：<br>$env:APP_ENV="dev"; python main.py<br><br># 🚀 想要跑 Prod 環境：<br>$env:APP_ENV="prod"; python main.py</pre> | <pre>services:<br>  asist_ai_api:<br>    image: asist_ai:v1<br>    environment:<br>      - APP_ENV=dev  # 灌入</pre> |
 
 ---
-
 ## Priority
 
 | priority | description | code/cmd |
@@ -999,7 +980,6 @@ can’t comment out keys \-\> keys have to match with .env’s
 | 4 | python variable | <pre>from pydantic_settings import BaseSettings<br><br>class Settings(BaseSettings):<br>    # Database - PostgreSQL (URL-encode special chars in password: @ = %40)<br>    DATABASE_URL: str = "postgresql://postgres:P%40ssw0rd@localhost:5432/AsistAi<br><br>    # Optional: JWT secret, etc.<br>    SECRET_KEY: str = "a-string-secret-at-least-256-bits-long"<br>    ALGORITHM: str = "HS256"</pre>|
 
 ---
-
 ## Why BaseSettings from pydantic?
 
 - Inherantance to BaseSettubgs  
@@ -1047,7 +1027,6 @@ In the `models/` folder, you define the **Database Schema**.
   ```
 
 ---
-
 ## SQLAlchemy ORM Setup
 
 ```text
@@ -1092,7 +1071,6 @@ def get\_db():
 - **get\_db()**: FastAPI dependency that provides a clean database session per request
 
 ---
-
 ### schemas/user.py
 
 from sqlalchemy import Column, Integer, String, Boolean, DateTime  
@@ -1185,7 +1163,6 @@ class OTPCreate(BaseModel):
 ```
 
 ---
-
 ## main:app
 
 - is a pointer that tells the server where to find the application code  
@@ -1210,7 +1187,6 @@ LoginFastapi/            <-- You are here in your terminal
 - In this case, app.main:app is needed
 
 ---
-
 # SQLite (temp)
 
 ## SQLite
@@ -1252,7 +1228,6 @@ def read_user_me(current_user: str = Depends(get_current_user)):
 ```
 
 ---
-
 # Setup
 
 ## 1\. uv add "python-jose\[cryptography\]"
@@ -1357,7 +1332,6 @@ async def read\_users\_me(current\_user: dict \= Depends(get\_current\_user)):
     return {"message": "Success\!", "user": current\_user}
 
 ---
-
 # Middleware
 
 ---
@@ -1453,7 +1427,6 @@ async def upload_raw(request: Request):
 ```
 
 ---
-
 ## request properties
 
 ### request.base\_url
@@ -1469,7 +1442,6 @@ async def login(loginModel: LoginModel, request:Request, db:Session \= Depends(g
 - request.base\_url: accessing the **server** host (“[http://127.0.0.1:8000/](http://127.0.0.1:8000/)”)
 
 ---
-
 ### request.client
 
 ```python
@@ -1485,8 +1457,6 @@ async def get_ip(request: Request):
 ```
 
 ---
-
-
 # File
 
 ## Steps for setup
@@ -1504,7 +1474,6 @@ app.mount("/images", StaticFiles(directory="app/static/images"), name="images")
 - Access via: [http://localhost:8000/images/profile.jpg](http://localhost:8000/images/profile.jpg)
 
 ---
-
 ### 2\. handle request
 
 - form-data (including image file)  
@@ -1570,7 +1539,6 @@ async def profile_upload(
 ```
 
 ---
-
 #### (B) Upload data
 
 from fastapi import UploadFile
@@ -1590,7 +1558,6 @@ async def upload_raw(request: Request):
 ```
 
 ---
-
 ## 3\. handle file
 
 ```python
@@ -1675,7 +1642,6 @@ async def get_file_size(file: bytes = File(...)):
 ### UploadFile
 
 ---
-
 ## Comparison
 
 - summary: UploadFile superiors, because it is much more efficient and feature-rich
@@ -1689,7 +1655,6 @@ async def get_file_size(file: bytes = File(...)):
 | **API style** | Acts like raw data. | Acts like a standard **Python file-like object**. |
 
 ---
-
 # Bytes vs Stream
 
 ## Bytes vs Stream
@@ -1713,7 +1678,6 @@ async def process_bytes(data: bytes = File(...)):
 ```
 
 ---
-
 ### Stream
 
 - chunked/Flowing  
@@ -1738,7 +1702,6 @@ async def process_stream(file: UploadFile = File(...)):
 ```
 
 ---
-
 ## Comparison
 
 | Feature | Bytes (`File()`) | Stream (`UploadFile` / Buffers) |
@@ -1749,7 +1712,6 @@ async def process_stream(file: UploadFile = File(...)):
 | **Data Type** | A static immutable/mutable sequence of integers (0-255). | An active, open connection/pointer you read from over time. |
 
 ---
-
 ## Handling 
 
 - two ways to access blob
@@ -1793,7 +1755,6 @@ file_handle.seek(0)
 ```
 
 ---
-
 # File(...) Form(...)
 
 ## …
@@ -1888,7 +1849,6 @@ A Singleton is a single instance of a class that is shared across your entire ap
 - No Race Conditions
 
 ---
-
 ## Strategy against Race Condition
 
 1. keep it stateless (Best practice)  
@@ -1896,7 +1856,6 @@ A Singleton is a single instance of a class that is shared across your entire ap
 3. Thread-Safe Collections 
 
 ---
-
 ## Example Code (Race Condition)
 
 class store\_indexer:  

@@ -30,7 +30,6 @@ class RecursiveChunks(BaseChunker):
 | 單一字母 | `"A"` | 1 |
 
 ---
-
 # Token-Based
 
 ## Code
@@ -79,7 +78,6 @@ N_chunks × Chunk Size（tokens）= 實際的 context 用量
 Chunk 嚴格切成 500 tokens 時，可以確定最多放 11 個 chunk（11 × 500 = 5,500 tokens），不會超出 context window，也不會被靜默截斷。
 
 ---
-
 ## Character-Based vs Token-Based Splitting
 
 | 項目 | Character-based | Token-based |

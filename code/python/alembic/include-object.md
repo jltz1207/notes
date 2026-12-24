@@ -12,7 +12,6 @@ related: ["[[檢查 model 和 DB schema 是否一致]]", "[[env.py]]", "[[Multip
 > 查證日期：2026-12-20。Python 3.12.13、alembic 1.18.5、SQLAlchemy 2.0.51，在暫存資料夾用 SQLite 實測；PostgreSQL 的結果來自 AsistAI 專案的本機 DB。本篇輸出都是實際執行的結果（已刪掉 `INFO` 雜訊行、截短過長的行）。
 
 ---
-
 ## TL;DR
 - `include_object` 是寫在 `env.py` 的過濾函式：Alembic 比對每個 table / column / index 前先問它「要不要比？」，回傳 `False` 就跳過。
 - 用途：DB 裡有**別人建的 table**（例如 LangGraph 的 checkpoint tables），model 沒有定義它們。
@@ -20,7 +19,6 @@ related: ["[[檢查 model 和 DB schema 是否一致]]", "[[env.py]]", "[[Multip
 - 它只影響**比對**（`check`、autogenerate），不影響 `upgrade` / `downgrade`。
 
 ---
-
 ## 1. 問題：checkpoint tables 被當成「該刪掉」
 
 LangGraph 的 `AsyncPostgresSaver.setup()` 在 app 啟動時自己建 4 個 table，用來存對話狀態：
@@ -54,7 +52,6 @@ FAILED: New upgrade operations detected: [('remove_table', ...checkpoint_migrati
 > 沒看就 `upgrade`，所有對話記錄都會被刪掉。
 
 ---
-
 ## 2. 解法：在 env.py 加 include_object
 
 ```python
@@ -86,7 +83,6 @@ No new upgrade operations detected.
 ```
 
 ---
-
 ## 3. Alembic 實際怎麼呼叫它
 
 在函式裡印出每次呼叫的參數（實測）：
@@ -118,7 +114,6 @@ include_object(name='id',       type_='column', reflected=False, compare_to=Colu
 - table 被跳過之後，Alembic 不會再問它的 index：過濾後的輸出裡沒有 `checkpoints_thread_id_idx` 那行，所以只過濾 `type_ == "table"` 就夠了。
 
 ---
-
 ## 4. 限制
 
 - 只影響比對：`upgrade` / `downgrade` 只是照 migration 檔執行，`include_object` 不會讓任何 table 被建立或刪除。

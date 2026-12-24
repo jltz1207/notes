@@ -21,7 +21,6 @@ async def upload_raw(request: Request):
 ```
 
 ---
-
 ## request properties
 
 ### request.base\_url
@@ -40,7 +39,6 @@ async def login(loginModel: LoginModel, request:Request, db:Session = Depends(ge
 - request.base\_url: accessing the **server** host (“[http://127.0.0.1:8000/](http://127.0.0.1:8000/)”)
 
 ---
-
 ### request.client
 
 ```python

@@ -11,7 +11,6 @@ related: ["[[psql and pgAdmin]]", "[[asyncpg vs psycopg]]", "[[Stale Singleton C
 > 查證日期：2026-11-06 ｜ 本篇**沒有連線到 PostgreSQL 實測**。標「實測（離線）」的輸出只做 URL 解析，不連線：Python 3.14.4、psycopg 3.3.8（`conninfo_to_dict()`，走 libpq 的解析器）、SQLAlchemy 2.1.8、psycopg2-binary 2.9.13、asyncpg 0.32.0、pydantic-settings 2.16.2、python-dotenv 1.2.4。其餘標「未實測」或「引自官方文件」。
 
 ---
-
 ## TL;DR
 
 - 格式：`postgresql://user:password@host:port/dbname?key=value`。`postgres://` 也接受。
@@ -22,7 +21,6 @@ related: ["[[psql and pgAdmin]]", "[[asyncpg vs psycopg]]", "[[Stale Singleton C
 - 走 SQLAlchemy + asyncpg 時，`?sslmode=` 會原封不動傳給 `asyncpg.connect()`，結果得到 `TypeError`。要改寫成 `?ssl=`。
 
 ---
-
 ## 0. 什麼是 libpq
 
 > libpq 是 PostgreSQL 官方的 C client library，負責解析連線字串、建立連線、送 SQL。
@@ -55,7 +53,6 @@ related: ["[[psql and pgAdmin]]", "[[asyncpg vs psycopg]]", "[[Stale Singleton C
 > **兩份 libpq**：psycopg 3 和 psycopg2 各自自帶一份 libpq，版本不同（18.6 vs 17.11）。所以它們不會用到系統另外裝的 libpq，兩個 driver 的行為也可能有些微差異（推論，未實測行為差異）。
 
 ---
-
 ## 1. URL 的每一段
 
 ### 1.1 格式
@@ -137,7 +134,6 @@ postgresql://[user[:password]@][host][:port][/dbname][?param1=value1&...]
 > 本篇用它在沒有 PostgreSQL 的情況下，驗證 URL 會被「怎麼拆」。它只能說明解析結果，不能說明連不連得上，所以這類輸出都標「實測（離線）」。
 
 ---
-
 ### 1.2 本機與正式環境的例子
 
 ```
@@ -149,7 +145,6 @@ postgresql://admin:secret_key@db-instance.cluster-xyz.us-east-1.rds.amazonaws.co
 ```
 
 ---
-
 ### 1.3 Unix socket 與 Docker
 
 - **Unix socket**：host 留空，改用 `?host=` 指向 socket 目錄。
@@ -189,7 +184,6 @@ conninfo_to_dict("postgresql://app:x@db:5432/loginapi_db")
 - 這裡只驗證了 libpq 的**解析**結果，沒有實際連線。`.s.PGSQL.5433` 這個檔名、`db` 能不能被解析成 container 的位址，都未實測。
 
 ---
-
 ## 2. ⚠️ 密碼裡的特殊字元
 
 ### 2.1 為什麼要注意
@@ -197,7 +191,6 @@ conninfo_to_dict("postgresql://app:x@db:5432/loginapi_db")
 密碼 `S3cr@t#9` 裡有 `@` 和 `#`，這兩個都是 URL 的分隔符號。直接拼進 URL 的話，parser 會從錯的位置切開。
 
 ---
-
 ### 2.2 圖解：同一個密碼，encode 前後
 
 ```mermaid
@@ -243,7 +236,6 @@ flowchart TB
 > - 密碼可能有空白時，改用 `quote(pw, safe="")`。`safe=""` 是讓 `/` 也被編碼，`quote` 預設不編 `/`。
 
 ---
-
 ### 2.3 實測（離線）
 
 ```python
@@ -270,7 +262,6 @@ urlsplit(f"postgresql://app:{pw}@localhost:5432/loginapi_db")
 - `urlsplit` 把 `#` 之後全部當成 fragment，所以 host 只剩 `t`。兩個 parser 對同一個錯誤 URL 的解析結果不同，這也是不要手動拼 URL 的原因。
 
 ---
-
 ### 2.4 從 `.env` 讀出來，交給 SQLAlchemy 連線
 
 從 `.env` 到連上 DB，有兩種寫法。差別只在**誰負責 encode 密碼**：
@@ -422,7 +413,6 @@ with engine.connect() as conn:
 > 密碼裡有空格或 `#` 時，在 `.env` 裡用雙引號包起來。
 
 ---
-
 ## 3. 誰認得哪一種 scheme
 
 ### 3.1 為什麼要注意
@@ -434,7 +424,6 @@ with engine.connect() as conn:
 [05-stale-singleton-connection.md](05-stale-singleton-connection.md) 裡的 `.replace("postgresql+psycopg://", "postgresql://")` 就是為了這件事。
 
 ---
-
 ### 3.2 為什麼 SQLAlchemy, LangGraph要的格式不一樣 (兩者在不同的層)
 
 > `你的程式呼叫 SQLAlchemy，SQLAlchemy 再呼叫 driver`，真正連到 PostgreSQL 的是 driver。
@@ -514,7 +503,6 @@ e.dialect.create_connect_args(e.url)[1]
 > 同一條 URL，`+psycopg` 和 `+psycopg2` 只差在 import 哪個模組，拆出來的參數一樣。
 
 ---
-
 ### 3.3 實測
 
 ```python
@@ -559,7 +547,6 @@ SQLAlchemy 2.1.8 各寫法實際選用的 driver：
 > 常見說法（以及 SQLAlchemy 2.0 的文件）是「`postgresql://` 預設用 psycopg2」。在 SQLAlchemy 2.1.8 實測，預設已經是 `psycopg`。如果環境裡只裝了 psycopg2，升級到 2.1 後，不寫 driver 的 URL 會改去 import psycopg（推論，未實測 import 失敗的情況）。保險的做法是永遠寫明 `+driver`。
 
 ---
-
 ### 3.4 判斷流程
 
 ```mermaid
@@ -574,7 +561,6 @@ flowchart TD
 - 只有 SQLAlchemy 認得 `+driver`；其他程式一律用不含 `+` 的 scheme。
 
 ---
-
 ## 4. `sslmode` (連線參數)
 
 ### 4.1 這個設定在決定什麼
@@ -598,7 +584,6 @@ flowchart TD
 - `require` 只保證「有加密」，不保證「連到的是對的 server」。
 
 ---
-
 ### 4.2 ⚠️ SQLAlchemy + asyncpg 不認得 `sslmode`
 
 `sslmode` 是 libpq 的參數。asyncpg 不用 libpq，它的 `connect()` 用的是 `ssl=` 參數。
@@ -618,7 +603,6 @@ await asyncpg.connect("postgresql://u:p@127.0.0.1:1/db", sslmode="require")
 - asyncpg 自己解析 DSN 字串時認得 `sslmode`（引自 asyncpg 文件，未實測），所以 `asyncpg.connect("postgresql://...?sslmode=require")` 沒問題。只有經過 SQLAlchemy 時會出錯。
 
 ---
-
 ## 5. 其他常用參數
 
 這些參數都放在 query string 裡。以下引自 libpq 文件，未實測：
@@ -632,24 +616,3 @@ await asyncpg.connect("postgresql://u:p@127.0.0.1:1/db", sslmode="require")
 
 - `options` 的用法和「為什麼要在連線時就固定」見 [../concept/01-connections-and-sessions/03-connection-pooling.md](../concept/01-connections-and-sessions/03-connection-pooling.md) <u>Section 4</u>。
 - keepalive 和閒置連線被切斷的關係見 [05-stale-singleton-connection.md](05-stale-singleton-connection.md) <u>Section 4.3</u>。
-
----
-
-## Self-Test
-
-1. 密碼是 `S3cr@t#9`，直接拼成 `postgresql://app:S3cr@t#9@localhost:5432/loginapi_db`，libpq 會解析出什麼？會在什麼時候報錯？
-2. 為什麼 `AsyncPostgresSaver.from_conn_string("postgresql+psycopg://...")` 會失敗？錯誤訊息長什麼樣子？
-3. SQLAlchemy 2.1 裡，`create_engine("postgresql://...")` 用的是哪個 driver？
-4. `sslmode=require` 和 `sslmode=verify-full` 差在哪？
-5. 用 `create_async_engine("postgresql+asyncpg://...?sslmode=require")` 會怎樣？要怎麼改？
-
-<details>
-<summary>答案</summary>
-
-1. password 是 `S3cr`，host 是 `t#9@localhost`。解析時不報錯，要等到連線時才失敗，而且錯誤看起來像 host 找不到。修法是用 `quote_plus()` 或 `URL.create()`。
-2. `from_conn_string()` 直接把字串交給 `psycopg.AsyncConnection.connect()`，libpq 不認得 `+psycopg`，就把整串當 `key=value` 解析，報 `missing "=" after "postgresql+psycopg://..." in connection info string`。
-3. `psycopg`（psycopg 3）。實測 `engine.dialect.driver == "psycopg"`，和 SQLAlchemy 2.0 時代「預設 psycopg2」的說法不同。
-4. `require` 只加密、不驗證憑證，可能被中間人攻擊；`verify-full` 會驗證 CA 和 hostname。
-5. SQLAlchemy 把 `sslmode` 原封不動傳給 `asyncpg.connect()`，得到 `TypeError: connect() got an unexpected keyword argument 'sslmode'`。改成 `?ssl=require`。
-
-</details>

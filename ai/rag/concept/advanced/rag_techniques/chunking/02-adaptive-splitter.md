@@ -208,23 +208,3 @@ flowchart TD
 1. **報酬遞減**：撈 30 個普通 chunk 再 rerank，效果常和撈 5 個切得完美的 chunk 差不多，工程成本低很多。精緻 chunking 最有用的時候，是檢索預算很緊、或文件本身對 naive splitting 很不友善（中文、程式碼正是這種）。
 2. **Semantic chunking 被高估**：用 embedding 偵測主題轉換聽起來比結構切分聰明，但原筆記提到公開比較的增益相對成本不大。建議把它當成結構切分**之上**的可選層，不是替代品：先做好語法策略，量測後再決定要不要加。
 3. **和 ChatGPT 比較時要看對層級**：直接貼文字進 ChatGPT / Claude 時沒有 chunking，內容直接進 context window。只有在「上傳檔案 → 建索引 → 每次 query 撈片段」的 retrieval 層才有 chunking。通用產品收到的是履歷、法律 PDF、CSV、小說、程式碼混在一起，所以用大致固定的 token window + overlap，目標是「永遠不會太差」而非「對你最好」。Adaptive 是**你了解自己語料時**才能做的事；原筆記提到 Cursor、Copilot 這類 code 工具用 AST-aware chunking（**未查證**）。
-
----
-## Self-Test
-
-1. `RecursiveCharacterTextSplitter` 的預設分隔符是什麼？為什麼對中文無效？
-2. 「格式在文件層級勝出，語言在段落層級勝出」具體是指什麼流程？
-3. 為什麼 Markdown 標題要寫進 metadata，而不是丟掉？
-4. 用 LangChain 切含 Python code 的 Markdown 時，哪個 splitter 會破壞縮排？該換成哪個？
-5. `Language.PYTHON` 的 splitter 能保證不切進函式裡嗎？
-
-<details>
-<summary>答案</summary>
-
-1. `["\n\n", "\n", " ", ""]`。中文沒有空白，最後落到 `""`（按字元硬切），會切斷詞語，也不看 `。`。
-2. 先用 Markdown 策略按標題切成 sections，再對每個 leaf section 重新偵測語言 / 格式，交給中文、Python 或英文策略。
-3. 切開後的 chunk 才知道自己屬於哪個主題（例如「認證模組 > 範例」），否則像「參數是 X、Y、Z」這種 chunk 會失去上下文。
-4. `MarkdownHeaderTextSplitter` 會對每行 `strip()`；換成 `ExperimentalMarkdownSyntaxTextSplitter`。
-5. 不能。`class` / `def` 只是優先切點；chunk_size 比函式小時一樣會切進去（實測 `chunk_size=80` 時 `return token` 被切走）。
-
-</details>

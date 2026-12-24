@@ -32,7 +32,6 @@ related:
 - 本報告的程式碼行號以 `dev_net6_grantAL` HEAD `c04af466`（V67）為準。
 
 ---
-
 ## 1. Project 結構
 
 | 層 | 檔案 | 作用 |
@@ -57,7 +56,6 @@ related:
 - `HR.sln`：加入 `HR.API`
 
 ---
-
 ## 2. DI 與設定（`Program.cs`）
 
 - Serilog：一般 log 寫 `.\Logs\log-.txt`，request log 寫 `.\Logs\auditlog-.txt`，每日 rolling（`Program.cs:23-38`）。
@@ -72,7 +70,6 @@ related:
 部署：`Properties/PublishProfiles/IISProfile.pubxml`（MSDeploy 到 `S-DEVAPPTUNN1\Sites\DEV\HRMIS3_LEAVE_API_DEV`）、`FolderProfile.pubxml`、`web.config`（V7）。
 
 ---
-
 ## 3. API
 
 ### 3.1 `grantLeave`（`ApiController.cs:138-210`）
@@ -113,7 +110,6 @@ related:
 > Waiting 而 `NextExecDate` 已過，代表排程沒有在該跑的時間被觸發；Processing 而時間已過，代表上次跑到一半中斷、狀態沒有還原。這個 API 看來是給外部 monitoring 定時呼叫。
 
 ---
-
 ## 4. 呼叫鏈
 
 ```mermaid
@@ -131,7 +127,6 @@ flowchart TD
 - 例子裡的 URL 取自 `ApiController.cs:55`、`:164` 的 comment（`apiKey` 省略）。
 
 ---
-
 ## 5. 安全相關
 
 - API key 用 query string 傳，`Program.cs:184-188` 的 request log 會把整個 `QueryString` 寫進 `auditlog`，所以 key 會出現在 log。

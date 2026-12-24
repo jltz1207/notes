@@ -12,9 +12,9 @@ evidence_status: pending
 
 ## 對應的 spec/model
 
-本篇記錄用 [[03-route-vs-no-route-expected-cost.model]] 的公式,代入真實資料算出的實際結果與最終決定。
+本篇記錄用 [03-route-vs-no-route-expected-cost.model.md](03-route-vs-no-route-expected-cost.model.md) 的公式,代入真實資料算出的實際結果與最終決定。
 
-**目前阻塞**:本篇需要 [[01-baseline-router-findings.log]] 與 `05-evaluation/03-cascade-router-eval.log.md` 都先填入真實數字,才能算出有意義的結果。在那之前,以下欄位維持 TODO。
+**目前阻塞**:本篇需要 [01-baseline-router-findings.log.md](01-baseline-router-findings.log.md) 與 `05-evaluation/03-cascade-router-eval.log.md` 都先填入真實數字,才能算出有意義的結果。在那之前,以下欄位維持 TODO。
 
 ---
 ## 執行日期與版本

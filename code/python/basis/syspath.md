@@ -4,7 +4,6 @@
 > `-m` 把參數當作 **module path** 用 import 機制解析，`sys.path[0]` 放的是 **CWD**；直接執行檔案則把 `sys.path[0]` 設成 **腳本所在目錄**，導致從專案根目錄開始的 import 全部找不到。
 
 ---
-
 ## 1. 語法層面
 
 ```bash
@@ -20,7 +19,6 @@ py -m ingestion.loader      # module 路徑 → 走 import 機制
 | module 路徑 | `.` | 不要 `.py` | import machinery |
 
 ---
-
 ## 2. 核心差異：`sys.path[0]` 放什麼
 
 這是 90% 的 `ModuleNotFoundError` 的根因。
@@ -58,7 +56,6 @@ import sys; print("sys.path[0] =", sys.path[0])
 > `-m` 修的是「起點」，不是「魔法」。如果 CWD 不是專案根目錄，一樣會失敗。真正的規則是：**CWD 必須是能看到所有 top-level package 的那一層**。
 
 ---
-
 ## 3. 連帶影響：package context
 
 | | 直接執行檔案 | `-m` |
@@ -74,7 +71,6 @@ import sys; print("sys.path[0] =", sys.path[0])
 - relative import 失敗的錯誤訊息很有辨識度，看到 `no known parent package` 就知道是這題。
 
 ---
-
 ## 4. `-m` 跑 package 本身
 
 若目標是 package 而非 module：

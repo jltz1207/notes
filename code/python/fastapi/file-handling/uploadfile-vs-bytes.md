@@ -48,7 +48,6 @@ async def get_file_size(file: bytes = File(...)):
 ### UploadFile
 
 ---
-
 ## 比較
 
 - 總結：`UploadFile` 比較好，更有效率，功能更多

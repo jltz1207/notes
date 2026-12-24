@@ -65,7 +65,6 @@ async def root():
 ```
 
 ---
-
 ## Query parameters
 
 - url: http://127.0.0.1:8000/api/v1/users/info?id=1&value=data
@@ -80,7 +79,6 @@ async def getInfo(
 ```
 
 ---
-
 ## Status code
 
 ### raise HTTPException(...)

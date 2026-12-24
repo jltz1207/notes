@@ -120,7 +120,6 @@ app = g.compile(checkpointer=checkpointer)
 ⚠️ 摘要要跟著文件版本更新，schema 加 `summary_version` + `source_content_hash`。
 
 ---
-
 ### `METADATA` — 不要用 text-to-SQL
 
 在多租戶系統讓 LLM 生成 SQL 是不必要的風險面。改用**受限的參數化查詢**：
@@ -140,7 +139,6 @@ METADATA_QUERIES = {
 犧牲彈性換安全與可預測性，多租戶值得這個交換。
 
 ---
-
 ### `MULTI_HOP`
 
 ```

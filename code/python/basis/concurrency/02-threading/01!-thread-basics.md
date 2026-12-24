@@ -11,11 +11,10 @@ related: ["[[Process vs Thread vs Coroutine]]", "[[GIL]]", "[[Race Condition and
 ## TL;DR
 - `threading.Thread(target=fn, args=(...))` 建立 thread，`start()` 開始執行，`join()` 等它結束。
 - 每個 Python 程式一開始就有一條 **main thread**；其他都是你開的 **worker thread**。
-- `Thread` **沒有回傳值 API**，thread 內的 exception 也**不會傳回 main thread**。需要這兩者時，改用 [[ThreadPoolExecutor]]。
+- `Thread` **沒有回傳值 API**，thread 內的 exception 也**不會傳回 main thread**。需要這兩者時，改用 [ThreadPoolExecutor](03-thread-pool-executor.md)。
 - **daemon thread** 會在 main thread 結束時被強制終止，適合背景任務，不適合需要善後的工作。
 
 ---
-
 ## 1. 基本用法
 
 ```python
@@ -53,7 +52,6 @@ B end
 總耗時約 **1 秒**，而不是 2 秒：兩個 `sleep` 的等待時間重疊。
 
 ---
-
 ## 2. 生命週期
 
 ```mermaid
@@ -87,7 +85,6 @@ stateDiagram-v2
 > 直接呼叫 `t.run()` 會在**目前的 thread** 執行 `target`，不會開新 thread。一定要用 `start()`。
 
 ---
-
 ## 3. 取不到回傳值、接不到 exception
 
 ```python
@@ -164,7 +161,6 @@ time.sleep(3)
 > [!warning] daemon thread 不適合寫檔、寫 DB、送 request 這類需要完整結束的工作，可能留下寫到一半的資料。
 
 ---
-
 ## 6. thread 之間怎麼傳資料
 
 thread 共享 memory，可以直接讀寫同一個物件。但只要**有 thread 在寫**，就要處理同步問題：
@@ -172,7 +168,7 @@ thread 共享 memory，可以直接讀寫同一個物件。但只要**有 thread
 | 方式 | 說明 |
 |---|---|
 | `queue.Queue` | thread-safe 的 FIFO，最推薦的溝通方式（producer-consumer） |
-| `threading.Lock` | 保護共享狀態，見 [[Race Condition and Lock]] |
+| `threading.Lock` | 保護共享狀態，見 [Race Condition and Lock](02!-race-condition-and-lock.md) |
 | `threading.Event` | 一條 thread 發信號，其他 thread 等待（例如「停止」旗標） |
 
 ```python
@@ -196,33 +192,12 @@ c.join()
 ```
 
 ---
-
 ## 7. 何時直接用 `threading.Thread`
 
 | 情境 | 建議 |
 |---|---|
-| 一批 blocking 任務，需要結果 | [[ThreadPoolExecutor]] |
-| 在 asyncio 程式裡跑 blocking code | [[asyncio.to_thread]] |
+| 一批 blocking 任務，需要結果 | [ThreadPoolExecutor](03-thread-pool-executor.md) |
+| 在 asyncio 程式裡跑 blocking code | [asyncio.to_thread](../05-event-loop-meets-threads/01-to-thread.md) |
 | 長時間存在的背景 thread（監控、consumer loop） | `threading.Thread` |
 
 日常開發中，直接操作 `Thread` 的機會不多；理解它是為了看懂 executor 和 `to_thread` 背後在做什麼。
-
----
-
-## Self-Test
-1. `t.run()` 和 `t.start()` 差在哪？
-2. 兩條 thread 各 `sleep(1)`，先後 `start()` 再 `join()`，總耗時約多少？
-3. thread 內拋出的 exception 會讓 main thread 崩潰嗎？
-4. daemon thread 在 main thread 結束時會發生什麼事？適合拿來寫檔嗎？
-5. thread 之間傳遞資料，最推薦用什麼？
-
-<details>
-<summary>答案</summary>
-
-1. `run()` 在目前 thread 同步執行 `target`；`start()` 才會開新 thread 執行。
-2. 約 1 秒；`sleep` 會釋放 GIL，等待時間重疊。
-3. 不會；traceback 會印到 stderr，但 exception 不會傳回 main thread。
-4. 被直接終止，`finally` 可能不會執行；不適合寫檔。
-5. `queue.Queue`（thread-safe）。
-
-</details>

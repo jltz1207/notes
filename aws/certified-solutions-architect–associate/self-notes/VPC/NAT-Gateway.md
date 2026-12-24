@@ -19,7 +19,6 @@ related: [VPC-Basics.md]
 - 按時間和流量收費，閒著也要付錢。
 
 ---
-
 ## 1. EC2 沒有 public IP，怎麼呼叫 Gemini？
 
 例子是 [AsistAI 部署](../../../plan/asistapp-aws-deployment/aws-deployment-explained.md) <u>Section 4</u> 的方案 B：EC2 放在 private subnet，但聊天功能要呼叫 Gemini API。
@@ -56,7 +55,6 @@ flowchart LR
 > 重點是**誰先開始連線**：EC2 先開始，回應就進得來；外面先開始，就進不來。
 
 ---
-
 ### 1.1 另一個例子：下載軟件 patch
 
 Private subnet 內的 EC2 需要從 Internet 下載軟件 patch 時，不能直接用 [IGW](Internet-Gateway.md)。做法是在 **public** subnet 部署一個 **NAT Gateway**：
@@ -72,7 +70,6 @@ flowchart LR
 - NAT Gateway 只放行由 private instance 主動發起的連線及其回應；Internet 無法主動連進來。
 
 ---
-
 ## 2. 使用者的 request 不經過 NAT
 
 方案 B 有兩條方向相反的路：
@@ -92,7 +89,6 @@ flowchart LR
 方案 A 不需要 NAT：EC2 有 public IP，直接經 IGW 出去。
 
 ---
-
 ## 3. 怎麼設定
 
 1. 在 **public** subnet 建 NAT Gateway，並綁一個 Elastic IP **[文件]**。
@@ -107,7 +103,6 @@ flowchart LR
 - 常見錯誤：把 NAT Gateway 建在 private subnet。它自己也出不去，EC2 就連不到網際網路。
 
 ---
-
 ## 4. 和 Internet Gateway 的分別
 
 | | Internet Gateway | NAT Gateway |
@@ -120,7 +115,6 @@ flowchart LR
 > NAT Gateway 不是取代 IGW，它自己也要靠 IGW 出去。
 
 ---
-
 ## 5. 限制和費用
 
 - **費用**：0.045 × 730 小時 = 約 USD 33 / 月，每 GB 另收 USD 0.045。單價是 Ohio region 的例子 **[文件]**，其他 region 可能不同。

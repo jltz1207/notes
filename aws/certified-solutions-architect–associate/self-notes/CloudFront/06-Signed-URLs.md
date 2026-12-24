@@ -12,7 +12,6 @@ related: [04-Origins.md, 05-Security.md, ../S3/07-Sharing-and-Protection.md]
 > 標 **[文件]** 的說法對照過 AWS 官方文件，來源在文末。沒有在 AWS 上實測，`/videos/*` 是示意，不在 AsistAI 的部署計劃裡。
 
 ---
-
 ## TL;DR
 
 - OAC 只管 CloudFront 到 S3，**不管使用者是誰**。要限制使用者，用 signed URL 或 signed cookies。
@@ -21,7 +20,6 @@ related: [04-Origins.md, 05-Security.md, ../S3/07-Sharing-and-Protection.md]
 - 只分享 S3 的檔案、不需要 CloudFront，用 S3 pre-signed URL 較簡單。
 
 ---
-
 ## 1. 只有付費的 Alice 可以看 `lesson-1.mp4`
 
 ```mermaid
@@ -46,7 +44,6 @@ sequenceDiagram
 > Alice 把 URL 傳給 Bob，Bob 在期限內也看得到。所以期限要短；custom policy 也可以限制使用者的 IP **[文件]**。
 
 ---
-
 ## 2. 怎麼設定
 
 1. 產生一對 key（RSA 2048 或 ECDSA 256 **[文件]**）。
@@ -60,7 +57,6 @@ sequenceDiagram
 > 另一種 signer 是用 AWS 帳號的 key pair，AWS 建議改用 trusted key group **[文件]**。
 
 ---
-
 ## 3. Signed URL 還是 signed cookies？
 
 | | Signed URL | Signed cookies |
@@ -72,7 +68,6 @@ sequenceDiagram
 - 兩個都有時，CloudFront 只看 signed URL **[文件]**。
 
 ---
-
 ## 4. 和 S3 pre-signed URL 的分別
 
 兩個都是「有期限的網址」，但連去的地方不同：

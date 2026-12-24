@@ -23,7 +23,6 @@ related:
 - 如果入職日在當月的分界日之後，就從下個月 1 號起計。
 
 ---
-
 ## 1. 計算邏輯（mbx 排程，即每月跑的 AL job）
 
 ### 1.1 Overview 
@@ -97,7 +96,6 @@ related:
 > `HR_LV_NEWJOIN_SPLIT` 是系統參數（`LeaveEnvSettingBO.cs:81`），實際值未查。每月派 accrual 的 filter 寫死了「上個月 15 號或之前入職」（`AlScheduledJobSkh.cs:32`），所以這個參數很可能也是 15，但這只是推論。
 
 ---
-
 ## 2. 套用到這個同工
 
 | 項目 | 計算 | 結果 |
@@ -113,7 +111,6 @@ related:
 歷年 forfeit 日期由 08-01 改成 06-01，改的其實是 forfeit date，init date 一直都是 06-01。原因應該是 policy 的 `forfeitPeriod` 由 2 個月改成 12 個月。這是推論，2011 年轉制時日期怎樣調整，未查到。
 
 ---
-
 ## 3. HRESS（MVC-HR）的情況
 
 - **HRESS 只有一處寫 init date**：`HR.Service/LeaveService.cs:457` 的 `createLvBal()`。

@@ -29,7 +29,6 @@ related:
 - 請假和結餘之間沒有直接的 key：breakdown 的 `LDB_REF_INIT_DATE` 對應 `HRM_LEAVE_BALANCE` 的 `forfeit_dt` / `next_forfeit_dt`，決定扣 `bal` 還是 `overflow_bal`。
 
 ---
-
 ## 1. 表一覽
 
 | 表 | 一行代表 | Primary key |
@@ -54,7 +53,6 @@ related:
 - 表名和欄位來自 MVC-HR 的 entity（`HR.Core/Entity/*.cs` 的 `[Table]`、`[Column]`）和 mbx 的 SQL。
 
 ---
-
 ## 2. 怎樣連接
 
 > **怎樣看這些連接（foreign key）**
@@ -294,7 +292,6 @@ erDiagram
   - 所以看舊紀錄，要用當時 balance 的日期來理解。
 
 ---
-
 ## 3. 用例子串起來
 
 staff no. 004916（`SPI_SEQ_NUM = 100003335`）的 LD 2189669（2026-05-28 至 06-01，AL 5 天）：

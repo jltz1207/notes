@@ -34,7 +34,6 @@ graph TD
 3. 把該 task 丟進 **Ready Queue**，下一個 loop tick 就開始處理
 
 ---
-
 ## 每個 process 只有 ONE Main Event Loop Thread
 
 預設情況下，**一個 application process 剛好只有 1 條 main event loop thread**。
@@ -105,7 +104,6 @@ sequenceDiagram
 - Loop thread 只在 token 到的那一瞬間工作，其他時間都在等 kernel 叫醒。
 
 ---
-
 ## 隱藏的 Thread Pool（ThreadPoolExecutor）
 
 單 thread 的 event loop 完全依賴 **cooperative multitasking（協同式多工）**：task 必須主動用 `await` 交出 thread 控制權。
@@ -156,7 +154,6 @@ sequenceDiagram
 注意：worker thread 完成時**不會立刻喚醒 main thread**，只是把結果放進 Ready Queue，等 loop 下一輪自己來拿。
 
 ---
-
 ## 給同步程式碼用的 Thread Pool
 
 ### 內部 Thread Pool（多條 threads）
@@ -196,8 +193,6 @@ def handle_sync():
 一句話總結：寫 `async def`，FastAPI 就把它註冊並執行在 event loop 的 main thread 上；寫 `def`，就丟去 thread pool。
 
 ---
-
-
 ## 其實有兩個 thread pool：asyncio default executor vs AnyIO
 
 上面兩節提到的 thread pool **不是同一個**。在 FastAPI / uvicorn 的一個 worker process 裡，實際上有兩個互相獨立的 pool：
@@ -261,7 +256,6 @@ blocking 用的 thread 上限 ≈ worker 數 × (40 + min(32, cpu_count + 4))
 | DB connection 可能被用爆 | 同步 DB driver 在 `def` endpoint 裡，每條 thread 可能各拿一條連線；連線上限要按「worker 數 × 同時在跑的 thread 數」估算 |
 
 ---
-
 ## 如何撐住大量使用者
 
 正式環境要安全地處理大規模 concurrency，會在 event loop 之上疊好幾層機制：

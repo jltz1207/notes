@@ -43,7 +43,6 @@ huggingface_ef = embedding_functions.HuggingFaceEmbeddingFunction(
 ```
 
 ---
-
 ## 維度會鎖定
 
 - 每個 model 都有固定的「維度」。
@@ -52,7 +51,6 @@ huggingface_ef = embedding_functions.HuggingFaceEmbeddingFunction(
 **Pipeline 的規則**：document 用 OpenAI 做 embedding，query 也**必須**用 OpenAI。拿 HuggingFace 的 vector 去查 OpenAI 的 collection，會因為維度不同而算不出來。
 
 ---
-
 ## Multimodal pipeline（文字 + 圖片）
 
 **Multimodal** 搜尋很強大：用 **CLIP** 之類的 model，可以把圖片和文字都轉到*同一個* vector 空間。

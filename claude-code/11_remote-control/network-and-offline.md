@@ -9,7 +9,6 @@
 > - **網路流量那節是概念說明，沒有量過實際流量。** 確實的 hostname、通訊協定（例如是不是 WebSocket）和 data retention，以 Anthropic 官方文件為準。
 
 ---
-
 ## 1. 怎麼確認 session 開了 Remote Control
 
 實測 `get_session` 的結果：
@@ -23,7 +22,6 @@
 > 開了 Remote Control 不會把 session 搬到別的地方，只是讓別的裝置也能操作它。
 
 ---
-
 ## 2. 網路流量怎麼走
 
 ### 2.1 圖解
@@ -38,7 +36,6 @@ flowchart TD
 - 兩條箭頭都是**往外連到 Anthropic**，沒有一條是連進你的電腦。
 
 ---
-
 ### 2.2 四個重點
 
 - **兩邊都只有 outbound 連線**
@@ -58,7 +55,6 @@ flowchart TD
 > 公司 firewall 只需要允許這部電腦用 HTTPS（port 443）連出到 Anthropic / claude.ai。
 
 ---
-
 ## 3. 關掉 app 之後
 
 ### 3.1 session 還在跑，代表 app 其實沒關
@@ -73,7 +69,6 @@ flowchart TD
    - Desktop app Code tab 的 session 和 CLI 是**不同的 process**，關一個不會影響另一個。
 
 ---
-
 ### 3.2 真的完全關掉時
 
 app 完全退出、電腦關機或**進入睡眠**，Remote Control 就斷線：

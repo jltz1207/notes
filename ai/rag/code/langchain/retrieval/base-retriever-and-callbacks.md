@@ -46,7 +46,6 @@ def _get_relevant_documents(
 ```
 
 ---
-
 ## Visualization in LCEL
 
 ```

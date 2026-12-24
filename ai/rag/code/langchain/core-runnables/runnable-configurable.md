@@ -35,7 +35,6 @@ switchable.invoke("...", config={"configurable": {"model": "strong"}})  # big_ll
 被當成替代品的元件必須是可序列化的（`RunnableSerializable`），因為 LangChain 要存下各個替代元件的建構參數 —— 見 [runnable-serializable.md](runnable-serializable.md)。
 
 ---
-
 ## 設定會往下傳
 
 `config` 沿著整條 chain 傳遞，所以在最外層 `invoke` 一次就能調到深處某個元件的旋鈕：
@@ -48,7 +47,6 @@ chain.invoke({"q": "..."}, config={"configurable": {"model": "strong"}})
 只要 id 沒撞名，多個可配置元件可以同時出現在一條 chain 裡。
 
 ---
-
 ## 判準
 
 > 主要為 **LangServe playground** 設計 —— 讓使用者在網頁上直接切模型、拉 temperature。
@@ -64,7 +62,6 @@ strong_chain = prompt | big_llm | parser
 用 `configurable_*` 的代價是：型別退化成 `Any`、多一層間接、debug 時要追 config 從哪來。沒有 playground 需求就別用。
 
 ---
-
 ## 相關
 
 - 建構時就定死的參數 → [runnable-binding.md](runnable-binding.md)

@@ -25,7 +25,6 @@ related:
 - 欄位名稱和 property 名稱來自 MVC-HR `HR.Core/Entity/LeavePolicy.cs`。
 
 ---
-
 ## 1. 基本資料
 
 | 欄位 | Property | 意思 |
@@ -39,7 +38,6 @@ related:
 | `LP_STATUS` | `Status` | 狀態 |
 
 ---
-
 ## 2. AL 用的欄位
 
 | 欄位 | Property（mbx 的名稱） | 意思 | 用在哪裏 |
@@ -61,7 +59,6 @@ related:
 > 這個同工的 `LP_INIT_ENTITLE_DAYS` = 20、`LP_FORFEIT_PERIOD` = 12 是從 txn 和日期推算的，沒有直接查 policy。
 
 ---
-
 ## 3. 其他欄位（按用途分）
 
 | 用途 | 欄位 |

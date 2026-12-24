@@ -31,7 +31,6 @@ flowchart LR
 | 系統 proxy 設定（AutoConfigURL） | Windows | — |
 
 ---
-
 ## Phase 0：盤點現況（唯讀，不改任何東西）
 
 1. WSL 資訊：
@@ -72,7 +71,6 @@ flowchart LR
 **驗證**：向使用者回報 Phase 0 摘要（distro、網路模式、ovpn 路徑、proxy 情境 A/B、兩個 IP）。
 
 ---
-
 ## Phase 1：在 WSL2 架 tinyproxy
 
 1. 安裝（需要 VPN 已連上或 apt 可用）：
@@ -104,7 +102,6 @@ powershell.exe -NoProfile -Command 'curl.exe -s -x http://127.0.0.1:8888 https:/
 Windows 那行若連不上，檢查 `localhostForwarding`，再試用 WSL 的 eth0 IP（`ip -4 addr show eth0`）並回報。
 
 ---
-
 ## Phase 2：PAC 檔與 PAC server
 
 1. 建立 `~/claude-gateway/pac/proxy.pac`。
@@ -151,7 +148,6 @@ powershell.exe -NoProfile -Command 'curl.exe -s http://127.0.0.1:8000/proxy.pac'
 ```
 
 ---
-
 ## Phase 3：⛔ CHECKPOINT — 套用 Windows 系統 proxy
 
 先列給使用者：將把 `HKCU\...\Internet Settings\AutoConfigURL` 設為 `http://127.0.0.1:8000/proxy.pac`，並備份目前值。得到同意後才執行。
@@ -175,7 +171,6 @@ powershell.exe -NoProfile -Command 'curl.exe -s http://127.0.0.1:8000/proxy.pac'
 - [ ] `sudo tail -f /var/log/tinyproxy/tinyproxy.log` 看得到 `CONNECT claude.ai:443` 之類的紀錄，且**沒有**公司網域的紀錄
 
 ---
-
 ## Phase 4：補齊漏掉的 domain（視需要）
 
 Claude desktop 可能還會連其他 domain（遙測、CDN、登入）。若 Phase 3 有功能異常：
@@ -188,7 +183,6 @@ Claude desktop 可能還會連其他 domain（遙測、CDN、登入）。若 Pha
 3. 把屬於 Claude/Anthropic 的 host 加進 `claudeDomains`，PAC 改回 `DIRECT`。回報新增了哪些 domain。
 
 ---
-
 ## Phase 5：Claude Code（desktop 內建）的 proxy — 只在需要時做
 
 Claude desktop 的 Claude Code 是 Node 程序，可能不讀系統 PAC，只認 `HTTPS_PROXY`。**只有在 Phase 3 後 desktop 裡的 Claude Code 連不上時**才做。
@@ -202,7 +196,6 @@ powershell.exe -NoProfile -Command '[Environment]::SetEnvironmentVariable("NO_PR
 設完需重開 Claude desktop。
 
 ---
-
 ## Phase 6：開機自動啟動
 
 WSL 在沒有程序執行時會自動關閉，所以要讓一個前景程序撐住它（推論：前景執行的 `openvpn` 可以撐住 WSL 不被回收，需實測）。
@@ -241,7 +234,6 @@ powershell.exe -NoProfile -Command 'curl.exe -s -x http://127.0.0.1:8888 https:/
 等 5 分鐘再測一次，確認 WSL 沒被自動關閉。
 
 ---
-
 ## Phase 7：撰寫 README 與 rollback 指令
 
 建立 `~/claude-gateway/README.md`，內容包括：實際路徑、distro、port、PAC domain 清單、如何查 log、以及以下 rollback：
@@ -259,7 +251,6 @@ sudo systemctl disable --now tinyproxy
 ```
 
 ---
-
 ## 已知風險與注意事項
 
 - **WSL 沒在跑時**：PAC server 連不到，Windows 會退回直連，Claude desktop 會連不上，但公司 app 不受影響。

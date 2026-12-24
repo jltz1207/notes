@@ -151,21 +151,3 @@ flowchart TD
 ### 5.2 沒有實測的部分
 
 所有需要呼叫 LLM API 的步驟（contextual retrieval 的 context 生成、HyDE 的假設答案、sub-query 拆解、agentic router、prompt caching 的實際命中數字）都沒有實測：環境沒有 Anthropic / OpenAI API key。各篇已在查證 callout 標明，並用 fake LLM 或手寫輸出驗證其餘部分。
-
----
-## Self-Test
-
-1. 依 <u>Section 2</u> 的 pipeline，哪些技巧在 ingestion、哪些在 query time？
-2. 四個 `[Good Practice]` 是哪些？Gold Standard 是哪個組合？
-3. 為什麼 prompt caching 不是「零成本」？
-4. 在中文語料上，hybrid search 和 agentic routing 各有哪個實測陷阱？
-
-<details>
-<summary>答案</summary>
-
-1. Ingestion：adaptive splitter、contextual retrieval、雙索引。Query time：agentic routing、query transformation、hybrid search、reranking、context window management、生成（prompt caching）、asynchronous verification。
-2. Hybrid search、contextual retrieval、retrieve-then-rerank、adaptive splitter；Gold Standard 是 contextual retrieval + hybrid search。
-3. 寫入 cache 要加價（Claude 5 分鐘 TTL 1.25×、1 小時 2×）。prefix 每次都不同（例如含時間戳）時，每次都付寫入加價卻沒有讀取；低於最低長度則根本不快取。
-4. Hybrid search：LangChain BM25 預設用空白切，中文整句一個 token、分數全 0。Agentic routing：以 `split()` 數詞的規則把中文問句當成問候語。
-
-</details>

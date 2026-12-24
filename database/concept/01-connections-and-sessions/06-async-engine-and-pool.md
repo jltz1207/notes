@@ -16,7 +16,6 @@ related: ["[[Connection Pooling]]", "[[SQLAlchemy Session]]", "[[Request Lifecyc
 > 版本：Python 3.14.4、SQLAlchemy 2.1.8、asyncpg 0.32.0。其餘標「未實測」或「推論」。
 
 ---
-
 ## TL;DR
 
 - **sync**：等 DB 回應時，整條 thread 卡住。能同時處理幾個 request，取決於有幾條 thread。
@@ -27,7 +26,6 @@ related: ["[[Connection Pooling]]", "[[SQLAlchemy Session]]", "[[Request Lifecyc
 - 「每條 thread 佔 8MB」指的是**虛擬記憶體**。實測 100 條閒置 thread：VmSize +7203 MB，但實際佔用的 VmRSS 只 +2.7 MB。
 
 ---
-
 ## 1. Sync 的問題：thread 在等 DB
 
 ### 1.1 本篇的例子
@@ -39,7 +37,6 @@ related: ["[[Connection Pooling]]", "[[SQLAlchemy Session]]", "[[Request Lifecyc
 假設每個 query 從送出到拿到結果要 50 ms（示意，未實測），其中 DB 真正在算的時間很短，大部分是網路往返。
 
 ---
-
 ### 1.2 圖解：20 條 worker thread
 
 ```mermaid
@@ -54,7 +51,6 @@ flowchart LR
 - 想撐更多 request，sync 架構只能開更多 thread 或更多 worker process。
 
 ---
-
 ### 1.3 thread 真的那麼貴嗎
 
 原筆記說「每條 OS thread 可能佔到 8MB」。
@@ -75,7 +71,6 @@ flowchart LR
 > 所以 thread 的成本主要不在記憶體，而在 OS 排程的 context switch，以及每個 worker 各自需要的 DB connection（推論）。
 
 ---
-
 ## 2. Async 怎麼解
 
 ### 2.1 圖解：一條 thread、兩個 request
@@ -95,7 +90,6 @@ sequenceDiagram
 - 每個 request 是一個 Python task，成本遠低於一條 OS thread（引自 asyncio 的一般說法，未實測）。
 
 ---
-
 ### 2.2 ⚠️ 前提：整條路徑都要是 async
 
 在 `async def` 裡呼叫 sync 的 I/O，會**卡住整個 event loop**，所有 request 都會停下來。常見的例子：
@@ -106,7 +100,6 @@ sequenceDiagram
 所以 async engine 一定要搭配 async driver：`postgresql+asyncpg://`，或搭配 `create_async_engine` 的 `postgresql+psycopg://`。driver 怎麼選見 [../../postgre/03-asyncpg-vs-psycopg.md](../../postgre/03-asyncpg-vs-psycopg.md)。
 
 ---
-
 ## 3. ⚠️ Async 沒有改變的事：pool 的上限
 
 ### 3.1 為什麼要注意
@@ -114,7 +107,6 @@ sequenceDiagram
 async 讓一條 thread 能「等」很多個 query，但每個 query 仍然需要一條 connection。connection 從 pool 借，pool 有上限。
 
 ---
-
 ### 3.2 圖解：1,000 個 request 同時進來
 
 ```mermaid
@@ -130,7 +122,6 @@ flowchart LR
 - pool 開多大要考慮 DB 的 `max_connections`，見 [03-connection-pooling.md](03-connection-pooling.md) <u>Section 6</u>。
 
 ---
-
 ## 4. 怎麼設定
 
 ### 4.1 安裝
@@ -150,7 +141,6 @@ In order to ensure this dependency is available, use the 'sqlalchemy[asyncio]' i
 ```
 
 ---
-
 ### 4.2 Engine、session factory、FastAPI dependency
 
 ```python
@@ -177,7 +167,6 @@ async def get_db():
 - 關閉 app 時要 `await engine.dispose()`，原因見 [03-connection-pooling.md](03-connection-pooling.md) <u>Section 7</u>。
 
 ---
-
 ## 5. 一個 request 裡並行多個 query
 
 ### 5.1 原筆記的寫法：會失敗
@@ -208,7 +197,6 @@ method '_connection_for_bind()' is already in progress ...
 > 原筆記說 gather 會「透過 pool 裡不同的 connection 並行執行」。實測不是這樣：一個 `Session` 同一時間只綁一條 connection，而且不能被多個 task 同時使用。這個錯誤由 SQLAlchemy 的 session 層拋出，和 driver、DB 無關，所以換成 PostgreSQL 也會發生（推論）。
 
 ---
-
 ### 5.2 圖解：同一個 session vs 各自的 session
 
 ```mermaid
@@ -227,7 +215,6 @@ flowchart TB
 - 並行的單位是 **session**，不是 query。兩個 query 要並行，就要兩個 session、兩條 connection。
 
 ---
-
 ### 5.3 正確寫法
 
 ```python
@@ -254,24 +241,3 @@ separate sessions -> OK ['user 42', 'kb 7']
 - **一個 request 會用掉兩條 connection**：<u>Section 3.2</u> 的 pool 上限會更快被用完。
 - **兩個 query 不在同一個 transaction 裡**：如果兩者之間有資料寫入，兩邊看到的可能是不同時間點的資料。只讀、而且不需要一致的情況才適合這樣做。
 - **能省多少時間**：兩個 50 ms 的 query 從 100 ms 變成約 50 ms（示意）。只有在 query 彼此獨立、而且 latency 是瓶頸時才值得。
-
----
-
-## Self-Test
-
-1. sync 架構下，20 條 worker thread 能同時處理幾個在等 DB 的 request？async 下呢？
-2. 改成 async 之後，DB 端同時在跑的 query 數上限是什麼決定的？
-3. 在同一個 `AsyncSession` 上 `asyncio.gather()` 兩個 `execute()`，會發生什麼？要怎麼改？
-4. 「每條 thread 佔 8MB」這句話哪裡不精確？
-5. 為什麼 async 的 session factory 常設 `expire_on_commit=False`？
-
-<details>
-<summary>答案</summary>
-
-1. sync：20 個，第 21 個要排隊。async：一條 thread 就能同時推進很多個在等 I/O 的 task，但仍受 pool 大小限制。
-2. pool 的大小。SQLAlchemy 預設是 `pool_size + max_overflow` = 5 + 10 = 15 條；其他 task 在 pool 前面排隊，超過 `pool_timeout` 就 `TimeoutError`。
-3. 實測拋出 `InvalidRequestError: This session is provisioning a new connection; concurrent operations are not permitted`，連 `close()` 都會失敗。要改成每個 task 開自己的 session。
-4. 8MB 是預設 stack 上限（`ulimit -s` = 8192），屬於虛擬記憶體。實測 100 條閒置 thread，VmRSS 只增加 2.7 MB。
-5. commit 後物件會 expire，下次讀屬性時會隱式查詢 DB。async 裡不允許沒有 `await` 的 I/O，會報 `MissingGreenlet`。
-
-</details>

@@ -12,7 +12,6 @@ related: ["[[檢查 model 和 DB schema 是否一致]]", "[[Workflow]]"]
 > 查證日期：2026-12-20。Python 3.12.13、alembic 1.18.5，在暫存資料夾用 SQLite 實測。本篇輸出都是實際執行的結果（已刪掉 `INFO` 雜訊行）。
 
 ---
-
 ## TL;DR
 - 兩個 migration 的 `down_revision` 指向同一個 revision → migration 鏈分叉 → 有兩個 head。
 - 症狀：`alembic upgrade head` 和 `alembic revision` 都會 `FAILED`。
@@ -20,7 +19,6 @@ related: ["[[檢查 model 和 DB schema 是否一致]]", "[[Workflow]]"]
 - merge 後只剩一個 head，`upgrade head` 會把兩條分支和 merge migration 一起跑完。
 
 ---
-
 ## 1. 怎麼會有兩個 head
 
 最常見：兩個 git branch 各自從同一個版本 `alembic revision`，merge 回 main 之後，兩個檔的 `down_revision` 都是同一個。
@@ -41,7 +39,6 @@ flowchart LR
 - 左半是問題（兩個 head），右邊的 `ddd444` 是 `merge heads` 產生的解法。
 
 ---
-
 ## 2. 症狀
 
 DB 停在 `aaa111` 時：
@@ -64,7 +61,6 @@ FAILED: Multiple heads are present; please specify the head revision on which th
 > `alembic upgrade heads`（複數）可以照跑兩條分支，但不會合併，之後的 `revision` 還是會失敗。所以要用 `merge`。
 
 ---
-
 ## 3. 解法：`alembic merge heads`
 
 ```text
@@ -101,7 +97,6 @@ ddd444 (head) (mergepoint)
 - `mergepoint`：兩條分支在這裡合併。
 
 ---
-
 ## 4. 注意
 
 - merge 前先看兩條分支改的是不是**不同的 table / 欄位**。改同一個欄位時，`merge` 不會檢查衝突，套用順序也不保證（實測先跑了 `ccc333`），要自己在 merge migration 裡處理。（推論：`upgrade()` 是空的 `pass`）

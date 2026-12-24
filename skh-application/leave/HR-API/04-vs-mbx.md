@@ -26,7 +26,6 @@ related:
 - mbx 版說明見 [../AL/annual-leave-schedule-job.md](../AL/annual-leave-schedule-job.md)。
 
 ---
-
 ## 1. 對照表
 
 mbx 路徑：`C:\Repos\mbx\MsgBox.HR\Sys\bo\`；HR.API 路徑：`MVC-HR\HR.API\Services\`。
@@ -55,7 +54,6 @@ mbx 路徑：`C:\Repos\mbx\MsgBox.HR\Sys\bo\`；HR.API 路徑：`MVC-HR\HR.API\S
 | Projected AL | 不在這個 job（舊 HRESS 呼叫 HRMIS `GetProjectedALDays`） | 同一套計算，`API_JOB_TYPE_PROJECTE_AL` |
 
 ---
-
 ## 2. 派假日改變的影響
 
 ```mermaid

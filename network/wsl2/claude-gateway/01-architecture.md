@@ -29,7 +29,6 @@ related:
 > `Request not allowed` 通常是地區限制。用 VPN 繞過，可能違反 Anthropic 的 Supported Regions 和使用條款，帳號有被停用的風險。這篇只記錄技術做法，是否採用請自行判斷。
 
 ---
-
 ## 1. 要解決的問題
 
 ### 1.1 為什麼要注意
@@ -65,7 +64,6 @@ default via 172.20.16.1 dev eth0 proto kernel
 > - `67.215.176.18` 是 VPN server 本身，必須繼續走 `eth0`，否則 tunnel 的封包會繞進 tunnel 自己。
 
 ---
-
 ## 2. 架構
 
 ### 2.1 圖解：一個請求怎麼走
@@ -112,7 +110,6 @@ PAC server 的 log 記錄了 Windows 讀取 PAC 的請求（實測，`/tmp/pac.l
 - 所以 tinyproxy 預設的 `Allow 127.0.0.1` 就夠了。一開始加的 `Allow 172.16.0.0/12` 是多餘的（見 [02-pac-and-tinyproxy.md](02-pac-and-tinyproxy.md) <u>Section 2.2</u>）。
 
 ---
-
 ## 3. 改了哪些東西
 
 ### 3.1 最終狀態
@@ -147,7 +144,6 @@ flowchart TD
 - PAC 讀不到時，Windows 會退回 DIRECT，這是推論，沒有實測。
 
 ---
-
 ## 4. 限制
 
 - **WSL 重開，所有東西都會斷**：2026-11-27 10:06 實測到 WSL 整個重啟過（tinyproxy 的 PID 變成 187），VPN 也換了 IP（`10.1.5.50` 變成 `10.18.5.63`）。

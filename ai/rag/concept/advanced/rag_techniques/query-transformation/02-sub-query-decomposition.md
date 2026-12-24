@@ -361,25 +361,3 @@ market share in Asia?
 因為 chunk 來自不同子查詢，要求 LLM 把每個結論對應回 chunk ID：
 
 *"Product A's revenue grew by 14% in 2024 [doc_12_p3], whereas Product B secured a 28% market share across Asia [doc_45_p12]."*
-
----
-## Self-Test
-
-1. 為什麼單一 embedding 處理比較型問題會失敗？
-2. 拆解時為什麼一定要解析代名詞？
-3. `asyncio.gather` 讓總延遲變成什麼？`return_exceptions=True` 的作用？
-4. 實測 global top-4 出了什麼問題？bucket allocation 要注意什麼才平衡？
-5. MMR 的 λ（`lambda_mult`）調高、調低分別偏向什麼？
-6. 某個子查詢完全沒有好結果時，dynamic thresholding 建議怎麼處理？
-
-<details>
-<summary>答案</summary>
-
-1. 向量變成多個概念的平均，最近鄰搜尋偏向「同時提到多個概念」的 chunk，漏掉每個子問題的具體細節。
-2. 每個子查詢是獨立送進 vector DB 的，`its R&D budget` 裡的 `its` 沒有指涉對象，檢索會失敗。
-3. 等於最慢的子查詢（實測 0.8 s vs 循序 1.6 s）。某個 task 失敗時不讓整個 gather 丟例外，把例外放進結果再過濾。
-4. 3 個 A + 1 個 B，B 被擠掉（topic skew）。bucket 內要用各自的子查詢打分；用原始 query 打分、且重疊 chunk 歸到第一個 bucket，會變成 1 A + 3 B。
-5. 調高偏向相關度（1 = 純 similarity），調低偏向多樣性。
-6. 不要硬塞低分 chunk，在 prompt 裡明確說明該子主題沒有找到資料，讓 LLM 回答時指出缺口。
-
-</details>

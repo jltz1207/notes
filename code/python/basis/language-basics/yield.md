@@ -3,7 +3,6 @@
 `yield` 是用在 function 裡的 keyword：把一個值回傳給呼叫端，並暫停 function 的執行，同時保存它的整個 state。
 
 ---
-
 ## 特點
 
 1) 把一般 function 變成 generator function
@@ -62,7 +61,6 @@
 | **記憶體** | 大的 list 會用**很多 RAM** | **幾乎不用 RAM**（很有效率） |
 
 ---
-
 ## 其他用法
 
 - 搭配 for loop
@@ -119,7 +117,6 @@
   ```
 
 ---
-
 ## 什麼時候用
 
 **大檔案**：讀 10GB 的文字檔時，不要 `return` 所有行（RAM 會爆掉），改用 `yield` 一行一行給。
@@ -149,7 +146,6 @@ print(next(zen))
   ```
 
 ---
-
 ### 重要的例子（return vs yield）
 
 - SQLAlchemy：取得 db session
@@ -182,7 +178,6 @@ db_session.execute(select(User))
 - Endpoint 回傳 HTTP response 之後，FastAPI 結束這個 request。這時 generator 被喚醒，進入 `finally:` block，安全地執行 `db.close()`，**function 到這時才真正結束**。
 
 ---
-
 ### 例子 2（串流大量資料）
 
 ```python
@@ -208,7 +203,6 @@ for row in process_huge_file("massive_data.csv"):
 - Server 不會把之前的行留在 RAM。Loop 每次到新的一行，前一行就被丟棄，釋放記憶體給下一行。
 
 ---
-
 ### 例子 3（無限序列）
 
 ```python

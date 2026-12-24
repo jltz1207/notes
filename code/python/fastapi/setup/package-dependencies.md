@@ -24,7 +24,6 @@
 | **Scripts** | "scripts": { "start": "..." } | [tool.uv.scripts] |
 
 ---
-
 ## 為什麼需要 lock file？
 
 **1. 問題：「我的電腦可以跑」**
@@ -49,7 +48,6 @@ Lock file 記錄每個 package 和 sub-dependency 的**確切版本**和**確切
 | **安全** | 沒有 | 包含 **hash**，防止植入惡意 code |
 
 ---
-
 ## `pyproject.toml`（相當於 `.csproj`）
 
 ```toml
@@ -71,7 +69,6 @@ dev-dependencies = [
 ```
 
 ---
-
 ## uv (CLI)
 
 **3. 一定要用的工具：`uv`（Python 的「Dotnet CLI」）**
@@ -101,7 +98,6 @@ uv run fastapi dev main.py
 3. **用 `uv`**：它提供和 Visual Studio 一樣快速的開發回饋。
 
 ---
-
 ## .venv（virtual environment，類似 /bin）
 
 **4. Virtual environment：相當於本地的 bin**

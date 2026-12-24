@@ -16,7 +16,6 @@ created: 2026-11-30
 - 每篇 frontmatter 多了 `concept` / `topic`：`study-notes` plugin 的 hook 會把 `claude-code/plan.md` 當成它的 `PLAN.md`（Windows 不分大小寫），要求這兩個欄位才放行寫入。
 
 ---
-
 ## 完成狀態
 
 | 檔案 | 狀態 |
@@ -29,7 +28,6 @@ created: 2026-11-30
 | `5_artifacts.md` | ✅ 初稿 |
 
 ---
-
 ## 待辦
 
 - [ ] 取得影片 A 的逐字稿（目前沒有字幕），補進各篇。

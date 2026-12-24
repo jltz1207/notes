@@ -200,21 +200,3 @@ Hello world -> 其他
 - **韓文**：偶爾用漢字（Hanja），主要是諺文（Hangul）音節 `U+AC00–U+D7A3`。
 
 這個判斷流程是**推論**出的簡化版；實務上的偵測器（例如 [02-adaptive-splitter.md](02-adaptive-splitter.md) <u>Section 3</u> 的 demo）通常用「CJK 字元比例 > 某個門檻」來決定路由。
-
----
-## Self-Test
-
-1. Unicode 和 UTF-8 各自負責哪一層？
-2. 「中」的 code point 和 UTF-8 bytes 是什麼？為什麼 emoji 比它多 1 byte？
-3. 為什麼用 `len()` 控制中文 chunk 大小不可靠？實測的倍數是多少？
-4. 偵測日文時，為什麼要先看假名、再看漢字？
-
-<details>
-<summary>答案</summary>
-
-1. Unicode 給每個字元一個編號（code point）；UTF-8 規定這個編號怎麼存成 bytes。
-2. `U+4E2D`，`E4 B8 AD`（3 bytes）。emoji（如 `U+1F600`）在 BMP 之外，UTF-8 要用 4 bytes。
-3. `len()` 算字元，模型限制和計價用 token；CJK 每字 token 數遠高於英文。實測中文 1000 字：`cl100k_base` 1127 tokens、`o200k_base` 718 tokens，倍數依 tokenizer 而不同。
-4. 日文也用漢字，只看漢字會誤判成中文；假名是日文獨有的。
-
-</details>

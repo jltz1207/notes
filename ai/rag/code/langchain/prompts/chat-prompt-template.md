@@ -28,7 +28,6 @@ prompt = ChatPromptTemplate.from_messages([
 ![Prompt template 的繼承關係：BasePromptTemplate 底下有 ChatPromptTemplate 和 BaseMessagePromptTemplate；後者再分成 System、Human、AI 三種 message prompt，ChatPromptTemplate 由這三種組成](../images/image31.png)
 
 ---
-
 ## Implementation
 
 執行時的轉化（Invoke 流水線）：
@@ -38,7 +37,6 @@ prompt = ChatPromptTemplate.from_messages([
 3. 最後，`ChatPromptTemplate` 把這些訊息打包成一個 `ChatPromptValue`（底層就是一個 `List[BaseMessage]`），完美遞交給大模型（Chat Model）。
 
 ---
-
 ## Code
 
 ### A) from\_template
@@ -125,7 +123,6 @@ prompt = ChatPromptTemplate.from_messages([
 呼叫 `prompt.invoke()` 的時候，所有的 `MessagePromptTemplate` 最后也會成對應的 BaseMessage 變為 list\[BaseMessage\]
 
 ---
-
 # string.format() vs ChatPromptTemplate
 
 ## A) 原生 Python string.format()

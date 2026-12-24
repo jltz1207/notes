@@ -15,7 +15,6 @@ status = user_data.get("status", "active")  # Returns default "active"
 ```
 
 ---
-
 ### 2. Objects: `getattr()`
 
 Accesses an attribute on a class instance or object. If the attribute doesn't exist, it returns a default value instead of raising an `AttributeError`.

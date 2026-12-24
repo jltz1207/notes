@@ -21,7 +21,6 @@ related: ["[[Uvicorn and ASGI]]", "[[Running Uvicorn]]", "[[Event Loop 架構（
 - 常見錯誤：在 `def` endpoint 裡 `asyncio.run()` → 會建立**另一個臨時 loop**；使用 lifespan 建立的 async 物件時會出現 `... is bound to a different event loop`。
 
 ---
-
 ## 1. 全貌
 
 ```mermaid
@@ -55,7 +54,6 @@ flowchart TB
 | thread pool | 每個 worker 1 個 | `def` endpoint、`def` dependency、`run_in_threadpool` |
 
 ---
-
 ## 2. 實測：一個 worker 內
 
 ```python
@@ -93,7 +91,6 @@ anyio.to_thread.current_default_thread_limiter().total_tokens   # 40
 → 同時最多 **40 個** `def` endpoint 在跑，第 41 個會排隊。這就是為什麼大量 blocking 的 `def` endpoint 會出現「明明 CPU 很閒，request 卻在排隊」的現象。
 
 ---
-
 ## 3. 實測：`--workers 2`
 
 ```
@@ -128,7 +125,6 @@ INFO:     Started server process [36722]
 | DB connection pool | 總連線數 = pool size × N | 設定 pool size 時要乘上 worker 數 |
 
 ---
-
 ## 4. 常見錯誤：以為整個 app 只有一個 loop
 
 ### 4.1 在 `def` endpoint 裡 `asyncio.run()`
@@ -192,7 +188,6 @@ with TestClient(app) as client:
 `TestClient` 會**另開一條 portal thread**，用自己的 asyncio loop 跑 app（不是 uvloop，也不在 `MainThread`）。在 test 裡先建立 async 物件再傳進 app，同樣可能出現 different loop 的錯誤。需要在同一個 loop 上測試時，改用 `httpx.AsyncClient` 搭配 `ASGITransport`。
 
 ---
-
 ## 5. 選擇 `async def` 還是 `def`
 
 ```mermaid
@@ -211,31 +206,8 @@ flowchart TD
 > 在 `async def` 裡直接呼叫 blocking code（`requests.get`、`time.sleep`）→ 卡住該 worker 唯一的 event loop，**這個 worker 上所有的 request 都會停住**。
 
 ---
-
 ## 延伸閱讀
 
 - event loop、thread pool 的底層原理：[02!-event-loop-architecture.md](../../basis/concurrency/05-event-loop-meets-threads/02!-event-loop-architecture.md)
 - sync ↔ async 的橋接方式：[03-calling-async-from-sync.md](../../basis/concurrency/05-event-loop-meets-threads/03-calling-async-from-sync.md)
 - process pool 與 worker 的擴展：[02-process-pool-and-workers.md](../../basis/concurrency/06-scaling-and-ecosystem/02-process-pool-and-workers.md)
-
----
-
-## Self-Test
-1. `uvicorn --workers 4` 下，總共有幾個 process？幾個 event loop？
-2. `def` endpoint 跑在哪條 thread？那條 thread 上有 event loop 嗎？
-3. 同一個 worker 內，同時最多能跑幾個 `def` endpoint？
-4. 在 `def` endpoint 裡 `asyncio.run()` 使用 lifespan 建立的 `httpx.AsyncClient`，為什麼可能出錯？該怎麼改？
-5. `--workers 4` 時，module 層級的 in-memory cache 有幾份？lifespan startup 會跑幾次？
-6. 用 `TestClient` 測試時，app 跑在哪個 loop 上？
-
-<details>
-<summary>答案</summary>
-
-1. 5 個 process（1 個 parent + 4 個 worker）；4 個 event loop（parent 不跑 app）。
-2. AnyIO 的 worker thread；沒有 event loop。
-3. 40 個（AnyIO 預設的 thread limiter），超過的排隊。
-4. `asyncio.run()` 在 worker thread 上建立了另一個臨時 loop，而 client 綁定的是主 loop。改成 `async def` 直接 `await`，或用 `anyio.from_thread.run()` 回到主 loop 執行。
-5. 4 份；跑 4 次。
-6. `TestClient` 另開的 portal thread 上的 asyncio loop，不是正式環境的主 loop。
-
-</details>

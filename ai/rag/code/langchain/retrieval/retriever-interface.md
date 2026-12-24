@@ -10,7 +10,6 @@ LangChain 的「Retriever」規格只說一件事：
 - 「給我一個 query 字串，我保證回傳一個 list 的文字 chunk。」
 
 ---
-
 ## 同一個 Retriever interface 底下的 4 種實作
 
 **Vector store retriever**：執行 `vector_store.as_retriever()`，之後每次呼叫就去查 **Chroma vector database**，跑 ANN similarity search，帶回 chunk。
@@ -24,7 +23,6 @@ LangChain 的「Retriever」規格只說一件事：
 ![BaseRetriever 是統一介面：LLM application 同樣呼叫 retriever.invoke(query)，背後可以是 vector database、search engine、SQL database 或 local file，最後都回傳 LangChain documents 的 list](../images/image16.png)
 
 ---
-
 ## 這樣設計的好處
 
 - 基礎設施換掉時，應用程式其他的 code 不用改
@@ -40,7 +38,6 @@ LangChain 的「Retriever」規格只說一件事：
 - 讓它從被動的資料倉庫，變成標準化的主動元件，可以接進 LangChain 的 pipeline、agent 或 chain
 
 ---
-
 # **similarity_search** vs **as_retriever**
 
 ## 低階存取
@@ -73,7 +70,6 @@ retriever.invoke(query)
 | **演算法彈性** | 固定用基本的 vector distance | 可以用 search_type="mmr" 或 threshold 切換策略 |
 
 ---
-
 # retriever.invoke(*query*)
 
 - 叫 retriever「去拿資料」的主要指令

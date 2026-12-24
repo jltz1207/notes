@@ -30,7 +30,6 @@ async with lifespan(app):
 6. 執行剩下的 code（yield 之後的部分）
 
 ---
-
 ### 例子
 
 **client.py**
@@ -62,7 +61,6 @@ app = FastAPI(openapi_tags=tags_metadata, lifespan=lifespan)
 ```
 
 ---
-
 ### 兩個 yield 的運作
 
 ```text

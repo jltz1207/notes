@@ -28,7 +28,6 @@ client = chromadb.HttpClient(host="chroma-server.company.com", port=8000)
 - AI server 隱藏起來，只有 web server 可以連到它。攻擊者就不能直接偷走 vector 或清空 database。
 
 ---
-
 ## 把 ChromaDB 放進 Docker
 
 Production 需要獨立封裝的環境。官方的做法是用 Docker 執行 Chroma，確保開發和 production server 上的 Python、SQLite 和 HNSW 版本完全一樣。
@@ -47,7 +46,6 @@ docker run -d -p 8000:8000 chromadb/chroma
   - `ALLOW_RESET=FALSE`：**非常重要（CRITICAL）**。避免惡意使用者呼叫 `.reset()` API 清空整個 database。
 
 ---
-
 ## 2026 的分散式架構
 
 到 2026 年，Chroma 已發展出**分散式架構**，可以處理極大的工作量（數百萬筆記錄）。
@@ -59,7 +57,6 @@ docker run -d -p 8000:8000 chromadb/chroma
 | **分散式（cloud）** | 10M+ 筆 | S3 / object storage + 託管的 indexing |
 
 ---
-
 ## 備份與災難復原
 
 本機 / 單節點的 Chroma 建在 **SQLite** 上，備份策略很簡單，但一定要做：
@@ -68,7 +65,6 @@ docker run -d -p 8000:8000 chromadb/chroma
 2. **Point-in-time recovery**：在分散式模式，Chroma 支援 fork 資料集。出問題時，可以退回例如 2 小時前的版本。
 
 ---
-
 ## 上 production（總結）
 
 | 如果你在…… | 用這個架構 |

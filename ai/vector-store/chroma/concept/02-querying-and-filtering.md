@@ -116,7 +116,6 @@ if not results['ids'] or len(results['ids'][0]) == 0:
 ```
 
 ---
-
 ## 依文件內容過濾（where_document）
 
 有時想依**文字本身**過濾，不想對全部資料做 vector search。例如「找出提到 'Internal Use Only' 的 document，再在這些裡面做 vector search」。
@@ -132,7 +131,6 @@ results = collection.query(
 ```
 
 ---
-
 ## Distance metric
 
 前面看過 `{"hnsw:space": "cosine"}`，這裡說明各種算法*為什麼*會影響 query 結果。
@@ -155,7 +153,6 @@ results = collection.query(
 - **邏輯**：常用於推薦系統（例如 Netflix、Amazon），「熱門程度」或「權重」已經包含在 vector 裡。
 
 ---
-
 ## 直接用 vector 查詢
 
 有時沒有「文字問題」，而是已經有 vector（可能來自另一次搜尋或另一個 model），想直接找相符的結果。

@@ -13,7 +13,6 @@ chain = prompt | model | output_parser
 ```
 
 ---
-
 ## A) StrOutputParser
 
 - 不做任何複雜結構轉化，單純把 `AIMessage` 物件裡面的 **`content`（純文字字串）** 抽離出來。 

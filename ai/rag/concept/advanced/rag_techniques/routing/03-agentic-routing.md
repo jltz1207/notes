@@ -139,21 +139,3 @@ for q in ["hi", "JIRA-4802 status?", "what does ERR_404_AUTH mean", "Error 0x800
 
 > [!warning] 「詞數」規則在中文會誤判
 > 「如何重設密碼？」是需要查文件的真問題，但中文沒有空白，`split()` 只得到 1 個詞，被規則直接送去 `DIRECT_LLM`，**完全跳過檢索**，而且沒有任何錯誤訊息。要用字元數、或先做語言偵測再決定怎麼數（見 [chunking/01-cjk-basics.md](../chunking/01-cjk-basics.md) <u>Section 4</u>）。更簡單的修法是不數詞，改用問候語 allowlist，實測見 [01-rule-based-routing.md](01-rule-based-routing.md) <u>Section 3.3</u>。
-
----
-## Self-Test
-
-1. Agentic routing 的三個主要缺點是什麼？
-2. 為什麼 router 要強制 structured output？Pydantic `Literal` 能擋掉什麼？
-3. 「先規則、後 LLM」省下的是什麼？
-4. 「少於 2 個詞就走 DIRECT_LLM」這條規則對中文有什麼問題？
-
-<details>
-<summary>答案</summary>
-
-1. 檢索前多一次 LLM 延遲；每個 request 都花 token；輸出不確定（選錯路、格式不合法）。
-2. 避免 parse 錯誤、保證輸出是有限的幾個策略之一。`Literal` 會讓 `"hybrid"` 這種不在清單裡的值丟 `ValidationError`。
-3. 符合規則的 query（ID、空字串、問候）不必等 LLM，省下那次呼叫的延遲和 token。
-4. 中文沒有空白，`split()` 把整句當成 1 個詞，真正的問題會被當成問候語、跳過檢索。
-
-</details>

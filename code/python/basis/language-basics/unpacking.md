@@ -74,7 +74,6 @@ all_staff = [*admins, *users, "Guest"]
 - 強制使用 keyword-only argument
 
 ---
-
 ## 例子
 
 - 強制 keyword-only

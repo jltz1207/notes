@@ -16,7 +16,6 @@ uv
 | **檢查** | 檢查 `npm-shrinkwrap.json`（選用） | 檢查 cryptographic hash（一定檢查） |
 
 ---
-
 ## Setup
 
 ### # 1. 從網站下載 uv

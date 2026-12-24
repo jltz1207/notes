@@ -12,7 +12,6 @@ related: ["[[Workflow]]", "[[env.py]]"]
 > 查證日期：2026-12-20。Python 3.12.13、alembic 1.18.5、SQLAlchemy 2.0.51，在暫存資料夾用 SQLite 實測。本篇輸出都是實際執行的結果（已刪掉 `INFO` 雜訊行）。
 
 ---
-
 ## TL;DR
 - 「repo 的 schema」= `env.py` 的 `target_metadata`（通常是 `Base.metadata`）；「DB 的 schema」= 實際的 table。
 - 先比**版本**：`alembic heads`（repo 最新）vs `alembic current`（DB 停在哪）。
@@ -20,7 +19,6 @@ related: ["[[Workflow]]", "[[env.py]]"]
 - `check` 要求 DB 已經在最新版本，否則直接 `FAILED: Target database is not up to date.`
 
 ---
-
 ## 1. 兩種「不一致」
 
 這兩種情況要分開檢查：
@@ -32,7 +30,6 @@ related: ["[[Workflow]]", "[[env.py]]"]
 - `bbb222`：加 `versions.created_by`
 
 ---
-
 ## 2. 指令
 
 | 指令 | 看什麼 |
@@ -45,7 +42,6 @@ related: ["[[Workflow]]", "[[env.py]]"]
 > `current` 後面有 `(head)` 就代表 DB 已經是最新版本。
 
 ---
-
 ## 3. 實測：三種狀況
 
 ```mermaid
@@ -111,7 +107,6 @@ FAILED: New upgrade operations detected: [('add_column', None, 'versions', Colum
 - 有差異時 exit code 不是 0，沒差異時是 0（實測），所以可以放進 CI 擋住「忘了寫 migration」。
 
 ---
-
 ## 4. 限制
 
 - `check` 唯讀，但會**連線到 DB**：先確認 `env.py` 讀到的是哪個 DB（例如 `.env.dev` 還是 `.env.prod`）。

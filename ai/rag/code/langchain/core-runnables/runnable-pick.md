@@ -15,7 +15,6 @@ RunnablePick(["answer", "docs"])     # dict -> 只含這幾個 key 的 dict
 | `RunnablePick(["a", "b"])` | 回傳 `{"a": ..., "b": ...}` |
 
 ---
-
 ## 典型用法：管線尾端清乾淨
 
 `.assign()` 一路累積欄位，跑到最後 dict 裡塞滿中間產物，這時用 `RunnablePick` 只留下要回給呼叫端的東西：
@@ -36,7 +35,6 @@ chain.invoke({"question": "什麼是 reranker？"})
 沒有這一步的話，回傳的 dict 會是 `{'question': ..., 'docs': [...], 'answer': '...'}`。
 
 ---
-
 ## 等價寫法
 
 `RunnablePick("answer")` 等同 `RunnableLambda(lambda x: x["answer"])`，但：
@@ -45,7 +43,6 @@ chain.invoke({"question": "什麼是 reranker？"})
 - key 不存在時的錯誤訊息比 `KeyError` 清楚
 
 ---
-
 ## 相關
 
 - [runnable-passthrough.md](runnable-passthrough.md) —— `.assign()` 只加不減

@@ -12,7 +12,6 @@
 - [progress.md](progress.md) — Refactor decisions, status and to-dos (e.g. running the 未實測 demos)
 
 ---
-
 ## Related notes elsewhere
 
 - [../concept/01-connections-and-sessions/03-connection-pooling.md](../concept/01-connections-and-sessions/03-connection-pooling.md) — Pool parameters and dead connections (measured)

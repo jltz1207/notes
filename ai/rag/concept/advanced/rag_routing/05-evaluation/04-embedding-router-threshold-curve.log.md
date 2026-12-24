@@ -12,9 +12,9 @@ evidence_status: pending
 
 ## 對應的 spec/model
 
-本篇記錄用 `02-implementation/routing-methods.md` <u>Section 4.3</u> 的 `EmbeddingRouter`,對 [[02-eval-set-construction.spec]] 產出的標註集掃描 threshold 0.5→0.9 的實際結果。
+本篇記錄用 `02-implementation/routing-methods.md` <u>Section 4.3</u> 的 `EmbeddingRouter`,對 [02-eval-set-construction.spec.md](02-eval-set-construction.spec.md) 產出的標註集掃描 threshold 0.5→0.9 的實際結果。
 
-**目前阻塞**:需要 [[03-cascade-router-eval.log]] 先有真實資料,確認 embedding 層本身跑得動且輸出合理,才適合花時間掃完整條 threshold 曲線。
+**目前阻塞**:需要 [03-cascade-router-eval.log.md](03-cascade-router-eval.log.md) 先有真實資料,確認 embedding 層本身跑得動且輸出合理,才適合花時間掃完整條 threshold 曲線。
 
 ---
 ## 執行日期與版本

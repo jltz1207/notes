@@ -13,7 +13,7 @@ last_reviewed: 2026-08-07
 
 驗證 leaf node 是否確實強制注入 `knowledge_base_id`(租戶邊界)filter,不管 router 的輸出是什麼。`[[langgraph-implementation]]` <u>Section 6.6</u> 已定義原則(「租戶隔離永遠不能依賴 router」),但原則沒有配套的測試方法,本篇補上。
 
-觸發時機:任何新增 leaf node、修改 filter 注入邏輯、或修改 router 輸出格式時都要跑一次;建議納入 CI,與 [[05-router-eval-ci-pipeline.spec]] 分開跑(見「成功判準」)。
+觸發時機:任何新增 leaf node、修改 filter 注入邏輯、或修改 router 輸出格式時都要跑一次;建議納入 CI,與 [05-router-eval-ci-pipeline.spec.md](../05-evaluation/05-router-eval-ci-pipeline.spec.md) 分開跑(見「成功判準」)。
 
 ---
 ## 步驟/協定
@@ -61,5 +61,5 @@ async def test_leaf_node_ignores_injected_cross_tenant_filter(leaf_node, app):
 ---
 ## 已知限制
 
-- 本協定測的是「filter 有沒有被正確強制注入」,不測「router 本身會不會判斷錯類別」(那是 accuracy 問題,見 [[02-misclassification-cost-matrix.model]])
+- 本協定測的是「filter 有沒有被正確強制注入」,不測「router 本身會不會判斷錯類別」(那是 accuracy 問題,見 [02-misclassification-cost-matrix.model.md](../09-decision-layer/02-misclassification-cost-matrix.model.md))
 - 若系統之後導入 web search fallback(見 `03-advanced-techniques/01-crag.md` 的提醒),web search 結果不受 `knowledge_base_id` 限制,需要另外設計對應的隔離測試,不在本協定範圍內

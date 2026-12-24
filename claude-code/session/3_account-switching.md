@@ -22,7 +22,6 @@ related:
 > - 要讓帳號 B 的側欄出現帳號 A 的 session，只需要複製 `local_*.json`，見 [4_sync-scenarios.md](4_sync-scenarios.md)。
 
 ---
-
 ## 1. 圖解
 
 ### 1.1 問題：帳號 B 開啟側欄
@@ -40,7 +39,6 @@ flowchart TD
 - 右邊（CLI）不經過 metadata，transcript 沒有依帳號分資料夾（[1_transcript.md](1_transcript.md) <u>Section 3.1</u>）。
 
 ---
-
 ### 1.2 解法：把 A 的 `local_*.json` 複製到 B 的資料夾
 
 ```mermaid
@@ -54,7 +52,6 @@ flowchart TD
 - Transcript 不用動：兩個帳號指向同一個 `.jsonl`。
 
 ---
-
 ## 2. 實測：目前兩個帳號的狀態
 
 用 `sync-all-desk-session` 跑 dry-run（不寫入），從 `<acctA>` 比對到 `<acctB>`：
@@ -80,7 +77,6 @@ Dry-run only. Re-run with --apply to write.
 > 複製之後兩份 metadata 各自更新，互不同步；要用 A 的新版覆蓋，得加 `--update`（引自 skill 文件，未實測）。
 
 ---
-
 ## 3. 要注意的事
 
 ### 3.1 不要用兩個帳號同時接續同一個 session
@@ -89,14 +85,12 @@ Dry-run only. Re-run with --apply to write.
 > 帳號 A、B 的 `local_*.json` 都指向同一個 transcript。兩個帳號同時在這個 session 上對話，兩邊會同時往同一個檔寫入，可能發生 race condition，transcript 錯亂。
 
 ---
-
 ### 3.2 換帳號不影響 CLAUDE.md 和 memory
 
 - 兩者依 cwd / git repo 載入，不屬於帳號，也不屬於 session（[../memory/0_concept.md](../memory/0_concept.md)）。
 - 已經在跑的 session 要重新啟動（接續或開新的），才會讀到 CLAUDE.md 或 memory 的新版。
 
 ---
-
 ### 3.3 Remote MCP connector 可能失效
 
 Session 的 `remoteMcpServersConfig` 記的是帳號 A 的 connector；在帳號 B 接續時可能用不了（推論，未實測）。

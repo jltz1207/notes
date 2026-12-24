@@ -5,7 +5,6 @@
 - `asyncio.to_thread()` = 把 **blocking 的 sync function** 丟到 worker thread 執行，讓 event loop 不被卡住。
 
 ---
-
 ## 1. 核心概念
 
 | 概念 | 說明 |
@@ -61,7 +60,6 @@ asyncio.run(main())
 ```
 
 ---
-
 ## 2. asyncio vs threading vs multiprocessing
 
 > 三者的底層差異（preemptive vs cooperative、memory 模型）見 [03!-process-thread-coroutine.md](../01-foundations/03!-process-thread-coroutine.md)。
@@ -82,28 +80,5 @@ asyncio.run(main())
 3. **async 會傳染** → 呼叫鏈中一層是 async，往上的呼叫者通常也要 async。
 
 ---
-
 ## 4. 生態系
-建立在 asyncio 之上：[[FastAPI]]、[[LangChain]] async API、[[SQLAlchemy async]]、`httpx`、`aiohttp`。
-
----
-
-## Self-Test
-1. 呼叫 `async def` function 但沒有 `await`，會發生什麼事？
-2. 為什麼 asyncio 用單一 thread 也能同時處理大量連線？
-3. 在 FastAPI 的 `async def` endpoint 內呼叫 `requests.get()` 有什麼問題？如何修正？
-4. `asyncio.to_thread` 能加速 CPU-bound 運算嗎？為什麼？
-5. 對 `to_thread` 產生的 task 呼叫 `cancel()`，thread 內的 function 會停止嗎？
-6. `asyncio.gather(fetch("A", 2), fetch("B", 1))` 總耗時約多少？為什麼？
-
-<details>
-<summary>答案</summary>
-
-1. 只會建立 coroutine object，不會執行；Python 發出 `RuntimeWarning`。
-2. 採 cooperative multitasking，任務等待 I/O 時讓出控制權，不佔 CPU。
-3. `requests` 是 blocking，會卡住 event loop；改用 `httpx.AsyncClient` 或 `asyncio.to_thread`。
-4. 不能；thread 受 GIL 限制，應改用 `ProcessPoolExecutor`。
-5. 不會；只是 `await` 端被取消，thread 仍會跑完。
-6. 約 2 秒；兩個任務並發執行，總耗時取決於最長的那個。
-
-</details>
+建立在 asyncio 之上：[FastAPI](../../../fastapi/README.md)、[LangChain](../../../../../ai/rag/code/langchain/README.md) async API、[SQLAlchemy async](../../../sqlalchemy/operations/async-operations.md)、`httpx`、`aiohttp`。

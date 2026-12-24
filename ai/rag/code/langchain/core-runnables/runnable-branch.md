@@ -25,7 +25,6 @@ router.invoke({"query": "python code for quicksort"})   # -> code_chain
 - 最後一個參數是 default，**不帶條件**，而且**必填**
 
 ---
-
 ## 用 LLM 當路由器
 
 條件也可以是先跑一次分類的結果。常見寫法是先 classify 成 dict 欄位，再交給 branch：
@@ -48,7 +47,6 @@ chain = (
 ```
 
 ---
-
 ## 限制與判準
 
 - **型別退化**：整條鏈的靜態型別變成 `Runnable[Any, Any]`（各分支 OUT 不一定同型）
@@ -62,7 +60,6 @@ chain = (
 > Adaptive RAG、Corrective RAG 這類「檢索品質不夠就重寫 query 再檢索一次」的流程，本質上有 loop，用 `RunnableBranch` 寫不出來 —— 見 [graph-architecture/edges-layer.md](../graph-architecture/edges-layer.md)。
 
 ---
-
 ## 相關
 
 - 錯誤時切備援（不是條件路由）→ [resilience-and-routing/with-fallbacks.md](../resilience-and-routing/with-fallbacks.md)

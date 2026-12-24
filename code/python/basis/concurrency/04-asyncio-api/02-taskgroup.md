@@ -15,7 +15,6 @@ related: ["[[asyncio.gather]]", "[[Task and Future]]", "[[Timeout and Cancellati
 - 核心概念是 **structured concurrency**：task 的生命週期被限制在一個區塊內，不會有「孤兒 task」。
 
 ---
-
 ## 1. 基本用法
 
 ```python
@@ -41,7 +40,6 @@ asyncio.run(main())
 - 結果從各個 task 的 `.result()` 取。
 
 ---
-
 ## 2. 失敗時的行為
 
 ```python
@@ -79,7 +77,6 @@ sequenceDiagram
 如果多個 task 在 cancel 生效前都失敗了，`eg.exceptions` 裡就會有多個 exception。
 
 ---
-
 ## 3. `ExceptionGroup` 與 `except*`
 
 ```python
@@ -103,7 +100,6 @@ except* TimeoutError as eg:
 > TaskGroup 拋出的是 `ExceptionGroup`，不是 `ValueError`。必須用 `except*`，或是 `except ExceptionGroup`。
 
 ---
-
 ## 4. `gather` vs `TaskGroup`
 
 | | `gather`（預設） | `gather(return_exceptions=True)` | `TaskGroup` |
@@ -121,7 +117,6 @@ except* TimeoutError as eg:
 | 需要在執行中動態加入 task | `TaskGroup` |
 
 ---
-
 ## 5. structured concurrency
 
 ```mermaid
@@ -144,10 +139,9 @@ flowchart TB
 - **取消會傳遞**：外層被 cancel 時，group 內的 task 也會一起被 cancel。
 
 ---
-
 ## 6. 搭配 Semaphore 限流
 
-TaskGroup 本身不限制並發數量，要控制同時數量時搭配 `Semaphore`，見 [[gather 併發限流（Semaphore）]]。
+TaskGroup 本身不限制並發數量，要控制同時數量時搭配 `Semaphore`，見 [gather 併發限流（Semaphore）](03-semaphore.md)。
 
 ```python
 sem = asyncio.Semaphore(5)
@@ -160,23 +154,3 @@ async with asyncio.TaskGroup() as tg:
     tasks = [tg.create_task(limited(i)) for i in items]
 results = [t.result() for t in tasks]
 ```
-
----
-
-## Self-Test
-1. 離開 `async with TaskGroup()` 區塊時，保證了什麼？
-2. 一個 task 失敗時，TaskGroup 和預設的 `gather` 各會怎麼處理其他 task？
-3. 為什麼 `except ValueError` 接不到 TaskGroup 內 task 拋出的 `ValueError`？
-4. 什麼情況下應該用 `gather(return_exceptions=True)` 而不是 TaskGroup？
-5. 什麼是 structured concurrency？
-
-<details>
-<summary>答案</summary>
-
-1. 區塊內建立的所有 task 都已結束（完成、失敗或被取消）。
-2. TaskGroup：cancel 其他 task。`gather`：拋出第一個錯誤，其他 task 繼續在背景跑。
-3. TaskGroup 把錯誤包成 `ExceptionGroup`，需要用 `except*`。
-4. 部分成功的結果仍然有用，而且不希望一個失敗就停掉其他 task 時。
-5. task 的生命週期被綁在一個程式區塊內；離開區塊時保證所有 task 已結束，錯誤和取消都會沿著結構傳遞。
-
-</details>

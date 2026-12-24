@@ -23,7 +23,6 @@ related:
 > - 實體檔案不分帳號；但 132 個裡有 95 個帶 `session-owner` 事件，記錄建立者的帳號 uuid（實測）。原文「transcript 沒有帳號」要收窄成「沒有依帳號分資料夾」。
 
 ---
-
 ## 1. 放在哪
 
 ### 1.1 路徑
@@ -46,7 +45,6 @@ related:
 - 檔名就是 `cliSessionId`，desktop 的 `local_*.json` 用這個 id 找到它（[2_desktop-metadata.md](2_desktop-metadata.md)）。
 
 ---
-
 ### 1.2 誰會寫入
 
 CLI 和 desktop 都寫到這裡，每則 `user` / `assistant` 事件帶 `entrypoint` 欄位。**實測**，統計本機全部 132 個 `.jsonl`：
@@ -60,7 +58,6 @@ CLI 和 desktop 都寫到這裡，每則 `user` / `assistant` 事件帶 `entrypo
 > 沒有一個 transcript 同時出現兩種 `entrypoint`，所以 desktop 收進側欄的 CLI session（`fromCliTranscript`）在本機還沒被 desktop 接續寫入過（推論）。
 
 ---
-
 ## 2. 每個檔案存什麼
 
 ### 2.1 總覽
@@ -103,7 +100,6 @@ CLI 和 desktop 都寫到這裡，每則 `user` / `assistant` 事件帶 `entrypo
 | ⑥ `<id>.desktop-released.json` | 9 | `v`、`releasedAt`、`reason`（實測值是 `"delete"`） |
 
 ---
-
 ### 2.2 ① `<id>.jsonl`：每行一個 event
 
 每行是一個 JSON 物件，用 `type` 區分。以本 worktree 裡最大的 session（`e027429f`，2157 行）為例，依用途分成四類：
@@ -169,7 +165,6 @@ CLI 和 desktop 都寫到這裡，每則 `user` / `assistant` 事件帶 `entrypo
 > - 原文說格式是 append-only（只往後追加）；本篇沒有實測驗證。
 
 ---
-
 ### 2.3 ② ③ `subagents\`：subagent 的對話另外存
 
 - 主 session 呼叫 subagent 時，subagent 的對話寫到 `subagents\agent-<agentId>.jsonl`（實測，本機 6 個）。主 `.jsonl` 裡是否也有一份完整內容，未逐一比對。
@@ -179,7 +174,6 @@ CLI 和 desktop 都寫到這裡，每則 `user` / `assistant` 事件帶 `entrypo
 > 這也是為什麼 subagent 看不到主對話：它有自己的 transcript，見 [../subagents/0_context-isolation.md](../subagents/0_context-isolation.md)。
 
 ---
-
 ### 2.4 ④ `tool-results\`：太長的 tool 輸出
 
 Tool 輸出太長時，完整內容寫到 `tool-results\<隨機名>.txt`，主 `.jsonl` 的 `tool_result` 只放檔案路徑和前 2KB 預覽。**實測**，某個 session 的 `tool_result` 內容（節錄，路徑已縮寫）：
@@ -195,14 +189,12 @@ ConvertFrom-Json : Invalid object passed in, ':' or '}…
 - 多長才會另存，門檻未查證。
 
 ---
-
 ### 2.5 ⑤ ⑥ 兩個小檔案
 
 - **`custom-title.json`**：只有 `{"customTitle": "..."}` 一個欄位。依名稱推論是手動改名後的標題；自動產生的標題在 `.jsonl` 的 `ai-title`。
 - **`<id>.desktop-released.json`**：放在 project 資料夾根目錄，不在 `<id>\` 裡。實測內容是 `{"v": 1, "releasedAt": "2026-11-27T07:37:02.561Z", "reason": "delete"}`，推論是 desktop 刪除 session 時留下的紀錄；對應的 `.jsonl` 會不會一起刪掉未實測。
 
 ---
-
 ## 3. 帳號
 
 ### 3.1 不依帳號分資料夾
@@ -211,7 +203,6 @@ ConvertFrom-Json : Invalid object passed in, ':' or '}…
 - **實測**：舊帳號 `<acctA>` 在 desktop 有 44 個 `local_*.json`，每個的 `cliSessionId` 都能在 `projects\` 找到對應的 `.jsonl`（44 / 44）。目前帳號 `<acctB>` 也是 44 / 44。
 
 ---
-
 ### 3.2 但 transcript 裡可能記著帳號
 
 **實測**，`session-owner` 事件的欄位：
@@ -236,7 +227,6 @@ ConvertFrom-Json : Invalid object passed in, ':' or '}…
 > - `claude --resume` 會不會依 `session-owner` 過濾，本篇未實測；原文觀察是 CLI 列得出所有帳號的 transcript。
 
 ---
-
 ## 4. 限制與細節
 
 - **Transcript 不會自動跨環境**：WSL 的 `~/.claude` 是另一個資料夾，cwd 編碼也不同（`-mnt-c-...`），要用 `sync-wsl` 複製並改寫 `cwd`，見 [4_sync-scenarios.md](4_sync-scenarios.md)。

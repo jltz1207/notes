@@ -15,7 +15,6 @@
 `-> Total of each row = total actual no. of each `
 
 ---
-
 ## Step 2：公式
 
 ```
@@ -41,7 +40,6 @@ OUT_OF_SCOPE 列（總和 2）
 ```
 
 ---
-
 ## Step 3：結果
 
 | 真實 ↓ | LOOKUP | GLOBAL | METADATA | OUT_OF_SCOPE |
@@ -52,7 +50,6 @@ OUT_OF_SCOPE 列（總和 2）
 | OUT_OF_SCOPE | 50% | 0% | 0% | **50%** |
 
 ---
-
 ## 三個指標的關係一次看清
 
 **對角線 = per-class recall**（Step 3 表的粗體）

@@ -26,7 +26,6 @@ related:
 - 同工通常在 HRESS 請假，所以查 leave breakdown 要先看 MVC-HR。
 
 ---
-
 ## 1. 系統
 
 | 系統 | Repo | Leave 相關的位置 |
@@ -35,7 +34,6 @@ related:
 | HRESS（MVC-HR） | `C:\Users\jthlee\Documents\Jason-codespace\work\MVC-HR` | `HRss.Web`（同工自助）、`HRMIS.Web`（HR 後台，例如月結）、`HR.Service/LeaveService.cs` |
 
 ---
-
 ## 2. 分工流程
 
 用 staff no. 004916（入職 2007-06-11）做例子：
@@ -80,7 +78,6 @@ flowchart TB
 - LD 2189669 的 breakdown（2026-05-28 至 06-01）是 HRESS 的 `GetBreakdownBalAL()` 計的。
 
 ---
-
 ## 3. 逐項對照
 
 | 功能 | HRMIS2（mbx） | HRESS（MVC-HR） |

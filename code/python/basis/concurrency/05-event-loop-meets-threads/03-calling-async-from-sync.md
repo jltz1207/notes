@@ -16,7 +16,6 @@ related: ["[[asyncio.to_thread]]", "[[Event Loop 架構（Async + Sync）]]", "[
 - 所有跨 thread 操作 event loop 的動作，都必須透過 `*_threadsafe` 系列 API。
 
 ---
-
 ## 1. 決策樹
 
 ```mermaid
@@ -33,7 +32,6 @@ flowchart TD
 - 只有「就在 loop thread 上」這種情況無法同步等結果，因為一等就會卡住 loop 自己。
 
 ---
-
 ## 2. 沒有 loop：`asyncio.run`
 
 ```python
@@ -64,7 +62,6 @@ with asyncio.Runner() as runner:
 ```
 
 ---
-
 ## 3. 最常見的錯誤：loop 已經在跑
 
 ```python
@@ -89,7 +86,6 @@ def sync_helper():
 > 它用 monkey-patch 讓 loop 可以重入，常見於舊的 notebook 教學。它會破壞 asyncio 的假設，正式程式碼中應避免使用。
 
 ---
-
 ## 4. 從別的 thread 呼叫：`run_coroutine_threadsafe`
 
 ```python
@@ -144,7 +140,6 @@ loop.call_soon_threadsafe(loop.stop)
 ```
 
 ---
-
 ## 5. 跨 thread 的規則：`*_threadsafe`
 
 event loop 和它的物件（`Future`、`Queue`、`Event`）**都不是 thread-safe**。從其他 thread 操作時：
@@ -156,10 +151,9 @@ event loop 和它的物件（`Future`、`Queue`、`Event`）**都不是 thread-s
 | 設定 Future 結果 | `fut.set_result(v)` | `loop.call_soon_threadsafe(fut.set_result, v)` |
 | 放入 `asyncio.Queue` | `q.put_nowait(x)` | `loop.call_soon_threadsafe(q.put_nowait, x)` |
 
-`to_thread` 內部就是用 `call_soon_threadsafe`，把 worker thread 的結果送回 event loop thread。見 [[asyncio.to_thread]] <u>Section 3.2</u>。
+`to_thread` 內部就是用 `call_soon_threadsafe`，把 worker thread 的結果送回 event loop thread。見 [asyncio.to_thread](01-to-thread.md) <u>Section 3.2</u>。
 
 ---
-
 ## 6. 取得 loop 的方式
 
 | API | 行為 | 建議 |
@@ -167,23 +161,3 @@ event loop 和它的物件（`Future`、`Queue`、`Event`）**都不是 thread-s
 | `asyncio.get_running_loop()` | 回傳目前 thread 正在跑的 loop；沒有就拋出 `RuntimeError: no running event loop` | ✅ 在 coroutine 或 callback 內使用 |
 | `asyncio.get_event_loop()` | 舊 API，沒有 running loop 時的行為隨版本改變（先是 deprecation warning，新版本改為拋錯） | ❌ 新程式碼避免使用 |
 | `asyncio.new_event_loop()` | 建立新 loop（不會自動設為目前的 loop） | 背景 loop thread 模式使用 |
-
----
-
-## Self-Test
-1. 在 `async def` endpoint 呼叫的 sync function 裡使用 `asyncio.run()`，會發生什麼事？為什麼？
-2. `run_coroutine_threadsafe` 回傳什麼型別的 Future？為什麼不是 `asyncio.Future`？
-3. 在 event loop thread 上呼叫 `run_coroutine_threadsafe(...).result()` 會怎樣？
-4. 為什麼不能從 worker thread 直接呼叫 `loop.create_task()`？
-5. 需要在 CLI 工具裡多次呼叫 async function，並共用同一個 `httpx.AsyncClient`，該用什麼？
-
-<details>
-<summary>答案</summary>
-
-1. `RuntimeError: asyncio.run() cannot be called from a running event loop`。目前 thread 已經有 loop 在跑，不能再開一個並阻塞等待。
-2. `concurrent.futures.Future`；呼叫方在另一條 thread，需要一個 thread-safe、可以用 `.result()` 阻塞等待的 Future。
-3. deadlock：loop thread 被 `.result()` 卡住，就無法執行那個 coroutine（除非設了 timeout，才會逾時失敗）。
-4. event loop 不是 thread-safe；要用 `run_coroutine_threadsafe` 或 `call_soon_threadsafe`。
-5. `asyncio.Runner`（3.11+），所有呼叫共用同一個 loop；或是把整個 CLI 包在一個 `asyncio.run(main())` 裡。
-
-</details>

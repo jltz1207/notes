@@ -203,25 +203,3 @@ sequenceDiagram
 - 「先讀再寫」的情況，要用 `SELECT ... FOR UPDATE` 先鎖住，或把判斷寫進 `UPDATE` 本身。
 
 > 這是 [02-row-locking.md](02-row-locking.md) 的主題。
-
----
-## Self-Test
-
-1. B 執行 `UPDATE inventory SET stock = 0` 後還沒 commit，A 讀到的 `1` 存在哪裡？
-2. PostgreSQL 的舊版本 row 存在 undo log 嗎？誰負責清掉？
-3. 「每個 session 開始時拿到一張 snapshot」這句話哪裡不對？
-4. 預設的 isolation level 下，A 在同一個 transaction 裡讀了兩次庫存，中間 B commit 了。A 兩次讀到的一樣嗎？
-5. 換成 `repeatable read`，同一題答案是什麼？A 什麼時候才看得到 B 的修改？
-6. PostgreSQL 設成 `read uncommitted`，能看到別人還沒 commit 的資料嗎？
-
-<details>
-<summary>答案</summary>
-
-1. 在 table（heap）裡的舊版本 row。B 的 `UPDATE` 寫了一個新版本，舊版本被標上 `xmax=101`，對 A 的 snapshot 仍然可見。
-2. 不是。PostgreSQL 沒有 undo log，舊版本直接留在 table 裡，由 `VACUUM` / autovacuum 回收不再需要的 dead tuple。
-3. snapshot 和 session 無關。`read committed` 每個 statement 拍一張；`repeatable read` / `serializable` 每個 transaction 拍一張。一個 session 會先後拍很多張。
-4. 不一樣。`read committed` 每個 statement 拍新 snapshot，B commit 後的第二次讀會看到 `0`（non-repeatable read）。
-5. 一樣，兩次都是 `1`。A 結束自己的 transaction、開新的 transaction 之後才看得到 `0`。
-6. 不能。PostgreSQL 的 `read uncommitted` 行為等同 `read committed`，任何 level 都不會出現 dirty read。
-
-</details>

@@ -12,7 +12,6 @@ related: [01-CloudFront-Basics.md, 02-Behaviors.md, 03-Caching.md, 05-Security.m
 > 標 **[文件]** 的說法對照過 AWS 官方文件，來源在文末。沒有在 AWS 上實測，`api.my-server.com` 是示意。
 
 ---
-
 ## TL;DR
 
 - **Origin** 是內容的真正來源：CloudFront 沒有 cache 時，就去那裡拿。
@@ -22,7 +21,6 @@ related: [01-CloudFront-Basics.md, 02-Behaviors.md, 03-Caching.md, 05-Security.m
 - Origin 不在 AWS 也可以，但通常要有公開網址。
 
 ---
-
 ## Origin 是什麼？
 
 **Origin 是內容的真正來源**，也就是 CloudFront 沒有 cache 時，要去拿內容的地方。
@@ -48,7 +46,6 @@ flowchart LR
 > **不是 CORS 的 origin**：CORS 的 origin 是網址的「協定 + 網域 + port」，例如 `https://app.example.com`。
 
 ---
-
 ### Origin 不是 domain，所以可以是 private
 
 Origin 是**存放內容的機器或服務**，domain 只是找到它的地址。這裡有兩個 domain：
@@ -73,7 +70,6 @@ flowchart LR
 - EC2 只有 private IP，所以直接連是連不到，不是被權限擋下。
 
 ---
-
 ## 1. 三種 origin
 
 | 類型 | 用在哪裡 | 怎麼不讓人繞過 CloudFront |
@@ -91,7 +87,6 @@ flowchart LR
 > - 檔案（S3）：用 [signed URL 或 signed cookies](06-Signed-URLs.md)。
 
 ---
-
 ### 1.1 OAC：S3 不公開，CloudFront 怎麼讀得到？
 
 **OAC（Origin Access Control，來源存取控制）** 是 CloudFront 的一個設定：S3 bucket 保持不公開，只准**你的 distribution** 讀取。
@@ -129,7 +124,6 @@ flowchart LR
 - **用 SSE-KMS 加密的檔案**：KMS key policy 也要允許這個 distribution **[文件]**。
 
 ---
-
 ### 1.2 經 CloudFront 上傳檔案到 S3
 
 CloudFront 不只可以下載，也可以把 `PUT` 轉去 S3：
@@ -157,7 +151,6 @@ flowchart LR
 > AsistAI 目前由 FastAPI 接收上傳。之後改用 S3，較簡單的做法是 pre-signed URL，見 [07-Sharing-and-Protection.md](../S3/07-Sharing-and-Protection.md) <u>Section 1</u>。
 
 ---
-
 ## 2. AsistAI 用哪一種？
 
 ```mermaid
@@ -171,7 +164,6 @@ flowchart LR
 - **同一種服務可以是不同的 origin**：EC2 是哪一種，看 CloudFront 怎麼連它。
 
 ---
-
 ## 3. 應用程式不在 AWS
 
 FastAPI 放在公司機房或其他雲端，把 custom origin 填成它的網址就可以 **[文件]**：
@@ -191,7 +183,6 @@ flowchart LR
 | Origin → CloudFront 的流量費 | 免費 **[文件]** | 由那邊的供應商決定 |
 
 ---
-
 ## 4. 容易踩的坑
 
 - **S3 website endpoint 是 custom origin，不是 S3 origin** **[文件]**。

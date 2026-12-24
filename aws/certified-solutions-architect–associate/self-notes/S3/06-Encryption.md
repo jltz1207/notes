@@ -12,7 +12,6 @@ related: [02-Access-Control.md, 07-Sharing-and-Protection.md]
 > 標 **[文件]** 的說法對照過 AWS 官方文件，來源在文末。沒有在 AWS 上實測，bucket 是示意。
 
 ---
-
 ## TL;DR
 
 - 新 object **預設就會加密**（SSE-S3），不用設定。
@@ -21,7 +20,6 @@ related: [02-Access-Control.md, 07-Sharing-and-Protection.md]
 - 傳輸途中的加密是另一件事：用 bucket policy 強制 HTTPS。
 
 ---
-
 ## 1. 誰保管 key，誰負責加密？
 
 | 方式 | Key 由誰保管 | 在哪裡加密 | 什麼時候用 |
@@ -38,7 +36,6 @@ SSE 是 Server-Side Encryption，由 AWS 那邊加密和解密。
 > 2026 年 4 月起，新 bucket 預設不接受 SSE-C 寫入，會回 403。要用的話，要自己改 bucket 的加密設定 **[文件]**。舊教材不會提到這點。
 
 ---
-
 ## 2. SSE-KMS：多一道權限
 
 FastAPI 讀取用 SSE-KMS 加密的 `report.pdf`：
@@ -62,7 +59,6 @@ sequenceDiagram
 > 大量上傳和下載時，可能先撞到 KMS 的上限，而不是 S3 的 **[文件]**。開 **S3 Bucket Key** 可以減少呼叫 KMS，KMS 費用最多減 99% **[文件]**。
 
 ---
-
 ## 3. 指定用哪一種
 
 **設 bucket 的預設加密**就可以，上傳時不用再寫。也可以在上傳時用 header 指定：
@@ -77,7 +73,6 @@ sequenceDiagram
 - 也可以寫 bucket policy，拒絕沒有這個 header 的上傳。這時就算有預設加密，沒寫 header 仍然會被拒絕（推論自文件的例子）。
 
 ---
-
 ## 4. 強制 HTTPS
 
 以上是存放時的加密。傳輸途中要靠 HTTPS，用 bucket policy 拒絕 HTTP **[文件]**：

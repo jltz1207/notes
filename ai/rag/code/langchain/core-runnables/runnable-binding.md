@@ -13,7 +13,6 @@
 | `.with_fallbacks()` | `.with_fallbacks([backup])` | 見 [resilience-and-routing/with-fallbacks.md](../resilience-and-routing/with-fallbacks.md) |
 
 ---
-
 ## `.bind()` vs `.with_config()`
 
 最常混淆的一組：
@@ -34,7 +33,6 @@ traced = RunnableLambda(retriever.retrieve).with_config(run_name="hybrid_rerank"
 `.bind()` 的實際作用是「先填好一部分 kwargs」—— 之後 `invoke` 時這些參數自動帶上，不用每次傳。
 
 ---
-
 ## `.with_config()` 常用欄位
 
 | 欄位 | 作用 |
@@ -48,7 +46,6 @@ traced = RunnableLambda(retriever.retrieve).with_config(run_name="hybrid_rerank"
 > 只想在 trace 上看到有意義的名字，`RunnableLambda(fn).with_config(run_name=...)` 就夠了，不需要自訂類別。
 
 ---
-
 ## `.with_types()`
 
 LangChain 會從 Runnable 推導 `input_schema` / `output_schema`（LangServe 的 `/input_schema` endpoint、playground 表單靠它生成）。`RunnableLambda` 這類推不出來的就會是 `Any`，此時手動覆寫：
@@ -60,7 +57,6 @@ chain = RunnableLambda(grade).with_types(input_type=dict, output_type=GradeSourc
 只影響 schema 內省，**不做執行期驗證**。
 
 ---
-
 ## 執行期才決定的參數
 
 `.bind()` 是建構時就定死。如果要在 `invoke()` 當下才決定（例如 playground 上拉一個 temperature slider），用 `configurable_fields` / `configurable_alternatives` —— 見 [runnable-configurable.md](runnable-configurable.md)。

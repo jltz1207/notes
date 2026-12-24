@@ -12,7 +12,6 @@ related: [01-CloudFront-Basics.md, 03-Caching.md, 05-Security.md]
 > 標 **[文件]** 的說法對照過 AWS 官方文件，來源在文末。沒有在 AWS 上實測，遊戲伺服器和 IP 是示意。AsistAI 用不到這個服務。
 
 ---
-
 ## TL;DR
 
 - **Global Accelerator** 給你 2 個固定 IP，使用者從最近的 edge location 進入 AWS 網路，再到你的伺服器。
@@ -21,7 +20,6 @@ related: [01-CloudFront-Basics.md, 03-Caching.md, 05-Security.md]
 - 選法：要 cache 用 CloudFront；要固定 IP、非 HTTP、或跨 region 快速切換，用 Global Accelerator。
 
 ---
-
 ## 1. 倫敦玩家連新加坡的遊戲伺服器
 
 遊戲用 UDP，每一刻的資料都不同，cache 幫不上忙。慢在路上：
@@ -36,7 +34,6 @@ flowchart LR
 - 距離沒有變短，但大部分路程改走 AWS 的網路，避開公共網路的塞車。
 
 ---
-
 ## 2. 兩個 IP，怎麼令每個人都連到最近的節點？
 
 靠 **Anycast IP**：
@@ -54,7 +51,6 @@ flowchart LR
 - 開了 dual-stack 會再多 2 個 IPv6，共 4 個 **[文件]**。
 
 ---
-
 ## 3. 後面可以接什麼？
 
 - **Endpoint**：ALB、NLB、EC2、Elastic IP，可以分佈在多個 region **[文件]**。
@@ -71,7 +67,6 @@ flowchart LR
 > **為什麼比改 DNS 快**：改 DNS 後，使用者的裝置可能仍然 cache 舊 IP。Global Accelerator 的 IP 不變，只改後面的路線 **[文件]**。
 
 ---
-
 ## 4. 和 CloudFront 的比較
 
 兩個都用 AWS 的 edge location，也都有 Shield 防護。
@@ -94,7 +89,6 @@ flowchart LR
 | HTTP，但要跨 region 快速 failover | Global Accelerator |
 
 ---
-
 ## 5. 費用
 
 - 每個 accelerator 每小時 USD 0.025 **[文件]**：0.025 × 720 小時 = 每月 USD 18，**停用了也要付，直到刪除**。

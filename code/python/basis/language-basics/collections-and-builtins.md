@@ -60,7 +60,6 @@ if "name" in my_dict:
 | **找不到時** | 拋出 AttributeError（除非有給預設值） | 回傳 None（除非有給預設值） |
 
 ---
-
 ## 例子
 
 ```python
@@ -107,7 +106,6 @@ for priority, task in enumerate(tasks, start=1):
 ```
 
 ---
-
 ## Zip
 
 - 如果 result["responses"] 有 3 個，result["response_metadata"] 只有 2 個，loop 只會跑 2 次，第 3 個 memory 會完全被忽略。

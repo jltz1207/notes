@@ -344,25 +344,3 @@ flowchart LR
    - User B：`[PDF context: 10,000 tokens] + ["Summarize Section 4."]`
 
    文件 prefix 完全一樣，User B 直接命中整份文件。注意：一般 RAG 每次撈到的 chunk 不同，**檢索 context 本身通常不會命中**；能命中的是放在它前面的固定部分（**推論**，依 <u>Section 4</u> 的 prefix 規則）。
-
----
-## Self-Test
-
-1. Prompt caching 存的是什麼？由誰執行？
-2. Radix trie 和一般 trie 差在哪裡？為什麼 `cat / car / cart` 裡的 `r` 和 `t` 不能合併？
-3. 34 tokens 的 request、block 大小 16：用幾個 block？幾個會被登記重用？
-4. 只改 system prompt 的第一個 token，為什麼整段都 miss？
-5. 原筆記說讀 cache 是 O(1)，錯在哪裡？
-6. 一般 RAG 的「檢索 context」為什麼通常不會被快取命中？
-
-<details>
-<summary>答案</summary>
-
-1. Transformer 各層的 KV tensor；由 LLM inference server 執行。
-2. Radix trie 把只有一個 child 的節點鏈合併成一條邊。`car` 本身是一個詞，`r` 節點要標記詞尾，所以不能和 `t` 合併。
-3. ⌈34/16⌉ = 3 個 block；只有填滿的 2 個（token 0–15、16–31）會被登記。
-4. 每個 block 的 hash 包含前面所有 block（KV 值也依賴前面所有 token），第一個 block 不同，後面的 hash 全都不同。
-5. 快取的 K/V 要整段讀進來，新 token 仍要對所有快取 token 做 attention，讀取量和 prefix 長度成正比；省下的是重算 prefix 的運算。
-6. 每次撈到的 chunk 不同，prefix 從 chunk 開始就不一樣；只有放在它前面的固定部分（system prompt、tool schema）會命中。
-
-</details>

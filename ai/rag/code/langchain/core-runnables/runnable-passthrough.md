@@ -37,7 +37,6 @@ print(good_approach.invoke(initial_data))
 ```
 
 ---
-
 ## 綜合範例：Parallel + assign
 
 ```python
@@ -79,7 +78,6 @@ print(orchestrator_chain.invoke("2026世界盃在哪舉辦？"))
 ```
 
 ---
-
 ## 鏈式 `.assign()`：逐步累積欄位
 
 `.assign()` 可以一路串下去，每一步都在原 dict 上加東西；最後用 `RunnablePick` 把中間產物丟掉：
@@ -102,7 +100,6 @@ chain.invoke({"question": "什麼是 reranker？"})
 > `.assign()` 解決「後面步驟還要用到原始 query」的問題 —— 不必手動用 `RunnableParallel` 把 query 複製一份。
 
 ---
-
 ## 三個一起看
 
 | 需求 | 用什麼 |

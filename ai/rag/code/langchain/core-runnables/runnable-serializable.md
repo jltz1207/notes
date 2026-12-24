@@ -29,7 +29,6 @@ pydantic.BaseModel
 | 任意物件當欄位 | 需 `model_config = ConfigDict(arbitrary_types_allowed=True)` |
 
 ---
-
 ## 序列化 API
 
 | 成員 | 型別 | 作用 |
@@ -98,7 +97,6 @@ restored = load(blob, secrets_map={"MYAPP_API_KEY": "sk-real"})
 3. **secret 只存佔位符** —— `load()` 時靠 `secrets_map` 或環境變數填回
 
 ---
-
 ## 誰在用序列化
 
 | 使用者 | 用途 |
@@ -110,7 +108,6 @@ restored = load(blob, secrets_map={"MYAPP_API_KEY": "sk-real"})
 > 這三者之外，序列化在自己的程式碼裡幾乎用不到。
 
 ---
-
 ## 該不該繼承？
 
 | | 繼承 `RunnableSerializable` | 純 class + `RunnableLambda` |
@@ -137,7 +134,6 @@ r.invoke("hello")     # '>> hello'，一樣有 batch / | / tracing
 **判準：需不需要把這個物件存成 JSON 再重建？** LangServe playground 需要；自己的 `RerankedRetriever` 不需要 → 別繼承，付了 Pydantic 的代價卻買不到東西。
 
 ---
-
 ## 別拿它當回傳型別標註
 
 ```python

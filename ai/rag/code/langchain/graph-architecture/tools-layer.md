@@ -44,7 +44,6 @@ src/app/
 ```
 
 ---
-
 ## web\_search.py
 
 ```python
@@ -92,7 +91,6 @@ class TavilyWebSearchTool:
 ```
 
 ---
-
 ## database\_query.py (demo)
 
 ```python
@@ -185,7 +183,6 @@ def execute_database_intelligence(state: AgentState, config: Dict[str, Any]) -> 
 ```
 
 ---
-
 ## factory.py
 
 ```python

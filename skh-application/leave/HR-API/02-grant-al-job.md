@@ -27,7 +27,6 @@ related:
 - 每日寫入：`HRM_LEAVE_BALANCE`、`HRM_LBT_LEAVE_BAL_TXN`、`HRM_LBH_LEAVE_BALANCE_HISTORY`（新），全部用 TVP 批次寫，同一個 SQL transaction。
 
 ---
-
 ## 1. 全貌（一次 grantLeave 由頭到尾）
 
 下圖把 <u>Section 2</u>（排程控制）和 <u>Section 3</u>（每日流程）串在一起；<u>Section 4</u>–<u>Section 6</u>（分流、派假、寫 DB）只用 Note 帶過。
@@ -84,7 +83,6 @@ sequenceDiagram
 - `cal_start_dt` 和 `NextExecDate` 是兩個不同的推進：前者每個同工各自推一個月（→ 2026-05-29），後者是整個排程推一日（→ 2026-04-30）。
 
 ---
-
 ## 2. 排程控制（`ScheduledJobService.CalculateLeave()`）
 
 `ExecuteScheduleJob.ExecuteQueryJob()` 先讀 `SCHEDULE_JOB_AL_SKH` 的紀錄；`NextExecDate` 晚於輸入日就直接回「No calculation needed. DB Next execution date is after input date.」（`ExecuteScheduleJob.cs:65-72`）。
@@ -107,7 +105,6 @@ sequenceDiagram
 > 派假日跟每個同工的 `cal_start_dt` 走，所以 production 的 `SCHEDULE_JOB_AL_SKH` 應該要設成 `SC_EXEC_TYPE = 1`（Daily）；若仍是 Monthly，只會在 `NextExecDate` 那一日派，其他日子的同工會漏派。DB 的實際設定沒有查。
 
 ---
-
 ## 3. 每日流程（`LeaveScheduledJobService.execute()`，`:67-283`）
 
 ```mermaid
@@ -286,7 +283,6 @@ var dueOnCalStartStaff = scheduleJobId == AppConst.SCHEDULE_JOB_AL_SKH
 - 入職當日只開帳、不派假（`ShouldSkipGrantOnJoinDate()`，`:1082-1092`）。
 
 ---
-
 ## 4. 足月 / pro-rata 分流（`SplitStaffByJobChangeAsync()`，`:1094-1301`）
 
 - 本期起點 `calcStartDate`：`cal_start_dt` 已在未來就往前推一個月，否則取上個月同一日；不早於入職日。
@@ -298,7 +294,6 @@ var dueOnCalStartStaff = scheduleJobId == AppConst.SCHEDULE_JOB_AL_SKH
 - 有轉職或不足月 → pro-rata；兩個情況都會查舊 / 新 policy 的 `initEntitleDays` 和 policy name（`GetPolicyEntitleDaysAtDate()`）。
 
 ---
-
 ## 5. 派假
 
 ### 5.1 足月（`grantLeave()` → `ApplyAnnualLeaveEntitlement()`）
@@ -333,7 +328,6 @@ var dueOnCalStartStaff = scheduleJobId == AppConst.SCHEDULE_JOB_AL_SKH
 - `EnsureCalStartDateAdvanced()`：filter 撈到的人不論有沒有派到假，`cal_start_dt` 一律推進；已推進的不再 +1 月。
 
 ---
-
 ## 6. 寫 DB（`LeaveRepository.saveLeaveUpdatingCollectionModel()`，`:473-673`）
 
 每一天一個 SQL transaction，失敗全部 rollback 並 log `currentJob` 和出錯的那筆紀錄：
@@ -355,7 +349,6 @@ var dueOnCalStartStaff = scheduleJobId == AppConst.SCHEDULE_JOB_AL_SKH
 > mbx 的 `COM_SYS_PARAM` 和 HR DB 不是同一個 transaction：HR DB rollback 時，`COM_SYS_PARAM` 已經改了，兩邊的 init date 會不一致。
 
 ---
-
 ## 7. Log
 
 - 每日 log：filter 到期 / 實際處理 / 今日已派的 staff ID、各種剔除原因、`grantLeave: Processed {n} staff, TotalEntitledDays=...`。

@@ -5,7 +5,6 @@
 看到 **context window** 或「128k tokens」這類上限時，**token 指的都是 tokenizer 產生的片段 / ID**。
 
 ---
-
 ## Context window 的上限怎麼算
 
 輸入（context）和輸出（模型的回答）共用同一個上限。每次 API 呼叫都要符合：
@@ -15,7 +14,6 @@ $$\text{Input Tokens} + \text{Output Tokens (including Reasoning)} \le \text{Con
 使用 **128,000 tokens context window** 的模型（例如 GPT-4o）時，整段 prompt 歷史加上模型生成的內容，不能超過 128,000。
 
 ---
-
 ## 例子：cached tokens 也佔 context window
 
 在 128,000 的 context window 裡放入 120,000 個 cached tokens 和 500 tokens 的新問題，就只剩 7,500 tokens 給最終輸出，超過就會出錯。
@@ -30,7 +28,6 @@ $$\text{Input Tokens} + \text{Output Tokens (including Reasoning)} \le \text{Con
 > 這 120,000 tokens 雖然「cached」（request 快很多、便宜很多），對模型來說仍然存在：模型要理解新問題時，還是要考慮這些資料。
 
 ---
-
 ## LLM vs 應用程式（context window）
 
 ### 1. LLM 的定義：「某一刻的容量」（stateless）
@@ -44,7 +41,6 @@ $$\text{Input Tokens} + \text{Output Tokens (including Reasoning)} \le \text{Con
 > 從 LLM 的角度，**沒有任何東西會累積**，每個 request 都從零開始。
 
 ---
-
 ### 2. 應用程式的定義：「隨時間累積」（stateful）
 
 因為 LLM 是 stateless，我們用 **LangGraph** 這類框架做出有記憶的*假象*。

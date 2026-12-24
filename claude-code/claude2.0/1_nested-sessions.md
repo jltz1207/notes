@@ -27,7 +27,6 @@ related:
 > - 側欄可以釘選、重新命名、分組，本機實測目前沒有自訂分組、沒有釘選。
 
 ---
-
 ## 1. 為什麼需要
 
 ### 1.1 問題：舊對話一長串，要自己找
@@ -40,7 +39,6 @@ related:
 - 一件事拆成幾部分，只能在同一個對話裡依序做。
 
 ---
-
 ## 2. 主對話派出子 session
 
 ### 2.1 圖解：影片 B 的東京 5 日遊
@@ -60,7 +58,6 @@ flowchart TD
 - 影片 B 強調的差別：以前看不到每個子 agent 做了什麼，現在每個子 session 都列出來，可以點進去看。
 
 ---
-
 ### 2.2 和 subagent 有什麼不同
 
 兩者都是「把工作交給另一個 Claude」，差在結果回到哪裡、使用者看不看得到。
@@ -76,7 +73,6 @@ flowchart TD
 - Subagent 本身怎麼隔離 context，見 [../subagents/0_context-isolation.md](../subagents/0_context-isolation.md)。
 
 ---
-
 ### 2.3 實測：本機有這些工具，但沒用過
 
 這個 session 本身就跑在 desktop Code 分頁裡，可用的工具中有這幾個（實測，本 session 的工具清單）：
@@ -98,7 +94,6 @@ flowchart TD
 > 本機沒有任何一個 session 是主對話用 `start_session` 派出來的，所以 <u>Section 2.1</u> 的流程只能引用影片。
 
 ---
-
 ### 2.4 官方文件怎麼說（未實測）
 
 - 「Start a task that Claude suggests」：Claude 提議一個任務時，按 **Start** 會在另一個 session 開始。
@@ -106,7 +101,6 @@ flowchart TD
 - 文件裡沒有「sub-session」或「嵌套對話」這個詞。
 
 ---
-
 ## 3. 主對話當「管家」：讀其他 session
 
 ### 3.1 圖解：影片 B 問「東京行程在哪」
@@ -126,7 +120,6 @@ flowchart TD
 > 讀其他 session 要花 token；影片沒有說明搜尋範圍和成本。
 
 ---
-
 ## 4. 側欄怎麼整理
 
 ### 4.1 影片 B 的操作
@@ -137,7 +130,6 @@ flowchart TD
 - **加入專案**：依「內部工作」「客戶總結」這類資料夾分類，不再是一長串。
 
 ---
-
 ### 4.2 官方文件
 
 - 重新命名：打開 session，點標題列上的標題。
@@ -146,7 +138,6 @@ flowchart TD
 - 釘選、sections 在讀過的頁面裡沒有寫。
 
 ---
-
 ### 4.3 實測：本機側欄目前的狀態
 
 | section | 顯示 | 分組方式 | 排序 | session 數 |
@@ -160,7 +151,6 @@ flowchart TD
 - 這些設定存在 desktop 的 metadata，不在 transcript 裡，見 [../session/2_desktop-metadata.md](../session/2_desktop-metadata.md)。
 
 ---
-
 ## 5. 限制
 
 - **派子 session 沒有實測**：<u>Section 2</u>、<u>Section 3</u> 的流程都引自影片 B；要驗證得實際開一個主對話派工。

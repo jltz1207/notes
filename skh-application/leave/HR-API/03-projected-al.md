@@ -26,7 +26,6 @@ related:
 - 舊版 HRESS 呼叫 HRMIS 的 `GetProjectedALDays`（回 XML），這次改為呼叫 HR.API（回 JSON），URL 由 module setting `HR_PROJECTED_AL_API` 設定。
 
 ---
-
 ## 1. HRESS 端
 
 ### 1.1 畫面（`HRss.Web/Views/Home/ShowLeave.cshtml`）
@@ -52,7 +51,6 @@ related:
 `HRss.Web/Model/Home/Shared/LeaveBalanceViewModel.cs:155-162`：用 `init_dt` 的月 / 日配今年 / 明年組日期時，若 `init_dt` 是 02-29、而今年不是閏年，`new DateTime()` 會出「unrepresentable date」exception。改為 `Math.Min(day, DaysInMonth)`，02-29 在平年變 02-28。
 
 ---
-
 ## 2. HR.API 端的分別
 
 和排程（[02-grant-al-job.md](02-grant-al-job.md)）比較，`API_JOB_TYPE_PROJECTE_AL` 不同的地方：
@@ -73,7 +71,6 @@ related:
 > `ExecuteScheduleJob` 對 projected AL 也先讀 `SCHEDULE_JOB_AL_SKH` 的紀錄，找不到就回「Cannot find scheduled job record for SKH」，所以 projected AL 依賴排程紀錄存在。
 
 ---
-
 ## 3. 計算流程
 
 ```mermaid

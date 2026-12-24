@@ -214,5 +214,5 @@ nodes = [make_finalize_node(llm) for llm in llms]
 
 ---
 ## 相關
-- [[LangGraph-State-與-Reducer]]
-- [[Agent-Tool-Budget-控制]]
+- [02-state-schema.md](02-state-schema.md)
+- [04-reducers.md](04-reducers.md)

@@ -19,7 +19,6 @@ related: ["[[Python asyncio]]", "[[Event Loop vs asyncio]]", "[[asyncio.gather]]
 - **cancel 不會停止 thread**，function 一定會跑完。
 
 ---
-
 ## 1. 為什麼需要它
 
 ### 1.1 問題：blocking code 會卡住 event loop
@@ -137,7 +136,6 @@ async def main():
 ```
 
 ---
-
 ## 3. 底層運作
 
 ### 3.1 CPython 實作（精簡）
@@ -184,7 +182,7 @@ sequenceDiagram
 
 - GIL 限制同一時間**只有一條 thread 執行 Python bytecode**。
 - 但 blocking I/O（`time.sleep`、socket、檔案讀寫）**等待時會釋放 GIL**。
-- 所以多條 thread 的**等待時間可以重疊**，道理和 [[asyncio.gather]] 的 concurrency 一樣。
+- 所以多條 thread 的**等待時間可以重疊**，道理和 [asyncio.gather](../04-asyncio-api/01-gather.md) 的 concurrency 一樣。
 
 ---
 ### 3.4 Default thread pool
@@ -244,7 +242,6 @@ result = await loop.run_in_executor(
 ```
 
 ---
-
 ## 4. 注意事項
 
 ### 4.1 ❌ CPU-bound 沒有加速
@@ -396,7 +393,6 @@ async def limited(n):
 > worker 不是越多越好：每條 thread 都佔記憶體，也可能超過下游的連線上限或 rate limit。
 
 ---
-
 ## 5. 常見 Bug
 
 ### 5.1 先呼叫 function 再傳進去
@@ -414,7 +410,7 @@ await asyncio.to_thread(blocking_io, 1)
 > 1. `blocking_io(1)` 在 **event loop thread** 上執行，loop 照樣被卡住。
 > 2. 拋出 `TypeError: 'str' object is not callable`。
 
-和 [[asyncio.gather]] 的「先 `await` 再傳入」屬於同一類錯誤：**傳進去的應該是「待執行的東西」，而不是結果**。
+和 [asyncio.gather](../04-asyncio-api/01-gather.md) 的「先 `await` 再傳入」屬於同一類錯誤：**傳進去的應該是「待執行的東西」，而不是結果**。
 
 ---
 ### 5.2 傳入 async function
@@ -441,7 +437,6 @@ asyncio.to_thread(blocking_io, 1)   # BUG: nothing runs
 `to_thread` 本身是 coroutine function，沒有 `await`（或 `create_task`）就不會執行，並出現 `RuntimeWarning: coroutine ... was never awaited`。
 
 ---
-
 ## 6. 怎麼選
 
 ```mermaid
@@ -459,7 +454,6 @@ flowchart TD
 - CPU-bound 不要用 `to_thread`，要用 process pool。
 
 ---
-
 ## 7. 實務：FastAPI
 
 | endpoint 寫法 | 行為 |
@@ -482,31 +476,3 @@ async def get_data():
 
 > [!note]
 > FastAPI / Starlette 也提供 `starlette.concurrency.run_in_threadpool`，作用類似，使用的是 AnyIO 的 thread pool（預設上限 40）。
-
----
-
-## Self-Test
-1. 為什麼在 coroutine 裡直接呼叫 `requests.get()` 是錯的？
-2. `to_thread(blocking_io(1))` 會發生什麼事？
-3. `to_thread` 和 `run_in_executor` 的主要差異有哪些？
-4. 有 GIL 的情況下，為什麼 `to_thread` 對 blocking I/O 仍然有效？
-5. 用 `to_thread` 跑兩個純 Python 計算，會變快嗎？應該怎麼做？
-6. `wait_for` timeout 後，worker thread 裡的 function 會停止嗎？如何讓它提早結束？
-7. 同時丟 100 個各需 1 秒的 blocking call 給 `to_thread`，為什麼可能遠超過 1 秒？如何改善？
-8. 在 worker thread 裡想保護共享變數，應該用 `threading.Lock` 還是 `asyncio.Lock`？
-9. FastAPI 的 `def` 和 `async def` endpoint，哪一種需要自己處理 blocking call？
-
-<details>
-<summary>答案</summary>
-
-1. `requests.get()` 是 blocking call，不會讓出控制權，整個 event loop 會被卡住。
-2. `blocking_io(1)` 先在 event loop thread 上執行（卡住 loop），然後回傳的 `str` 被當成 function 傳入，拋出 `TypeError: 'str' object is not callable`。
-3. `to_thread` 可直接傳 `kwargs`、會複製 `contextvars`，但只能用 default executor；`run_in_executor` 可指定 executor（包括 process pool）。
-4. blocking I/O 在等待時會釋放 GIL，多條 thread 的等待時間可以重疊。
-5. 不會；純 Python 計算不釋放 GIL。改用 `run_in_executor` + `ProcessPoolExecutor`。
-6. 不會停止。可傳入 `threading.Event`，讓 function 定期檢查並自行結束；也可為底層 blocking call 設 timeout。
-7. default pool 只有 `min(32, cpu_count + 4)` 個 worker，其餘任務排隊。可用 `set_default_executor` 加大 pool，並視下游限制用 `Semaphore` 限流。
-8. `threading.Lock`；`asyncio.Lock` 不是 thread-safe，只適用於同一個 event loop 內的 coroutine。
-9. `async def`；`def` endpoint 會被 FastAPI 自動丟到 threadpool 執行。
-
-</details>

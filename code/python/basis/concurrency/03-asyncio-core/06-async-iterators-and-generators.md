@@ -19,7 +19,6 @@ related: ["[[Coroutine Object]]", "[[Task and Future]]", "[[Timeout and Cancella
 - 在 async generator 裡呼叫 blocking code（`time.sleep`、sync 的 HTTP client），一樣會**卡住整個 event loop**。
 
 ---
-
 ## 1. sync vs async 的 iteration protocol
 
 | | sync | async |
@@ -58,7 +57,6 @@ async def main():
 實務上很少手寫 class，幾乎都用 async generator。
 
 ---
-
 ## 2. async generator
 
 ```python
@@ -115,7 +113,6 @@ async def g():
 ```
 
 ---
-
 ## 3. 和 event loop 的關係
 
 每一次 `async for` 取值，底層就是 `await g.__anext__()`，所以**每一步都可能讓出控制權**：
@@ -149,7 +146,6 @@ await asyncio.gather(consume("a"), consume("b"))
 > 一個 generator 產生下一個值之前，一定要先等上一個 `yield` 被取走。「並發」發生在**多個** generator 或 task 之間，不是同一個 generator 內部。
 
 ---
-
 ## 4. 陷阱一：提早 `break`，清理不會立刻執行
 
 ```python
@@ -206,7 +202,6 @@ after loop B
 > async generator 持有資源（HTTP 連線、DB cursor、檔案）而且可能被提早中斷時，consumer 端用 `async with aclosing(gen) as g:`（3.10+）包起來。
 
 ---
-
 ## 5. 陷阱二：在 async context 裡用 blocking 的 generator
 
 ```python
@@ -231,7 +226,6 @@ await asyncio.gather(ticker(), consume_sync())
 - 或是把每一步 blocking 呼叫包成 `await asyncio.to_thread(...)`。
 
 ---
-
 ## 6. FastAPI `StreamingResponse`
 
 ```python
@@ -289,7 +283,6 @@ async def iterate_in_threadpool(iterator):
 - sync generator 不會卡住 loop（因為 Starlette 把它丟進 thread pool），但會占用 AnyIO thread pool 的名額（上限 40）。
 
 ---
-
 ## 7. 常見 streaming 模式
 
 ### 7.1 轉發 LLM stream（async generator 串 async generator）
@@ -316,7 +309,6 @@ async for chunk in graph.astream(inputs, stream_mode="updates"):
 ```
 
 ---
-
 ## 8. 選擇指南
 
 | 需求 | 工具 |
@@ -327,32 +319,7 @@ async for chunk in graph.astream(inputs, stream_mode="updates"):
 | 多個 producer 同時產生、一個 consumer 收集 | 多個 task + `asyncio.Queue` |
 
 ---
-
 ## 延伸閱讀
 
 - LLM／LangGraph streaming：[ai/agent/06-streaming/](../../../../../ai/agent/06-streaming/01-streaming-and-invoke.md)（`astream`、`astream_events`、HTTP streaming response）
 - FastAPI 的 async 與 streaming：[async-and-streaming.md](../../../fastapi/async-streaming/async-and-streaming.md)
-
----
-
-## Self-Test
-1. async iterator 需要實作哪兩個 method？結束時要拋出什麼？
-2. 用一般的 `for` 走訪 async generator 會怎樣？
-3. 為什麼兩個 0.4 秒的 stream 用 `gather` 同時消費，總共只要約 0.4 秒？
-4. `async for` 裡 `break` 之後，generator 的 `finally` 何時執行？怎樣才能讓它立刻執行？
-5. 在 async generator 裡呼叫 `time.sleep(1)` 有什麼後果？
-6. FastAPI 的 client 在 streaming 中途斷線，server 端的 async generator 會發生什麼事？
-7. 傳 sync generator 給 `StreamingResponse`，它在哪條 thread 上跑？
-
-<details>
-<summary>答案</summary>
-
-1. `__aiter__()` 和 `async __anext__()`；結束時拋出 `StopAsyncIteration`。
-2. `TypeError: 'async_generator' object is not iterable`，必須用 `async for`。
-3. 每一步取值都是 `await`；一個 stream 在等下一個 token 時，event loop 可以推進另一個 stream，等待時間重疊。
-4. 由 event loop 在 generator 被回收後的某個時間點排程執行，時機不確定。用 `async with contextlib.aclosing(gen)` 包起來，離開區塊時就會立即執行。
-5. 卡住整個 event loop 1 秒，同一個 loop 上的所有 task 都停住。
-6. 在目前的 `await` 處收到 `CancelledError`，`finally` 會執行，可以在這裡關閉上游連線。
-7. Starlette 用 `iterate_in_threadpool` 把每次 `next()` 丟到 AnyIO thread pool，實測是 `AnyIO worker thread`。
-
-</details>

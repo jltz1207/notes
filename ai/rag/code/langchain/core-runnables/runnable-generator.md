@@ -26,7 +26,6 @@ for chunk in streaming_chain.stream("寫首詩"):
 換成 `RunnableLambda(lambda s: s.upper())` 就會等 LLM 全部輸出完才動作 —— Chat UI 上的打字機效果直接消失。
 
 ---
-
 ## 為什麼 `RunnableLambda` 會阻斷
 
 `RunnableLambda` 的函式簽名是「吃一個完整的值，回一個完整的值」。LangChain 要餵它一個完整的 `str`，就必須先把上游所有 chunk 收齊、拼起來。`RunnableGenerator` 拿到的是 iterator，所以能一邊收一邊吐。
@@ -34,7 +33,6 @@ for chunk in streaming_chain.stream("寫首詩"):
 > 例外：如果 `RunnableLambda` 包的函式**本身回傳一個 Runnable**，LangChain 會串流那個回傳的 Runnable。但一般的純函數不適用。
 
 ---
-
 ## 常見用途
 
 - 串流過程中做過濾／遮罩（敏感詞、PII）
@@ -42,7 +40,6 @@ for chunk in streaming_chain.stream("寫首詩"):
 - 把 LLM 吐出的 partial JSON 逐段解析
 
 ---
-
 ## 相關
 
 - 非串流的一般函式包裝 → [runnable-lambda-and-tools.md](runnable-lambda-and-tools.md)

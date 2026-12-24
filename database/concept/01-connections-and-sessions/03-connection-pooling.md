@@ -277,23 +277,3 @@ async def lifespan(app):
 ```
 
 FastAPI 的 lifespan 寫法沒有在本篇實測。
-
----
-## Self-Test
-
-1. 從 pool 借同一條 connection 兩次，`pg_backend_pid()` 會一樣嗎？代表什麼？
-2. 除了「會變慢」，兩個 request 共用一條 connection 最危險的後果是什麼？
-3. 上一個借用者 `SET timezone` 並 commit，下一個借用者會看到什麼？列出兩種解法。
-4. SQLAlchemy 的 pool 滿了之後，第 N+1 個 `engine.connect()` 會發生什麼？
-5. 4 個 gunicorn worker，每個都用 SQLAlchemy 預設參數，最多會開多少條 connection？
-
-<details>
-<summary>答案</summary>
-
-1. 會一樣（實測 `[43359, 43360, 43359, 43360]`）。借出的是同一個 backend、同一個 database session，不是新建的。
-2. transaction 共用：B 的 `rollback()` 會連 A 還沒 commit 的寫入一起撤銷，資料靜默遺失。
-3. 會看到 `America/New_York`（殘留）。解法：`SET LOCAL`；在 pool 設 `reset` callback 執行 `RESET ALL`（記得讓 connection 回到 `IDLE`）；或用 `options="-c timezone=UTC"` 在建立 connection 時就固定下來。
-4. 等待最多 `pool_timeout` 秒，仍借不到就拋出 `TimeoutError: QueuePool limit of size ... reached`。
-5. 每個 worker 是獨立 process、各自一個 pool：4 × (5 + 10) = 60 條。
-
-</details>

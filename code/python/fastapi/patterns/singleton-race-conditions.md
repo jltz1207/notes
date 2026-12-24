@@ -14,7 +14,6 @@
 - 沒有 race condition
 
 ---
-
 ## 避免 race condition 的方法
 
 1. 保持 stateless（最佳做法）
@@ -22,7 +21,6 @@
 3. Thread-safe 的 collection
 
 ---
-
 ## Code 範例（race condition）
 
 ```python

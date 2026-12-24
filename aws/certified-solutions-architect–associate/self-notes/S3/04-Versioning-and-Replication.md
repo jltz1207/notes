@@ -12,7 +12,6 @@ related: [01-S3-Basics.md, 05-Storage-Classes.md, 07-Sharing-and-Protection.md]
 > 標 **[文件]** 的說法對照過 AWS 官方文件，來源在文末。沒有在 AWS 上實測，bucket 和 version ID 是示意。
 
 ---
-
 ## TL;DR
 
 - **Versioning** 保留每個 key 的舊版本。蓋掉或刪掉檔案，都可以救回來。
@@ -21,7 +20,6 @@ related: [01-S3-Basics.md, 05-Storage-Classes.md, 07-Sharing-and-Protection.md]
 - 每個版本都要收費，所以要配合 lifecycle 清理舊版本。
 
 ---
-
 ## 1. 誤刪了 `report.pdf`，怎麼救？
 
 `asistai-documents` 開了 versioning，`report.pdf` 上傳過兩次，然後被刪掉：
@@ -41,7 +39,6 @@ flowchart LR
 | 刪除，指定 version ID | **永久刪除那個版本**，救不回來 **[文件]** |
 
 ---
-
 ### 1.1 開 versioning 之前要知道
 
 - 預設關閉。開了之後只能**暫停**，不能變回沒有 versioning 的狀態 **[文件]**。
@@ -58,7 +55,6 @@ flowchart LR
 > - 不能和 lifecycle 一起用 **[文件]**。
 
 ---
-
 ## 2. Replication：自動複製到另一個 bucket
 
 ```mermaid
@@ -81,7 +77,6 @@ flowchart LR
 - 兩個 bucket 可以屬於不同帳號。
 
 ---
-
 ### 2.1 哪些不會複製
 
 - **開啟前已有的 object**：要另外用 S3 Batch Replication **[文件]**。

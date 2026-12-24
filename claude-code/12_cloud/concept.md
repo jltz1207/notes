@@ -10,7 +10,6 @@
 > CLI flag 是實測 `claude --help`（Claude Code 2.1.332，Windows 11，2026-11-28）。其他內容引自官方文件，未實測。
 
 ---
-
 ## 1. 跟 Remote Control 差在哪
 
 兩者在網頁和手機上**看起來一樣**，差在 session 實際在哪裡跑。
@@ -27,7 +26,6 @@
 Remote Control 的細節見 [11_remote-control/concept.md](../11_remote-control/concept.md)。
 
 ---
-
 ## 2. 該選哪一個
 
 ```mermaid
@@ -45,7 +43,6 @@ Cloud 適合三種情況：
 具體例子見 [usecases.md](usecases.md)。
 
 ---
-
 ## 3. 怎麼開
 
 ### 3.1 從網頁、手機或 Desktop
@@ -54,7 +51,6 @@ Cloud 適合三種情況：
 - **Desktop**：在 environment selector 選 **Cloud**（見 [10_environment/concept.md](../10_environment/concept.md) <u>Section 2.1</u>）。
 
 ---
-
 ### 3.2 從 CLI（實測 `claude --help`）
 
 - `claude --cloud [description|session_id|url]`：
@@ -64,7 +60,6 @@ Cloud 適合三種情況：
 - `--environment <environment_id>`：在指定的 **self-hosted environment**（ID 開頭是 `ccpool_`）上開新的 cloud session。
 
 ---
-
 ### 3.3 設定 cloud environment
 
 Cloud session 看不到你本機的設定，所以網路存取和環境變數要另外設：
@@ -72,7 +67,6 @@ Cloud session 看不到你本機的設定，所以網路存取和環境變數要
 - 或在 Desktop 的 selector 裡，把滑鼠移到 environment 上，點齒輪圖示（見 [10_environment/concept.md](../10_environment/concept.md) <u>Section 2.3</u>）。
 
 ---
-
 ## 4. 本機和雲端之間切換
 
 - **本機 → 雲端**：在 Desktop 選 **Continue in → Cloud**。
@@ -83,7 +77,6 @@ Cloud session 看不到你本機的設定，所以網路存取和環境變數要
 > **Continue in → Cloud 只帶過去對話摘要，不是完整紀錄。** 推論：原本對話裡的細節（讀過的檔案內容、中間的 tool 輸出）在雲端那邊不會有，重要的東西要先寫進檔案並 push。
 
 ---
-
 ## 5. 細節
 
 散在其他 notes 的 cloud session 行為：

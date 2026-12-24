@@ -11,7 +11,6 @@ related: ["[[PostgreSQL Connection URL]]", "[[PostgreSQL Enum Types]]"]
 > 查證日期：2026-11-06 ｜ 本篇**未實測**：撰寫時沒有可用的 PostgreSQL 與 `psql`。指令與 flag 依 PostgreSQL 官方文件（psql reference）整理，沒有附輸出，以免寫出沒跑過的結果。
 
 ---
-
 ## TL;DR
 
 - 在 Docker 裡進 psql：`docker exec -it <container> psql -U postgres -d loginapi_db`。
@@ -21,7 +20,6 @@ related: ["[[PostgreSQL Connection URL]]", "[[PostgreSQL Enum Types]]"]
 - pgAdmin 4 是 GUI client：pgAdmin 跑在 container 裡時，Host 要填 container 名稱 `postgres`，不是 `localhost`。Query Tool 用 `Alt + Shift + Q` 開、`F5` 執行，但不能用 meta-command。
 
 ---
-
 ## 1. 進入 psql
 
 **psql 是什麼**：PostgreSQL 官方的終端機 client，在 terminal 裡打 SQL、看結果。
@@ -34,7 +32,6 @@ related: ["[[PostgreSQL Connection URL]]", "[[PostgreSQL Enum Types]]"]
 > 官方 Docker image 裡已經裝好 psql，所以不用在 host 上另外安裝也能用（<u>Section 1.1</u>）。
 
 ---
-
 ### 1.1 這行指令在做什麼
 
 - 在名為 `postgres` 的 container 裡, 跑 PostgreSQL
@@ -62,7 +59,6 @@ docker exec -it postgres psql -U postgres -d loginapi_db
     - 不用打密碼也能登入，常常就是因為這個（推論：官方 image 的 `pg_hba.conf` 對 local socket 設成 `trust`，未查證）。
 
 ---
-
 ### 1.2 從 host 直接連
 
 <u>Section 1.1</u> 用的是 container 裡的 psql；這裡用的是 **host 自己裝的 psql**，經過網路連進 container。
@@ -117,7 +113,6 @@ flowchart LR
 > - Windows 沒有 Unix socket，不給 `-h` 時 libpq 會直接連 `localhost`（引自 libpq 官方文件，未實測）。
 
 ---
-
 ## 2. Meta-command
 
 ### 2.1 meta-command 和 SQL 的差別
@@ -141,7 +136,6 @@ flowchart LR
 > 差別不在「有沒有連 server」，而在「你打的那一行由誰處理」；所以 meta-command 只能在 psql 裡用，pgAdmin 和程式碼裡都不行（推論，未實測）。
 
 ---
-
 ### 2.2 圖解：跑完 Alembic migration 後的檢查流程
 
 ```mermaid
@@ -159,7 +153,6 @@ flowchart TD
 - `\dt` 只列出 `search_path` 裡的 schema（預設是 `public`）。table 建在別的 schema 時看不到，要用 `\dt *.*` 或先 `\dn`（引自官方文件，未實測）。
 
 ---
-
 ### 2.3 常用指令
 
 **切換與連線**
@@ -202,7 +195,6 @@ flowchart TD
 以上都引自 psql 官方文件，未實測。
 
 ---
-
 ## 3. 執行 SQL
 
 ### 3.1 常用查詢
@@ -224,7 +216,6 @@ SELECT * FROM alembic_version;
 - `alembic_version` 只有一欄 `version_num`，存的是目前的 revision ID。如果和 `alembic heads` 不一樣，代表還有 migration 沒跑。
 
 ---
-
 ### 3.2 ⚠️ 忘了打 `;`
 
 ```
@@ -236,7 +227,6 @@ loginapi_db-#
 - 想放棄這一句：`\r` 清掉 query buffer，或按 `Ctrl + C`。
 
 ---
-
 ## 4. 不進互動模式：`-c` 與 `-f`
 
 ### 4.1 什麼是互動模式
@@ -276,13 +266,11 @@ $
 > 這也是 <u>Section 1.1</u> 的 `docker exec` 要加 `-it` 的原因：`-i` 讓你打的字送得進 container，`-t` 讓 psql 覺得自己連著一個 terminal，才會顯示 prompt。跑 script 時（<u>Section 4.3</u>）沒有人在打字，所以不加 `-t`。
 
 ---
-
 ### 4.2 為什麼要用
 
 在 CI、健康檢查或 shell script 裡，只想跑一句 SQL 拿結果，不想進互動畫面。
 
 ---
-
 ### 4.3 怎麼寫
 
 `-c` 和 `-f` 都讓 psql 不進互動模式，差別在**指令從哪裡來**：
@@ -318,7 +306,6 @@ docker exec  -i   postgres   psql -U postgres -d loginapi_db -v ON_ERROR_STOP=1 
 - 從檔案導 stdin 時，`docker exec` 不要加 `-t`。否則 Docker 會報 `the input device is not a TTY`（引自 Docker 行為，未實測）。
 
 ---
-
 ### 4.4 ⚠️ `ON_ERROR_STOP`
 
 psql 跑 script（`-f` 或 stdin）時，**預設遇到錯誤會印出 error，然後繼續跑下一句**，最後 exit code 仍然是 0（引自官方文件，未實測）。
@@ -333,13 +320,11 @@ flowchart LR
 - 想要「全部成功，否則全部不寫」，再加上 `--single-transaction`（`-1`），讓整個檔案在一個 transaction 裡執行。transaction 的概念見 [../concept/01-connections-and-sessions/02-transactions-and-autocommit.md](../concept/01-connections-and-sessions/02-transactions-and-autocommit.md)。
 
 ---
-
 ## 5. pgAdmin 4
 
 > 本節全部**引自 pgAdmin 官方文件，未實測**：撰寫時沒有可用的 pgAdmin 與 PostgreSQL。
 
 ---
-
 ### 5.1 pgAdmin 是什麼
 
 pgAdmin 4 是 PostgreSQL 的 **GUI client**：和 psql 一樣只負責送 SQL、顯示結果，資料存在 PostgreSQL server。
@@ -354,7 +339,6 @@ pgAdmin 4 是 PostgreSQL 的 **GUI client**：和 psql 一樣只負責送 SQL、
 > pgAdmin 有兩組帳密，不要搞混：一組是登入 pgAdmin 本身（server mode 的 email + 密碼），另一組是 pgAdmin 連 PostgreSQL 用的 user + 密碼（例如 `postgres`）。
 
 ---
-
 ### 5.2 圖解：pgAdmin 跑在 container 裡時，host 要填什麼
 
 最常卡住的是 pgAdmin 和 PostgreSQL 都跑在 Docker 裡，host 卻填了 `localhost`：
@@ -376,7 +360,6 @@ flowchart LR
 - pgAdmin 是 desktop mode、裝在 host 上時，才填 `localhost`，而且 container 要開 port，見 <u>Section 1.2</u>。
 
 ---
-
 ### 5.3 怎麼連：Register Server 的欄位
 
 在左邊 Object Explorer 對 *Servers* 按右鍵 → *Register → Server*，填的欄位就是 connection URL 拆開：
@@ -394,7 +377,6 @@ flowchart LR
 - 連上之後，*Databases → loginapi_db → Schemas → public → Tables* 底下就是 `users`、`alembic_version`，相當於 psql 的 `\c loginapi_db` + `\dt`。
 
 ---
-
 ### 5.4 Query Tool 與快捷鍵
 
 Query Tool 是 pgAdmin 裡打 SQL 的地方：選好 database 後開啟，打 SQL、執行、在下方看結果。
@@ -410,31 +392,9 @@ Query Tool 是 pgAdmin 裡打 SQL 的地方：選好 database 後開啟，打 SQ
 - ⚠️ `Shift + F7` 會真的執行 SQL。對 `DELETE`、`UPDATE` 用它，資料就真的改了。
 
 ---
-
 ### 5.5 限制：Query Tool 不是 psql
 
 - **meta-command 不能用**：`\dt`、`\d users` 在 Query Tool 裡會報 syntax error，因為 Query Tool 把整段直接送給 server，沒有 psql 幫你翻譯，見 <u>Section 2.1</u>。
     - 要看結構，用左邊的 Object Explorer，或直接查 `information_schema` / `pg_catalog`。
     - 新版 pgAdmin 另有 **PSQL Tool**，在瀏覽器裡開一個真正的 psql，裡面才能用 meta-command。
 - **預設是 auto-commit**：每句 SQL 執行完就 commit。要先試再決定，關掉 auto-commit 或自己包 `BEGIN` … `ROLLBACK`。transaction 的概念見 [../concept/01-connections-and-sessions/02-transactions-and-autocommit.md](../concept/01-connections-and-sessions/02-transactions-and-autocommit.md)。
-
----
-
-## Self-Test
-
-1. `docker exec -it postgres psql -U postgres` 裡的 `-i`、`-t`、`-U` 各是什麼意思？
-2. `\dt` 和 `SELECT * FROM users;` 哪個需要 `;`？為什麼？
-3. 跑完 Alembic upgrade 後，要確認 migration 真的套用了，可以看哪兩樣東西？
-4. `psql -f seed.sql` 中間有一句失敗，後面的句子會跑嗎？exit code 是多少？要怎麼讓它停下來？
-5. 為什麼 `docker exec -it postgres psql ... < seed.sql` 會失敗？
-
-<details>
-<summary>答案</summary>
-
-1. `-i` 保持 stdin 開著，`-t` 配一個 terminal（這兩個是 `docker exec` 的 flag）；`-U postgres` 是 psql 的 flag，用 `postgres` user 登入。
-2. 只有 SQL 需要 `;`。`\dt` 是 psql 自己處理的 meta-command，以換行結束。
-3. `\dt` 看 table 是否存在、`\d users` 看欄位；`SELECT * FROM alembic_version;` 看目前的 revision，並和 `alembic heads` 比對。
-4. 預設會繼續跑，exit code 仍是 0。加 `-v ON_ERROR_STOP=1` 讓它遇到錯誤就停；要全有或全無再加 `-1`。
-5. stdin 已經接到檔案，不是 TTY，`-t` 會報 `the input device is not a TTY`。導入檔案時只用 `-i`。
-
-</details>

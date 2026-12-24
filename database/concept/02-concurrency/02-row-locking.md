@@ -239,25 +239,3 @@ if stock > 0:
 > - 一般的 `CREATE INDEX`（不加 `CONCURRENTLY`）拿 `SHARE` lock：`SELECT` 可以跑，`INSERT` / `UPDATE` / `DELETE` 要等。這就是 `CREATE INDEX CONCURRENTLY` 存在的原因，見 [../01-connections-and-sessions/02-transactions-and-autocommit.md](../01-connections-and-sessions/02-transactions-and-autocommit.md) <u>Section 5.2</u>。
 >
 > 推論：上線中的 table 做 migration，可能讓所有讀取 request 一起卡住。
-
----
-## Self-Test
-
-1. A 執行 `UPDATE inventory ... WHERE item_id = 1` 還沒 commit。B 執行 `SELECT stock FROM inventory WHERE item_id = 1`，要等嗎？B 看到什麼？
-2. 同一個情況，C 執行 `UPDATE inventory ... WHERE item_id = 2`，要等嗎？
-3. row lock 什麼時候放掉？
-4. `read committed` 下，兩個 request 同時執行 `UPDATE inventory SET stock = stock - 1 WHERE item_id = 1`（`stock = 1`，有 `CHECK (stock >= 0)`），結果如何？
-5. 為什麼「先 `SELECT stock`、app 判斷、再 `UPDATE SET stock = 0`」會超賣？`CHECK` 為什麼擋不住？
-6. 「讀不會被鎖」在什麼情況下不成立？
-
-<details>
-<summary>答案</summary>
-
-1. 不用等。一般 `SELECT` 不拿 row lock，B 讀 MVCC 的舊版本，看到 `1`。
-2. 不用。row lock 只鎖 `item_id = 1`。
-3. transaction `COMMIT` 或 `ROLLBACK` 時，不是 statement 結束時。
-4. 後到的那個等先到的 commit，拿到鎖後用最新的 `stock = 0` 重算，得到 `-1`，違反 `CHECK` 而失敗，要 rollback。只賣出 1 本。
-5. 兩邊的 `SELECT` 都不拿鎖，都讀到 `1`。後到的 `UPDATE` 雖然會等、也會重算，但 `SET stock = 0` 是常數，結果還是 `0`，所以 `CHECK (stock >= 0)` 成立。最後 2 張訂單、`stock = 0`。
-6. table lock。`ALTER TABLE`、`DROP TABLE`、`TRUNCATE` 拿 `ACCESS EXCLUSIVE`，會擋住一般的 `SELECT`。
-
-</details>

@@ -138,23 +138,3 @@ hyde : [('target', 0.875), ('mysql', 0.825), ('sequence', 0.737), ('deadlock', 0
 
 > [!warning] 私有領域會把搜尋帶偏
 > 如果 query 需要高度私有的領域知識（內部 API schema、專屬財務模型、機密筆記），而 base LLM 從沒學過，要它寫「假設答案」等於逼它**盲目幻覺**。它會編出假細節，embed 這些假細節可能讓 vector search 完全偏離正確文件。
-
----
-## Self-Test
-
-1. HyDE 把什麼比對換成了什麼比對？為什麼這樣比較準？
-2. 假設答案最後會給使用者看嗎？
-3. 實測裡原始 query 為什麼把 MySQL 文件排第一？HyDE 怎麼修正它？
-4. 原論文和簡化版 code 的差別是什麼？
-5. 什麼情況下 HyDE 會讓結果變差？
-
-<details>
-<summary>答案</summary>
-
-1. 從 question-to-answer 換成 answer-to-answer。假設答案和真正的 chunk 一樣是「答案形狀」的文字，embedding 落在相近的區域。
-2. 不會，它只用來產生檢索向量。
-3. 短 query 和 MySQL 那段字面最像（duplicate、inserting、primary key）。假設答案加入了 `violates unique constraint`、`ON CONFLICT` 等答案才會出現的詞，正確的 PostgreSQL 文件得分最高。
-4. 論文產生多份假設文件，把 embedding 和原 query 一起平均；簡化版只用一份。
-5. 需要私有知識時（LLM 只能盲目幻覺）、以及精確詞彙 / 錯誤代碼查詢（假答案可能稀釋或改寫掉精確詞彙）。
-
-</details>

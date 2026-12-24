@@ -43,7 +43,6 @@ def upgrade() -> None:
 ```
 
 ---
-
 ## 更換 database
 
 1. 刪除 migrations/versions 資料夾
@@ -58,7 +57,6 @@ def upgrade() -> None:
 - 解法：在 `.ini` 檔裡把 `%` 寫兩次，用 `%%40`，不用 `%40`。
 
 ---
-
 ## Table 改名
 
 1. Drop 舊名稱的 table
@@ -80,7 +78,6 @@ sa.Column(
 ```
 
 ---
-
 ## 修改 Enum class
 
 Alembic 產生空的 migration（或沒有偵測到 enum 的改變），是因為核心引擎一個已知的限制：**`--autogenerate` 預設不會偵測既有 Python `Enum` class 裡選項的變動。**

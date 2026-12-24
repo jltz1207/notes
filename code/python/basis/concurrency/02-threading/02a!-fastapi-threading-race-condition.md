@@ -88,7 +88,6 @@ safe balance: 100
 > OS 可能在任何一步之間切換 thread（preemptive），所以需要 `Lock` 把三步綁成一個不可分割的區段。
 
 ---
-
 ## 2. 什麼時候會有多條 thread 進入這個 function
 
 ```mermaid
@@ -132,7 +131,7 @@ async def deposit():
     return {"balance": balance}
 ```
 
-endpoint 本身在 main thread，但 `deposit_safe` 被丟到 `ThreadPoolExecutor` 的 worker（見 [[asyncio.to_thread]]）。同時 10 個 request → 最多 10 條 worker thread 進入。
+endpoint 本身在 main thread，但 `deposit_safe` 被丟到 `ThreadPoolExecutor` 的 worker（見 [asyncio.to_thread](../05-event-loop-meets-threads/01-to-thread.md)）。同時 10 個 request → 最多 10 條 worker thread 進入。
 
 ---
 ### 情境 C：sync BackgroundTask
@@ -207,7 +206,6 @@ async def deposit():
 > - 在 `await` 處交錯 → coroutine 層 → `asyncio.Lock`
 
 ---
-
 ## 4. 什麼情況才真的有風險
 
 多條 thread 執行同一個 function **本身沒有問題**，前提是它們讀寫**同一份資料**。
@@ -250,7 +248,6 @@ def list_users():
 > 加 lock 只會把並發打回序列執行，效能全失。
 
 ---
-
 ## 5. 最大的陷阱：多 worker process
 
 ```bash
@@ -283,7 +280,6 @@ flowchart TB
 `threading.Lock` 的適用範圍很窄：**單一 process 內、多條 thread 共用的記憶體狀態**，例如 in-process cache、連線池的內部計數器。**跨 request 的業務資料不屬於這一類。**
 
 ---
-
 ## 6. 決策流程
 
 ```mermaid
@@ -300,29 +296,3 @@ flowchart TD
 
 - 先試著不要共用，能避開就不需要 lock。
 - 跨 process 時 `threading.Lock` 和 `asyncio.Lock` 都沒有用，要移到 Redis 或 DB。
-
----
-
-## Self-Test
-1. 什麼都不寫，只把 endpoint 從 `async def` 改成 `def`，會有什麼改變？
-2. `balance += 1` 為什麼不是 atomic？
-3. 純 `async def` 只有一條 thread，為什麼仍可能有 race condition？該用哪種 lock？
-4. 哪些 FastAPI 元件會被丟到 threadpool 執行？
-5. 多條 thread 執行同一個 function，一定有問題嗎？判斷關鍵是什麼？
-6. 共用一個 sync DB session 出問題，為什麼加 lock 不是好解法？
-7. `uvicorn --workers 4` 時，module-level 的 `threading.Lock` 有什麼限制？
-8. 需要跨 request 的計數器，應該怎麼做？
-
-<details>
-<summary>答案</summary>
-
-1. FastAPI 會把它丟到 anyio threadpool，多個並發 request 會在不同 worker thread 上同時執行。
-2. 它是「讀取 → 加一 → 寫回」三步，OS 可能在中間切換 thread，造成 lost update。
-3. `await` 會讓出控制權，另一個 request 可能在空檔讀到舊值；要用 `asyncio.Lock`。
-4. `def` endpoint、sync dependency、sync BackgroundTask、sync generator 的 `StreamingResponse`。
-5. 不一定；關鍵是有沒有讀寫共用的可變狀態。只用 local 變數或只打外部服務通常安全。
-6. session 本來就應該 per-request 建立；加 lock 會讓所有 request 序列化，效能全失。
-7. 只鎖得住自己 process 內的 thread；4 個 process 各有一份 lock 和變數，互相看不見。
-8. 放到外部儲存，例如 Redis `INCR` 或資料庫 transaction。
-
-</details>

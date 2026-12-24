@@ -13,7 +13,6 @@ related: [01-CloudFront-Basics.md, 02-Behaviors.md, 04-Origins.md, ../S3/04-Vers
 > - 標 **[文件]** 的說法對照過 AWS 官方文件，來源在文末。其他是一般做法或推論。
 
 ---
-
 ## TL;DR
 
 - 使用者連到就近的 **edge location**，有 cache 就直接回傳，不用回 origin 拿。
@@ -22,7 +21,6 @@ related: [01-CloudFront-Basics.md, 02-Behaviors.md, 04-Origins.md, ../S3/04-Vers
 - 更新內容後，用**新檔名**或 **invalidation** 避免使用者看到舊版。
 
 ---
-
 ## 1. 香港使用者開網頁，檔案從哪裡來？
 
 CloudFront 在世界各地有很多 **edge location**（節點，也叫 POP）。使用者連到就近的節點，不是直接連到你的伺服器。
@@ -40,7 +38,6 @@ flowchart LR
 > **Regional edge cache**：在 edge location 和 origin 中間還有一層，容量比單一節點大 **[文件]**。節點沒有 cache 時會先問它，再問 origin。
 
 ---
-
 ### 1.1 沒有用 CloudFront，就不會 cache 嗎？
 
 不是。Cache 是通用的做法，CloudFront 只是其中一個地方。由使用者那邊往後數：
@@ -58,7 +55,6 @@ flowchart LR
 > 反過來，用了 CloudFront 也不一定會 cache，實例見 <u>Section 2.2</u>。
 
 ---
-
 ## 2. 用真實網址看 cache
 
 ### 2.1 有 cache：AWS 的 logo 圖片
@@ -88,7 +84,6 @@ Age: 1145450
 > 你在瀏覽器也看得到：按 F12 → Network → 點一個 request → Response Headers。
 
 ---
-
 ### 2.2 有的會 cache，有的不會
 
 每個網址連續請求兩次，兩次的 `X-Cache` 都一樣：
@@ -104,7 +99,6 @@ Age: 1145450
 - **HTML 不一定會 cache**：要不要 cache 由網站自己設定，不是看檔案類型。
 
 ---
-
 ## 3. 什麼會被 cache，cache 多久？
 
 **看 HTTP method** **[文件]**：
@@ -120,7 +114,6 @@ Age: 1145450
 > `GET /api/v1/knowledgeBases` 每個使用者的內容都不同。如果 cache 了，A 的列表可能送給 B。用 managed cache policy `CachingDisabled`，詳見 [02-Behaviors.md](02-Behaviors.md) <u>Section 3</u>。
 
 ---
-
 ## 4. 更新前端後，怎麼避免看到舊版？
 
 | 做法 | 怎麼運作 | 適合 |
@@ -138,7 +131,6 @@ Age: 1145450
 > - 檔名帶 hash 的 JS / CSS：`max-age=31536000`，內容改了檔名就會變，可以放心存一年。
 
 ---
-
 ### 4.1 Invalidation 的路徑怎麼寫
 
 假設改了 `/images/` 裡的圖片：
@@ -158,7 +150,6 @@ Age: 1145450
 > `/*` 最簡單，但所有檔案都要重新回 origin 拿一次，之後一段時間會較慢（推論）。
 
 ---
-
 ## 5. CloudFront 還是 S3 Cross-Region Replication？
 
 兩個都是把內容放近使用者，但做法不同：

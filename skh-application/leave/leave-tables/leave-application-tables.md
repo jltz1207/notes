@@ -31,7 +31,6 @@ related:
 - 欄位意思來自 MVC-HR `HR.Core/Entity/*.cs` 的註解，狀態值來自 `HR.Core/Const/DataConst.cs`。
 
 ---
-
 ## 1. `HRM_LD_LEAVE_DETAIL`：請假申請
 
 一行 = 一張請假申請（entity `LeaveDetail`）。
@@ -79,7 +78,6 @@ related:
 - mbx 計 AL 已用天數時用 `LD_STATUS in (1,7)`，即已批和取消等批的都算（`SqlDataProvider.cs` 的 leave balance 查詢）。
 
 ---
-
 ## 2. `HRM_LDB_LEAVE_DETAIL_BREAKDOWN`：申請的分段
 
 ### 2.1 欄位和分段
@@ -202,7 +200,6 @@ related:
 <br/>
 
 ---
-
 ### 2.2 在 code 裏甚麼時候用到
 
 > HRESS（`MVC-HR/HR.Service/LeaveService.cs`）：
@@ -234,7 +231,6 @@ related:
 - 以上只是把 code 裏的引用對到所在 method，沒有逐個 method 細看。
 
 ---
-
 ### 2.3 `TakenFiscalYear` / `TakenCurrPeriod`
 
 - 可以想成同一張假用**兩本不同的年曆**各記一次帳。
@@ -294,7 +290,6 @@ related:
 - 詳細分情況（Case A–F）見 [../HRESS/apply-leave.md](../HRESS/apply-leave.md) <u>Section 3.2</u>。
 
 ---
-
 ## 3. `HRM_LAF_LEAVE_APPR_FLOW`：批核步驟
 
 一行 = 一張申請的一個批核步驟（entity `LeaveApprovalFlow`）。
@@ -331,7 +326,6 @@ related:
 - 一張有兩層批核的申請，通常會有兩行：第一層批完，再產生第二層那一行（推論，未查證）。
 
 ---
-
 ## 4. `HRM_LAT_LEAVE_APP_TXN`：申請的交易紀錄
 
 一行 = 申請的一筆交易紀錄（entity `LeaveDetailTxn`）。
@@ -359,7 +353,6 @@ related:
 > `LBT` 記結餘變動（派假、扣假、forfeit），沒有 `LD_SEQ_NUM`；`LAT` 記已批核的申請，有 `LAT_LD_SEQ_NUM`，可以直接對到申請。用來給糧單計算是推論，未查證。
 
 ---
-
 ## 5. `HRM_LEAVE_ATTACHMENT`：附件
 
 一行 = 一個附件（entity `LeaveAttachment`）。
@@ -379,7 +372,6 @@ related:
 - HRESS 經 `AddLeaveAttachment()`（`LeaveService.cs:120`）寫入。
 
 ---
-
 ## 6. `HRM_LEAVE_APPROVER`：預設批核人
 
 一行 = 同工的一個預設批核人（entity `LeaveApprover`）。

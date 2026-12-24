@@ -11,7 +11,6 @@ related: ["[[PostgreSQL Connection URL]]", "[[Stale Singleton Connection]]", "[[
 > 查證日期：2026-11-06 ｜ 本篇**沒有連線到 PostgreSQL 實測**，benchmark 只有程式碼、沒有結果。標「實測（離線）」的部分只檢查了套件本身：Python 3.14.4、psycopg 3.3.8（`psycopg[binary]`，內附 libpq 18.6）、psycopg2-binary 2.9.13（內附 libpq 17.11）、asyncpg 0.32.0、SQLAlchemy 2.1.8、greenlet 3.5.6、langgraph-checkpoint-postgres 3.2.0。
 
 ---
-
 ## TL;DR
 
 - 兩個都是 Python 連 PostgreSQL 的 **driver**。SQLAlchemy 在它們上面，用 `+psycopg` / `+asyncpg` 選擇要用哪一個。
@@ -22,7 +21,6 @@ related: ["[[PostgreSQL Connection URL]]", "[[Stale Singleton Connection]]", "[[
 - 「asyncpg 快 2–3 倍」是原筆記的說法，**未實測**。<u>Section 5</u> 附 benchmark 程式，可以自己跑。
 
 ---
-
 ## 0. Driver 是什麼，在整條流程裡做什麼
 
 ### 0.1 Python 程式怎麼把 SQL 交給 PostgreSQL？
@@ -63,7 +61,6 @@ related: ["[[PostgreSQL Connection URL]]", "[[Stale Singleton Connection]]", "[[
 
 
 ---
-
 ### 0.2 圖解：連線階段（每條連線只做一次）
 
 例子沿用整篇：`postgresql+psycopg://app:x@localhost:5432/loginapi_db`。
@@ -131,7 +128,6 @@ sequenceDiagram
 > asyncpg 沒有 libpq，所以轉換值、組訊息、傳送三件事都由它自己做。
 
 ---
-
 ### 0.3 圖解：query 階段（每個 query 都做）
 
 ```mermaid
@@ -173,7 +169,6 @@ SQLSTATE 42601: psycopg.errors.SyntaxError | base: ProgrammingError
 - **錯誤**：server 回的是 SQLSTATE 錯誤碼；driver 把它對應成 exception class。例如查不存在的 table 得到 `42P01`，在 Python 裡就是 `psycopg.errors.UndefinedTable`。
 
 ---
-
 ### 0.4 換 driver 改變了什麼
 
 | 步驟 | psycopg | asyncpg |
@@ -188,7 +183,6 @@ SQLSTATE 42601: psycopg.errors.SyntaxError | base: ProgrammingError
 > 換 driver 換掉的是 client 端的翻譯方式；server 端收到的東西一樣。兩者在架構上的位置見 <u>Section 1.1</u>。
 
 ---
-
 ## 1. Driver 在哪一層
 
 ### 1.1 圖解
@@ -210,7 +204,6 @@ flowchart TB
 - libpq 18.6 是實測 `psycopg.pq.version()` 得到的 `180006`，它是 `psycopg[binary]` 內附的版本，和 server 的版本無關。
 
 ---
-
 ## 2. psycopg（3）
 
 - psycopg（3）指的是 psycopg 第 3 代。
@@ -226,7 +219,6 @@ flowchart TB
 - **pool 是另一個套件**：`psycopg-pool`，提供 `ConnectionPool` / `AsyncConnectionPool`。
 
 ---
-
 ### 2.2 三種安裝方式
 
 | 安裝方式 | 實作 | libpq 從哪來 |
@@ -241,7 +233,6 @@ flowchart TB
 > **Docker image 怎麼選**：用 `python:3.x-slim` 這類精簡 image 時，`pip install psycopg` 會因為找不到 libpq 而在 import 時失敗。最省事的是 `psycopg[binary]`；想用系統 libpq 的話，在 Dockerfile 裡先 `apt-get install libpq5`（推論，未實測）。
 
 ---
-
 ### 2.3 三代 psycopg 對比
 
 | | psycopg 1 | psycopg2 | psycopg 3 |
@@ -270,7 +261,6 @@ psycopg 3：import psycopg    ← 第 1 代早已沒人用，第 3 代把原本�
 > 現在看到 `import psycopg`，幾乎一定是第 3 代，可以用 `psycopg.__version__` 確認。升級舊專案到 SQLAlchemy 2.1 時，`postgresql://` 的預設 driver 已從 psycopg2 改成 psycopg 3，見 [01-connection-url.md](01-connection-url.md) <u>Section 3.3</u>。
 
 ---
-
 ### 2.4 誰能 sync、誰能 async
 
 三代 psycopg 裡，`只有 psycopg 3 同時有 sync 和 asyncio 兩套 API`，而且寫法對稱：
@@ -296,7 +286,6 @@ async with await psycopg.AsyncConnection.connect(url) as conn:
 > 同一個專案 sync 和 async 都要用時（例如 FastAPI 的 async endpoint + sync 的 Alembic migration），只裝 psycopg 3 就夠；用 asyncpg 的話，sync 那邊還要另一個 driver。
 
 ---
-
 ## 3. asyncpg
 
 **asyncpg 和 psycopg 有關係嗎**：
@@ -312,7 +301,6 @@ async with await psycopg.AsyncConnection.connect(url) as conn:
 - 在 SQLAlchemy 裡 `+psycopg` 和 `+asyncpg` 二選一，但換 driver 不只改 URL：參數寫法、`sslmode`、LangGraph 支援都不同，見 <u>Section 6.2</u>。
 
 ---
-
 ### 3.1 特性
 
 - **只支援 async**：沒有 sync API，只能在 `async def` 裡用 `await`。
@@ -324,7 +312,6 @@ async with await psycopg.AsyncConnection.connect(url) as conn:
 > **prepared statement cache 和 PgBouncer**：PgBouncer 用 transaction pooling mode 時，同一個 client 的下一個 transaction 可能被分到另一條 server connection。上一條 connection 上 prepare 過的 statement 在新的那條上不存在，所以會報錯。常見的解法是設 `statement_cache_size=0`（SQLAlchemy 是 `prepared_statement_cache_size=0`）。以上引自 asyncpg 與 SQLAlchemy 文件，未實測。
 
 ---
-
 ### 3.2 同一個 query，兩種寫法
 
 ```python
@@ -344,7 +331,6 @@ await conn.close()
 - 透過 SQLAlchemy 時不用管這些。SQLAlchemy 會把 `:id` 這種 bind parameter 轉成各 driver 要的格式（引自 SQLAlchemy 文件）。
 
 ---
-
 ## 4. 透過 SQLAlchemy 使用
 
 | driver | URL | 需要的套件（SQLAlchemy 2.1.8 的 extra） |
@@ -412,7 +398,6 @@ ORM 寫法也一樣不用改，例如 `select(User.email).where(User.id == 42)`�
 > 經過 SQLAlchemy 時，換 driver 通常只要改 URL 的 `+driver`；但 `sslmode`（[01-connection-url.md](01-connection-url.md) <u>Section 4</u>）和 LangGraph 這類直接用 driver 的程式不在此列。
 
 ---
-
 ## 5. 效能
 
 ### 5.1 原筆記的說法
@@ -424,7 +409,6 @@ ORM 寫法也一樣不用改，例如 `select(User.email).where(User.id == 42)`�
 - 一般的 web request 裡，時間大多花在網路往返和 query 本身。這部分換 driver 不會變快，所以實際 API latency 的差距通常比 benchmark 小。
 
 ---
-
 ### 5.2 Benchmark 程式（未實測）
 
 測兩種情境：
@@ -499,7 +483,6 @@ asyncio.run(main())
 | psycopg | 未實測 | 未實測 |
 
 ---
-
 ## 6. 該選哪一個
 
 ### 6.1 判斷流程
@@ -520,7 +503,6 @@ flowchart TD
 - 只裝一個 psycopg 就能涵蓋 Alembic、腳本、app 和 checkpointer，維護成本最低。
 
 ---
-
 ### 6.2 對照表
 
 | 面向 | psycopg 3 | asyncpg |
@@ -537,7 +519,6 @@ flowchart TD
 | 安裝 | `psycopg[binary]` 內附 libpq | wheel 不需要系統 library |
 
 ---
-
 ### 6.3 psycopg 3 能取代 asyncpg 嗎
 
 原則上可以，psycopg 3 也有 async。要改多少，看你怎麼用 asyncpg：
@@ -555,24 +536,3 @@ flowchart TD
 - **Windows**：psycopg 的 async 模式不支援預設的 `ProactorEventLoop`，要改用 `SelectorEventLoop`（引自 psycopg 文件，未實測）。
 
 > 新專案直接選 psycopg 3；已經透過 SQLAlchemy 用 asyncpg 的專案，換過去的成本很低。
-
----
-
-## Self-Test
-
-1. psycopg 和 asyncpg 都送出同一種 wire protocol，差別在哪一層？
-2. 同一句「查 id = 42 的 email」，兩個 driver 的參數各怎麼寫？
-3. 為什麼 LangGraph 的 `AsyncPostgresSaver` 不能用 asyncpg？
-4. 前面有 PgBouncer transaction mode 時，asyncpg 要注意什麼？
-5. 為什麼 driver benchmark 上的差距，不一定反映在 API latency 上？
-
-<details>
-<summary>答案</summary>
-
-1. 差在 client 端由誰組封包、解析結果：psycopg 交給 libpq（C library），asyncpg 用自己以 Cython 寫的 protocol 實作。
-2. psycopg：`"... WHERE id = %s", (42,)`；asyncpg：`"... WHERE id = $1", 42`。
-3. langgraph-checkpoint-postgres 3.2.0 的依賴只有 `psycopg` 和 `psycopg-pool`，`from_conn_string()` 的原始碼直接呼叫 `psycopg.AsyncConnection.connect()`。
-4. asyncpg 預設會快取 prepared statement（`statement_cache_size=100`）。transaction mode 下，下一個 transaction 可能換到另一條 server connection，上面沒有那個 prepared statement，所以要設 `statement_cache_size=0`（SQLAlchemy 是 `prepared_statement_cache_size=0`）。
-5. benchmark 比的是 driver 組封包和解析結果的開銷；一般 request 的時間大多花在網路往返和 query 本身，換 driver 不會讓這部分變快（推論，未實測）。
-
-</details>

@@ -24,7 +24,6 @@ related:
 > - 檔案裡沒有帳號 id 或 token；屬於哪個帳號，**只由它放在哪個資料夾決定**（實測）。
 
 ---
-
 ## 1. 放在哪、在決定什麼
 
 ### 1.1 檔案位置
@@ -81,7 +80,6 @@ C:\Users\jthlee\AppData\Local\Claude-Data\
 > - `<acctB>` = `2a64d26e…`，目前帳號：`CLAUDE_CODE_ACCOUNT_UUID` 和 `config.json` 的 `lastKnownAccountUuid` 都是它（<u>Section 3</u>）。
 
 ---
-
 ### 1.2 它在決定什麼
 
 Desktop 側欄列出哪些 session、每個顯示什麼標題、哪些已封存，都讀這些檔案。
@@ -89,7 +87,6 @@ Desktop 側欄列出哪些 session、每個顯示什麼標題、哪些已封存�
 > 側欄只讀**目前帳號**資料夾裡的 `local_*.json`。換帳號後側欄變空，就是這個原因（見 [3_account-switching.md](3_account-switching.md)）。
 
 ---
-
 ## 2. 檔案內容
 
 ### 2.1 範例（節錄）
@@ -113,7 +110,6 @@ Desktop 側欄列出哪些 session、每個顯示什麼標題、哪些已封存�
 - `cwd`：用來算出 transcript 在 `projects\` 底下的哪個資料夾。
 
 ---
-
 ### 2.2 和 transcript 怎麼接上
 
 ```mermaid
@@ -127,7 +123,6 @@ flowchart LR
 - **實測**：兩個帳號資料夾各 44 個 `local_*.json`，全部都找得到對應的 `.jsonl`（44 / 44）。
 
 ---
-
 ### 2.3 實測：欄位統計
 
 統計兩個帳號資料夾裡全部的 `local_*.json`：
@@ -159,7 +154,6 @@ flowchart LR
 > - Connector 屬於當初的帳號。Session 換到另一個帳號後，這些 connector 可能無法使用（推論，未實測）。
 
 ---
-
 ## 3. 怎麼判斷目前是哪個帳號
 
 | 來源 | 欄位 | 實測值 |
@@ -171,7 +165,6 @@ flowchart LR
 - `config.json` 裡還有 `oauth:tokenCache` 等登入資料，查看時只讀需要的欄位，不要整份貼出。
 
 ---
-
 ## 4. 同一個資料夾裡的其他檔案
 
 | 檔案 | 用途（推論） | 會被 `sync-all-desk-session` 複製嗎 |
@@ -184,7 +177,6 @@ flowchart LR
 - 「不會複製」依 `sync-all-desk-session` 的 `SKILL.md` 和 README，引自該 skill 文件，未逐一實測。
 
 ---
-
 ## 5. 限制
 
 - **改完要重新啟動 desktop app**：側欄才會出現新加入的 `local_*.json`（推論：app 啟動時掃描資料夾）。

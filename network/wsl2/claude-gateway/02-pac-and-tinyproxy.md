@@ -23,7 +23,6 @@ related:
 - PAC server 一停，Windows 就讀不到 PAC，Claude 流量會**靜靜退回 DIRECT**（推論）。所以改用 systemd 管理，並設 `Restart=always`（<u>Section 3</u>）。
 
 ---
-
 ## 1. PAC 檔
 
 ### 1.1 這個檔在決定什麼
@@ -82,7 +81,6 @@ flowchart TD
 - **行尾**：LF（`cat -A` 確認），Windows 讀得了。
 
 ---
-
 ## 2. tinyproxy
 
 ### 2.1 這個設定在決定什麼
@@ -162,7 +160,6 @@ sudo systemctl restart tinyproxy
 - 還原後用 `diff` 比對沒有差異，`ActiveEnterTimestamp` 變成 `09:59:29`。
 
 ---
-
 ## 3. PAC server
 
 ### 3.1 為什麼要一直在跑

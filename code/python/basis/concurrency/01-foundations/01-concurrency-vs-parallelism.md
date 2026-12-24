@@ -15,7 +15,6 @@ related: ["[[IO-bound vs CPU-bound]]", "[[Process vs Thread vs Coroutine]]", "[[
 - Python 中：asyncio、threading → concurrency；multiprocessing → parallelism。
 
 ---
-
 ## 1. 定義
 
 > Concurrency is about *dealing with* lots of things at once.
@@ -29,7 +28,6 @@ related: ["[[IO-bound vs CPU-bound]]", "[[Process vs Thread vs Coroutine]]", "[[
 | Python 工具 | `asyncio`、`threading` | `multiprocessing`、`ProcessPoolExecutor` |
 
 ---
-
 ## 2. 時間軸比較
 
 三個任務 A、B、C，各自「計算 → 等 I/O → 計算」：
@@ -63,7 +61,6 @@ gantt
 - **Parallel**：三個核心同時跑，連計算時間都重疊。
 
 ---
-
 ## 3. 比喻：廚房
 
 | 情境 | 對應 |
@@ -75,7 +72,6 @@ gantt
 重點：一位廚師能顧三個鍋，是因為**大部分時間在等**。如果三道菜都要一直切（CPU-bound），一位廚師再怎麼切換也不會變快。
 
 ---
-
 ## 4. 兩者可以疊加
 
 ```mermaid
@@ -93,32 +89,13 @@ flowchart TB
 
 - 每個 process 內用 asyncio 做 **concurrency**。
 - process 之間在不同核心上 **parallel**。
-- 這就是 `uvicorn --workers 3` 的模型，見 [[Process Pool and Workers]]。
+- 這就是 `uvicorn --workers 3` 的模型，見 [Process Pool and Workers](../06-scaling-and-ecosystem/02-process-pool-and-workers.md)。
 
 ---
-
 ## 5. 常見誤解
 
 | 誤解 | 事實 |
 |---|---|
 | 「`asyncio.gather` 讓任務平行執行」 | 是 concurrent：event loop 一次只跑一個 coroutine，重疊的是等待 |
-| 「開多條 thread 就能用滿多核心」 | CPython 有 GIL，同一時間只有一條 thread 執行 bytecode，見 [[GIL]] |
+| 「開多條 thread 就能用滿多核心」 | CPython 有 GIL，同一時間只有一條 thread 執行 bytecode，見 [GIL](04-gil.md) |
 | 「concurrency 一定比 sequential 快」 | 只有在有等待可以重疊時才會快；純計算反而多了切換成本 |
-
----
-
-## Self-Test
-1. 單核心的機器上能做到 concurrency 嗎？parallelism 呢？
-2. 為什麼 asyncio 屬於 concurrency 而不是 parallelism？
-3. 三個各需 1 秒純計算的任務，用 `asyncio.gather` 跑總共要多久？
-4. `uvicorn --workers 4` 同時用到了 concurrency 和 parallelism，各自在哪一層？
-
-<details>
-<summary>答案</summary>
-
-1. concurrency 可以（靠切換）；parallelism 不行（需要多核心）。
-2. event loop 在單一 thread 上輪流執行 coroutine，任一瞬間只有一個在跑，只是等待時間重疊。
-3. 約 3 秒；沒有等待可以重疊，只能一個接一個算。
-4. process 之間是 parallelism（分散到不同核心）；每個 process 內的 event loop 是 concurrency。
-
-</details>

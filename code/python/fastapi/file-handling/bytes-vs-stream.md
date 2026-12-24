@@ -22,7 +22,6 @@ async def process_bytes(data: bytes = File(...)):
 ```
 
 ---
-
 ### Stream
 
 - 分段（chunked）傳送
@@ -46,7 +45,6 @@ async def process_stream(file: UploadFile = File(...)):
 ```
 
 ---
-
 ## 比較
 
 | 項目 | Bytes（`File()`） | Stream（`UploadFile` / buffer） |
@@ -57,7 +55,6 @@ async def process_stream(file: UploadFile = File(...)):
 | **資料型別** | 一串固定的整數（0-255），immutable 或 mutable | 開著的連線 / pointer，隨時間逐步讀取 |
 
 ---
-
 ## 處理方式
 
 - 存取 blob 有兩種方式

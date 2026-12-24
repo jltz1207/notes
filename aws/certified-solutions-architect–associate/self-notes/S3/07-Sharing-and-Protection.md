@@ -12,7 +12,6 @@ related: [02-Access-Control.md, 04-Versioning-and-Replication.md, 06-Encryption.
 > 標 **[文件]** 的說法對照過 AWS 官方文件，來源在文末。沒有在 AWS 上實測，bucket 是示意。
 
 ---
-
 ## TL;DR
 
 - **Pre-signed URL**：暫時讓別人下載或上傳一個檔案，bucket 不用公開。
@@ -21,7 +20,6 @@ related: [02-Access-Control.md, 04-Versioning-and-Replication.md, 06-Encryption.
 - **Access log**：記錄誰存取過 bucket，log 要放在**另一個** bucket。
 
 ---
-
 ## 1. Pre-signed URL：暫時分享一個檔案
 
 `asistai-documents` 不公開，但 Alice 要下載自己的 `report.pdf`：
@@ -57,7 +55,6 @@ sequenceDiagram
 > URL 的權限來自**簽的人**：FastAPI 的 role 不能讀這個檔案，簽出來的 URL 也讀不到 **[文件]**。
 
 ---
-
 ## 2. Object Lock：期限內不准刪
 
 做法叫 **WORM**（Write Once Read Many）：寫了之後只能讀。要先開 versioning，已有的 bucket 也可以開 **[文件]**。
@@ -79,7 +76,6 @@ sequenceDiagram
 > **鎖的是版本，不是檔名**：對鎖住的檔案做一般刪除，仍然會加 delete marker，看起來像被刪了，但原本的版本還在 **[文件]**。
 
 ---
-
 ## 3. Access Point：一個 bucket，多個入口
 
 Finance 和 Sales 共用 `company-data`（示意）。全部規則寫在一份 bucket policy 會越來越長，所以分開：
@@ -96,7 +92,6 @@ flowchart LR
 - 可以限制只准從某個 VPC 存取 **[文件]**。
 
 ---
-
 ## 4. Access log：誰存取過？
 
 Server access log 記錄對 bucket 的 request，寫進另一個 bucket。
@@ -106,7 +101,6 @@ Server access log 記錄對 bucket 的 request，寫進另一個 bucket。
 - 不保證齊全，可能遲到或漏掉 **[文件]**。
 
 ---
-
 ## 5. 考題可能出現，但新帳號用不到
 
 | 功能 | 做什麼 | 現況 |

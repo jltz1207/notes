@@ -19,7 +19,6 @@ related: ["[[Uvicorn and ASGI]]", "[[Uvicorn Process and Event Loop Model]]", "[
 - 放在 reverse proxy（Nginx、ALB）後面時，要注意 `--proxy-headers` 和 `--forwarded-allow-ips`。
 
 ---
-
 ## 1. 三種啟動方式
 
 | 方式 | 指令 | 適用 |
@@ -73,7 +72,6 @@ if __name__ == "__main__":
 > reload 和多 worker 都要在**新的 process** 裡重新 import app，只給物件的話，新 process 找不到它。
 
 ---
-
 ## 2. 開發 vs 正式環境
 
 ```mermaid
@@ -108,7 +106,6 @@ WARNING:  "workers" flag is ignored when reloading is enabled.
 → **`--reload` 優先，`--workers` 被忽略**，只會有 1 個 server process。
 
 ---
-
 ## 3. 常用選項
 
 ### 3.1 基本
@@ -161,7 +158,6 @@ flowchart LR
 | `--limit-max-requests-jitter` | 0 | 讓各 worker 的重啟時間錯開，不會同時全部重啟 |
 
 ---
-
 ## 4. 部署方式
 
 | 環境 | 建議 |
@@ -181,25 +177,3 @@ CMD ["fastapi", "run", "app/main.py", "--port", "8000"]
 # or
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
 ```
-
----
-
-## Self-Test
-1. `uvicorn app.main:app` 的 `app.main` 和 `app` 各代表什麼？
-2. `--reload --workers 4` 會開幾個 server process？
-3. 為什麼 `uvicorn.run(app, reload=True)` 不行，要傳字串？
-4. 在 Docker 裡用預設的 `--host` 會發生什麼事？
-5. uvicorn 在 Nginx 後面，`request.client.host` 永遠是 Nginx 的 IP，可能是什麼原因？
-6. `fastapi dev` 和 `fastapi run` 差在哪？
-
-<details>
-<summary>答案</summary>
-
-1. `app.main` 是 module path（`app/main.py`）；`app` 是該 module 裡保存 FastAPI 物件的變數名。
-2. 1 個；`--workers` 會被忽略（有 warning）。
-3. reload 和多 worker 都要在新 process 中重新 import app，物件無法傳過去，只能給 import 字串。
-4. 預設是 `127.0.0.1`，只有 container 內部連得到，外部連不進來。
-5. 沒有信任 Nginx 的 proxy header：`--forwarded-allow-ips` 沒有包含 Nginx 的 IP（或 `--proxy-headers` 被關掉）。
-6. `dev`：開 reload、只聽 `127.0.0.1`。`run`：關 reload、聽 `0.0.0.0`，適合正式環境與 container。
-
-</details>

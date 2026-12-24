@@ -25,7 +25,6 @@ related:
 - V46（2026-07-29）的 commit 日期比 V47（2026-07-20）晚，兩個 commit 的順序照 `dev_net6` 的歷史排。
 
 ---
-
 ## 1. 建立 project 與 API
 
 | 版本 | grantAL | dev_net6 | 日期 | 摘要 |
@@ -44,7 +43,6 @@ related:
 | V54 | `492b8090` | `760a96eb` | 2026-08-28 | check status API 一律回 200，用 `hasError` 表示異常 |
 
 ---
-
 ## 2. 排程派假邏輯
 
 | 版本 | grantAL | dev_net6 | 日期 | 摘要 |
@@ -69,7 +67,6 @@ related:
 | V59 | `e17c1e6e` | `25bd76e7` | 2026-09-08 | 只用 `cal_start_dt`，不再用入職日代替；加 `HasAnnualLeaveRecord` |
 
 ---
-
 ## 3. Pro-rata 與大小月
 
 | 版本 | grantAL | dev_net6 | 日期 | 摘要 |
@@ -81,7 +78,6 @@ related:
 | V45 | `a00cb2ef` | `3e42bb74` | 2026-07-03 | 轉職 pro-rata 日期；projected AL 轉職不足月；last working date = 派假日時 pro-rata 1 日 |
 
 ---
-
 ## 4. Projected AL（HR.API）
 
 | 版本 | grantAL | dev_net6 | 日期 | 摘要 |
@@ -97,7 +93,6 @@ related:
 | V67 | `c04af466` | `b198bc7d` | 2026-09-29 | 修正 projected AL termination txn |
 
 ---
-
 ## 5. HRESS
 
 | 版本 | grantAL | dev_net6 | 日期 | 摘要 |
@@ -110,7 +105,6 @@ related:
 | V50 | `afc529e9` | `3e946b81` | 2026-08-21 | `EnsureQueryParam()` 補 `joinedDate` / `lastWorkingDate` |
 
 ---
-
 ## 6. 寫 DB
 
 | 版本 | grantAL | dev_net6 | 日期 | 摘要 |
@@ -121,7 +115,6 @@ related:
 | V66 | `51b030bb` | `c3ca858d` | 2026-09-29 | txn remark：`LBT_REMARK`（`Pro-Rata:` / `Termination:`），API 回傳 `remark` |
 
 ---
-
 ## 7. 年資、policy、forfeit 日期
 
 | 版本 | grantAL | dev_net6 | 日期 | 摘要 |
@@ -134,7 +127,6 @@ related:
 | V61 | `496361c0` | `6ed8689e` | 2026-09-15 | AL condition 和 employment type 不符時剔除，不派 0 天 |
 
 ---
-
 ## 8. Log
 
 | 版本 | grantAL | dev_net6 | 日期 | 摘要 |

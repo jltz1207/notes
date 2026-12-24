@@ -54,7 +54,6 @@ results = vector_store.similarity_search("How are bonuses calculated?")
 ```
 
 ---
-
 ## 新增 document
 
 - 有兩種方式：純文字，或正式的 **Document** object（包含 metadata）。
@@ -76,7 +75,6 @@ vector_store.add_texts(texts=["Junior devs get a free monitor."])
 ```
 
 ---
-
 ## 刪除 document
 
 ```python
@@ -87,7 +85,6 @@ vector_store.delete(ids=["some_unique_id_123"])
 ```
 
 ---
-
 ## 進階搜尋
 
 ```python

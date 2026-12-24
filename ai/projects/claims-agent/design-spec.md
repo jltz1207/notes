@@ -16,7 +16,6 @@ related:
 > - 其餘都是設計決定或目標，未實測。範例中的客戶、診所、保單全是虛構。
 
 ---
-
 ## TL;DR
 
 - **做甚麼**：客戶上傳門診收據，系統抽取欄位、計算賠償、找出相關條款，再由理賠員決定。
@@ -26,7 +25,6 @@ related:
 - **MVP 不做**：住院理賠、真正付款、multi-agent、fine-tuning。
 
 ---
-
 ## 1. 要解決甚麼問題
 
 貫穿全文的例子：
@@ -43,7 +41,6 @@ related:
 | Adjuster | 理賠員 | 修正欄位、批准、拒絕、改金額 |
 
 ---
-
 ## 2. 處理流程
 
 ```mermaid
@@ -61,7 +58,6 @@ flowchart TD
 - `recommend` 之後 graph 就結束。批准是普通的 API，不在 graph 裡。
 
 ---
-
 ### 2.1 每個 node 的責任
 
 | Node | 誰做 | 輸出 |
@@ -77,7 +73,6 @@ flowchart TD
 > 步驟已知，就不需要讓 LLM 決定次序。這樣較易測試，成本也有上限。
 
 ---
-
 ### 2.2 甚麼時候要人修正欄位？
 
 由程式檢查，不用 LLM 自己報的 confidence：
@@ -91,7 +86,6 @@ flowchart TD
 欄位抽錯但剛好通過檢查，這一步捉不到。所以審核頁一定要把**收據原圖和欄位並排**。
 
 ---
-
 ### 2.3 為甚麼 `extract` 和 `confirm_fields` 要分開？
 
 LangGraph resume 時，會把有 `interrupt()` 的 node **從頭再跑一次**。兩個步驟放在同一個 node，LLM 就會多跑一次。
@@ -106,7 +100,6 @@ split_node: extract calls=1, amount=1200
 > `interrupt()` 要放在自己的 node，前面不要有收費或寫資料的動作。用法見 [02-dynamic-breakpoints.md](../../agent/07-human-in-the-loop/02-dynamic-breakpoints.md)。
 
 ---
-
 ## 3. 金額怎麼計
 
 `assess` 不呼叫 LLM，也不讀 DB，所需資料全部由參數傳入：
@@ -136,7 +129,6 @@ expired   (Decimal('0'), ['POLICY_INACTIVE'])
 - 重複索償：同一檔案的 SHA-256 相同，或同一客戶的診所、日期、總額都相同。
 
 ---
-
 ### 3.1 建議結果怎麼決定
 
 由上到下，第一條符合的生效：
@@ -152,7 +144,6 @@ expired   (Decimal('0'), ['POLICY_INACTIVE'])
 > LLM 只能把個案變得更保守（`REFER`），不能提高金額，也不能令個案通過。
 
 ---
-
 ## 4. 條款檢索
 
 - 每條條款是一個 chunk，附上條款編號（例如 `4.2`）、計劃和版本。
@@ -166,7 +157,6 @@ MVP 只做 vector search。如果 recall@5 達不到目標，才加 hybrid searc
 > 「先量度，再加複雜度」本身就是一個好的面試故事。
 
 ---
-
 ## 5. 系統架構
 
 ```mermaid
@@ -184,7 +174,6 @@ flowchart LR
 - DB 同時存業務資料、embedding 和 LangGraph checkpoint，只需要維護一個資料庫。
 
 ---
-
 ### 5.1 MCP server
 
 供外部 AI client（例如 Claude Desktop）查詢，只有三個 tool：
@@ -200,7 +189,6 @@ flowchart LR
 - MVP 只在本機用 stdio 執行。要開放成遠端服務，必須先加登入和權限。
 
 ---
-
 ### 5.2 資料夾結構
 
 ```text
@@ -220,7 +208,6 @@ claims-agent/
 ```
 
 ---
-
 ### 5.3 可以從 AsistAi 搬過來的
 
 | AsistAi | 用途 |
@@ -234,7 +221,6 @@ claims-agent/
 搬之前逐個檢查，只複製用得著的部分。`factory.py` 的 fallback model 也必須支援圖片，否則 `extract` 一 fallback 就會失敗。
 
 ---
-
 ## 6. 資料和 API
 
 ### 6.1 主要 table
@@ -256,7 +242,6 @@ claims-agent/
 `REFER` 是建議，不是狀態。個案同樣進入 `PENDING_REVIEW`，由理賠員決定。
 
 ---
-
 ### 6.2 API
 
 | Endpoint | 角色 | 作用 |
@@ -268,7 +253,6 @@ claims-agent/
 | `POST /claims/{id}/retry` | Adjuster | 重跑失敗個案 |
 
 ---
-
 ### 6.3 批准時怎樣避免出錯
 
 `decision` 在**一個 DB transaction** 裡做完：
@@ -283,7 +267,6 @@ claims-agent/
 理賠員可以改金額，但要填原因，而且不能高過 `assess` 的結果。
 
 ---
-
 ## 7. 安全
 
 | 風險 | 做法 |
@@ -298,7 +281,6 @@ claims-agent/
 > 不要用真實收據、病歷或公司資料，包括 demo 和 eval。
 
 ---
-
 ## 8. Eval
 
 這是整個專案最重要的部分。共 50 宗合成個案，30 宗用來調整，20 宗留作 held-out：
@@ -316,7 +298,6 @@ claims-agent/
 缺欄位的 case，由 runner 自動代理賠員選「收據不完整」。
 
 ---
-
 ### 8.1 指標和目標
 
 | 指標 | 目標 |
@@ -336,7 +317,6 @@ claims-agent/
 > - 所以系統保留人手審批。面試時主動講出這個限制，比只報「0 錯誤」可信。
 
 ---
-
 ### 8.2 甚麼時候跑
 
 - **每個 PR**：`assess`、引用驗證、權限的 unit test。不呼叫 LLM，結果固定。
@@ -346,7 +326,6 @@ claims-agent/
 原因見 [02-building.md](../../eval-set/02-building.md) <u>Section 4</u>。
 
 ---
-
 ## 9. 實作次序
 
 | Milestone | 內容 | 完成條件 |
@@ -361,7 +340,6 @@ claims-agent/
 - M5 建議用 Azure：Container Apps、Database for PostgreSQL、Blob Storage。價錢和 pgvector 支援版本未查證。
 
 ---
-
 ## 10. 面試時怎樣講
 
 一句話版本：
@@ -378,7 +356,6 @@ claims-agent/
 | 你怎知道它可靠？ | <u>Section 8</u> |
 
 ---
-
 ## 11. 開始前要決定
 
 - **LLM**：建議先沿用 AsistAi 的 Gemini，跑出 baseline 後再比較其他模型。

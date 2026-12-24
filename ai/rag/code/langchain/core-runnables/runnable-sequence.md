@@ -14,7 +14,6 @@ chain.invoke({"text": "你好"})        # 'Hello'
 ```
 
 ---
-
 ## 串接時 In/Out 如何對齊
 
 ```
@@ -36,7 +35,6 @@ Runnable[dict, PromptValue] | Runnable[PromptValue, AIMessage] | Runnable[AIMess
 型別參數的價值主要在**函式簽名的自我文件化**，不是真正的靜態保護 —— 所以 `def create_chain(...) -> Runnable[dict, GradeSource]` 是寫給人看的合約，不是編譯期保證。
 
 ---
-
 ## 常見的型別不對齊
 
 最典型的一個：retriever 回 `list[Document]`，但 prompt 只吃字串。
@@ -52,7 +50,6 @@ Runnable[dict, PromptValue] | Runnable[PromptValue, AIMessage] | Runnable[AIMess
 細節見 [runnable-parallel.md](runnable-parallel.md)。
 
 ---
-
 ## 相關
 
 - 分支不是序列 → [runnable-branch.md](runnable-branch.md)

@@ -53,7 +53,6 @@ class Profile(BaseModel):
 | `FutureDatetime` | 日期 / 時間必須在未來 |
 
 ---
-
 ## Union type（多種型別）
 
 ```python

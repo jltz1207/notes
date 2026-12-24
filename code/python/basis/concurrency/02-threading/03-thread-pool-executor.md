@@ -16,7 +16,6 @@ related: ["[[Thread Basics]]", "[[asyncio.to_thread]]", "[[Task and Future]]", "
 - `asyncio.to_thread` 背後用的就是 event loop 的 **default `ThreadPoolExecutor`**。
 
 ---
-
 ## 1. 為什麼要 pool
 
 | | 每個任務開一條 `Thread` | `ThreadPoolExecutor` |
@@ -46,7 +45,6 @@ flowchart LR
 - 結果和 exception 都放進 `Future`，呼叫端從那裡拿。
 
 ---
-
 ## 2. `submit` 與 `Future`
 
 ```python
@@ -77,7 +75,6 @@ with ThreadPoolExecutor(max_workers=3) as pool:
 | `add_done_callback(fn)` | 完成時呼叫 `fn(future)` |
 
 ---
-
 ## 3. `map` vs `as_completed`
 
 ```python
@@ -121,7 +118,6 @@ done a a: ok
 對應 asyncio 的概念：`map` ≈ `asyncio.gather`；`as_completed` ≈ `asyncio.as_completed`。
 
 ---
-
 ## 4. `max_workers` 怎麼選
 
 - 預設：`min(32, os.cpu_count() + 4)`（3.13 起改用 `os.process_cpu_count()`）。
@@ -134,10 +130,9 @@ done a a: ok
 
 > [!warning] 排隊效應
 > 100 個 1 秒的 blocking 任務，`max_workers=10` → 總時間約 `ceil(100 / 10) = 10` 秒。
-> 和 [[asyncio.to_thread]] 的 default pool 上限是同一個問題。
+> 和 [asyncio.to_thread](../05-event-loop-meets-threads/01-to-thread.md) 的 default pool 上限是同一個問題。
 
 ---
-
 ## 5. `with` 與 shutdown
 
 ```python
@@ -152,7 +147,6 @@ with ThreadPoolExecutor() as pool:
 | `shutdown(cancel_futures=True)` | 3.9+；取消尚未開始的任務 |
 
 ---
-
 ## 6. 與 asyncio 的關係
 
 ```python
@@ -174,24 +168,4 @@ async def main():
 | thread-safe | 是 | 否，只能在所屬的 event loop thread 操作 |
 | 互轉 | `asyncio.wrap_future(cf_future)` → `asyncio.Future` | |
 
-`run_in_executor` 內部做的就是：提交到 pool 取得 `concurrent.futures.Future`，再用 `wrap_future` 包成可以 `await` 的 `asyncio.Future`。見 [[Task and Future]]。
-
----
-
-## Self-Test
-1. 任務內 raise 的 exception，會在什麼時候、哪裡出現？
-2. `pool.map` 和 `as_completed` 的結果順序各是什麼？
-3. `future.cancel()` 能中斷正在執行的任務嗎？
-4. 預設 `max_workers` 是多少？為什麼可以比 CPU 核心數多？
-5. 在 `async def` 裡直接呼叫 `future.result()`（`concurrent.futures.Future`）有什麼問題？
-
-<details>
-<summary>答案</summary>
-
-1. 呼叫 `future.result()` 時，在呼叫它的 thread 重新拋出。
-2. `map`：輸入順序。`as_completed`：完成順序。
-3. 不能；只能取消尚未開始的任務。
-4. `min(32, cpu_count + 4)`；因為 I/O-bound 任務大部分時間在等，不佔 CPU。
-5. `result()` 會阻塞 event loop thread；應改用 `await asyncio.wrap_future(future)` 或 `loop.run_in_executor`。
-
-</details>
+`run_in_executor` 內部做的就是：提交到 pool 取得 `concurrent.futures.Future`，再用 `wrap_future` 包成可以 `await` 的 `asyncio.Future`。見 [Task and Future](../03-asyncio-core/04-task-and-future.md)。

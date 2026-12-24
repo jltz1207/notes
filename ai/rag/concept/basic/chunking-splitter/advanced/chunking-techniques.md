@@ -12,7 +12,6 @@
 - [5. Late Chunking](#5-late-chunking)
 
 ---
-
 # 1. Fixed-Size Chunking (with Overlap)
 
 ## Fixed-Size Chunking
@@ -28,7 +27,6 @@
 - **結論**：適合簡單的文字，用在技術手冊很危險。
 
 ---
-
 ## Overlap 策略
 
 為了解決「切在句子中間」的問題，我們用 **overlap**：Chunk 1 的結尾和 Chunk 2 的開頭共用同一段文字。
@@ -62,7 +60,6 @@ print(f"Sample Chunk: {chunks[0][:100]}...")
 ```
 
 ---
-
 ## Token vs 字元（模型看到的樣子）
 
 做 AI engineering 時，要從「字元」改成用 **token** 思考。
@@ -73,7 +70,6 @@ print(f"Sample Chunk: {chunks[0][:100]}...")
 - **做法**：切 chunk 時用 **token counter**（例如 OpenAI 的 `tiktoken` 或 Gemini 的 tokenizer），確保 chunk 不會意外超過 embedding model 的容量。
 
 ---
-
 ## Level 1 的陷阱
 
 新手最常犯的錯，是把 `chunk_size` 設得太小（例如 100 個字元）。
@@ -118,7 +114,6 @@ Chunk size：100 個字元
 - Fallback 到空格：完全沒有換行時，找最後一個空格（例如第 95 個字元），避免把單字切成兩半
 
 ---
-
 ### Overlap
 
 最佳做法：**10% – 20% overlap**（例如 `chunk_size=500`，`chunk_overlap=50` 到 `100`）。
@@ -192,7 +187,6 @@ for i, chunk in enumerate(chunks):
 ```
 
 ---
-
 ## Code 和技術文件要另外設定
 
 ```python
@@ -284,7 +278,6 @@ Table 在排版混亂的 PDF 裡時，`pypdf` 可能讀不對欄位。大企業�
 3. 你再 embed 這份 JSON，或它的摘要。
 
 ---
-
 # 3.1 Multi-Vector Pattern
 
 ---
@@ -411,7 +404,6 @@ for i, doc in enumerate(retrieved_docs):
 ```
 
 ---
-
 ## Multi-Vector Retriever 的架構
 
 - 兩個儲存空間
@@ -570,7 +562,6 @@ print(retrieved_docs[0].page_content)
 - **檢索**：搜尋時，LangChain 找出最好的 `child_id`，查它的 `parent_id`，再從 `InMemoryStore` 取出 1500 個字元的區塊。
 
 ---
-
 ## 取捨
 
 | 面向 | 一般 chunking | Parent-Child chunking |
@@ -581,7 +572,6 @@ print(retrieved_docs[0].page_content)
 | **適合** | 短文章、FAQ、簡單的 Q&A | 複雜、多頁、互相關聯的文件 |
 
 ---
-
 ## Usecase
 
 ---
@@ -611,7 +601,6 @@ Semantic Chunker 不是數字母，而是對文字做數學分析：
    - 距離突然「飆高」（例如從 401k matching 變成 disciplinary procedures）→ 判定主題改變，切開。
 
 ---
-
 ## Threshold 怎麼調
 
 上面最重要的參數是 `breakpoint_threshold_amount`，由它控制切得多細。
@@ -621,7 +610,6 @@ Semantic Chunker 不是數字母，而是對文字做數學分析：
 - 設成 `50`：每個小轉變都會切（例如從 "Dental" 到 "Vision"）。Chunk 很多、很小。
 
 ---
-
 ## Code 範例
 
 ```python
@@ -655,7 +643,6 @@ print(f"Created {len(semantic_chunks)} highly-focused semantic chunks.")
 ```
 
 ---
-
 ## Semantic vs Recursive
 
 | 項目 | Level 3（Recursive） | Level 4（Semantic） |

@@ -54,7 +54,6 @@ flowchart TD
 - 最後一定會 Unload，Page 物件每次都銷毀。
 
 ---
-
 ## 2. 兩條通道：狀態怎麼回到 Server
 
 ```mermaid
@@ -92,7 +91,6 @@ flowchart LR
 有 → 瀏覽器原生會送（通道 B）。沒有 → 只能靠 ViewState 夾帶（通道 A）。
 
 ---
-
 ## 3. "12.5" 這個值的完整旅程
 
 ```mermaid
@@ -140,7 +138,6 @@ sequenceDiagram
 **核心**：`"12.5"` 從未留在 Server。它被寄放在使用者瀏覽器，由使用者每次帶回來。
 
 ---
-
 ## 4. Dirty Tracking — 為什麼 markup 寫死的不進 ViewState
 
 ```mermaid
@@ -165,7 +162,6 @@ flowchart TD
 不是有規則「排除 markup 屬性」，而是**它寫入的時機太早**，那時 tracking 開關還沒打開。
 
 ---
-
 ## 5. 序列化到傳輸的分層
 
 ```mermaid
@@ -185,7 +181,6 @@ flowchart TD
 **序列化** 解決「物件 → byte」；**Base64** 解決「byte → 可放進文字環境的字元」。兩個不同層次。
 
 ---
-
 ## 6. 速查表
 
 ### 程式碼該放哪個階段
@@ -221,7 +216,6 @@ flowchart TD
 | `CheckBox` | `<input checkbox>` | A + B | 無法區分「沒勾」與「控制項不存在」 |
 
 ---
-
 ## 7. 三個最常見的 bug
 
 ```mermaid

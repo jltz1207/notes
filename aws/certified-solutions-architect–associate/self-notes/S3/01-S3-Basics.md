@@ -12,7 +12,6 @@ related: [02-Access-Control.md, 03-Static-Website.md, ../EC2/Instance-Storage/EB
 > 標 **[文件]** 的說法對照過 AWS 官方文件，來源在文末。其他是一般知識。沒有在 AWS 上實測，bucket 名稱 `asistai-frontend` 是示意。
 
 ---
-
 ## TL;DR
 
 - **S3（Simple Storage Service）** 是檔案儲存服務：用 URL 或 API 存取檔案，不用管理伺服器或硬碟。
@@ -22,7 +21,6 @@ related: [02-Access-Control.md, 03-Static-Website.md, ../EC2/Instance-Storage/EB
 - 不只給前端用：不同用途的檔案放不同的 bucket，權限分開管理。
 
 ---
-
 ## 1. React build 放上去之後，變成什麼？
 
 ```mermaid
@@ -47,7 +45,6 @@ flowchart LR
 - HTTPS 網址：`https://asistai-frontend.s3.<region>.amazonaws.com/assets/index-a1b2.js`
 
 ---
-
 ### 1.1 `assets/` 不是資料夾
 
 Bucket 是平的，裡面只有一個個 key **[文件]**：
@@ -59,7 +56,6 @@ Bucket 是平的，裡面只有一個個 key **[文件]**：
 > 所以不能只「改資料夾名稱」：要把每個 object 複製到新的 key，再刪掉舊的。
 
 ---
-
 ## 2. Bucket 的規則
 
 - **屬於一個 region**，建立後不能改名稱和 region **[文件]**。
@@ -70,7 +66,6 @@ Bucket 是平的，裡面只有一個個 key **[文件]**：
 > **Account regional namespace**：較新的選項，名稱後面加上 `-<帳號 ID>-<region>-an`，只有你的帳號能建立 **[文件]**。這樣就不用怕名稱被別人用了。
 
 ---
-
 ## 3. Object 的限制和保證
 
 | 項目 | 數值 |
@@ -92,7 +87,6 @@ Bucket 是平的，裡面只有一個個 key **[文件]**：
 > **舊資料寫 5 TB**：以前 object 上限是 5 TB，舊的考題和文章可能還是這個數字。
 
 ---
-
 ## 4. 什麼時候用 S3，什麼時候用 EBS 或 EFS？
 
 | | S3 | [EBS](../EC2/Instance-Storage/EBS.md) | [EFS](../EC2/Instance-Storage/EFS.md) |
@@ -107,7 +101,6 @@ Bucket 是平的，裡面只有一個個 key **[文件]**：
 - FastAPI 要執行 Python，S3 做不到，所以放 EC2。
 
 ---
-
 ## 5. S3 只放前端的檔案嗎？
 
 不是。S3 是通用的檔案儲存服務，前端只是其中一個用途。你可以建立多個 bucket，每個有自己的內容和權限：
@@ -120,7 +113,6 @@ Bucket 是平的，裡面只有一個個 key **[文件]**：
 > 上傳的文件和前端檔案只是**用同一種服務**，不是放在同一個地方。
 
 ---
-
 ### 5.1 如果用 S3 存文件，流程是怎樣？
 
 1. 使用者在網頁選 `report.pdf`。

@@ -24,7 +24,6 @@ related:
 > - WSL 還沒套用：兩邊 `MEMORY.md` 內容不同，要先決定留哪份。
 
 ---
-
 ## 1. 為什麼要這樣做
 
 依 [0_concept.md](0_concept.md)：
@@ -46,7 +45,6 @@ related:
 > - `dir /AL` 會把它標成 `<JUNCTION>`；Git Bash 的 `ls -la` 會顯示成 `memory -> /c/...`（實測，見 <u>Section 3.1</u>）。
 
 ---
-
 ## 2. 改了什麼
 
 ### 2.1 圖解：改之前
@@ -61,7 +59,6 @@ flowchart LR
 - Memory 存在這台電腦的 home 底下，不在 notes repo 裡，所以不會跟著 repo 同步到其他裝置。
 
 ---
-
 ### 2.2 圖解：改之後
 
 ```mermaid
@@ -76,7 +73,6 @@ flowchart LR
 - 同步靠的是 git，不是 junction；junction 只負責讓檔案落在 repo 裡。
 
 ---
-
 ### 2.3 完整的目錄結構
 
 ```
@@ -111,7 +107,6 @@ flowchart LR
 | Session transcript（`.jsonl`） | `~/.claude/projects/<dir>/` | 不變，不進 repo |
 
 ---
-
 ## 3. setup.py 怎麼接
 
 ### 3.1 `memory-map.json`：哪些專案要接
@@ -157,7 +152,6 @@ drwxr-xr-x 1 jthlee 1049089  0 Nov 30 09:15 memory       ← 沒列在 memory-ma
 ```
 
 ---
-
 ### 3.2 怎麼執行
 
 預設是 dry-run，只印出會做什麼：
@@ -199,7 +193,6 @@ Dry-run only. Re-run with --apply to write.
 ```
 
 ---
-
 ## 4. 驗證
 
 ### 4.1 透過 junction 寫入，檔案會落在 repo
@@ -220,14 +213,12 @@ $ cat repo/memory/notes/MEMORY.md
 > 寫的是 `projects\proj\memory\MEMORY.md`，檔案出現在 `repo\memory\notes\`。Claude Code 寫 memory 就是這條路。
 
 ---
-
 ### 4.2 新 session 有讀到 repo 裡的內容
 
 - **CLAUDE.md**：`~/.claude/CLAUDE.md` 只有 `@~/dotfiles/claude/CLAUDE.md` 一行，這次 session 的系統提示裡出現了 `<dotfiles>\claude\CLAUDE.md` 的完整內容。
 - **Memory**：系統提示裡的 `MEMORY.md` 內容是 `- [Respond in Chinese](feedback_respond_in_chinese.md) — ...`，和 `<dotfiles>\claude\memory\notes\MEMORY.md` 一致。
 
 ---
-
 ### 4.3 拆掉 junction 不會刪到 repo
 
 接著在同一個 `<lab>` 移除連結，**實測**：
@@ -247,7 +238,6 @@ MEMORY.md
 > - 加了 `/s`，或其他會進入連結底下遞迴刪除的工具，可能把 repo 裡的 memory 一起刪掉（未實測，刻意不測）。
 
 ---
-
 ## 5. 限制與注意事項
 
 ### 5.1 新 memory 要自己 commit
@@ -258,14 +248,12 @@ Junction 只讓檔案落在 repo 裡。
 - 要由你 commit + push，其他裝置 `git pull` 後才看得到。
 
 ---
-
 ### 5.2 加新專案
 
 1. 在 `memory-map.json` 加一筆，填各裝置的 cwd（填 git repo 根目錄，理由見 [0_concept.md](0_concept.md) <u>Section 2.2</u>）。
 2. 重跑 `setup.py --apply`。原本的 memory 會先合併進 repo，再換成連結。
 
 ---
-
 ### 5.3 WSL 尚未套用
 
 - WSL 的 notes `MEMORY.md` 和 repo 的版本不同，直接跑會在 notes 這筆得到 `[CONFLICT]`（依 `setup.py` 的比對邏輯推論，未在 WSL 實測）。
@@ -276,7 +264,6 @@ sh /mnt/c/Users/jthlee/dotfiles/setup/setup.sh --apply
 ```
 
 ---
-
 ### 5.4 跨裝置衝突
 
 兩台裝置同時改了同一個 memory 檔，`git pull` 時就是一般的 merge conflict，照 git 的方式解決。

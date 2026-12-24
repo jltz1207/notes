@@ -42,7 +42,6 @@ src/app/
 ```
 
 ---
-
 ## conditional.py
 
 - stateless  

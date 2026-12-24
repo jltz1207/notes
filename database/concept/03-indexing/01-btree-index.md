@@ -192,25 +192,3 @@ planner 依統計資料估算成本，自己決定要不要用 index（引自官
     - `WHERE email LIKE '%@example.com'`（開頭是萬用字元）用不到 B-Tree 的排序。
 
 以上情況都未實測。
-
----
-## Self-Test
-
-1. 沒有 index 時，在 1,000,000 筆 `users` 裡找一個 email，最壞要比對幾次？叫什麼 scan？
-2. 「約 20 次」是怎麼算出來的？
-3. 為什麼 B-Tree 找一筆實際只讀約 4 個 page，而不是 20 個？
-4. `email` 欄位已經設了 `UNIQUE`，還要另外 `CREATE INDEX` 嗎？
-5. 上線中的 table 要加 index，該用哪個指令？有什麼限制？
-6. 舉兩個「有 index 但 planner 不用」的情況。
-
-<details>
-<summary>答案</summary>
-
-1. 1,000,000 次，Seq Scan。
-2. 二分查找每次砍半：2¹⁹ = 524,288 不夠，2²⁰ = 1,048,576 夠，所以 20 次比較。
-3. B-Tree 的每個 node 是一個 8 kB 的 page，放幾百個 key。每往下一層，範圍縮成幾百分之一，100 萬筆約 3 層（推論），加上回 table 讀 1 個 page。
-4. 不用。`UNIQUE` constraint 會自動建立 B-Tree index。
-5. `CREATE INDEX CONCURRENTLY`。不能在 transaction block 裡執行，driver 要用 autocommit。
-6. 任兩個：table 很小；條件會撈出大部分 row；條件對欄位套了函式（`lower(email)`）；`LIKE` 以萬用字元開頭。
-
-</details>

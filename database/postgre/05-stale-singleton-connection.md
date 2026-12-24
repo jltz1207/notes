@@ -11,7 +11,6 @@ related: ["[[Connection Pooling]]", "[[PostgreSQL Connection URL]]", "[[asyncpg 
 > 查證日期：2026-11-06 ｜ 本篇的錯誤訊息 `consuming input failed: server closed the connection unexpectedly` 來自**原專案實際發生的錯誤**。重現步驟和修法**未實測**：撰寫時沒有可用的 PostgreSQL。標「實測（離線）」的部分只讀了套件原始碼和 signature：Python 3.14.4、langgraph-checkpoint-postgres 3.2.0、psycopg 3.3.8、psycopg-pool 3.3.3。
 
 ---
-
 ## TL;DR
 
 - `AsyncPostgresSaver.from_conn_string()` 只開**一條** `AsyncConnection`，沒有 pool、不會重連、也不做健康檢查。
@@ -21,7 +20,6 @@ related: ["[[Connection Pooling]]", "[[PostgreSQL Connection URL]]", "[[asyncpg 
 - 修法：改用 `psycopg_pool.AsyncConnectionPool`，傳給 `AsyncPostgresSaver(pool)`，並設定 `check`、`max_idle`、`max_lifetime`。⚠️ 要自己補上 `from_conn_string()` 原本幫你設的三個 connection 參數。
 
 ---
-
 ## 1. 症狀
 
 原專案是一個 FastAPI + LangGraph 的 chat API：
@@ -35,7 +33,6 @@ psycopg.OperationalError: consuming input failed: server closed the connection u
 - 錯誤發生在 **request 時**，不是啟動時。這是線索：啟動時連得上，表示 URL、帳密、網路都沒問題，壞掉的是「之後」的某件事。
 
 ---
-
 ## 2. 原因
 
 ### 2.1 有問題的程式
@@ -69,7 +66,6 @@ async def checkpointer_lifespan():
 ```
 
 ---
-
 ### 2.2 `from_conn_string()` 實際做了什麼
 
 實測（離線）：langgraph-checkpoint-postgres 3.2.0 的原始碼：
@@ -90,7 +86,6 @@ async def from_conn_string(cls, conn_string, *, pipeline=False, serde=None):
 - 同時設了三個參數：`autocommit=True`、`prepare_threshold=0`、`row_factory=dict_row`。改用 pool 時要自己補上，見 <u>Section 4.1</u>。
 
 ---
-
 ### 2.3 圖解：同一條 connection，從啟動到出錯
 
 時間軸是示意，用來說明順序；proxy 的 idle timeout 長度依服務而不同。
@@ -125,7 +120,6 @@ graph.astream_events(...)
 ```
 
 ---
-
 ### 2.4 誰會切斷閒置的 connection
 
 | 誰 | 什麼時候 | 是否可以控制 |
@@ -139,7 +133,6 @@ graph.astream_events(...)
 - 共同點：**app 端都不會收到通知**，只有下次使用時才會發現。
 
 ---
-
 ## 3. 重現（未實測）
 
 ### 3.1 思路
@@ -154,7 +147,6 @@ graph.astream_events(...)
     - 兩者都是 `psycopg.OperationalError` 的子類別（推論，依 psycopg 的 exception 階層）
 
 ---
-
 ### 3.2 重現程式
 
 ```python
@@ -204,7 +196,6 @@ asyncio.run(main())
 `application_name=stale-demo` 讓這條 connection 在 `pg_stat_activity` 裡容易被找到，參數說明見 [01-connection-url.md](01-connection-url.md) <u>Section 5</u>。
 
 ---
-
 ## 4. 修法
 
 ### 4.1 修法一：改用 `AsyncConnectionPool`（建議）
@@ -269,7 +260,6 @@ async def checkpointer_lifespan():
 > 少了 `autocommit=True`：`setup()` 裡的 `CREATE INDEX CONCURRENTLY` 不能在 transaction 裡執行，會失敗（見 [../concept/01-connections-and-sessions/02-transactions-and-autocommit.md](../concept/01-connections-and-sessions/02-transactions-and-autocommit.md)）。少了 `row_factory=dict_row`：saver 會用 `row["..."]` 讀 tuple，也會出錯。以上是推論：依 `Conn` 的型別要求 `DictRow`，以及 02 篇的實測。
 
 ---
-
 ### 4.2 圖解：同一個情境，換成 pool 之後
 
 ```mermaid
@@ -291,7 +281,6 @@ sequenceDiagram
 - 就算 proxy 先切斷了，`check` 也會在借出前發現，換一條新的。request 不會看到錯誤。
 
 ---
-
 ### 4.3 修法二、三：retry 與 keepalive
 
 **修法二：遇到 `OperationalError` 就重連再試一次**
@@ -313,7 +302,6 @@ postgresql://app:...@db:5432/loginapi_db?keepalives=1&keepalives_idle=30&keepali
     - 依 PostgreSQL protocol 層判斷閒置的 pooler：TCP keepalive 封包不算 query，對它來說 connection 仍然閒置（推論）
 
 ---
-
 ### 4.4 三種修法的比較
 
 | 情況 | pool + `check` + `max_idle` | retry | keepalive |
@@ -326,24 +314,3 @@ postgresql://app:...@db:5432/loginapi_db?keepalives=1&keepalives_idle=30&keepali
 上表是推論，依各修法的機制整理，未實測。
 
 - 只有 pool 同時解決「死掉的 connection」和「所有 request 擠在一條 connection 上」這兩個問題。後者見 [../concept/01-connections-and-sessions/03-connection-pooling.md](../concept/01-connections-and-sessions/03-connection-pooling.md) <u>Section 2</u>。
-
----
-
-## Self-Test
-
-1. 為什麼這個 bug 在剛啟動時不會出現，放一個晚上才出現？
-2. `AsyncPostgresSaver.from_conn_string()` 開了幾條 connection？出錯後會自己重連嗎？
-3. 用 `pg_terminate_backend()` 重現時，錯誤訊息為什麼和原專案的不同？
-4. 改用 `AsyncConnectionPool` 時，`kwargs` 裡要補哪三個參數？為什麼？
-5. 只加 TCP keepalive，能不能擋住 DB 重啟造成的錯誤？
-
-<details>
-<summary>答案</summary>
-
-1. 剛啟動時那條 connection 是新的。閒置一段時間後，proxy、NAT 或 DB 會切斷它，但 app 端不會收到通知，要等到下一次送 query 才會出錯。
-2. 一條（`AsyncConnection.connect()` 只呼叫一次）。不會重連，所以之後每個 request 都會失敗，直到重啟 app。
-3. `pg_terminate_backend()` 是 server 主動結束，會先送出 FATAL 訊息，所以是 `AdminShutdown`；proxy 直接關掉 socket 時，client 收不到說明，所以是 `server closed the connection unexpectedly`。兩者都是 `OperationalError`。
-4. `autocommit=True`、`prepare_threshold=0`、`row_factory=dict_row`。這三個是 `from_conn_string()` 原本幫你設的；少了 `autocommit`，`setup()` 的 `CREATE INDEX CONCURRENTLY` 會失敗，少了 `dict_row`，saver 讀不到 dict 格式的 row。
-5. 不能。keepalive 只能讓 TCP 連線不被當成閒置；DB 重啟後 connection 已經不存在，還是需要 pool 的 `check` 或重連邏輯。
-
-</details>

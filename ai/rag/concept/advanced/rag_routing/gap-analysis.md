@@ -5,7 +5,6 @@
 > ACTIVE_DELIVERABLE：AsistAi 的 routing 層 + 50–100 條標註 query 的 routing eval set，能跑出 routing accuracy 並與「不路由」baseline 對比（已與作者確認維持原樣）
 
 ---
-
 ## 步驟 A — 現況盤點
 
 | 檔案 | 標題 | 字數 | 實際涵蓋概念 | 深度 |
@@ -37,7 +36,6 @@
 **系統性發現**：全庫沒有任何一篇達到 SOLID。最強的兩篇（`02-implementation/routing-methods.md`、`04-engineering/langgraph-implementation.md`）都有完整可執行程式碼，但都缺 EVIDENCE_TYPE 要求的「真實 query 跑出的路由結果，且含至少一個誤判案例」——這是全庫共同的缺口，不是單篇問題。`03-advanced-techniques/` 四篇技術筆記全部是作者自陳「深入學習待補」的 STUB。
 
 ---
-
 ## 步驟 B — Canonical 概念圖譜（決策理論軸）
 
 獨立於現有筆記，圍繞「這個路由決策值不值得做、做得對不對、錯了怎麼辦」展開。
@@ -96,7 +94,6 @@
 - 6.3 Index routing（summary index vs chunk index vs graph index）作為資料結構層級的路由決策
 
 ---
-
 ## 步驟 C — 比對
 
 | # | Canonical 概念 | 狀態 | 缺什麼 / 在哪 |
@@ -140,7 +137,6 @@
 **COVERED_SOLID：0 項。**
 
 ---
-
 ## 步驟 D — 優先次序與學習路徑
 
 | # | 概念 | 優先級 | 前置概念 | 理由 |

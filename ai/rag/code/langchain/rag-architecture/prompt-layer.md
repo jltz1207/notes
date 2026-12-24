@@ -67,7 +67,6 @@ condense_prompt = ChatPromptTemplate.from_messages([
 ```
 
 ---
-
 ### qa_prompt
 
 - 標準的 knowledge-grounded generation prompt

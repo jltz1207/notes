@@ -26,7 +26,6 @@ related:
 > - **Mods**：自訂 Claude Code 的介面和行為，從 `~/.claude/skills/` 載入（官方文件）；本機沒有自己做或另外安裝的 mod（實測）。
 
 ---
-
 ## 1. 為什麼要注意
 
 影片 B 的說法：除了對話之外，改版加了很多 slash command，讓你不用寫程式就能調整 Claude 的回答方式、檢查環境、管理 skill。Mods 再往前一步，連介面都能改。
@@ -36,7 +35,6 @@ related:
 完整的 slash command 列表見 [../0_summary/slash-cmd.md](../0_summary/slash-cmd.md)；本篇只寫兩支影片提到的。
 
 ---
-
 ## 2. Slash command
 
 ### 2.1 Output style：改變回答方式
@@ -52,7 +50,6 @@ related:
 - 讀過的官方文件沒有寫 output style。
 
 ---
-
 ### 2.2 `/doctor`：檢查環境
 
 - 影片 B：驗證整個環境的健康程度，包括 plugin、MCP。
@@ -74,7 +71,6 @@ doctor    Check the health of your Claude Code installation. Reads settings file
 - 兩者的差別引自 help 文字；本篇沒有實際執行任何一個。
 
 ---
-
 ### 2.3 `/skill-doctor`：管理 skill
 
 - 影片 B：列出所有 skill，依平常用不用，隨時開關。
@@ -82,7 +78,6 @@ doctor    Check the health of your Claude Code installation. Reads settings file
 - 讀過的官方文件沒有寫。
 
 ---
-
 ## 3. Mods：自訂介面和行為
 
 ### 3.1 官方文件怎麼說
@@ -100,7 +95,6 @@ doctor    Check the health of your Claude Code installation. Reads settings file
 - 本機 CLI 是 2.1.332，以上都符合（實測版本號）。
 
 ---
-
 ### 3.2 影片 B 的例子：handoff mod
 
 影片 B 自己做的 mod（放在他的設定指南 PDF 裡，本篇沒有取得）：
@@ -119,7 +113,6 @@ flowchart LR
 > Cache 為什麼會「放涼」、什麼會讓它失效，見 [../2_context-and-cost/0_prompt-cache-invalidation.md](../2_context-and-cost/0_prompt-cache-invalidation.md)。
 
 ---
-
 ### 3.3 實測：本機目前沒有 mod
 
 ```text
@@ -134,7 +127,6 @@ flowchart LR
 - 這個 session 有一個 `plugin-authoring` skill，說明是「Make a mod」：可以請 Claude 幫忙做一個 mod（未實測）。
 
 ---
-
 ## 4. 限制
 
 - **影片 A 只有 hashtag**：`#Claudebtw`、`#Claudedoctor`、`#ClaudeMods`，沒有內容可引用。

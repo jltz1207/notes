@@ -11,7 +11,6 @@
 | **機密** | exclude | 隱藏 password / token |
 
 ---
-
 ## 數字的限制
 
 處理數字時常要限制範圍，`Field` 提供幾個簡寫參數：
@@ -30,7 +29,6 @@ class InventoryItem(BaseModel):
 ```
 
 ---
-
 ## 字串的限制
 
 字串是最常出現「髒」資料的地方。`Field` 可以強制格式，不用每次自己寫 regex（但也可以寫）。
@@ -45,7 +43,6 @@ class Profile(BaseModel):
 ```
 
 ---
-
 ## Metadata 與文件
 
 - 替資料加上額外的說明
@@ -93,7 +90,6 @@ class UIComponent(BaseModel):
 ```
 
 ---
-
 ## 預設值與 default_factory
 
 - **default**：code 一開始執行時計算**一次**。
@@ -120,7 +116,6 @@ class LogEntry(BaseModel):
 ```
 
 ---
-
 ## 控制 serialization
 
 - 用 **Field** 告訴 Pydantic：把 model 轉回 dictionary 或 JSON 時要怎麼處理

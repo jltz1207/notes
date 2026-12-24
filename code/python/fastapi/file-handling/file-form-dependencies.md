@@ -5,7 +5,6 @@
 `...` 是 Python 內建的 `Ellipsis` object。在 FastAPI 裡的意思是 **「這個欄位必填，沒有預設值」**。
 
 ---
-
 ## Content-Type 對應的寫法
 
 - Content-Type: application/json → BaseModel / Body()

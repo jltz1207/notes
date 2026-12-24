@@ -27,11 +27,11 @@ CURRENT_CONTEXT 明確指出:可用模型為 Ollama 本地模型與 Gemini,且�
 ---
 ## 決定
 
-> [VERIFY]:這個決定需要真實數據支持,目前 [[03-route-vs-no-route-expected-cost.model]] 尚未代入真實資料,也還沒有 model routing 本身的 accuracy/成本實測——**這是一個尚待你依實際數據拍板的決定,Claude 不代為決定**。
+> [VERIFY]:這個決定需要真實數據支持,目前 [03-route-vs-no-route-expected-cost.model.md](03-route-vs-no-route-expected-cost.model.md) 尚未代入真實資料,也還沒有 model routing 本身的 accuracy/成本實測——**這是一個尚待你依實際數據拍板的決定,Claude 不代為決定**。
 >
 > 建議判斷順序:
 > 1. 先用選項 C(依 route 類型固定模型)上線,檢視目前系統上這個做法的成本是否已可接受
-> 2. 若 Gemini 呼叫量占比高到成本顯著,才評估選項 A/B 能省多少錢,分析方式可比照 [[06-router-tier-cost-tradeoff.model]] 的損益平衡框架
+> 2. 若 Gemini 呼叫量占比高到成本顯著,才評估選項 A/B 能省多少錢,分析方式可比照 [06-router-tier-cost-tradeoff.model.md](06-router-tier-cost-tradeoff.model.md) 的損益平衡框架
 > 3. 只有在有實際數字支持「多一次分類呼叫的成本 < 精細分派省下的模型成本」時,才選 B;若連一次額外呼叫的成本都划不來,直接排除 A/B,維持 C
 
 ---

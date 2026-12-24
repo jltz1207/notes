@@ -52,7 +52,6 @@
 - 下游：固定回覆或回傳 trace
 
 ---
-
 ### 額外提醒：`FOLLOW_UP` 不該是一個類別
 
 - 因為缺 context。這是**雞生蛋問題**，解法不是加類別，而是在 router 前加一層（見 [Pre-router：對話歷史處理](../04-engineering/langgraph-implementation.md#62-pre-router對話歷史處理)）。
@@ -69,7 +68,6 @@
 | 「繼續」 | 連問題都不是 |
 
 ---
-
 ## 3.3 從 log 歸納 taxonomy 的實際步驟
 
 不要憑空設計，照這個流程：

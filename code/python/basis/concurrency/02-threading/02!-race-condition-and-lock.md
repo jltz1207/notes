@@ -16,7 +16,6 @@ related: ["[[Thread Basics]]", "[[GIL]]", "[[Process vs Thread vs Coroutine]]"]
 - asyncio 也有 race condition：只要「讀取 → **`await`** → 寫回」跨過 `await`，就需要 `asyncio.Lock`。
 
 ---
-
 ## 1. 問題重現
 
 ```python
@@ -64,7 +63,6 @@ sequenceDiagram
 `oop-fundamentals/decorators.md` 裡的 `@lru_cache` + 共享變數 demo，也是同一個 read-modify-write 模式。
 
 ---
-
 ## 2. 解法：`threading.Lock`
 
 - 當鎖被佔用時，`with self._lock` 這行不會失敗也不會跳過，而是**讓這條 thread 停在原地等**，直到前一個持有者釋放。
@@ -120,7 +118,6 @@ sequenceDiagram
 > lock 範圍內的程式碼會被**序列化**（一次一條 thread）。不要把 I/O 或耗時工作包進去，只包住「讀取 → 修改 → 寫回」這一段。
 
 ---
-
 ## 3. `Lock` vs `RLock`
 
 ```python
@@ -143,7 +140,6 @@ def inner():
 | 適用 | 一般情況 | 會遞迴呼叫、或 method 之間互相呼叫且都要 lock |
 
 ---
-
 ## 4. deadlock
 
 兩條 thread 各持有一把 lock，又都在等對方的 lock：
@@ -162,7 +158,6 @@ flowchart LR
 - 用 `acquire(timeout=...)` 偵測，而不是永遠等待。
 
 ---
-
 ## 5. 避免 race condition 的策略
 
 | 策略 | 做法 | 範例 |
@@ -175,7 +170,6 @@ flowchart LR
 這也是 FastAPI singleton 的核心問題：singleton 被所有 request 的 thread 共用，只要它有可變狀態就要處理 race condition，見 `code/python/fastapi/patterns/singleton-race-conditions.md`。
 
 ---
-
 ## 6. asyncio 裡的 race condition
 
 coroutine 只在 `await` 切換，所以**沒有 `await` 的區塊不會被打斷**：
@@ -205,25 +199,3 @@ async def deposit_with_io():
 | 用在哪 | 多 thread | 同一個 event loop 內的多個 coroutine |
 | 等待時 | 阻塞 thread | `await`，讓出控制權給其他 coroutine |
 | 可以混用嗎 | 在 coroutine 內用 `threading.Lock` 等待會**卡住 event loop** | 不能跨 thread 使用 |
-
----
-
-## Self-Test
-1. 什麼是 read-modify-write？為什麼它容易出現 race condition？
-2. 在 CPython 3.12 上跑 `counter += 1` 沒出錯，代表它是 thread-safe 嗎？
-3. 為什麼 critical section 要盡量小？
-4. 同一條 thread 對 `Lock` 連續 `acquire()` 兩次會怎樣？`RLock` 呢？
-5. 下面的 coroutine 需要 lock 嗎？`async def f(): global n; x = n; await g(); n = x + 1`
-6. 避免 race condition 的最佳策略是什麼？
-
-<details>
-<summary>答案</summary>
-
-1. 讀取值 → 計算 → 寫回。若在讀取與寫回之間被切走，其他 thread 的更新會被舊值覆蓋。
-2. 不代表；只是切換點剛好沒落在中間。它仍不是原子操作，行為可能隨版本或負載改變。
-3. lock 內的程式碼一次只能有一條 thread 執行，範圍越大，並發性越差。
-4. `Lock`：deadlock（自己等自己）。`RLock`：可以，但需 release 相同次數。
-5. 需要；讀取和寫回之間有 `await`，其他 coroutine 可能在中間修改 `n`，應使用 `asyncio.Lock`。
-6. 不共享可變狀態（stateless）。
-
-</details>

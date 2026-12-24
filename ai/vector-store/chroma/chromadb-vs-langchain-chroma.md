@@ -6,7 +6,6 @@
 - 自己寫 LLM orchestration 邏輯，或想完全控制 database → 用原生的 `chromadb`。
 
 ---
-
 ## 要不要兩個一起用？
 
 90% 的情況（尤其是本機開發）不需要：把 database 設定直接傳給 LangChain，它就能管理好連線。
@@ -30,7 +29,6 @@ vector_store = Chroma(
 - 好處：可以用 LangChain wrapper 沒有開放的進階連線管理。
 
 ---
-
 ## 差別
 
 - ChromaDB 是真正的 database；`langchain.chroma`（現在正式名稱是 `langchain_chroma`）只是讓 LangChain 和 database 溝通的 wrapper。
@@ -77,7 +75,6 @@ vector_store = Chroma(
 - **互通**：因為用 LangChain 的標準 interface，要把 Chroma 換成別的 database（例如 Pinecone 或 FAISS），只要改一行 code。
 
 ---
-
 ## 什麼時候用哪一個
 
 ### 用 chromadb

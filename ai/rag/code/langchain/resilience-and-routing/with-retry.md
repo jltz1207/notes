@@ -17,7 +17,6 @@ model_with_retry = model.with_retry(
 ```
 
 ---
-
 ## Best Practice
 
 - **Scope retries tightly:** Keep retry logic attached directly to the LLM node (model.with\_retry()) rather than wrapping an entire multi-step chain. If a downstream step fails after an LLM call succeeds, wrapping the entire chain forces unnecessary duplicate LLM calls.  

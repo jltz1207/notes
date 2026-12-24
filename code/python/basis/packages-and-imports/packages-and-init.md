@@ -27,7 +27,6 @@ Python 看到 `import` 時，依序做這些事：
 3. 執行 main.py 剩下的 code
 
 ---
-
 ## Pycache
 
 ```text
@@ -61,7 +60,6 @@ Python 看到 `import` 時，依序做這些事：
 - 應用程式啟動會快很多。
 
 ---
-
 ## `__init__.py`
 
 ```text
@@ -169,7 +167,6 @@ ImportError: attempted relative import with no known parent package
 3. **衝突**：檔案裡寫 `from . import utils` 時，Python 要找上層 package。它以為自己就在最上層，找不到，所以 crash。
 
 ---
-
 ## `__all__`
 
 ```python

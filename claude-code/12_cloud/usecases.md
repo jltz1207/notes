@@ -11,7 +11,6 @@ Cloud session 的強項只有三個（見 [concept.md](concept.md) <u>Section 2<
 > 標「實測 help」的指令來自 `claude --help` / `claude ultrareview --help`（Claude Code 2.1.332，2026-11-28）。實際跑 cloud session 的結果未實測。
 
 ---
-
 ## 1. 下班前丟一個長任務
 
 **情境**：要把整個專案從 `requests` 換成 `httpx`，改幾十個檔案、跑完測試，大概要一兩個小時。
@@ -26,7 +25,6 @@ Cloud session 的強項只有三個（見 [concept.md](concept.md) <u>Section 2<
 > 用到的強項：電腦關了也繼續跑。換成 Remote Control 的話，電腦一關 session 就離線。
 
 ---
-
 ## 2. 在手機上處理一個沒 clone 的 repo
 
 **情境**：通勤時看到某個 repo 的 issue，想順手修，但這台電腦根本沒有這個 repo。
@@ -37,7 +35,6 @@ Cloud session 的強項只有三個（見 [concept.md](concept.md) <u>Section 2<
 > 用到的強項：不需要本機環境。Cloud 會自己從 GitHub clone。
 
 ---
-
 ## 3. 同時試幾種做法
 
 **情境**：效能問題有三種可能的修法，不確定哪個最好。
@@ -51,7 +48,6 @@ Cloud session 的強項只有三個（見 [concept.md](concept.md) <u>Section 2<
 > 用到的強項：可以同時開好幾個，而且不會佔用你電腦的 CPU 和 port。
 
 ---
-
 ## 4. PR 開了之後，讓 cloud 盯 CI
 
 **情境**：PR 開了，CI 有 lint 錯，reviewer 也會留 comment，不想一直守著。
@@ -65,7 +61,6 @@ Cloud session 的強項只有三個（見 [concept.md](concept.md) <u>Section 2<
 > 用到的強項：電腦關了也繼續跑。CI 失敗和 reviewer comment 常常在你離開之後才來。
 
 ---
-
 ## 5. 在雲端跑多 agent code review
 
 **情境**：merge 前想要一次比較徹底的 review。
@@ -82,7 +77,6 @@ Cloud session 的強項只有三個（見 [concept.md](concept.md) <u>Section 2<
 > ultrareview 要另外計費，而且只能由你自己觸發。`--post` 會用**你的** GitHub 帳號發 comment。
 
 ---
-
 ## 6. 定時跑的任務（routine）
 
 **情境**：每天早上檢查 dependency 有沒有安全更新，有的話開 PR。
@@ -93,7 +87,6 @@ Cloud session 的強項只有三個（見 [concept.md](concept.md) <u>Section 2<
 > 引自 `/schedule` skill 的說明，未實測。
 
 ---
-
 ## 7. 在雲端起頭，回本機收尾
 
 **情境**：任務大部分可以在雲端做，但最後要接本機 DB 測一下。
@@ -108,7 +101,6 @@ Cloud session 的強項只有三個（見 [concept.md](concept.md) <u>Section 2<
 > 兩邊的強項都用到：雲端負責長時間的部分，本機負責需要本機環境的部分。
 
 ---
-
 ## 8. 不適合用 cloud 的情況
 
 - 需要本機 DB、私有網路、公司 VPN 後面的服務 → 用 Remote Control（見 [11_remote-control/concept.md](../11_remote-control/concept.md)）。

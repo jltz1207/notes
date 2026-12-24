@@ -12,7 +12,6 @@ related: ["[[Task and Future]]", "[[Timeout and Cancellation]]", "[[asyncio.Queu
 > 查證日期：2026-12-20。Python 3.12.13。本篇所有輸出都是實際執行的結果。
 
 ---
-
 ## TL;DR
 - `asyncio.Event` 是一個可以被 `await` 的開關：一個 flag 加一份等待名單。
 - `await ev.wait()`：flag 關著就等，開著就立刻往下。等待時讓出 event loop。
@@ -21,7 +20,6 @@ related: ["[[Task and Future]]", "[[Timeout and Cancellation]]", "[[asyncio.Queu
 - `await asyncio.wait_for(ev.wait(), timeout=5)`：等訊號，但最多等 5 秒。常用在「有人叫就馬上醒，沒人叫也定期醒來檢查」的背景 worker。
 
 ---
-
 ## 1. Worker 沒工作時，要怎麼等？
 
 背景 worker 處理上傳的文件。Queue 是空的時候，它要怎麼知道 `doc-A` 來了？
@@ -67,7 +65,6 @@ flowchart LR
 - Polling 的延遲取決於剛好卡在 interval 的哪裡，最多一整個 interval。Event 在 `set()` 那一刻就叫醒 worker。
 
 ---
-
 ## 2. Event 怎麼運作
 
 裡面只有兩樣東西：
@@ -112,7 +109,6 @@ async def main():
 ```
 
 ---
-
 ## 3. 三個容易搞錯的地方
 
 - **`set()` 不會自動關回去**：flag 一直是 `True`，直到有人 `clear()`。
@@ -134,7 +130,6 @@ async def main():
 > `asyncio.Event` 不是 thread-safe。要從別的 thread `set()`，寫 `loop.call_soon_threadsafe(ev.set)`（引自官方文件，未實測）。
 
 ---
-
 ## 4. 等待加上時間上限：`wait_for(ev.wait(), timeout)`
 
 只寫 `await ev.wait()`，沒人 `set()` 時就會永遠等下去。背景 worker 通常要「有人叫就馬上醒，沒人叫也定期醒來檢查」，所以會包一層 `wait_for`：
@@ -153,7 +148,6 @@ with contextlib.suppress(TimeoutError):            # ④ timeout is normal, not 
 4. `contextlib.suppress(TimeoutError)`：逾時是正常情況，吞掉後繼續往下。
 
 ---
-
 ### 4.1 三種結果
 
 timeout 設 1 秒，實測：
@@ -173,7 +167,6 @@ timeout 設 1 秒，實測：
 > 不管哪一種，等待者接下來都該**自己去檢查狀態**，而不是假設「醒來 = 有工作」。
 
 ---
-
 ### 4.2 用 `asyncio.timeout()` 也可以
 
 3.11+ 可以改寫成 context manager，效果相同：
@@ -189,7 +182,6 @@ with contextlib.suppress(TimeoutError):
 ```
 
 ---
-
 ## 5. 實例：背景 worker 的叫醒迴圈
 
 AsistAI 專案的 ingestion worker（`app/ingestion/worker.py`）就是這個模式。上傳文件的 endpoint 寫一筆 `PENDING` 後呼叫 `_wake.set()`；worker 迴圈：

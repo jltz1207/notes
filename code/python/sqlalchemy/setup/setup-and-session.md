@@ -40,7 +40,6 @@ class School(Base):
 ```
 
 ---
-
 ## 開 session → 執行 transaction → 關 session
 
 ```python
@@ -56,7 +55,6 @@ session.close()
 ```
 
 ---
-
 ## 在 DB 建立所有 table（用 code）
 
 app/main.py

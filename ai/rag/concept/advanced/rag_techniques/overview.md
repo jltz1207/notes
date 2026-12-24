@@ -77,19 +77,3 @@ flowchart LR
 | **RAG evaluation framework**（RAGAS / TruLens） | 兩者 | 評估 **retrieval**（context recall、context precision）以及 **generation / chunking**（faithfulness、answer relevance） | 尚未撰寫 |
 | Contextual retrieval | Ingestion | embedding / 建索引前，把全文 context prepend 到每個 chunk | [contextual-retrieval/](contextual-retrieval/01-concept.md) |
 | Adaptive splitter | Chunking | 依格式 / 語言路由到不同切法 | [chunking/02](chunking/02-adaptive-splitter.md) |
-
----
-## Self-Test
-
-1. Ingestion 時期和 retrieval 時期的技巧，成本結構有什麼不同？
-2. 為什麼 hierarchical indexing 被歸為「兩者都有」？
-3. Query transformation 會不會影響文字在索引裡怎麼存？
-
-<details>
-<summary>答案</summary>
-
-1. Ingestion 時期每份文件付一次成本，之後每次查詢都受益；retrieval 時期每個 request 都要付。
-2. 摘要、parent / child 節點要在 ingestion 時預先算好；query 時又要動態決定走摘要還是細節節點。
-3. 不會，它只修改或擴充 query 本身。
-
-</details>

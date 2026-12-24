@@ -36,7 +36,6 @@ rag/                                    # LangChain LCEL pipeline
 ```
 
 ---
-
 ## basic class approach
 
 ```python

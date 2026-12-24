@@ -27,7 +27,6 @@ related:
 - createStaff 不會派假，也不會計算 init date。這些由之後每月 1 日的 AL schedule job 做。
 
 ---
-
 ## 1. 步驟
 
 `createStaff.aspx.cs` 的 `command()`（`:116`）按按鈕的 `CommandName` 分步：
@@ -44,7 +43,6 @@ related:
 > AL job 用 `HRM_SPI` → `HRM_SAC`（現時 rank）→ `HRM_LR_LEAVE_RANK` → `HRM_LP_LEAVE_POLICY` 找同工的 leave policy（例如 `forfeitPeriod`）。這是從之前寫的查詢 SQL 得出的，job 內實際讀 policy 的程式未逐行看。
 
 ---
-
 ## 2. 第 1 步：Save Staff Profile
 
 `SaveStaffProfile`（`:721-735`）：
@@ -86,7 +84,6 @@ else
 ```
 
 ---
-
 ## 3. `createStaffLeaveBalance()`：每種 leave type 一行
 
 `createStaff.aspx.cs:1698-1720`：
@@ -150,7 +147,6 @@ values(@spiSeqNum,@ltSeqNum,@calStartDt,@initDt,@forfeitDt,@exempDt,@balance,@ne
 > `MasterData.getLeaveTypeWithCalendar()` 的程式碼不在 mbx repo（可能在已 compile 的 DLL）。它和 leave type 設定頁 `wcFramework/HR/Leave/listLeaveType.aspx` 用同一個 method，所以應該是設定頁列出的所有 leave type。
 
 ---
-
 ## 4. `updateStaffLeaveBalance()`：重設日期
 
 `SqlDataProvider.cs:16689`：
@@ -200,7 +196,6 @@ where spi_seq_num = @spiSeqNum
 > - **修改現有同工的入職日**：四個 AL 日期會由入職年重新計算，不會接續現時的年度（推論，未實測）。
 
 ---
-
 ## 5. 之後由 AL schedule job 接手
 
 createStaff 完成後，balance 是 0，日期全部 = 入職日。到下一個月 1 日的 AL job（`SCHEDULE_JOB_AL_SKH`）：

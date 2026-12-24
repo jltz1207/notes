@@ -26,7 +26,6 @@ related:
 > - 實測：本機 transcript 用過 `/context` 17 次，`/advisor`、`/insights` 都沒用過；但有 12,140 行帶著 `advisorModel` 欄位，值都是 `claude-opus-5-5`。
 
 ---
-
 ## 1. 為什麼要看 context 用量
 
 ### 1.1 問題：不知道什麼時候快滿
@@ -37,7 +36,6 @@ related:
 - 影片 B：以前看不到每一項用了多少 token，現在可以在快到上限前，自己決定做總結、`/clear` 或開新的 session。
 
 ---
-
 ## 2. Context 用量面板
 
 ### 2.1 圖解：影片 B 畫面上的數字
@@ -52,7 +50,6 @@ pie title "影片 B：開新對話時的 context（示意，只知道總數）"
 - 影片列出的類別有 messages、MCP tools、skills、custom agents，但沒有念出每一類的數字，所以圖裡只能畫總數。
 
 ---
-
 ### 2.2 在哪裡看
 
 | 位置 | 顯示什麼 | 來源 |
@@ -74,7 +71,6 @@ pie title "影片 B：開新對話時的 context（示意，只知道總數）"
 > - 前者影響這個 session 能不能繼續，後者影響整個帳號還能不能用。
 
 ---
-
 ## 3. `/advisor`：平常用便宜的 model
 
 ### 3.1 影片 B 怎麼說
@@ -93,7 +89,6 @@ flowchart LR
 - 流程引自影片 B（示意）；什麼算「複雜」、怎麼判斷，影片沒有說。
 
 ---
-
 ### 3.2 實測：transcript 裡有 `advisorModel` 欄位
 
 統計本機全部 `.jsonl`：
@@ -108,7 +103,6 @@ flowchart LR
 - 官方文件讀過的三頁都沒有 `/advisor`。
 
 ---
-
 ## 4. `/insights`：使用報告
 
 - 影片 B：產生一份 report，說明你平常怎麼用 Claude Code，附建議。
@@ -118,7 +112,6 @@ flowchart LR
 > 這個 session 另外有一個 `explain-usage` skill，說明是「解釋這個 session 的 token 用在哪」。它只看一個 session，和影片描述的 `/insights` 不同（依說明文字比較，兩者都未實測）。
 
 ---
-
 ## 5. 限制
 
 - **面板沒有截圖實測**：<u>Section 2.2</u> 的面板位置來自官方文件和影片，本篇沒有截圖核對中文介面的名稱。

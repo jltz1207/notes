@@ -57,7 +57,6 @@ def pdf_loader(pdf_path: str):
 ```
 
 ---
-
 ## Document 的 schema
 
 ```python
@@ -108,7 +107,6 @@ print(f"Metadata: {documents[0].metadata}")
 ```
 
 ---
-
 ## 回傳的 object
 
 ```python

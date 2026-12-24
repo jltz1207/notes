@@ -10,7 +10,6 @@
 - it is a Runnable
 
 ---
-
 ## Code
 
 ```python

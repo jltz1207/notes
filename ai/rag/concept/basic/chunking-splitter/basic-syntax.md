@@ -36,7 +36,6 @@ print(f"Successfully added {len(new_chunks)} new chunks to the vault.")
 ```
 
 ---
-
 ## Splitter returned object (Document)
 
 - **Input: List of Document object**  

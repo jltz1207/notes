@@ -13,7 +13,6 @@ related: [02-Behaviors.md, 03-Caching.md, 04-Origins.md, ../VPC/VPC-Basics.md]
 > - `app.example.com` 是示意，來自 [AsistAI 部署計劃](../../../plan/asistapp-aws-deployment/aws-deployment-explained.md)，還沒在 AWS 上實測。
 
 ---
-
 ## TL;DR
 
 - **CloudFront** 是 AWS 的 CDN（Content Delivery Network，內容傳遞網路）。
@@ -23,7 +22,6 @@ related: [02-Behaviors.md, 03-Caching.md, 04-Origins.md, ../VPC/VPC-Basics.md]
 - 應用程式**不一定要放在 AWS**，也可以用 CloudFront。
 
 ---
-
 ## 1. 同一個網域，送去不同地方
 
 使用者只看到 `app.example.com`，CloudFront 按路徑把 request 轉走：
@@ -50,7 +48,6 @@ flowchart LR
 - **保護後面的機器**：S3 不用公開，EC2 可以設成只接受 CloudFront 的連線，見 [05-Security.md](05-Security.md)。
 
 ---
-
 ### 1.1 使用者看到的網址，和實際的 origin
 
 | 使用者看到的網址 | 實際的 origin |
@@ -68,7 +65,6 @@ flowchart LR
 > 這種做法叫 **reverse proxy**，和 Nginx 把 `/api` 轉去後端是同一個概念。CloudFront 多了 cache 和全球節點。
 
 ---
-
 ## 2. CloudFront 和 AWS 是什麼關係？
 
 CloudFront 是 AWS 的其中一項服務，和 EC2、S3 一樣，用同一個 AWS 帳號和帳單。
@@ -91,7 +87,6 @@ CloudFront 是 AWS 的其中一項服務，和 EC2、S3 一樣，用同一個 AW
 > 其他公司也有同類的 CDN，例如 Cloudflare、Akamai、Fastly。
 
 ---
-
 ## 3. 在 AsistAI 部署裡的設定
 
 這些坑和 CloudFront 有關，細節在 [aws-deployment-explained.md](../../../plan/asistapp-aws-deployment/aws-deployment-explained.md)：

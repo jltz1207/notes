@@ -6,11 +6,10 @@
 - `async/async-connection-pools.md` 和 `concept/01-connections-and-sessions/03-connection-pooling.md` 主題重疊，所以搬到 concept 系列，成為 `06-async-engine-and-pool.md`。
 - 原本 `troubleshooting.md` 裡的 pgAdmin 快捷鍵併入 `02-psql-and-pgadmin.md`。stale connection bug 經過通用化，獨立成 `05`。
 - `images/`（image21–31.png）沒有被任何 note 引用，內容都是現有文字的截圖，已用 `git rm` 刪除。
-- 每篇的結構：frontmatter → TL;DR → 編號章節 → Self-Test。
+- 每篇的結構：frontmatter → TL;DR → 編號章節（不加 Self-Test）。
 - 這次重構**沒有 PostgreSQL 環境**，依使用者決定不另外架設。只做了離線檢查（libpq URL 解析、套件原始碼與 signature、SQLite 上的 SQLAlchemy session 行為、thread 記憶體量測）。其餘內容標「未實測」或「推論」。
 
 ---
-
 ## 狀態
 
 | 檔案 | 狀態 |
@@ -24,7 +23,6 @@
 | ../concept/01-connections-and-sessions/06-async-engine-and-pool.md | ✅ 完成；gather 用 SQLite 實測 |
 
 ---
-
 ## 待辦
 
 - [ ] 有 PostgreSQL 環境時，依序實測並把「未實測」改成實際輸出：

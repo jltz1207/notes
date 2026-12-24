@@ -26,7 +26,6 @@ related:
 - **HRESS**：用現時的 rank，由最精確到最寬鬆試 4 層（`5` = 全部），每層先試「試用期後」的設定。平時用 `GetSuitableLeavePolicy()`；`getLvPolicy()` 只在 grant 特別假期時用。
 
 ---
-
 ## 1. leave rank 的篩選條件
 
 | 條件 | `HRM_LR_LEAVE_RANK` 欄位 | 對同工的哪一欄 |
@@ -78,7 +77,6 @@ related:
 - `LR_HAS_SERVICE = 'F'` 時不看年資。
 
 ---
-
 ## 2. mbx
 
 mbx 有兩處揀 policy：每月的 AL schedule job（<u>Section 2.1</u>），以及 HR 在 mbx 代同工請假（<u>Section 2.2</u>）。
@@ -164,7 +162,6 @@ HR 在 mbx `wcFramework/HR/Personnel/applyLeave.aspx` 申請時，用 `LeaveBO.g
 > - 影響（推論，未用 DB 實測）：如果某個 rank 的 AL 按長工 / 合約設定了不同 policy，HR 在 mbx 代同工請假時可能揀錯。
 
 ---
-
 ## 3. HRESS
 
 HRESS 有兩個揀 policy 的 function：
@@ -284,7 +281,6 @@ and ((lr.LR_HAS_SERVICE = 'F') or ( lr.lr_has_service = 'T' and
 
 
 ---
-
 ## 4. 兩邊的分別
 
 | | mbx AL job | HRESS |

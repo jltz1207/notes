@@ -19,7 +19,6 @@ related: ["[[Process vs Thread vs Coroutine]]", "[[IO-bound vs CPU-bound]]", "[[
 - kernel **只看得到 process 和 thread**，看不到 coroutine。coroutine 的切換完全發生在 user space。
 
 ---
-
 ## 1. user space 與 kernel space
 
 ```mermaid
@@ -54,7 +53,6 @@ flowchart TB
 `socket.recv()`、`time.sleep()`、`threading.Thread.start()`，最後都會變成一個或多個 syscall。
 
 ---
-
 ## 2. file descriptor：kernel 給你的「號碼牌」
 
 打開檔案、建立 socket、建立 pipe 時，kernel 會回傳一個整數 **fd**，之後都用這個號碼操作它。
@@ -90,7 +88,6 @@ OSError: [Errno 24] Too many open files
 → 用 `ulimit -n` 查詢與調整；container 則在 runtime 設定。
 
 ---
-
 ## 3. blocking vs non-blocking socket
 
 | 模式 | `recv()` 沒資料時 |
@@ -103,7 +100,6 @@ non-blocking 只解決了一半的問題：不會被卡住，但**什麼時候�
 → 答案是交給 kernel 通知：**I/O multiplexing（epoll）**。
 
 ---
-
 ## 4. epoll：event loop 的核心
 
 ### 4.1 運作方式
@@ -189,7 +185,6 @@ echo: hello 2
 | `sel.register(conn, ...)` | `await reader.read()` 內部幫你登記 |
 
 ---
-
 ## 5. timer：用 epoll 的 timeout 實現
 
 `await asyncio.sleep(1)` **不會**讓 thread 睡 1 秒，也不會開額外的 thread。event loop 每一輪會算出「最近一個 timer 還有多久到期」，把它當作 `select()` 的 timeout 傳給 kernel：
@@ -216,7 +211,6 @@ print(round(time.perf_counter() - start, 2))  # 0.3 — the timeout itself is th
 ```
 
 ---
-
 ## 6. 一般檔案：epoll 幫不上忙
 
 ```python
@@ -249,7 +243,6 @@ loop.add_reader(f.fileno(), callback)
 > Linux 5.1+ 的 **io_uring** 是真正的非同步 I/O 介面，可以處理檔案。uvloop 底層的 libuv 在 Linux 上會用它處理部分檔案操作。下面 <u>Section 9</u> 的實測中也看得到 `io_uring` 的 fd。標準的 asyncio loop 沒有使用它。
 
 ---
-
 ## 7. TCP：在 `accept()` 之前 kernel 已經做了很多事
 
 ```mermaid
@@ -283,7 +276,6 @@ sequenceDiagram
 TLS 加解密**不在** kernel，是由 user space 的 `ssl` module（或前面的 Nginx）處理。
 
 ---
-
 ## 8. kernel 管理的其他資源
 
 ### 8.1 CPU 排程：只看得到 thread
@@ -313,7 +305,6 @@ kernel 不知道 coroutine 的存在。在 kernel 眼中，一個跑著 1 萬個
 | child process 結束 | `SIGCHLD` | parent 得知 worker 死掉，可以重新啟動 |
 
 ---
-
 ## 9. 實測：從 `/proc` 看一個 uvicorn worker
 
 啟動一個 uvicorn worker，打過一次 `def` endpoint 和一次 `async def` endpoint 之後，讀取 `/proc/<pid>/fd` 和 `/proc/<pid>/task/*/wchan`（每條 thread 目前停在 kernel 的哪個函式）：
@@ -340,7 +331,6 @@ thread AnyIO worker th…  state=S (sleeping)  kernel-wait=futex_do_wait   ← r
 這台環境沒有 `strace`。有的話可以用 `strace -f -e trace=epoll_wait,accept4,recvfrom,sendto -p <pid>`，直接看到每個 request 觸發的 syscall。
 
 ---
-
 ## 10. 全貌：各層分工
 
 ```
@@ -353,29 +343,3 @@ OS kernel         → TCP/IP、epoll 就緒通知、thread 排程、memory 隔�
 ```
 
 uvicorn 的 process 與 event loop 模型見 `code/python/fastapi/server/03-process-and-event-loop-model.md`。
-
----
-
-## Self-Test
-1. 什麼是 file descriptor？為什麼連線太多會出現 `Too many open files`？
-2. non-blocking socket 解決了什麼問題？還缺什麼？
-3. 為什麼一條 thread 可以同時處理上千個連線？kernel 在其中扮演什麼角色？
-4. `await asyncio.sleep(1)` 期間，event loop thread 在做什麼？
-5. 為什麼 async 讀檔的底層通常是 thread pool？
-6. uvicorn 呼叫 `accept()` 之前，TCP 連線處於什麼狀態？存在哪裡？
-7. kernel 知道 coroutine 的存在嗎？
-8. 為什麼 `kill -9` 時 lifespan 的 shutdown 不會執行？
-
-<details>
-<summary>答案</summary>
-
-1. kernel 用來代表已開啟 I/O 對象（檔案、socket、pipe…）的整數編號。每條連線占一個 fd，數量超過 process 的上限（`ulimit -n`）就無法再開。
-2. 讓 I/O 呼叫不會卡住 thread；但沒有告訴你「什麼時候該再試」，一直重試會浪費 CPU。缺的是就緒通知（epoll）。
-3. thread 透過 epoll 把「盯著所有 socket」的工作交給 kernel，自己睡在 `epoll_wait`，只有在某些 socket 就緒時才被叫醒處理。
-4. 如果沒有其他工作，它睡在 `epoll_wait` 裡，timeout 設成最近一個 timer 的剩餘時間。時間到或有 I/O 就緒時就被叫醒。
-5. epoll 不支援一般檔案（登記會得到 `EPERM`），沒有辦法做就緒通知，只能把 blocking 的讀檔丟到 worker thread。
-6. 三方交握已經完成，連線在 kernel 的 accept queue 裡排隊等待被 `accept()`。
-7. 不知道；kernel 只排程 process 和 thread。coroutine 的切換由 event loop 在 user space 完成。
-8. `SIGKILL` 無法被捕捉，kernel 直接終止 process，Python 沒有機會執行任何清理程式碼。
-
-</details>

@@ -46,7 +46,6 @@ Claude Code ──(輸入端: 灌一包 JSON)──→ 你的 hook ──(輸出
 | `transcript_path` | 這次對話逐字稿的檔案路徑 |
 
 ---
-
 #### `(2) **SessionStart 專屬欄位**`（只有這個 event 才給）：
 
 **`source`——這次 session「怎麼開的」**

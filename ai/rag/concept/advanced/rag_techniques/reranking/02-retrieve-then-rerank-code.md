@@ -115,21 +115,3 @@ flashrank model: ms-marco-MultiBERT-L-12
 > - 原筆記註解寫「Flashrank uses ms-marco-TinyBERT-L-6-v2」。實測 `FlashrankRerank` 的 `DEFAULT_MODEL_NAME = "ms-marco-MultiBERT-L-12"`（`langchain_community/document_compressors/flashrank_rerank.py`）；`flashrank.Ranker()` 自己的預設是 `ms-marco-TinyBERT-L-2-v2`。兩者都不是 L-6。要指定模型用 `FlashrankRerank(model="...")`。
 > - 原筆記用 `doc.metadata.get("relevance_score", "N/A")` 再 `f"{score:.4f}"`。如果真的拿到 `"N/A"`，對字串做 `:.4f` 會丟 `ValueError`；這裡改成 `!r` 直接印。
 > - 原筆記標題是「Context Retrieval + Hybrid Search + Rerank」，但 code 只有 dense + rerank，本篇在 TL;DR 說明怎麼接成完整版。
-
----
-## Self-Test
-
-1. 在 retrieve-then-rerank 裡，`ContextualCompressionRetriever` 的 `base_retriever` 和 `base_compressor` 各負責哪一階段？
-2. `FlashrankRerank(top_n=2)` 會不會把低分文件過濾掉？
-3. `FlashrankRerank` 和 `flashrank.Ranker()` 的預設模型分別是什麼？
-4. 要把本篇 code 接成「contextual + hybrid + rerank」完整版，要換掉哪兩樣東西？
-
-<details>
-<summary>答案</summary>
-
-1. `base_retriever`：Stage 1 recall（bi-encoder 撈候選）；`base_compressor`：Stage 2 precision（cross-encoder 重排並截斷）。
-2. 不會。`top_n` 是固定筆數，實測第二名只有 0.0016 仍被回傳。
-3. `FlashrankRerank`：`ms-marco-MultiBERT-L-12`；`flashrank.Ranker()`：`ms-marco-TinyBERT-L-2-v2`。
-4. `base_retriever` 換成 BM25 + dense 的 `EnsembleRetriever`；文件換成 contextual ingestion 產出的 contextual docs。
-
-</details>

@@ -13,7 +13,6 @@
 > 本篇內容引自官方文件，未實測。標「推論」的是從其他欄位推出來的。
 
 ---
-
 ## 1. 四種 environment
 
 | 選項 | 在哪裡跑 | 關掉 app 或電腦後 |
@@ -28,7 +27,6 @@
 - **WSL**：用的是那個 distribution 的 Linux toolchain 和原生路徑，不是 Windows 的。
 
 ---
-
 ## 2. 在哪裡選
 
 ### 2.1 Environment selector
@@ -40,7 +38,6 @@
   - Windows：`Ctrl+Alt+1–9`
 
 ---
-
 ### 2.2 新增 environment
 
 - 在 selector 選單最下面點 **Choose environment**。
@@ -52,14 +49,12 @@
 > Desktop 會根據你最近用過的資料夾，自動建立**最多 8 個** Local 或 SSH environment，都可以編輯或刪除。
 
 ---
-
 ### 2.3 設定 Cloud environment
 
 - 網路存取和環境變數在 **Configure cloud environments** 頁面設定。
 - 也可以在 selector 裡把滑鼠移到某個 environment 上，點**齒輪圖示**編輯。
 
 ---
-
 ## 3. Environment 卡片和 Remote Control
 
 session details panel 裡的 **Environment** 卡片會顯示：

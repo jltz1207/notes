@@ -14,7 +14,6 @@
 ```
 
 ---
-
 ## 和 .net 比較
 
 | 項目 | C#（System.ComponentModel） | Python（Pydantic） |
@@ -31,7 +30,6 @@ C# 把 JSON deserialize 成 class 時，通常不是完全成功，就是拋出�
 - **Pydantic 的例子**：它會嘗試「修正」資料。定義 `int` 而收到 `'123'` 時，自動轉成整數 `123`。處理網頁輸入時彈性大很多。
 
 ---
-
 ## Code 範例 1：基本用法
 
 ```python
@@ -64,7 +62,6 @@ except Exception as e:
 ```
 
 ---
-
 ## Code 範例 2：Staff CRUD schema（三個 model 的 pattern）
 
 ```python
@@ -182,7 +179,6 @@ async def update_staff(staff_id: int, staff_in: StaffUpdate):
 - **JavaScript**：`const newStaff = { id: 1, ...staffIn, isActive: true };`
 
 ---
-
 ## Code 範例 3：寫入 DB
 
 ```python

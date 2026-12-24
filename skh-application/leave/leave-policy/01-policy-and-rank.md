@@ -27,7 +27,6 @@ related:
 - 兩個表都在 HRMIS2（mbx）設定，HRESS 只讀。
 
 ---
-
 ## 1. 兩個表的分工
 
 | 表 | 一行代表 | 例子 |
@@ -39,7 +38,6 @@ related:
 - 同一個 rank、同一種 leave type 可以有多條 leave rank，用聘用類別、全職 / 兼職、年資、試用期分開（見 [03-how-policy-is-chosen.md](03-how-policy-is-chosen.md)）。
 
 ---
-
 ## 2. 同工怎樣連到 policy
 
 ```
@@ -54,7 +52,6 @@ HRM_SPI_STAFF_PERSONAL_INFO（同工）
 - 欄位的連接見 [../leave-tables/0_leave-tables.md](../leave-tables/0_leave-tables.md) <u>Section 2.1</u>。
 
 ---
-
 ## 3. 在哪裏設定（mbx）
 
 | 設定 | 頁面 | 寫 DB |

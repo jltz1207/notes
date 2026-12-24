@@ -15,7 +15,6 @@ related: ["[[Concurrency vs Parallelism]]", "[[GIL]]", "[[Python asyncio]]", "[[
 - 由重到輕：process ⊃ thread ⊃ coroutine。
 
 ---
-
 ## 1. 結構關係
 ```
 Process A                          Process B
@@ -57,7 +56,6 @@ flowchart TB
 - event loop 只用一條 thread 做排程和執行 coroutine；blocking 的工作交給旁邊的 worker thread
 
 ---
-
 ## 2. 比較
 
 | | process | thread | coroutine |
@@ -72,7 +70,6 @@ flowchart TB
 | Python 工具 | `multiprocessing` | `threading` | `asyncio` |
 
 ---
-
 ## 3. preemptive vs cooperative
 
 這是 thread 和 coroutine 最本質的差異。
@@ -116,11 +113,10 @@ sequenceDiagram
 | 一個任務不讓出會怎樣 | OS 仍會切走，其他 thread 照跑 | **整個 event loop 卡死** |
 
 > [!tip] 各有代價
-> - thread：不用改寫程式碼，但要小心 race condition。見 [[Race Condition and Lock]]。
+> - thread：不用改寫程式碼，但要小心 race condition。見 [Race Condition and Lock](../02-threading/02!-race-condition-and-lock.md)。
 > - coroutine：切換可預測、成本低，但**每個人都要守規矩**，任何 blocking 呼叫都會拖垮全部。
 
 ---
-
 ## 4. 在 Python 中怎麼看到它們
 
 ```python
@@ -138,7 +134,6 @@ asyncio.run(show())
 ```
 
 ---
-
 ## 5. 選擇指南
 
 | 需求 | 選擇 |
@@ -147,21 +142,3 @@ asyncio.run(show())
 | 呼叫只有 sync 版本的 blocking library | thread（`to_thread`、`ThreadPoolExecutor`） |
 | CPU 密集計算要用滿多核心 | process（`ProcessPoolExecutor`） |
 | 需要隔離（一個 crash 不影響其他） | process |
-
----
-
-## Self-Test
-1. 兩條 thread 可以直接讀寫同一個 Python list 嗎？兩個 process 呢？
-2. 為什麼 coroutine 較少需要 lock？什麼情況下還是需要？
-3. 一個 coroutine 內有 `while True: pass`，會發生什麼事？換成 thread 呢？
-4. 為什麼 asyncio 可以開 10 萬個 coroutine，卻很難開 10 萬條 thread？
-
-<details>
-<summary>答案</summary>
-
-1. thread 可以（共享 memory，但要注意 race condition）；process 不行，要透過 IPC 傳送 pickle 後的資料。
-2. coroutine 只在 `await` 切換，兩個 `await` 之間的程式碼不會被打斷。但如果「讀取 → `await` → 寫回」跨越了 `await`，其他 coroutine 可能在中間修改資料，此時仍需 `asyncio.Lock`。
-3. coroutine：永不讓出，整個 event loop 卡死。thread：OS 仍會切換，其他 thread 可以繼續跑（雖然會搶 GIL）。
-4. 每條 thread 有自己的 OS stack 和 kernel 資源；coroutine 只是一個小的 Python 物件。
-
-</details>

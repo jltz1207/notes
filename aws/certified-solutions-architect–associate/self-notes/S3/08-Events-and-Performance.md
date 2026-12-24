@@ -12,7 +12,6 @@ related: [01-S3-Basics.md, 05-Storage-Classes.md, 07-Sharing-and-Protection.md]
 > 標 **[文件]** 的說法對照過 AWS 官方文件，來源在文末。沒有在 AWS 上實測，bucket 是示意。
 
 ---
-
 ## TL;DR
 
 - **Event notification**：檔案一上傳，就自動通知 SQS、SNS、Lambda 或 EventBridge。
@@ -21,7 +20,6 @@ related: [01-S3-Basics.md, 05-Storage-Classes.md, 07-Sharing-and-Protection.md]
 - **大量 object**：用 Batch Operations 一次處理。
 
 ---
-
 ## 1. 上傳後自動處理
 
 如果 AsistAI 改用 S3 存文件，上傳 `report.pdf` 就可以自動觸發 ingest（示意，不在現在的計劃裡）：
@@ -38,7 +36,6 @@ flowchart LR
 - **可能重複送，也不保證次序** **[文件]**。所以 worker 處理同一個檔案兩次，結果要一樣，即 idempotent（冪等）。
 
 ---
-
 ### 1.1 通知送去哪裡？
 
 | 目的地 | 適合 |
@@ -55,7 +52,6 @@ flowchart LR
 > Lambda 把縮圖寫回**同一個** bucket，又會觸發自己。用兩個 bucket，或只監聽某個 prefix **[文件]**。
 
 ---
-
 ## 2. 大檔案怎麼加快？
 
 ```mermaid
@@ -87,7 +83,6 @@ flowchart LR
 > - Transfer Acceleration 不 cache，主要用來加快**上傳**。
 
 ---
-
 ## 3. S3 每秒可以處理多少 request？
 
 每個 partitioned prefix 每秒**至少** **[文件]**：
@@ -105,7 +100,6 @@ flowchart LR
 > 用 SSE-KMS 的話，可能會先撞到 KMS 的上限，見 [06-Encryption.md](06-Encryption.md) <u>Section 2</u>。
 
 ---
-
 ## 4. 管理大量 object
 
 | 工具 | 做什麼 | 例子 |

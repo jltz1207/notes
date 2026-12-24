@@ -16,7 +16,6 @@ related: ["[[Task and Future]]", "[[TaskGroup]]", "[[asyncio.to_thread]]"]
 - `asyncio.shield()` 可以保護內部工作不被外層的取消影響。
 
 ---
-
 ## 1. cancel 的運作方式
 
 ```python
@@ -58,10 +57,9 @@ sequenceDiagram
 
 > [!important] 只能在 `await` 處被取消
 > 如果 task 正在跑一段沒有 `await` 的 CPU 迴圈，`cancel()` 要等它碰到下一個 `await` 才會生效。
-> `to_thread` 的 worker thread 更是**完全不會被中斷**，見 [[asyncio.to_thread]] <u>Section 4.2</u>。
+> `to_thread` 的 worker thread 更是**完全不會被中斷**，見 [asyncio.to_thread](../05-event-loop-meets-threads/01-to-thread.md) <u>Section 4.2</u>。
 
 ---
-
 ## 2. 正確處理 `CancelledError`
 
 | 寫法 | 結果 |
@@ -93,7 +91,6 @@ async def good():
 > `asyncio.timeout`、`TaskGroup`、uvicorn 關機流程都依賴 `CancelledError` 往外傳。吞掉它，timeout 可能不會生效，TaskGroup 也可能卡住。
 
 ---
-
 ## 3. timeout
 
 ### 3.1 `asyncio.timeout()`（3.11+，推薦）
@@ -132,7 +129,6 @@ except TimeoutError:
 > **等訊號但最多等 N 秒**：`await asyncio.wait_for(ev.wait(), timeout=5)` 的三種結果（逾時 / 被 `set()` 叫醒 / 早已 `set()`），見 [06-event.md](06-event.md) <u>Section 4</u>。
 
 ---
-
 ## 4. `asyncio.shield()`：保護不被取消
 
 ```python
@@ -147,11 +143,10 @@ async def main():
 ```
 
 - 外層被 cancel 時，只有「等待」被取消，**被 shield 的 task 繼續跑**。
-- 要保留被 shield 的 task 的 reference，否則它可能被 garbage collect（同 [[Task and Future]] <u>Section 4</u>）。
+- 要保留被 shield 的 task 的 reference，否則它可能被 garbage collect（同 [Task and Future](../03-asyncio-core/04-task-and-future.md) <u>Section 4</u>）。
 - 適用：寫入 DB、扣款這類「開始了就要做完」的操作。
 
 ---
-
 ## 5. 取消的傳遞
 
 ```mermaid
@@ -164,25 +159,3 @@ flowchart TB
 ```
 
 取消是**由外往內**傳遞的：外層 task 被 cancel → 它正在 `await` 的東西被 cancel → 一路傳到最內層。每一層用 `finally` 清理自己的資源即可。
-
----
-
-## Self-Test
-1. `task.cancel()` 呼叫後，task 會立刻停止嗎？
-2. 為什麼 `except Exception` 接不到 `CancelledError`？這樣設計的好處是什麼？
-3. 捕捉 `CancelledError` 後 `return` 會造成什麼問題？
-4. `asyncio.timeout()` 和 `wait_for()` 的主要差別？
-5. 什麼時候要用 `asyncio.shield()`？
-6. `await asyncio.wait_for(asyncio.to_thread(blocking_fn), timeout=1)` 超時後，`blocking_fn` 會停止嗎？
-
-<details>
-<summary>答案</summary>
-
-1. 不會；它只是標記，要等 task 下一次 `await` 時才拋出 `CancelledError`。
-2. 它繼承自 `BaseException`；這樣一般的錯誤處理不會意外吞掉取消。
-3. 取消被吞掉，task 看起來正常完成；timeout、TaskGroup 等依賴取消傳遞的機制會失效。
-4. `timeout()` 是 context manager，一個 deadline 包住整段多個 `await`；`wait_for()` 只包一個 awaitable。
-5. 當某個操作一旦開始就必須完成（例如寫 DB），即使外層放棄等待也不能被中斷時。
-6. 不會；`await` 端拋出 `TimeoutError`，但 worker thread 會繼續跑完。
-
-</details>

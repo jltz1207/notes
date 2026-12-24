@@ -20,7 +20,6 @@
 - Singleton：只能有一個 instance
 
 ---
-
 ## Code
 
 ### Factory

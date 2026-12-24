@@ -91,7 +91,6 @@ Using `@asynccontextmanager` allows you to completely bypass writing a custom cl
 - `__aexit__(self, exc_type, exc_val, exc_tb)`
 
 ---
-
 ## Logic
 
 | 進入階段 (`__aenter__`)： when running `async with template()` , Decorator intercepts, and 啟動Generator execute codes in the blocks，until `yield` 那一行 交出控制權 (`yield`)： Generator 會在 `yield` 這一行立刻凍結它的狀態機 `yield` 右邊的物件會被 `__aenter__` 捕獲，並直接賦值給 `as` 後面的變數。 沙盒執行中： 此時，run `async with` code block此時 Generator 在記憶體中處於暫停（凍結）狀態，它完整地保留了當下的區域變數、資料庫連線或 Socket 控制權。 結束階段 (`__aexit__`)： finished running  `async with` code block（或者中間突然崩潰噴出 Error） 控制權會一秒跳回 Generator。它會從剛才 `yield` 凍結的地方解凍（喚醒），並繼續執行 `yield` 以下的所有清理程式碼。  |
@@ -134,7 +133,6 @@ class ManualAsyncContextManager:
 ```
 
 ---
-
 ## Demo Code 
 
 ### Pattern A \- 純粹清理模式 (`try...finally`) 

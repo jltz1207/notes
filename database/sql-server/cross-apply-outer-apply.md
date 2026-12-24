@@ -11,7 +11,6 @@ related: []
 > 查證日期：2026-12-16 ｜ 在 SQL Server 2019（15.0，LocalDB）用假資料實測，輸出都是真實結果。
 
 ---
-
 ## TL;DR
 
 - `APPLY` 像 for-each loop：對左邊**每一行**執行一次右邊的 subquery，再把結果接上去。
@@ -22,7 +21,6 @@ related: []
 - 最常見用途：為每一行找「最接近 / 最新的一筆」（`TOP 1` + `ORDER BY`）。
 
 ---
-
 ## 1. 問題：每張假要配哪一筆 txn？
 
 txn table 沒有 `leave_id`，只能用時間配對。要找的是 patch（`2026-11-30 17:42:40`）**之後**的批核 txn。
@@ -68,7 +66,6 @@ leave_id|txn_id|cre_dt
 > 兩筆 txn 只差約 1.5 秒，都在 5 秒內，所以每張假配到兩筆，變成重複行。
 
 ---
-
 ## 2. CROSS APPLY：每張假只取最接近的一筆
 
 ```sql
@@ -96,7 +93,6 @@ leave_id|txn_id|cre_dt
 - 103 **消失**：它的 txn 早於 patch，subquery 沒有結果。這裏正好用來過濾「patch 後才批核」。
 
 ---
-
 ## 3. OUTER APPLY：找不到也保留
 
 同一句 SQL，只把 `CROSS` 改成 `OUTER`：
@@ -125,7 +121,6 @@ flowchart LR
 > 這和 `LEFT JOIN` 的陷阱一樣：右邊的條件要寫在 subquery **裏面**。
 
 ---
-
 ## 4. 怎樣選
 
 | 想要 | 用 |
@@ -141,7 +136,6 @@ Msg 4104: The multi-part identifier "l.staff_id" could not be bound.
 ```
 
 ---
-
 ## 5. 要留意
 
 - **`TOP 1` 一定要配 `ORDER BY`**：否則取到哪一筆沒有保證（引自官方文件，未實測）。

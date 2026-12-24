@@ -31,7 +31,6 @@ def read_user_me(current_user: str = Depends(get_current_user)):
 ```
 
 ---
-
 # Setup
 
 ## 1. uv add "python-jose[cryptography]"

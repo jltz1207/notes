@@ -13,7 +13,6 @@
   ```
 
 ---
-
 ## SQLAlchemy ORM setup
 
 ```text
@@ -60,7 +59,6 @@ def get_db():
 - **get_db()**：FastAPI dependency，替每個 request 提供乾淨的 database session
 
 ---
-
 ### schemas/user.py
 
 ```python

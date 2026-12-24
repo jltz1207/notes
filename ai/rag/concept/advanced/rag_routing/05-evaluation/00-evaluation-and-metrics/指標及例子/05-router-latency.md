@@ -24,7 +24,6 @@ p99 = 4200ms —> 99% 比它快，只有最慢的 1% 超過它
 **p50 為什麼不夠**：180ms 的 p50 會讓你在本機開發時完全感覺不到問題——你自己測十次都很快。尾巴只在線上流量才看得到，主要來自 provider 側排隊。
 
 ---
-
 ## 跟前四條指標的 Trade off
 
 | 想做的事 | accuracy 影響 | latency 影響 |
@@ -60,7 +59,6 @@ p99 = 4200ms —> 99% 比它快，只有最慢的 1% 超過它
 > **最終分類**：`【帳務問題】`
 
 ---
-
 ## 修法順序
 
 | | 做法 | 為什麼在這個位置 |
@@ -73,7 +71,6 @@ p99 = 4200ms —> 99% 比它快，只有最慢的 1% 超過它
 | 5 | 換小模型 / 微調小分類器 | 最後手段 |
 
 ---
-
 ### Application caching 
 
 `cache[standalone_query] = 分類`
@@ -114,7 +111,6 @@ resolver_key = f"{kb_id}:resolver:{history_hash}:{raw_query_hash}"
 Cache 裡存的是一堆 (向量, router 輸出) 的配對。查詢就是一次向量搜尋——沒有任何生成，沒有任何推理。
 
 ---
-
 ### 砍 prompt (前提：沒有prompt caching)
 
 「從 20 條精簡到 8 條高品質的」——這條的 accuracy 可能反而變好，原因就是前面說的注意力稀釋。
@@ -124,7 +120,6 @@ Cache 裡存的是一堆 (向量, router 輸出) 的配對。查詢就是一次�
 **表格漏掉的一項：prompt caching。** 如果你的 provider 支援（Anthropic、OpenAI、Gemini 都有），router 的固定 prompt 部分可以被 cache 住，重複呼叫時 prefill 幾乎免費。這會讓「砍 prompt」的收益大幅下降——因為長 prompt 的成本本來就被 cache 吃掉了。**所以第 2 步之前應該先確認有沒有開 prompt caching**，開了的話這步可能根本不用做。
 
 ---
-
 ### 限 max_tokens/structured output (output token)
 
 「設 32 就夠」——前提是**沒有用 CoT**。如果輸出格式是 `{"route": "GLOBAL", "confidence": 0.87}`，32 綽綽有餘。

@@ -4,10 +4,9 @@
 
 `VectorStore` 這個抽象介面**沒有** `get_all()`。要撈全部 documents 必須往下打穿到底層 client，做法因 vector store 而異。
 
-如果你發現自己經常需要這個操作，通常代表架構有問題 → 見 [[#架構層面的反思]]。
+如果你發現自己經常需要這個操作，通常代表架構有問題 → 見 [架構層面的反思](#5-架構層面的反思)。
 
 ---
-
 ## 1. 為什麼 LangChain 不提供這個方法
 
 這不是疏漏，是刻意的設計決策。
@@ -33,7 +32,6 @@
 > 抽象層應該只承諾所有實作都能履行的契約。無法統一的能力，留給使用者直接呼叫底層 client。
 
 ---
-
 ## 2. Chroma
 
 ### 2.1 基本用法
@@ -129,7 +127,6 @@ count = vectorstore._collection.count()
 底線前綴代表 private attribute，版本升級可能改動。不要寫進 production 邏輯，需要 count 的話建議自己維護在 PostgreSQL 那側。
 
 ---
-
 ## 3. 各 vector store 對照
 
 | Vector store | 取得全部的方式 | 支援 filter | 支援分頁 | 備註 |
@@ -158,7 +155,6 @@ FAISS 本身**只存向量**，`page_content` 和 metadata 存在外掛的 `InMe
 適合小規模、read-heavy 的場景，不適合當多租戶系統的主要 store。
 
 ---
-
 ## 4. 多租戶場景的注意事項
 
 > [!danger] `.get()` 會繞過 retriever 層的 scope filter
@@ -187,7 +183,6 @@ class KnowledgeBaseStore:
 把裸的 `vectorstore` 物件包在 service class 裡，不讓上層直接碰到。這跟「用 hook 做 deterministic enforcement，而不是靠 prompt 提醒」是同一個思路 —— **能用結構強制的，就不要靠約定**。
 
 ---
-
 ## 5. 架構層面的反思
 
 如果「列出全部 documents」是高頻需求，代表 vector store 被當成 source of truth 在用了。

@@ -135,7 +135,6 @@ ultimate_safe_chain = main_rag_chain.with_fallbacks([backup_chain])
 
 
 ---
-
 ## 為什麼有時候我們不只單做 Retriever 的 Fallback，還要保留「全鏈 Fallback」 
 
 **A) 局部 Fallback 只能解決「該零件本身」的故障，但無法防禦「跨零件的連鎖效應」或「全面性的毀滅災難」**

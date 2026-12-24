@@ -24,7 +24,6 @@ related:
 > - 不同 Windows 使用者、不同電腦 → 兩個 skill 都不涵蓋；不同電腦不建議同步 transcript。
 
 ---
-
 ## 1. 判斷流程
 
 ```mermaid
@@ -40,7 +39,6 @@ flowchart TD
 - WSL 雖然也在同一台電腦、同一個 Windows 使用者，但 WSL 的 `~/.claude` 是 Linux 那邊的資料夾（[../memory/0_concept.md](../memory/0_concept.md) <u>Section 1.3</u>）。
 
 ---
-
 ## 2. 各情境要處理什麼
 
 | 情境 | Transcript | Desktop metadata | 方法 |
@@ -53,7 +51,6 @@ flowchart TD
 > 對照 memory：不同電腦之間，memory 可以用 junction 接到 git repo 同步（[../memory/1_dotfiles-junction.md](../memory/1_dotfiles-junction.md)），transcript 則不建議這樣做。
 
 ---
-
 ## 3. `/sync:sync-all-desk-session`：換帳號
 
 ### 3.1 做什麼
@@ -84,7 +81,6 @@ flowchart TD
 - 完成後要重新啟動 desktop app，側欄才會出現。
 
 ---
-
 ## 4. `/sync:sync-wsl`：WSL ↔ Windows
 
 ### 4.1 做什麼
@@ -115,7 +111,6 @@ flowchart TD
 - 兩邊在上次同步後各自長大的 session 算 conflict，兩份都不動，由你決定留哪份。
 
 ---
-
 ## 5. 共通注意事項
 
 > [!warning] 複製之後就是兩份，各自更新

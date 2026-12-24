@@ -13,7 +13,6 @@ related: [01-S3-Basics.md, 04-Versioning-and-Replication.md]
 > - 價格來自課程 slides（v49，us-east-1），**未能在官網核對**，只用來比較高低。
 
 ---
-
 ## TL;DR
 
 - **Storage class** 決定一個 object 的存放價錢和取回方式。
@@ -22,7 +21,6 @@ related: [01-S3-Basics.md, 04-Versioning-and-Replication.md]
 - **Lifecycle rule** 自動把舊檔案搬去便宜的 class，或到期刪除。
 
 ---
-
 ## 1. 每日備份，30 天後幾乎不會再讀
 
 `asistai-backups` 有 100 GB 備份，放在不同 class，每月存放費大約是：
@@ -36,7 +34,6 @@ related: [01-S3-Basics.md, 04-Versioning-and-Replication.md]
 > 所以問題不是「哪個最便宜」，而是**多久讀一次、可以等多久**。
 
 ---
-
 ## 2. 怎麼選？
 
 ```mermaid
@@ -68,7 +65,6 @@ flowchart TD
 > **IA** 是 Infrequent Access，不常存取。
 
 ---
-
 ### 2.1 Glacier 取回要多久？
 
 | | Expedited | Standard | Bulk |
@@ -79,7 +75,6 @@ flowchart TD
 以上來自 **[文件]**。Glacier Instant Retrieval 是即時的，不用先取回。
 
 ---
-
 ### 2.2 Intelligent-Tiering 怎麼運作？
 
 它按實際讀取情況自動搬 **[文件]**：
@@ -97,7 +92,6 @@ flowchart TD
 > - 延遲低於 10 毫秒，適合 AI 訓練等大量讀取（來自 slides）。
 
 ---
-
 ## 3. Lifecycle rule：自動搬和自動刪
 
 ```mermaid
@@ -124,7 +118,6 @@ flowchart LR
 > **考試常見的「30 天」規則**：從 Standard 搬去 IA，要先放滿 30 天。這次看的官方頁面只寫 30 天是 IA 的最少收費天數，沒有找到這條規則，所以未查證。
 
 ---
-
 ### 3.1 例子：刪除後 30 天內要馬上救回，一年內可以等 48 小時
 
 1. 開 versioning，刪除只會加 delete marker。
@@ -133,7 +126,6 @@ flowchart LR
 4. 365 天後永久刪除。
 
 ---
-
 ### 3.2 不知道該設幾天？
 
 **Storage Class Analysis** 會分析讀取情況，告訴你多少天之後適合搬。

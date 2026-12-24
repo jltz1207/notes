@@ -20,7 +20,6 @@ status: in-progress
 後端（FastAPI + LangGraph + Chroma + Postgres）已可用 docker compose 在本機跑起來，下一步是做一個前端，並部署到 AWS。
 
 ---
-
 ## 1. 現況：影響架構的事實
 
 | 現況 | 位置 | 影響 |
@@ -37,7 +36,6 @@ status: in-progress
 > 結論：第一版最務實的是「**單台 EC2 跑 container + 持久 EBS**」。要水平擴展（ECS / Fargate）得先把 storage 改 S3、Chroma 換成獨立服務，見 <u>Phase 4</u>。
 
 ---
-
 ## 2. 目標架構（第一版）
 
 ```mermaid
@@ -55,7 +53,6 @@ flowchart LR
 - GitHub Actions 用 OIDC role 推 image 到 ECR，不存 AWS access key。
 
 ---
-
 ## 3. 分階段計劃
 
 ### Phase 0：後端準備（本機，約 1–2 天）
@@ -196,7 +193,6 @@ Chat 的 SSE 事件處理：
 | 想省錢 | Postgres 改回 EC2 上的 container（省 RDS，但備份自己處理） |
 
 ---
-
 ## 4. 成本粗估（未查證，以 AWS Pricing Calculator 為準）
 
 | 項目 | 每月約 |
@@ -207,7 +203,6 @@ Chat 的 SSE 事件處理：
 | LLM API | 另計 |
 
 ---
-
 ## 5. 待決定
 
 - [ ] Postgres：RDS（建議）或 EC2 上的 container。

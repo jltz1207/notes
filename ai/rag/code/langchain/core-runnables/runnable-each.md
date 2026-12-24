@@ -14,7 +14,6 @@ batch_sum.invoke([{"doc": d1}, {"doc": d2}])   # ['摘要1', '摘要2']
 ```
 
 ---
-
 ## `.map()` vs `.batch()` — 最容易搞錯的一點
 
 | | `.map()` | `.batch()` |
@@ -34,7 +33,6 @@ chain = split_into_chunks | summarize.map() | merge_summaries
 > 需要「管線中的一節」又要並行時，用 `RunnableLambda(lambda xs: summarize.batch(xs))` 包一層。
 
 ---
-
 ## 相關
 
 - 多個**不同**分支同時跑（不是同一條 chain 套 list）→ [runnable-parallel.md](runnable-parallel.md)

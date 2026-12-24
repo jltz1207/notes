@@ -28,7 +28,6 @@ related:
 - 寫入的表：`HRM_LEAVE_BALANCE`（AL 那行）、`HRM_LBT_LEAVE_BAL_TXN`（accrual / forfeit 紀錄）、`HRM_SC_SCHEDULE_CONTROL`（排程狀態）。
 
 ---
-
 ## 1. 呼叫鏈
 
 | 層 | 檔案 | 做甚麼 |
@@ -43,7 +42,6 @@ related:
 > 誰去呼叫 `executeScheduleJob.aspx`（例如 Windows Task Scheduler），repo 裡看不到。
 
 ---
-
 ## 2. 排程控制（`ScheduledJob.doJob()`）
 
 排程狀態存在 `HRM_SC_SCHEDULE_CONTROL`，每個 job 一行（`SC_BATCH_JOB_ID = 'SCHEDULE_JOB_AL_SKH'`）：
@@ -66,7 +64,6 @@ related:
 - AL job 只跑一次就停（`once = true`）；只有 Kong Yum 的 job 會連續補跑，最多 7 次。
 
 ---
-
 ## 3. 主流程（`LeaveScheduledJob.execute()`）
 
 | 步驟 | 程式 | 做甚麼 |
@@ -83,7 +80,6 @@ related:
 - 第 4 步先於第 5 步：新同工第一次派 accrual 時日期還未計算，會走「No Forfeit Period」分支直接加進 `bal`（推論，從程式碼讀出）。
 
 ---
-
 ## 4. forfeit（`AlScheduledJobSkh.grantLeave()`）
 
 >- **forfeit (過期)**：到了 `forfeit_dt`，舊 `bal` 用不完的部分被清走，記一筆 `LBT_TXN_TYPE = 100000003`。
@@ -94,7 +90,6 @@ related:
 <br/>
 
 ---
-
 ### **怎樣判斷要 forfeit**：
 - `grantLeave()` 要三個條件都成立（`AlScheduledJobSkh.cs:88-91`）。
 - 1、2 決定**走不走「分兩份 + 到期 forfeit」的邏輯**，3 決定**這個月是否到期**。
@@ -158,7 +153,6 @@ if (lastStatus.NextExecDate >= originalBalance.annualLeaveForfeitDate)
 <br/>
 
 ---
-
 ### 4.1 規則
 
 到了 `forfeit_dt`（`:91-134`）：
@@ -171,7 +165,6 @@ if (lastStatus.NextExecDate >= originalBalance.annualLeaveForfeitDate)
 4. 四個日期各加 1 年。
 
 ---
-
 ### 4.2 會改動哪些紀錄
 
 - **更新** `HRM_LEAVE_BALANCE` 原有那一行的 `bal`、`overflow_bal` 和四個日期，規則見 <u>Section 4.1</u>
@@ -260,7 +253,6 @@ next_forfeit_dt = next_forfeit_dt.AddYears(1); // :133
 - 同一次 run 的 accrual 紀錄見 <u>Section 5.4</u>。
 
 ---
-
 ### 4.3 超過上限的 forfeit
 
 派完 accrual 之後（`:175`），不論有沒有到 `forfeit_dt` 都會檢查：
@@ -281,7 +273,6 @@ if ((noLimit == "T" && maxLimit > 0) && (bal / 24M > maxLimit))
 > 在這張單的資料裡沒有見過這種 forfeit。條件寫的是 `noLimit == "T"`，名字看來和意思相反，只照程式碼寫，未查 policy 設定。
 
 ---
-
 ## 5. accrual（`AlScheduledJobSkh.filter()`、`grantLeave()`）
 
 >- **accrual (派假)**：每月 1 日派的年假（全年的 1/12），記一筆 `LBT_TXN_TYPE = 100000000`。
@@ -290,7 +281,6 @@ if ((noLimit == "T" && maxLimit > 0) && (bal / 24M > maxLimit))
 <br/>
 
 ---
-
 ### 5.1 誰會派（`filter()`，`:29-49`）
 
 ```csharp
@@ -313,7 +303,6 @@ if (expectedTxn > lastTxn && ss.joinedDate <= minJoinedDate)   // :43
 <br/>
 
 ---
-
 ### 5.2 派多少（`:81-84`）
 
 ```csharp
@@ -331,7 +320,6 @@ decimal entitledHour = entitledDay * 24M;                                       
 <br/>
 
 ---
-
 ### 5.3 放進哪一格（`:88-147`）
 
 ```csharp
@@ -360,7 +348,6 @@ else                                         // :145 No Forfeit Period
 <br/>
 
 ---
-
 ### 5.4 會改動哪些紀錄
 
 > **(a) 更新 `HRM_LEAVE_BALANCE`**
@@ -387,8 +374,6 @@ else                                         // :145 No Forfeit Period
 - 和 forfeit 那筆（5265451，<u>Section 4.2</u>）同一次 run 寫入。
 
 ---
-
-
 ## 6. 新同工計算四個日期（`handleNewBalance()`）≈ init date
 
 AL 排程的 `handleNewBalance()` 重新計算四個日期。
@@ -663,7 +648,6 @@ updatingBalance.annualLeaveNextForfeitDate = updatingBalance.annualLeaveNextForf
 > `HR_LV_NEWJOIN_SPLIT` 是系統參數（`LeaveEnvSettingBO.cs:81`），實際值未查。每月派 accrual 的 filter 寫死了「上個月 15 號或之前入職」（`AlScheduledJobSkh.cs:32`），所以這個參數很可能也是 15，但這只是推論。
 
 ---
-
 ## 7. 寫 DB（`saveLeaveUpdatingCollection()`）
 
 同一個 transaction 內：

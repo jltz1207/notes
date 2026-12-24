@@ -17,7 +17,6 @@ related: ["[[Task and Future]]", "[[TaskGroup]]", "[[gather 併發限流（Semap
 - `asyncio.Queue` **不是 thread-safe**；跨 thread 請用 `queue.Queue`。
 
 ---
-
 ## 1. 為什麼需要 Queue
 
 | 做法 | 問題 |
@@ -39,7 +38,6 @@ flowchart LR
 - `maxsize=100` 讓 producer 在 queue 滿時停下來等，memory 不會一直長大。
 
 ---
-
 ## 2. 基本模式：worker pool
 
 ```python
@@ -90,7 +88,6 @@ sequenceDiagram
 - `q.join()` 等的是每一項都呼叫過 `task_done()`，不是 queue 變空。
 
 ---
-
 ## 3. 關鍵 API
 
 | API | 說明 |
@@ -108,7 +105,6 @@ sequenceDiagram
 > 處理過程中如果 raise 了卻沒呼叫 `task_done()`，未完成計數永遠不會歸零，`await q.join()` 會**永遠卡住**。
 
 ---
-
 ## 4. 結束 worker 的三種方式
 
 | 方式 | 做法 | 備註 |
@@ -142,7 +138,6 @@ async def main():
 ```
 
 ---
-
 ## 5. 其他 queue 類型
 
 | 類型 | 取出順序 | 用途 |
@@ -156,23 +151,3 @@ async def main():
 | 使用對象 | 同一個 event loop 內的 coroutine | 多條 thread |
 | 等待方式 | `await`（讓出控制權） | 阻塞 thread |
 | thread-safe | ❌ | ✅ |
-
----
-
-## Self-Test
-1. `Semaphore` + `gather` 和「worker + Queue」在 memory 使用上有什麼差別？
-2. `maxsize` 如何提供 backpressure？
-3. `await q.join()` 在等什麼？為什麼 `task_done()` 要放在 `finally`？
-4. 要讓無限迴圈的 worker 結束，有哪些方式？
-5. 可以在 worker thread 裡呼叫 `asyncio.Queue.put_nowait()` 嗎？
-
-<details>
-<summary>答案</summary>
-
-1. `Semaphore` + `gather` 仍然一次建立全部 task；Queue 模式只有固定 N 個 worker，資料用串流方式進入，memory 使用量穩定。
-2. queue 滿了之後，producer 的 `await put()` 會暫停，直到 consumer 取走資料，producer 的速度自然被限制住。
-3. 等所有放進 queue 的項目都被標記 `task_done()`。如果處理時 raise 而漏掉 `task_done()`，`join()` 會永遠卡住。
-4. `join()` 之後 cancel worker；放 sentinel（`None`）；3.13+ 用 `q.shutdown()`。
-5. 不行；`asyncio.Queue` 不是 thread-safe。應該用 `loop.call_soon_threadsafe(q.put_nowait, item)`，或改用 `queue.Queue`。
-
-</details>

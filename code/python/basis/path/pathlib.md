@@ -25,7 +25,6 @@ parent = Path(__file__).resolve().parent.parent
 ```
 
 ---
-
 ## `/` 運算子
 
 這是 `pathlib` 最顯眼的特徵。`Path` 覆寫了 `__truediv__`，所以除法運算子變成路徑拼接：
@@ -41,7 +40,6 @@ file = db / "chroma.sqlite3"     # Path('C:/Users/user/Documents/chroma_db/chrom
 > 注意 `/` 的左邊必須是 `Path` 物件。`"some/str" / Path("x")` 會失敗，要用 `Path("some/str") / "x"`。
 
 ---
-
 ## 常用屬性
 
 用 `/home/jason/projects/rag/data/report.pdf` 當例子：
@@ -68,7 +66,6 @@ Path(__file__).resolve().parent.parent / "chroma_db"
 `.suffixes` 對 `archive.tar.gz` 這種會回傳 `['.tar', '.gz']`，而 `.suffix` 只給 `.gz`——處理壓縮檔時要注意這個差異。
 
 ---
-
 ## `.resolve()` 到底做什麼
 
 三件事：轉絕對路徑、展開 `..` 和 `.`、解析 symlink。
@@ -92,7 +89,6 @@ Path("./chroma_db").resolve()
 處理使用者輸入的路徑時，慣例是 `Path(user_input).expanduser().resolve()`。
 
 ---
-
 ## 查詢與操作
 
 ```python
@@ -116,7 +112,6 @@ p.rename(new_path)
 > `.mkdir()` 只能建目錄。要刪非空目錄仍需 `shutil.rmtree()`，`pathlib` 沒有提供。
 
 ---
-
 ## 讀寫的捷徑
 
 小檔案可以省掉 `open()`：
@@ -136,7 +131,6 @@ blob = Path("model.onnx").read_bytes()
 需要串流或逐行處理大檔時，還是要用 `with p.open(encoding="utf-8") as f:`。
 
 ---
-
 ## 遍歷檔案
 
 ```python
@@ -164,7 +158,6 @@ for pdf in pdf_files:
 `sorted()` 很重要——`glob` 的順序**不保證**，不排序的話每次 ingestion 的 document 順序可能不同。如果你用 index 當 chunk id 的一部分，這會讓 id 不穩定，破壞前面提到的 idempotent 重跑。
 
 ---
-
 ## `Path` vs `str` 的邊界
 
 `Path` 實作了 `os.PathLike`，所以標準函式庫大多能直接吃：
@@ -185,7 +178,6 @@ PyPDFLoader(str(pdf_path))                  # 需要 str()
 **慣用做法：內部一律用 `Path` 運算，只在傳給外部 API 的邊界轉成 `str`。** 這跟 DDD 裡「domain model 用富型別、邊界才做序列化」是同一個模式。
 
 ---
-
 ## 三個子類別
 
 ```python
@@ -206,7 +198,6 @@ container_path = PurePosixPath("/app/data") / filename
 直接用 `Path` 的話，在 Windows 上會產出 `\app\data\...`，寫進 Dockerfile 或 config 就錯了。
 
 ---
-
 ## 對照速查
 
 | 舊寫法 | pathlib |

@@ -80,7 +80,6 @@ collection.add(
 ```
 
 ---
-
 ## Vector Store
 
 可以把 **vector store** instance 理解為**指向某個 collection 的 client interface**。
@@ -89,7 +88,6 @@ collection.add(
 - **Vector store**：LangChain 的抽象，讓 LangChain 能和 database 溝通。寫 `vector_store = Chroma(...)` 時，建立的是一個 **vector store object，指向 vector database 裡的某個 collection**。
 
 ---
-
 ## Document object
 
 - 一個 collection 存放一個 list 的 document。
@@ -128,7 +126,6 @@ Collection: [ langchain_documentation ]
 ```
 
 ---
-
 ## ID
 
 ### 用 hash 當 ID
@@ -173,7 +170,6 @@ collection.add(ids=[unique_id], documents=[text_chunk])
 | 串流資料 / 對話記錄 | **UUID4** 或**以時間戳為基礎的 ID** |
 
 ---
-
 ## Collection（相當於 table）
 
 **1. Metadata 很彈性：不需要 schema**

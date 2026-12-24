@@ -27,7 +27,6 @@ related:
   - `overflow_bal` = 下一份年假已派的部分
 
 ---
-
 ## 1. 一行代表甚麼
 
 一行 = 一個同工（`spi_seq_num`）× 一種假期（`lt_seq_num`）。例如 AL 是 `lt_seq_num = 100000000`。
@@ -64,7 +63,6 @@ related:
 > - `Bal` sheet 可能不是完整匯出（例如沒有 `lt_seq_num = 100000014`），未確認。
 
 ---
-
 ## 2. 欄位
 
 ### 2.1 欄位意思
@@ -87,7 +85,6 @@ related:
 | `expiry_dt` | 已不用（`[Obsolete]`），到期日看 `forfeit_dt` 或 `end_dt` |
 
 ---
-
 ### 2.2 例子
 
 staff no. 004916 的 AL 那行（`leave breakdown.xlsx` 的 `Bal` sheet）：
@@ -102,7 +99,6 @@ staff no. 004916 的 AL 那行（`leave breakdown.xlsx` 的 `Bal` sheet）：
 | `acc_bal` | 288 |
 
 ---
-
 ## 3. AL 的 `bal` 和 `overflow_bal`
 
 ### 3.1 每月派 accrual 時放進哪一格
@@ -128,7 +124,6 @@ staff no. 004916 的 AL 那行（`leave breakdown.xlsx` 的 `Bal` sheet）：
   - 20 − 11 = 9 天 = 216 小時 ✓
 
 ---
-
 ## 4. 其他假期
 
 - **SL（病假）**：`bal` = Cat I，`overflow_bal` = Cat II（`LeaveService.cs:2413` 註解）。
@@ -138,13 +133,11 @@ staff no. 004916 的 AL 那行（`leave breakdown.xlsx` 的 `Bal` sheet）：
 > `acc_bal` 的意思和計法未查。
 
 ---
-
 ## 5. 交易紀錄（`HRM_LBT_LEAVE_BAL_TXN`）
 
 `HRM_LEAVE_BALANCE` 只存「現在剩多少」；每次結餘有變動，另外在 `HRM_LBT_LEAVE_BAL_TXN` 記一筆交易紀錄。
 
 ---
-
 ### 5.1 主要欄位
 
 | 欄位 | 意思 |
@@ -158,7 +151,6 @@ staff no. 004916 的 AL 那行（`leave breakdown.xlsx` 的 `Bal` sheet）：
 | `cre_by` / `cre_dt` | 誰建立、何時建立（排程是 `SCHEDULE_JOB_AL_SKH`，批核是批核人） |
 
 ---
-
 ### 5.2 交易類型（`LBT_TXN_TYPE`）
 
 `HRConstant.LEAVE_TXN_*`（mbx）和 `AppConst.LeaveTransactionType`（MVC-HR）相同：
@@ -179,7 +171,6 @@ staff no. 004916 的 AL 那行（`leave breakdown.xlsx` 的 `Bal` sheet）：
 - 100000004 至 100000009 的意思只來自常數名稱，未查證。
 
 ---
-
 ### 5.3 例子
 
 staff no. 004916（`leave breakdown.xlsx` 的 `txn` sheet）：

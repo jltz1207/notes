@@ -9,7 +9,6 @@
 > 拆解軸:**決策/選用判準軸**(以「情境觸發什麼需求」為節點,而非逐機制列舉)——理由見步驟 B。
 
 ---
-
 ## 步驟 A — 筆記庫盤點
 
 | 檔案 | 行數 | 實際涵蓋概念 | 深度 | Outbound 問題 |
@@ -44,7 +43,6 @@
 **跨檔案一致性問題**:`hooks/concept.md` 的錯誤內容從未被 `claude-md/` 系列(只涵蓋 CLAUDE.md/memory,不涵蓋 hooks 本身)取代或修正;4 個 `claude-md/*.md` 的 Prereq 欄位指向不存在的舊檔名,顯示這系列曾經改過檔名但索引未同步。
 
 ---
-
 ## 步驟 B — 拆解軸
 
 **候選 1(機制軸)vs 候選 2(決策判準軸)**:候選 1 逐機制列舉,確保機制內部機制細節不遺漏;候選 2 以觸發情境為節點,直接對應「給定任務選機制」的判斷力,但需刻意逼出每個節點底下的機制細節才不流於表面。
@@ -52,7 +50,6 @@
 **採用候選 2**——已與你確認。以下是完整概念圖譜(11 個決策節點,含跨切面的 context 生命週期)。
 
 ---
-
 ## 步驟 B(續)— 完整概念圖譜(決策判準軸)
 
 ### 節點 1:需要確定性保證(模型判斷力繞不過去)→ Hooks / Permissions
@@ -150,7 +147,6 @@
 11.5 `--add-dir` 與 `CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD` 的範圍差異
 
 ---
-
 ## 步驟 C — 比對
 
 | 節點.項 | 概念 | 狀態 | 缺什麼 / 依據 |
@@ -201,7 +197,6 @@
 | 11.5 | `--add-dir` 範圍差異 | **COVERED_SOLID** | `claude-md/01-loading-mode.md` |
 
 ---
-
 ## 步驟 D — 優先序
 
 ### P0(現正阻塞 ACTIVE_DELIVERABLE)
@@ -238,7 +233,6 @@
 | 8.2 plugin manifest 格式細節 | 8.1 | 只有真的要發布 plugin 時才需要 |
 
 ---
-
 ## 學習路徑(P0 → P1,依 dependency 排序)
 
 1. **Hooks 正確 schema + JSON stdout channel**(1.1 修正 + 1.2)—— 用 `/hooks` 在真實 session 驗證,別再信任 `hooks/concept.md` 現有版本
@@ -253,7 +247,6 @@
 10. **(P1)Plugins 全機制**(8.1–8.6)—— 待 CLAUDE.md+skills+hook+subagent 這套配置穩定、值得跨 repo 重用時
 
 ---
-
 ## 附註:發現的筆記庫問題(非缺口,但影響可信度)
 
 - `hooks/concept.md` 含已知造假(`if`/`match` 語法、`$CLAUDE_TOOL_FILE_PATH`、exit code 1 語意),且從未被 `claude-md/` 系列取代或修正,是目前唯一可能被誤用的筆記。

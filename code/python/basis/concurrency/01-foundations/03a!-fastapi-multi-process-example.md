@@ -16,7 +16,6 @@ related: ["[[FastAPI 中的 thread 與 race condition]]", "[[asyncio.to_thread]]
 - 每個 process 各有自己的 thread pool、DB 連線池、記憶體狀態，**設定值都要乘上 worker 數**。
 
 ---
-
 ## 1. 有幾個 process？
 
 | 啟動方式 | process 數量 |
@@ -47,10 +46,9 @@ async def whoami():
 ```
 
 多打幾次會看到 `pid` 在幾個值之間輪替、`ppid` 相同。
-這也是驗證「in-memory 狀態不共享」最直接的方法（見 [[FastAPI 中的 thread 與 race condition]]）。
+這也是驗證「in-memory 狀態不共享」最直接的方法（見 [FastAPI 中的 thread 與 race condition](../02-threading/02a!-fastapi-threading-race-condition.md)）。
 
 ---
-
 ## 2. 分流機制：共用 listening socket
 
 ```mermaid
@@ -106,7 +104,6 @@ HTTP/1.1 預設 **keep-alive**，一條 TCP 連線會被重複使用。
 - Linux 的 `SO_REUSEPORT` 讓每個 worker 各有自己的 accept queue，由 kernel 做 hash 分配，情況較好。
 
 ---
-
 ## 3. 每個 process 都有自己的一份
 
 process 之間記憶體隔離，所以下列資源**都是 per-process**：
@@ -124,7 +121,6 @@ process 之間記憶體隔離，所以下列資源**都是 per-process**：
 > 估算方式：**每個 process 的值 × worker 數**。
 
 ---
-
 ## 4. 部署慣例
 
 ### 4.1 容器環境：一個 container 一個 process
@@ -164,27 +160,3 @@ flowchart TB
 - 起點：**CPU 核心數**；CPU-bound 較多時可用 `2 × 核心數 + 1`。
 - 純 I/O-bound 且寫成 `async def` 時，單一 process 就能撐相當高的併發。
 - **限制通常不是 CPU，而是 DB 連線上限與記憶體**（見 <u>Section 3</u>）。
-
----
-
-## Self-Test
-1. `uvicorn app:app --workers 4` 總共有幾個 process？父 process 負責什麼？
-2. request 是由父 process 分流的嗎？實際上由誰決定？
-3. uvicorn 的多 worker 分流，單位是 request 還是 connection？會造成什麼現象？
-4. 壓測時發現只有一個 worker 在忙，最可能的原因是什麼？
-5. `pool_size=10` 搭配 4 個 worker，實際會開幾條 DB 連線？
-6. 為什麼容器環境慣例是一個 container 一個 process？
-7. `SO_REUSEPORT` 解決了什麼問題？
-
-<details>
-<summary>答案</summary>
-
-1. 5 個；父 process 負責建立 socket、fork 與監控 worker，不處理 request。
-2. 不是；由 OS kernel 在 accept 連線時決定交給哪個 worker。
-3. connection；keep-alive 會讓同一 client 的多個 request 一直落在同一個 worker，造成負載不均。
-4. HTTP keep-alive 讓連線被重複使用，壓測工具開的連線數太少。
-5. 40 條（10 × 4）。
-6. crash 隔離、資源限制清楚、可觀測性好，分流交給真正的 load balancer。
-7. 讓每個 worker 各有自己的 accept queue，由 kernel 做 hash 分配，緩解 thundering herd 與分配不均。
-
-</details>

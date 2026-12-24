@@ -59,7 +59,6 @@ results = db.execute(stmt).all()
 ```
 
 ---
-
 ## Grouping
 
 | Function | SQLAlchemy 語法 | 用途 |

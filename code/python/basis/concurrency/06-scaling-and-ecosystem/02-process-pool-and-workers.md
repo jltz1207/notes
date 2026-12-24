@@ -16,7 +16,6 @@ related: ["[[GIL]]", "[[ThreadPoolExecutor]]", "[[Event Loop 架構（Async + Sy
 - Web server 層級的 parallelism：`uvicorn --workers N` = N 個 process，**每個 process 各自有一個 event loop**。
 
 ---
-
 ## 1. `ProcessPoolExecutor`
 
 ```python
@@ -46,7 +45,6 @@ if __name__ == "__main__":          # required: child processes re-import this m
 > 在 `spawn` 或 `forkserver` 模式下，子 process 會重新 import 主 module。沒有這個保護的話，子 process 會再建立 pool，形成無限遞迴或報錯。
 
 ---
-
 ## 2. process 的代價
 
 ```mermaid
@@ -95,7 +93,6 @@ print(mp.get_start_method())   # e.g. "forkserver" on Linux with Python 3.14
 ```
 
 ---
-
 ## 3. 在 asyncio 中使用
 
 ```python
@@ -114,10 +111,9 @@ async def handle(n):
 | blocking I/O | `asyncio.to_thread` |
 | CPU-bound | `loop.run_in_executor(process_pool, ...)` |
 
-`to_thread` 只能用 default 的 thread pool，所以 CPU-bound 工作必須改用 `run_in_executor` 並傳入 process pool。見 [[asyncio.to_thread]] <u>Section 3.6</u>。
+`to_thread` 只能用 default 的 thread pool，所以 CPU-bound 工作必須改用 `run_in_executor` 並傳入 process pool。見 [asyncio.to_thread](../05-event-loop-meets-threads/01-to-thread.md) <u>Section 3.6</u>。
 
 ---
-
 ## 4. Web server 層級：uvicorn workers
 
 - 一個 process 永遠只有一條 main thread
@@ -168,28 +164,6 @@ flowchart TB
 | 單機 / VM | `uvicorn --workers N`，N 從 CPU 核心數開始調整 |
 | Kubernetes / 容器 | 每個 container 跑 **1 個 worker**，用 replica 數量水平擴展，讓 orchestrator 管理 process |
 
-見 [[Event Loop 架構（Async + Sync）]] 的「如何撐住大量使用者」一節。
+見 [Event Loop 架構（Async + Sync）](../05-event-loop-meets-threads/02!-event-loop-architecture.md) 的「如何撐住大量使用者」一節。
 
 uvicorn worker 的實測細節（每個 worker 的 loop、AnyIO thread pool、different loop 錯誤）見 [03-process-and-event-loop-model.md](../../../fastapi/server/03-process-and-event-loop-model.md)。
-
----
-
-## Self-Test
-1. 為什麼 CPU-bound 工作用 `ProcessPoolExecutor` 會變快，用 `ThreadPoolExecutor` 不會？
-2. 為什麼 `ProcessPoolExecutor` 不能直接傳 lambda？
-3. `if __name__ == "__main__":` 在使用 process pool 時為什麼必要？
-4. 在 FastAPI 的 `async def` endpoint 裡要跑一段 2 秒的 CPU 計算，該怎麼做？
-5. `uvicorn --workers 4` 下，一個 module 層級的 dict cache 有幾份？
-6. 在 Kubernetes 上部署時，為什麼常建議每個 container 只跑 1 個 worker？
-
-<details>
-<summary>答案</summary>
-
-1. 每個 process 有自己的 GIL，可以真正平行使用多個核心；thread 共用一把 GIL。
-2. 參數要 pickle 後送到子 process，而 lambda 和 local function 無法 pickle。
-3. `spawn` 和 `forkserver` 模式下，子 process 會重新 import 主 module；沒有保護會導致子 process 又去建立 pool。
-4. `await loop.run_in_executor(process_pool, cpu_fn, ...)`，pool 在啟動時建立一次並重複使用。
-5. 4 份，每個 worker process 各一份。
-6. 把 process 管理和擴展交給 orchestrator（依 replica 數水平擴展、健康檢查、重啟），資源限制與監控也比較單純。
-
-</details>

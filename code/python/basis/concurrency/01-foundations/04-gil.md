@@ -16,7 +16,6 @@ related: ["[[IO-bound vs CPU-bound]]", "[[Process vs Thread vs Coroutine]]", "[[
 - Python 3.13 起有實驗性的 **free-threaded build**（無 GIL，PEP 703），3.14 轉為正式支援，但仍**不是預設**。
 
 ---
-
 ## 1. 為什麼有 GIL
 
 CPython 用 **reference counting** 管理 memory：每個物件都有一個計數器，歸零就釋放。
@@ -26,7 +25,6 @@ CPython 用 **reference counting** 管理 memory：每個物件都有一個計�
 - 好處：單 thread 程式快、C extension 容易寫。代價：thread 無法平行執行 Python code。
 
 ---
-
 ## 2. GIL 何時被釋放
 
 ```mermaid
@@ -60,7 +58,6 @@ print(sys.getswitchinterval())   # 0.005 -> 5ms by default
 ```
 
 ---
-
 ## 3. 實際影響
 
 ```python
@@ -90,7 +87,6 @@ for fn in (io_task, cpu_task):
 | CPU-bound（NumPy 等會釋放 GIL 的 C 程式碼） | 可能加速 |
 
 ---
-
 ## 4. GIL ≠ thread-safe
 
 GIL 保證的是「一次只有一條 thread 執行 bytecode」，**不保證一段 Python code 不被打斷**。
@@ -104,15 +100,14 @@ counter += 1
 # A thread switch can happen between LOAD and STORE.
 ```
 
-所以共享可變資料仍需要 `threading.Lock`，見 [[Race Condition and Lock]]。
+所以共享可變資料仍需要 `threading.Lock`，見 [Race Condition and Lock](../02-threading/02!-race-condition-and-lock.md)。
 
 ---
-
 ## 5. 繞過 GIL 的方法
 
 | 方法 | 說明 |
 |---|---|
-| `multiprocessing` / `ProcessPoolExecutor` | 每個 process 有自己的 interpreter 和 GIL；最常用。見 [[Process Pool and Workers]] |
+| `multiprocessing` / `ProcessPoolExecutor` | 每個 process 有自己的 interpreter 和 GIL；最常用。見 [Process Pool and Workers](../06-scaling-and-ecosystem/02-process-pool-and-workers.md) |
 | 使用會釋放 GIL 的 C extension | NumPy、pandas 的部分操作、Cython 的 `nogil` |
 | free-threaded CPython（`python3.13t` 等） | 編譯時移除 GIL；3.13 為實驗性，3.14 正式支援但非預設，部分 C extension 尚未相容 |
 | subinterpreters | 每個 subinterpreter 有自己的 GIL；3.14 起有 `concurrent.interpreters` module 與 `InterpreterPoolExecutor` |
@@ -126,23 +121,3 @@ print(sys._is_gil_enabled())
 > [!note] 對日常 Web / LLM 開發的意義
 > FastAPI、LLM API 呼叫幾乎都是 I/O-bound，GIL 通常**不是瓶頸**。
 > 真正需要擔心 GIL 的，是在 request 中做大量純 Python 計算的情況。
-
----
-
-## Self-Test
-1. 為什麼 CPython 需要 GIL？
-2. 4 條 thread 同時 `requests.get()`，會因為 GIL 而變成一個接一個嗎？
-3. 有 GIL 的情況下，兩條 thread 同時 `counter += 1` 為什麼仍可能出錯？
-4. CPU-bound 的純 Python 計算要用滿 4 核心，該用什麼？
-5. `sys.getswitchinterval()` 的作用是什麼？
-
-<details>
-<summary>答案</summary>
-
-1. 保護 reference counting 等 interpreter 內部狀態，避免多 thread 同時修改造成 memory 錯誤。
-2. 不會；blocking I/O 等待時會釋放 GIL，四個等待可以重疊。
-3. `+=` 由多個 bytecode 組成，thread 可能在讀取後、寫回前被切走，導致更新遺失。
-4. `multiprocessing` 或 `ProcessPoolExecutor`（或 free-threaded build，但需確認 library 相容性）。
-5. 設定持有 GIL 的 thread 在有其他 thread 等待時，最多能跑多久就要被要求交出 GIL（預設 5ms）。
-
-</details>

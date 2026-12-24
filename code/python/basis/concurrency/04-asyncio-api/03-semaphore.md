@@ -15,7 +15,6 @@ related: ["[[asyncio.gather]]", "[[asyncio.to_thread]]", "[[Python asyncio]]"]
 - Semaphore 限制的是**同時進行的數量**，不是**每分鐘的請求數**（RPM）。
 
 ---
-
 ## 1. 問題：`gather` 一次全開
 
 ```python
@@ -46,10 +45,9 @@ flowchart LR
 | 撞 rate limit | 大量 request 同時回傳 429 |
 | 資源吃緊 | 短時間內開大量連線，記憶體與 socket 暴增 |
 | 反而更慢 | 被限流後要等待、retry、backoff，總耗時比穩定送出更長 |
-| 連帶失敗 | 預設 `return_exceptions=False`，一個 429 就讓整個 `gather` 拋錯（見 [[asyncio.gather]]） |
+| 連帶失敗 | 預設 `return_exceptions=False`，一個 429 就讓整個 `gather` 拋錯（見 [asyncio.gather](01-gather.md)） |
 
 ---
-
 ## 2. 解法：`asyncio.Semaphore`
 
 ### 2.1 概念
@@ -159,7 +157,6 @@ Semaphore(10)  peak=10  time=2.5s  results[:3]=['r0', 'r1', 'r2']
 - **結果順序**：仍依傳入順序回傳，Semaphore 不影響 `gather` 的順序保證。
 
 ---
-
 ## 3. 延伸注意事項
 
 ### 3.1 Semaphore ≠ RPM 限制
@@ -189,7 +186,7 @@ async def guarded(prompt):
 限流只能**降低** 429 的機率，不能保證不發生。建議：
 
 - 對 429 / timeout 做 **exponential backoff retry**（例如 `tenacity`，或 LLM SDK 內建的 `max_retries`）。
-- 搭配 `return_exceptions=True`，避免單一失敗丟掉全部結果（見 [[asyncio.gather]]）。
+- 搭配 `return_exceptions=True`，避免單一失敗丟掉全部結果（見 [asyncio.gather](01-gather.md)）。
 
 ---
 ### 3.3 Task 仍然是一次全部建立
@@ -205,27 +202,3 @@ Semaphore 只限制「同時執行 request」的數量，`gather` 仍會**一次
 - 參考 API provider 的 rate limit 文件，從保守的值開始（例如 5–10）。
 - 觀察 429 比例與總耗時再調整。
 - 建議做成**可設定的參數**（例如 `max_concurrency`），不要寫死。
-
----
-
-## Self-Test
-1. `gather(*(f(x) for x in items))` 會同時執行多少個 `f`？
-2. `*` unpacking 對 generator 做了什麼？
-3. `Semaphore(10)` 的第 11 個 coroutine 會發生什麼事？會卡住 event loop 嗎？
-4. 加了 Semaphore 後，`gather` 回傳的順序會改變嗎？
-5. 用了 `Semaphore(10)`，為什麼仍可能超過 API 的 RPM 限制？
-6. 為什麼 `async with sem` 只應該包住 request 本身？
-7. 有 Semaphore 之後，還需要 retry 嗎？
-
-<details>
-<summary>答案</summary>
-
-1. `items` 有幾個就同時執行幾個，沒有上限。
-2. 一次把 generator 取完，產生所有 coroutine object。
-3. 在 `async with sem` 處等待，直到有位子釋放；等待是 non-blocking，event loop 會繼續跑其他 task。
-4. 不會，仍依傳入順序回傳。
-5. Semaphore 只限制同時進行的數量；若 request 很快完成，單位時間內的總請求數仍可能很高。需要搭配 RPM 限制（如 `aiolimiter`）。
-6. 限流的目的是保護下游 API；把不需要限流的工作包進去，只會白白佔用位子、拖慢整體速度。
-7. 需要。限流只能降低 429 機率，仍應搭配 backoff retry 與 `return_exceptions=True`。
-
-</details>

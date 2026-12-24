@@ -113,19 +113,3 @@ flowchart TD
 > ModuleNotFoundError: No module named 'langchain.retrievers'
 > ```
 > 舊的 chains / retrievers 搬到 `langchain-classic` 套件，要寫 `from langchain_classic.retrievers import EnsembleRetriever`。另外 import `langchain_community` 會出現 `DeprecationWarning: langchain-community is being sunset and is no longer actively maintained`，`BM25Retriever` 目前仍在這個套件裡。
-
----
-## Self-Test
-
-1. `weights=[0.5, 0.5]` 對應的是哪兩個 retriever？順序由什麼決定？
-2. 為什麼 HTTP 500 query 的合併結果裡會出現 Snakes 那份文件？
-3. `snake` 這個 query，BM25 把 Snakes 排第一，代表 BM25 有找到它嗎？
-
-<details>
-<summary>答案</summary>
-
-1. 依 `retrievers=[bm25_retriever, dense_retriever]` 的順序，第一個權重給 BM25、第二個給 dense。
-2. BM25 `k=2`，第 2 名即使分數是 0 也會回傳；RRF 只看名次，不會把它過濾掉。
-3. 沒有。四份文件分數都是 0（大小寫和單複數都不符），排第一只是 `argsort` 處理同分時的結果。
-
-</details>

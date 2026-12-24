@@ -12,7 +12,6 @@ related: [01-S3-Basics.md, 03-Static-Website.md, ../IAM/Concept.md, ../CloudFron
 > 標 **[文件]** 的說法對照過 AWS 官方文件，來源在文末。沒有在 AWS 上實測，bucket、帳號 ID 和 role 都是示意。
 
 ---
-
 ## TL;DR
 
 - 新 bucket **預設不公開**，要有 policy 允許才讀得到。
@@ -22,7 +21,6 @@ related: [01-S3-Basics.md, 03-Static-Website.md, ../IAM/Concept.md, ../CloudFron
 - **Block Public Access** 是最後的保險，擋住不小心公開的設定。
 
 ---
-
 ## 1. 誰可以讀 `asistai-frontend`？
 
 ```mermaid
@@ -36,7 +34,6 @@ flowchart LR
 - 部署用的 role 在同一個帳號，在 IAM policy 允許就夠了。
 
 ---
-
 ## 2. IAM policy 和 bucket policy
 
 | | IAM policy | Bucket policy |
@@ -74,7 +71,6 @@ flowchart LR
 > - `s3:GetObject`、`s3:PutObject` 是對 object：`arn:aws:s3:::asistai-frontend/*` **[文件]**
 
 ---
-
 ### 2.1 Bucket policy 可以分開不同的 IAM user 嗎？
 
 可以，在 `Principal` 寫明是誰。例如 Amy 只能讀，Ben 可以讀和上傳（示意）：
@@ -117,7 +113,6 @@ flowchart LR
 - Bucket policy 的 `Principal` **不能寫 IAM group** **[文件]**，只能逐個列出 user 或 role。
 
 ---
-
 ### 2.2 IAM user 不是你網站的使用者
 
 | | 是誰 | 存在哪裡 |
@@ -129,7 +124,6 @@ flowchart LR
 - 對 S3 來說，來存取的一直都是 FastAPI 的 IAM role。
 
 ---
-
 ## 3. AWS 怎麼決定准不准？
 
 ```mermaid
@@ -151,7 +145,6 @@ flowchart TD
 > **程式要讀 S3，用 role，不要用 access key**：EC2 掛 IAM role 就有權限，見 [IAM-Role-for-EC2.md](../IAM/IAM-Role-for-EC2.md)。
 
 ---
-
 ## 4. Block Public Access
 
 有人不小心寫了 `"Principal": "*"`，全世界就能讀你的檔案。**Block Public Access（BPA）** 就是防這件事：
@@ -178,7 +171,6 @@ flowchart TD
 > - 一般用 policy 就夠了。
 
 ---
-
 ## 5. 為什麼檔案不存在，也會回 403？
 
 呼叫者沒有 `s3:ListBucket` 權限時，S3 不會說「沒有這個檔案」，而是回 403 **[文件]**：

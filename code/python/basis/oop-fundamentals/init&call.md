@@ -20,7 +20,6 @@ my_dog = Dog('Buddy', 3)
 ```
 
 ---
-
 ## Instance method
 
 ```python

@@ -22,7 +22,6 @@ db.refresh(new_user)
 ```
 
 ---
-
 ### 2. Read (Select)
 
 **取全部的 row**
@@ -90,7 +89,6 @@ users = db.execute(stmt).scalars().all()
 | `.scalar_one_or_none()` | 安全地取一個 object（超過一個就拋出錯誤） |
 
 ---
-
 ### 3. Update
 
 ```python

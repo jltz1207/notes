@@ -39,7 +39,6 @@
 ```
 
 ---
-
 ## Cache LLM model
 
 - 不要每次都重新建立 model
@@ -72,7 +71,6 @@ class LLMFactory():
 - **並行**（concurrently）執行多個 task
 
 ---
-
 ### 同步 `batch` vs 非同步 `abatch`
 
 **`batch()`（同步）**：背後用 thread pool（`ThreadPoolExecutor`）並行處理各個 item。
@@ -104,7 +102,6 @@ Thread Timeline (Single Event Loop Thread)
 ```
 
 ---
-
 ## Code
 
 ```python

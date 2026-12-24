@@ -26,7 +26,6 @@ related:
 - 程式碼：`MVC-HR`（branch `master_net66`，`dc8810c2`），`HR.Service/LeaveService.cs`、`HRss.Web/Controllers/HomeController.cs`。
 
 ---
-
 ## 1. 呼叫鏈
 
 ```
@@ -47,7 +46,6 @@ ApplyLeave 頁按呈交（LD 2189669：AL 2026-05-28 至 06-01）
 - 回傳的 `errMsg` 是空字串才算成功，controller 才會發通知。
 
 ---
-
 ## 2. 驗證（Step 1-4）
 
 `CreateLeaveApplication()` `:743-916`，按次序：
@@ -79,7 +77,6 @@ ApplyLeave 頁按呈交（LD 2189669：AL 2026-05-28 至 06-01）
 - AL 不走這一段。
 
 ---
-
 ## 3. 分段（Step 5）
 
 `:919-971`。先拿 balance（特別假期用剛派的 `grantedBal`，否則讀 `HRM_LEAVE_BALANCE`；找不到就報「找不到假期結餘!」，`:923`），再按 leave type 分段：
@@ -105,7 +102,6 @@ ApplyLeave 頁按呈交（LD 2189669：AL 2026-05-28 至 06-01）
 - 原因推論是計時數時扣了日曆假期，未查證（見 [../AL/annual-leave-forfeit.md](../AL/annual-leave-forfeit.md)）。
 
 ---
-
 ### 3.1 `GetBreakdownBalAL()` <u>LeaveService.cs:2139</u>
 
 > `GetBreakdownBalAL()` 主要是拿 **同工在表單呈交的申請**，和 **HRM_LEAVE_BALANCE 那一行** 比較。另外還用到 policy、pending 的 LDB 和假期日曆。
@@ -239,7 +235,6 @@ Case D，假設 IsRestrictForfeit = 'F'
 > - `:2201` 的條件用 `next_forfeit_dt`，不是 `next_init_dt`。申請跨 `next_init_dt` 但未到 `forfeit_dt` 時，似乎所有條件都不成立，不會產生分段。和這張 ticket 無關，未測試。
 
 ---
-
 ### 3.2 `GenBreakdownDayTaken()`<u>LeaveService.cs:2473</u>
 
 把申請按「年度」切開，產生 `Taken` 類分段，用來計每個年度已放了多少假。不影響扣哪一份結餘。
@@ -369,7 +364,6 @@ return 0;                                   // 出錯時 catch，breakdowns = nu
 - `TakenFiscalYear` 那段要看 `HRM_LV_SYSTEM_ENV` 當時的日期，未查。
 
 ---
-
 ## 4. 檢查結餘（Step 6）
 
 `:974-1021`。AL 用 `CheckBalanceAL()`（`:3026`），SL 用 `CheckBalanceSL()`（`:3208`），其他用 `CheckBalance()`（`:3322`）。
@@ -387,7 +381,6 @@ AL 的做法：
 - `ForfeitDate` 或 `NextForfeitDate` 是 null 會直接報錯（例如新同工還未跑過 AL schedule job）。
 
 ---
-
 ## 5. 讀附件
 
 `:1023-1158`
@@ -398,7 +391,6 @@ AL 的做法：
 - 檔案內容讀進 memory（`LeaveAttachmentModel`：檔名、content type、`Data`），Step 7 寫進 `HRM_LEAVE_ATTACHMENT`，不存到硬碟。
 
 ---
-
 ## 6. 寫 DB（Step 7）
 
 `CreateDatabaseRecord()`（`:3449`）先決定是否即批，再由 `SaveLeaveAppInfo()`（`:3728`）在同一個 transaction 裏寫入。
@@ -424,7 +416,6 @@ AL 的做法：
 - LD 2189669 是一般情況：申請時只寫了 LD、LDB、LAF，批核後才扣 `bal` 2 天、`overflow_bal` 3 天。
 
 ---
-
 ## 7. 發通知
 
 回到 `HomeController.ApplyLeave()`（`:866` 之後）：

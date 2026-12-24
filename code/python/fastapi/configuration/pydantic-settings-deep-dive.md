@@ -47,7 +47,6 @@ can’t comment out keys \-\> keys have to match with .env’s
 | <pre># 🟢 想要跑 Dev 環境：<br>$env:APP_ENV="dev"; python main.py<br><br># 🚀 想要跑 Prod 環境：<br>$env:APP_ENV="prod"; python main.py</pre> | <pre>services:<br>  asist_ai_api:<br>    image: asist_ai:v1<br>    environment:<br>      - APP_ENV=dev  # 灌入</pre> |
 
 ---
-
 ## Priority
 
 | priority | description | code/cmd |
@@ -61,7 +60,6 @@ can’t comment out keys \-\> keys have to match with .env’s
 > 原表格把 `Settings(_env_file=".env")` 也列在第 1 級。實測不是：`_env_file` 只是**指定第 3 級讀哪個檔**，環境變數（第 2 級）仍然優先，見下一節的實測輸出。
 
 ---
-
 ## Docker 裡的優先順序：環境變數一定贏過 `.env` 檔
 
 > [!note] 查證
@@ -106,7 +104,6 @@ BaseSettings          ONLY_IN_DEV  = dev_value
 > 要避免混用：`env_file` 裡寫明 `APP_ENV`，讓程式讀的檔和 compose 送進來的是同一套設定（推論：依上面的優先順序）。
 
 ---
-
 ## Why BaseSettings from pydantic?
 
 - Inherantance to BaseSettubgs  

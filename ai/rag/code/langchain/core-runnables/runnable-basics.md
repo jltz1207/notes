@@ -25,7 +25,6 @@ mega_chain = (
 `StateGraph` 在 `.compile()` 之前只是配置器（Configurator），可以任意增刪節點；`.compile()` 之後變成不可變的 `CompiledStateGraph`，此時才把 registered 的 node function 打包轉成 `RunnableLambda`。
 
 ---
-
 ## 為什麼要全面 Runnable 化
 
 ### 1. 統一的輸入輸出契約
@@ -57,7 +56,6 @@ final_result = output_parser.parse_model_response(model_output)
 - **Batch**：`chain.batch()` 自動用多執行緒／async 併發處理，不用手寫 `threading` / `asyncio.gather`
 
 ---
-
 ## 核心方法
 
 | 方法 | 用途 | 使用場景 |
@@ -97,7 +95,6 @@ for resp in responses:
 ```
 
 ---
-
 ## 完整介面一覽
 
 上面三組只是最常用的。所有 Runnable 共有的介面：
@@ -112,7 +109,6 @@ for resp in responses:
 「修飾」那一列全部回傳**新的 Runnable**（原物件不變），所以可以無限串下去 —— 詳見 [runnable-binding.md](runnable-binding.md)。
 
 ---
-
 ## `Runnable[In, Out]` 的型別參數
 
 `Runnable` 是 **generic（泛型）class**，兩個型別參數描述這個 Runnable 的資料契約：
@@ -152,7 +148,6 @@ def create_chain(llm) -> Runnable[dict, GradeSource]: ...
 > 串接時 In/Out 如何對齊、以及為什麼靜態檢查其實抓不到，見 [runnable-sequence.md](runnable-sequence.md)。
 
 ---
-
 ## 自訂 Runnable — 只需實作 `invoke`
 
 ```python
@@ -176,7 +171,6 @@ t.batch(["abcdefg", "xy"])     # ['abcde', 'xy']   ← 免費繼承
 > 大多數情況根本不需要自訂類別 —— 一個普通 function 用 `RunnableLambda` lift 起來就夠了，見 [runnable-lambda-and-tools.md](runnable-lambda-and-tools.md)。
 
 ---
-
 ## 兩個基底類別
 
 | 類別 | 定位 | 是 Pydantic model? | 可序列化 |

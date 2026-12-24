@@ -54,7 +54,6 @@ LCEL Chain (chains/)     <── Processes Prompt | LLM | Parser natively
 ```
 
 ---
-
 ## rewriter.py
 
 - 使用 condense_pipeline.invoke
@@ -132,13 +131,11 @@ def execute_generation(state: AgentState) -> Dict[str, Any]:
 ```
 
 ---
-
 ## retrieval.py
 
 - 不需要在 node 裡面呼叫 `retrieval_chain.py`，因為 LangGraph 的 node *本身*就是一個結構上的步驟
 
 ---
-
 ## grader.py
 
 - 檢查文件相關性（給 Corrective RAG 用）
@@ -211,7 +208,6 @@ def grade_generation_grounding(state: AgentState) -> Dict[str, Any]:
 ```
 
 ---
-
 ## fallback.py
 
 - 作為安全防線。

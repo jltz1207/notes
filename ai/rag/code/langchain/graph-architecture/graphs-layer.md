@@ -87,7 +87,6 @@ class BaseGraphFactory(ABC):
 ```
 
 ---
-
 ## adaptive_rag.py
 
 - 動態的 query routing（router）。
@@ -136,7 +135,6 @@ class AdaptiveRagGraphFactory(BaseGraphFactory):
 ```
 
 ---
-
 ## corrective_rag.py
 
 Corrective RAG（CRAG）會評估檢索回來的文件相不相關。
@@ -189,7 +187,6 @@ class CorrectiveRagGraphFactory(BaseGraphFactory):
 ```
 
 ---
-
 ## self_rag.py
 
 Self-RAG 多了生成之後的評分。它拿生成的答案和兩樣東西比對：

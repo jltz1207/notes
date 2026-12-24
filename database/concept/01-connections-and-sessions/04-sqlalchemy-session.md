@@ -216,23 +216,3 @@ checkedout after g1 close 0          ← connection 歸還 pool
 兩者的 `with` 語意相反，這是最容易搞混的地方：psycopg 的 `with connect()` 離開時會 commit，SQLAlchemy 的 `with Session()` 不會。
 
 SQLAlchemy 本身的 setup 筆記見 [code/python/sqlalchemy/setup/setup-and-session.md](../../../code/python/sqlalchemy/setup/setup-and-session.md)。
-
----
-## Self-Test
-
-1. `s = Session(engine)` 執行後，`engine.pool.checkedout()` 是多少？為什麼？
-2. `with Session(engine) as s: s.add(obj)`，離開後 `obj` 有寫進 DB 嗎？
-3. 想要「成功就 commit、出錯就 rollback」，最短的寫法是什麼？
-4. 一個 FastAPI app 處理了 1,000 個 request，產生了幾個 SQLAlchemy `Session`？大概有幾個 database session？
-5. `with psycopg.connect()` 和 `with Session(engine)` 離開時，各自做了什麼？
-
-<details>
-<summary>答案</summary>
-
-1. `0`。`Session` 是 lazy 的，第一次執行 SQL 才向 pool 借 connection。
-2. 沒有。`add()` 之後沒有 flush，所以沒送 SQL，也沒借 connection。離開時 `close()` 直接丟掉 pending 物件，實測 `count` 是 `0`。
-3. `with SessionLocal.begin() as s:`。
-4. 1,000 個 `Session` 物件（`get_db()` 每次都產生新的）。database session 同時存在最多 5 + 10 = 15 個，常駐的 5 個會被重複使用。overflow 的 10 條用完就關閉，下次尖峰再新建，所以累計建立過的 database session 可以超過 15 個（overflow 關閉的行為依 SQLAlchemy 文件，未實測）。
-5. psycopg：沒有 exception 就 commit，然後關閉 connection。SQLAlchemy：不 commit，丟棄未 commit 的變更；有借 connection 的話 rollback 後歸還 pool（不關閉）。
-
-</details>

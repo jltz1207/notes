@@ -12,7 +12,7 @@ evidence_status: pending
 
 ## 對應的 spec/model
 
-本篇記錄 [[00-baseline-router-audit-protocol.spec]] 執行後的實際結果。
+本篇記錄 [00-baseline-router-audit-protocol.spec.md](00-baseline-router-audit-protocol.spec.md) 執行後的實際結果。
 
 ---
 ## 執行日期與版本
@@ -24,7 +24,7 @@ evidence_status: pending
 
 > TODO: 貼上 `audit_baseline()` 實際跑出的結果,依 taxonomy 類別分組(命中率、樣本數)。
 >
-> 這個欄位需要真實系統資料——Claude 不可代填。填入模擬數字會讓後續 [[03-route-vs-no-route-expected-cost.model]] 的計算建立在假資料上,判斷會失真,這正是這份 evidence-log 存在的意義:區分「方法論」與「真的跑出來的數字」。
+> 這個欄位需要真實系統資料——Claude 不可代填。填入模擬數字會讓後續 [03-route-vs-no-route-expected-cost.model.md](03-route-vs-no-route-expected-cost.model.md) 的計算建立在假資料上,判斷會失真,這正是這份 evidence-log 存在的意義:區分「方法論」與「真的跑出來的數字」。
 
 ---
 ## 觀察到的誤判案例(至少 1 則)

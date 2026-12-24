@@ -19,7 +19,6 @@
 ```
 
 ---
-
 ## Code
 
 ### asyncio.timeout()
@@ -57,7 +56,6 @@ response = smart_model.invoke("Synthesize this document.")
 ```
 
 ---
-
 ## 在 production 同時使用兩者
 
 Production 的 LangGraph 系統通常**兩個一起用**：

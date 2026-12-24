@@ -15,7 +15,6 @@
   - [5. 混合策略 (Hybrid Strategy)](#5-混合策略-hybrid-strategy)
 
 ---
-
 ### **Level 1: The Basics (Structural Mechanics)**
 
 This is about the "how" of cutting text. You need to understand the physical constraints of the AI.
@@ -25,7 +24,6 @@ This is about the "how" of cutting text. You need to understand the physical con
 * **Tokenization vs. Characters:** Understanding that models have **Token Limits**, not character limits, and how to chunk based on what the LLM actually "sees."
 
 ---
-
 ### **Level 2: Content-Aware Chunking (Syntax)**
 
 This is about respecting the structure of the document so you don't break the meaning.
@@ -35,7 +33,6 @@ This is about respecting the structure of the document so you don't break the me
 * **Table Handling:** Learning how to prevent a chunker from "shredding" a table row, which makes the data unreadable for the AI.
 
 ---
-
 ### **Level 3: Advanced Retrieval Strategies (Hierarchy)**
 
 In big systems, we often separate the "searchable text" from the "text sent to the AI."
@@ -45,7 +42,6 @@ In big systems, we often separate the "searchable text" from the "text sent to t
 * **Contextual Retrieval:** Injecting the "Global context" (e.g., the Document Title) into every individual chunk so the AI doesn't lose track of the main topic.
 
 ---
-
 ### **Level 4: Semantic Chunking (The Pro Level)**
 
 This is the "AI-driven" way to chunk, where the model decides where to cut based on the "vibe."

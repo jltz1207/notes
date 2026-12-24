@@ -62,6 +62,6 @@ def wilson_ci(p_hat: float, n: int, z: float = 1.96) -> tuple[float, float]:
 ---
 ## 與其他決策模型的關係
 
-- 本篇的樣本數估計是 [[02-eval-set-construction.spec]] 決定「每類要標多少條」的直接輸入,順序上必須先讀本篇
-- [[05-router-eval-ci-pipeline.spec]] 的 drift 門檻(例如「accuracy 掉 3% 擋 merge」)必須以本篇算出的信賴區間寬度為下限——門檻不能設得比信賴區間本身還窄,否則 CI 會對雜訊做出反應
+- 本篇的樣本數估計是 [02-eval-set-construction.spec.md](02-eval-set-construction.spec.md) 決定「每類要標多少條」的直接輸入,順序上必須先讀本篇
+- [05-router-eval-ci-pipeline.spec.md](05-router-eval-ci-pipeline.spec.md) 的 drift 門檻(例如「accuracy 掉 3% 擋 merge」)必須以本篇算出的信賴區間寬度為下限——門檻不能設得比信賴區間本身還窄,否則 CI 會對雜訊做出反應
 - ACTIVE_DELIVERABLE 字面寫「50–100 條」是總數,不是每類數;若 taxonomy 有 6 類,每類只有 8–17 條,依上面的計算,這個規模下的 per-class accuracy 信賴區間會相當寬,需要在報告中如實揭露,而不是把點估計當成準確數字呈現

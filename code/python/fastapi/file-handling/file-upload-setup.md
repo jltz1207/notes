@@ -17,7 +17,6 @@ app.mount("/images", StaticFiles(directory="app/static/images"), name="images")
 - 存取網址：[http://localhost:8000/images/profile.jpg](http://localhost:8000/images/profile.jpg)
 
 ---
-
 ### 2. 處理 request
 
 - form-data（包含圖片檔）
@@ -86,7 +85,6 @@ async def profile_upload(
 ```
 
 ---
-
 #### (B) 上傳資料
 
 ```python
@@ -109,7 +107,6 @@ async def upload_raw(request: Request):
 ```
 
 ---
-
 ## 3. 處理檔案
 
 ```python

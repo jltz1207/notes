@@ -18,7 +18,7 @@ last_reviewed: 2026-08-07
 ---
 ## 步驟/協定
 
-1. **先套用 [[01-eval-set-sample-size.model]]** 決定每類目標樣本數——建議以「每類 ≥ 20 條」為下限,而非直接套用 ACTIVE_DELIVERABLE 字面的「50–100 條」總數。若 taxonomy 有 6 類,每類只有 8–16 條,信賴區間過寬,見該篇的計算範例。
+1. **先套用 [01-eval-set-sample-size.model.md](01-eval-set-sample-size.model.md)** 決定每類目標樣本數——建議以「每類 ≥ 20 條」為下限,而非直接套用 ACTIVE_DELIVERABLE 字面的「50–100 條」總數。若 taxonomy 有 6 類,每類只有 8–16 條,信賴區間過寬,見該篇的計算範例。
 2. 來源分兩路,且必須在資料裡標記:
    - `source: real`——從既有系統 query log 抽樣(若有)
    - `source: simulated`——人工模擬 + 找同事/朋友提問
@@ -59,7 +59,7 @@ def inter_annotator_agreement(labels_a: list[str], labels_b: list[str]) -> float
 ---
 ## 成功判準
 
-- 每類樣本數達到 [[01-eval-set-sample-size.model]] 算出的目標下限
+- 每類樣本數達到 [01-eval-set-sample-size.model.md](01-eval-set-sample-size.model.md) 算出的目標下限
 - 邊界案例占比 ≥ 20%
 - 雙人標註一致率 > 90%(未達標視為協定失敗,需回頭修 taxonomy,不是放寬標準)
 - 資料集含 `source` 欄位,且 `simulated` 占比在任何後續報告中明確揭露

@@ -31,7 +31,6 @@ related:
 - 程式碼：`MVC-HR`（branch `master_net66`，`24875ca2`），`HR.Service/LeaveService.cs`。查證日期：2026-11-25（只讀 code，未實測）。
 
 ---
-
 ## 1. 各動作寫甚麼
 
 ```mermaid
@@ -66,7 +65,6 @@ flowchart TD
 - 最終批核 = `(ApprovalLevel == 1 && IsDirectApproval) || ApprovalLevel == 2`（`:1269`）。
 
 ---
-
 ## 2. 扣 balance：`DeductLeaveBalance()`（`:4099`）
 
 AL 逐段比對 LDB 的 `RefInitDate`：
@@ -96,7 +94,6 @@ foreach (var bd in balBreakdowns)
 - SL Cat I 用 `InitDate` 比對，Cat II 的段扣 `OverflowBalance`；其他假期直接 `Balance -= LeaveHour`。
 
 ---
-
 ## 3. 加回 balance：`RestoreLeaveBalance()`（`:4218`）
 
 - 比對方法和 `DeductLeaveBalance()` 一樣，但每段經 `balanceBound()` 加回。
@@ -104,7 +101,6 @@ foreach (var bd in balBreakdowns)
 - 呼叫的地方見到 `forfeitDays > 0`，會把同一個 txn 物件改成 `Forfeit` 再存一次（`:1495`、`:1834`）。
 
 ---
-
 ## 4. Bal txn 的內容
 
 | TxnType | 產生的地方 | `Day` / `Hour` |
@@ -118,27 +114,7 @@ foreach (var bd in balBreakdowns)
 - `TxnDate = DateTime.Now`，所以 `Apply` 的日期是批核時間，不是放假日期（和 [hrm-leave-balance.md](hrm-leave-balance.md) <u>Section 5.3</u> 的例子一致）。
 
 ---
-
 ## 5. `HRM_LAT_LEAVE_APP_TXN`
 
 - 只有 SL Cat I 在最終批核時寫，每段 LDB 一行（`:1295`，註解 "create leaveAppTxn only after approval"）。
 - 取消的最終批核經 `SaveLeaveApproveInfo()` 刪除（`:1490` 註解 "remove: all app txn"，`:1491`）。AL 不寫。
-
----
-
-## Self-Test
-
-1. LD 2189669 的分段是在甚麼時候寫入 DB 的？批核時會重新分段嗎？
-2. 第 1 層批核人按批核（不是 direct approval），balance 會變嗎？
-3. 一張已批核的 AL 被取消，會寫哪些 txn？
-4. 只看 `HRM_LBT_LEAVE_BAL_TXN`，能否知道一張跨 forfeit date 的 AL 扣了多少舊年假？
-
-<details>
-<summary>答案</summary>
-
-1. 2026-05-13 提交時由 `SaveLeaveAppInfo()` 寫入。批核時不會重新分段，`DeductLeaveBalance()` 只照 LDB 的 `RefInitDate` 和 `LeaveHour` 扣。
-2. 不會。只有最終批核（level 2，或 level 1 加上 direct approval）才呼叫 `DeductLeaveBalance()`。
-3. 要等取消的最終批核（或者沒有批核人時即時）：一筆 `Cancel`；如果加回後超過 `MaxLimitDay`，多一筆 `Forfeit`。
-4. 不能。txn 只記總數，要看 LDB 每段的 `RefInitDate` 和 `LeaveHour`。
-
-</details>

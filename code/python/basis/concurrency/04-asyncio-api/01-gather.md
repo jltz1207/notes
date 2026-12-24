@@ -15,7 +15,6 @@ related: ["[[Python asyncio]]", "[[Event Loop vs asyncio]]"]
 - 預設 `return_exceptions=False`：一個失敗就往外拋錯，**成功結果全丟**，其他 task **不會被 cancel**。
 
 ---
-
 ## 1. 基本用法
 
 ```python
@@ -38,7 +37,6 @@ flowchart LR
 - 這裡的「同時」是 **concurrently**，詳見下一節。
 
 ---
-
 ## 2. concurrently，不是 in parallel
 
 > [!question] event loop 同一時間不是只能跑一個 function 嗎？
@@ -142,7 +140,6 @@ C end
 > - **coroutine 裡的 blocking code 會拖累全部**：它不讓出控制權，其他 task 只能乾等。
 
 ---
-
 ## 3. 常見 Bug：丟進 `gather` 前先 `await`
 
 ```python
@@ -166,7 +163,6 @@ results = await asyncio.gather(
 >    `TypeError: An asyncio.Future, a coroutine or an awaitable is required`。
 
 ---
-
 ## 4. `return_exceptions`
 
 | | `False`（預設） | `True` |
@@ -191,7 +187,6 @@ async def work(name, delay, fail=False):
 ```
 
 ---
-
 ### 4.1 `return_exceptions=False` 的兩個問題
 
 以 map-reduce 場景為例（例如 500 個 batch 各打一次 LLM）：
@@ -251,7 +246,6 @@ caught: B failed
 > B 失敗後 `gather` 已經拋錯，但 **C 仍然跑完**，而且它的結果沒人拿到。
 
 ---
-
 ### 4.2 `return_exceptions=True`
 
 exception 會被當成普通結果放進 list，所有 task 都會跑完。
@@ -291,7 +285,6 @@ for r in results:
 ```
 
 ---
-
 ### 4.3 怎麼選
 
 | 需求 | 做法 |
@@ -309,29 +302,3 @@ try:
 except* ValueError as eg:
     print(f"caught: {eg.exceptions}")
 ```
-
----
-
-## Self-Test
-1. `gather` 回傳 list 的順序由什麼決定？
-2. `gather(await f(), await g())` 會發生什麼事？
-3. `return_exceptions=False` 時，一個 task 失敗，其他 task 會怎樣？
-4. 為什麼在 LLM 批次呼叫中，預設行為可能浪費成本？
-5. 使用 `return_exceptions=True` 時，必須額外做什麼？
-6. 想要「一失敗就取消其他 task」，應該用什麼？
-7. event loop 一次只能跑一個 coroutine，為什麼 `gather` 仍能縮短總耗時？
-8. 用 `gather` 同時跑三個 CPU-bound 計算，會變快嗎？
-
-<details>
-<summary>答案</summary>
-
-1. 傳入順序，與完成先後無關。
-2. `f()`、`g()` 依序執行，失去 concurrency；接著 `gather` 收到非 awaitable，拋出 `TypeError`。
-3. 繼續在背景執行，不會被 cancel，結果也沒人接收。
-4. 孤兒 task 仍在呼叫 LLM 並計費，而且已成功的結果全部丟失。
-5. 逐一用 `isinstance(r, Exception)` 檢查結果，否則錯誤會被靜默吞掉。
-6. `asyncio.TaskGroup`（Python 3.11+）。
-7. 各 task 在 `await` 時讓出控制權，等待 I/O 的時間互相重疊；總耗時約等於最長的那個。
-8. 不會；沒有等待可以重疊，只能逐一計算，應改用 multiprocessing。
-
-</details>

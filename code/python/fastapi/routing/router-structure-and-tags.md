@@ -13,7 +13,6 @@
 ```
 
 ---
-
 ## 要掌握的重點
 
 **1. Routing：導覽層**
@@ -30,7 +29,6 @@ FastAPI 的 routing 不只是 URL 路徑，也包括怎麼把各種 AI 功能分
 - **Status code**：用 decorator 的 `status_code` 參數，分清楚什麼時候回傳 `201 Created`、什麼時候回傳 `200 OK`。
 
 ---
-
 ## include_router()
 
 ### app.include_router()
@@ -62,13 +60,11 @@ api_router.include_router(users.router, prefix="/users", tags=["Users"])
 - 可以把另一個檔案定義的一組 route（sub-router），接到更大的 router 或主應用程式。
 
 ---
-
 ### v1
 
 - **`v1` 的解法**：舊邏輯留在 `/v1/users`，改良後的新邏輯放在 `/v2/users`。使用者有時間遷移，他們的 app 也不會壞掉。
 
 ---
-
 ## Tags 和 metadata
 
 兩者主要控制 API 在自動產生的 **Swagger UI** 怎麼呈現，讓 API 的文件更完整、專業。
