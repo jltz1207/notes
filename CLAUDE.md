@@ -14,6 +14,7 @@ Top-level folders are subject areas: `ai/`, `claude-code/`, `code/python/`, `dat
 
 - **A `README.md` per topic folder acts as an index**, linking to every file below it with a one-line description of what it covers (e.g. `claude-code/README.md`, `ai/graph/README.md`, `code/python/fastapi/README.md`). When adding a new note file, add a corresponding line to its folder's `README.md` index — don't leave new files undiscoverable.
 - **Subtopics get their own folder**, not just a longer filename (e.g. `code/python/fastapi/dependency-injection/`, `ai/graph/state-management/`). A folder typically holds several narrowly-scoped `.md` files rather than one long one.
+- **Number file names only in folders with a learning order**: `NN-name.md` (`01-btree-index.md`), numbered by dependency, so a note comes after the ones it builds on. Folders of independent notes need no number prefix.
 - **Images are saved as files in an `images/` folder next to the note**, linked by relative path: `![short description](images/langgraph-state-flow.png)`. Never embed base64 (`data:` URIs), inline or reference-style: GitHub does not render them, so the images are invisible on the web and on mobile.
   - **File name**: lowercase English kebab-case describing the content (`docker-workflow.png`), unique within that `images/` folder, with the extension matching the actual format. No spaces, no timestamps.
   - **Alt text**: always meaningful, in 繁體中文. Put each image on its own line, right where it's discussed.
@@ -26,6 +27,21 @@ Top-level folders are subject areas: `ai/`, `claude-code/`, `code/python/`, `dat
 ## Content conventions
 
 - Language. Body text in 繁體中文 even though transcripts come out simplified — convert. Keep technical terms in English (VCP, pivot, RS Rating, tickers); gloss an uncommon one on first use: 「VCP（Volatility Contraction Pattern，波動收縮形態）」.
+
+- Every note starts with frontmatter. Order of a note: frontmatter → TL;DR → numbered sections. Folder `README.md` indexes, `CLAUDE.md` and `progress.md` don't need it.
+
+  ```yaml
+  ---
+  title: B-Tree Index
+  aliases: [B-Tree, database index]
+  tags: [database, postgresql, indexing]
+  created: 2026-11-06
+  related: ["[[02-row-locking]]"]
+  ---
+  ```
+
+  - **All five fields**: `title`, `aliases`, `tags`, `created` (`YYYY-MM-DD`, the day the note was written), `related`.
+  - **`related` is the only place for wikilinks** (`[[file-name]]`), and only to notes that exist. Links in the body stay standard Markdown.
 
 - No self-test section. Do not append quizzes or review questions. Exception: if the speaker sets homework, record it as 「講者給的練習」 — that is content, not your invention.
 
