@@ -2,6 +2,7 @@
 
 這個資料夾用同一份 10 題的 eval set，把 [00-evaluation-and-metrics.md](../00-evaluation-and-metrics.md) 提到的八條指標各自展開成一篇，逐一算給你看每條指標「看見了什麼、藏起了什麼」。
 
+---
 ## 指標總覽
 
 | 指標 | 說明 |

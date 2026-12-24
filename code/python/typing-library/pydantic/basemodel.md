@@ -14,6 +14,7 @@ class User(BaseModel):
 - define a class that inherits from BaseModel  
 - is the foundation of everything in Pydantic.
 
+---
 ## Powerful
 
 1. **data validation**  
@@ -25,6 +26,7 @@ class User(BaseModel):
    # Result: volume=11, debug_mode=True
    ```
 
+---
 ## Life Cycle (from raw input to validated object)
 
 - **Parsing:** It takes your input (like a dictionary or JSON).

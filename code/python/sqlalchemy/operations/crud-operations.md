@@ -4,6 +4,7 @@
 
 - db is a DBSession
 
+---
 ### 1\. Insert
 
 ```python
@@ -102,6 +103,7 @@ if user:
     db.commit()
 ```
 
+---
 ### 4\. Delete
 
 ```python
@@ -111,6 +113,7 @@ if user:
     db.commit()
 ```
 
+---
 ### Common Modifier
 
 | Operation | Syntax Example |

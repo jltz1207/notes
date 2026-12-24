@@ -15,12 +15,14 @@ result = await c   # 這時才印 "running"，才拿到 20
 
 注意 `foo(10)` 那行沒有印出 `running`。一般 function 呼叫下去就跑完了；`async def` 的呼叫只是把「待執行的計算」打包成一個 object 交給你。
 
+---
 ### 為什麼要這樣設計
 
 因為 coroutine 是**可暫停的**。它內部保存了一個 frame（區域變數、執行到第幾行），所以遇到 `await` 可以停在原地把控制權交還給 event loop，之後再從斷點繼續。這正是 async I/O 的基礎：等 network response 的那段時間，event loop 可以去跑別的 coroutine。
 
 一般 function 的 frame 一旦開始執行就必須跑到 return 為止，中間無法交出控制權。
 
+---
 ### 誰來驅動它
 
 coroutine object 本身是**被動**的，需要有人推它才會前進。三種方式：
@@ -33,6 +35,7 @@ task = asyncio.create_task(c)   # 交給 event loop 排程，立刻開始跑
 
 `asyncio.gather(*coros)` 屬於第三種——它內部把每個 coroutine 包成 Task 丟進 loop，這就是為什麼它們能**併發**。
 
+---
 ### 兩個常踩的坑
 
 **忘記 await**，coroutine 永遠不會執行：
@@ -54,6 +57,7 @@ await c   # RuntimeError: cannot reuse already awaited coroutine
 
 coroutine object 是**一次性**的，跑完就耗盡了。要重跑必須重新呼叫 `foo(10)` 產生新的 object。
 
+---
 ### 名詞區分
 
 | | 是什麼 | 開始執行了嗎 |

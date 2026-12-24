@@ -19,8 +19,8 @@ related:
 
 > [!info] 查證
 > - 查證日期：2026-10-19；Python 3.14.6，只用標準庫 `re`、`time`，在拋棄式 venv 執行。
-> - §3 的輸出與延遲是實測（Windows 筆電 CPU，`time.perf_counter()` 跑 100,000 輪取平均）。
-> - 四個策略名稱（`DIRECT_LLM` / `SPARSE_ONLY` / `HYBRID_SEARCH` / `FULL_PIPELINE`）沿用 [03-agentic-routing.md](03-agentic-routing.md) §2.3 的定義。
+> - <u>Section 3</u> 的輸出與延遲是實測（Windows 筆電 CPU，`time.perf_counter()` 跑 100,000 輪取平均）。
+> - 四個策略名稱（`DIRECT_LLM` / `SPARSE_ONLY` / `HYBRID_SEARCH` / `FULL_PIPELINE`）沿用 [03-agentic-routing.md](03-agentic-routing.md) <u>Section 2.3</u> 的定義。
 > - Regex 與 allowlist 內容是本篇自己設計的範例，不是某個 library 的預設值。
 
 ---
@@ -43,7 +43,7 @@ Routing 的三種做法差在「用什麼判斷」，成本差了好幾個數量
 
 Cascade routing（串接式路由）是把幾個 router 依成本排成一列、沒把握就往下傳的設計，完整說明與實測見 [00-cascade-routing.md](00-cascade-routing.md)。
 
-邊上的 query 和結果都是 §3.2 的實測：
+邊上的 query 和結果都是 <u>Section 3.2</u> 的實測：
 
 ```mermaid
 flowchart TD
@@ -90,7 +90,7 @@ flowchart TD
 - 中文沒有空白，整句「如何重設密碼？」`split()` 後只有 1 個「詞」。
 - 英文單字查詢 `password` 也只有 1 個詞，但它是要查文件的。
 
-Allowlist 反過來：只有**明確列出**的問候語才短路，其他一律往下傳。寫錯的代價從「真問題被跳過檢索」變成「少數問候語多跑一層 router」，後者便宜得多（**推論**，依 §1.1 的延遲對照）。
+Allowlist 反過來：只有**明確列出**的問候語才短路，其他一律往下傳。寫錯的代價從「真問題被跳過檢索」變成「少數問候語多跑一層 router」，後者便宜得多（**推論**，依 <u>Section 1.1</u> 的延遲對照）。
 
 ---
 ### 2.3 為什麼 ID 規則排在問候語前面
@@ -102,7 +102,7 @@ ID 出現在句子任何位置都代表「要查精確字串」，dense embeddin
 
 ### 3.1 code
 
-`old_route` 是 [03-agentic-routing.md](03-agentic-routing.md) §4 的舊規則，`rule_route` 是本篇的版本，兩者跑同一組 query：
+`old_route` 是 [03-agentic-routing.md](03-agentic-routing.md) <u>Section 4</u> 的舊規則，`rule_route` 是本篇的版本，兩者跑同一組 query：
 
 ```python
 import re, time

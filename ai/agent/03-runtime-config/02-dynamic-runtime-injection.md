@@ -62,6 +62,8 @@ app.invoke(input_data, config=user_config)
   - 一次 graph run 在被強制停止前，最多能執行幾個 node step 的硬上限。
   - 預設：25。
 
+<br/>
+
 > **`recursion_limit` 怎麼計數**：把它想成 state 變化的 step counter。
 > - **Node 執行**：每個 node 執行並回傳新的 state / update，就消耗 counter 的 1 step。
 > - **重複的 node（loop）**：Node A route 到 Node B、B 又 route 回 A，每次造訪 A 或 B 都 +1。

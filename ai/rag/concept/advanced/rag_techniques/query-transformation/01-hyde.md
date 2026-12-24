@@ -17,8 +17,8 @@ related:
 
 > [!info] 查證
 > - 查證日期：2026-10-16；Python 3.14.4、fastembed 0.9.0（`BAAI/bge-small-en-v1.5`）。
-> - §3 的 embedding 對照是實測；假設答案是**手寫的**，模擬 LLM 會產生的內容，所以這個實驗只驗證「answer-like 文字的 embedding 比較接近答案 chunk」這一步。
-> - §2 的 LangChain code（呼叫 OpenAI）**未實測**（環境沒有 OpenAI key）。
+> - <u>Section 3</u> 的 embedding 對照是實測；假設答案是**手寫的**，模擬 LLM 會產生的內容，所以這個實驗只驗證「answer-like 文字的 embedding 比較接近答案 chunk」這一步。
+> - <u>Section 2</u> 的 LangChain code（呼叫 OpenAI）**未實測**（環境沒有 OpenAI key）。
 > - 方法出處：Gao et al., 2022, *Precise Zero-Shot Dense Retrieval without Relevance Labels*。
 
 ---
@@ -31,7 +31,7 @@ related:
 ---
 ### 1.2 圖解
 
-兩條路對照，分數是 §3 的實測：
+兩條路對照，分數是 <u>Section 3</u> 的實測：
 
 ```mermaid
 flowchart TD

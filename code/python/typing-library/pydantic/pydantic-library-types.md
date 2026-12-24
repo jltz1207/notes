@@ -1,9 +1,11 @@
 # Pydantic Library
 
+---
 # Pydantic Library
 
 - from pydantic import BaseModel
 
+---
 ## ScretStr
 
 - behaves like a string  
@@ -20,6 +22,7 @@ print(cfg) # api_key=SecretStr('**********')
 print(cfg.api_key.get_secret_value()) # '12345'
 ```
 
+---
 ## EmailStr
 
 - valid email format
@@ -31,6 +34,7 @@ class User(BaseModel):
     email: EmailStr
 ```
 
+---
 ## PositiveInt 
 
 ```python

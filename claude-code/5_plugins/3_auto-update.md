@@ -9,6 +9,8 @@ related:
   - "[[0_concept]]"
   - "[[1_plugin-essentials]]"
   - "[[2_install-step-by-step]]"
+  - "[[6_marketplace-and-lifecycle]]"
+  - "[[7_plugin-manifest]]"
 ---
 
 # Claude Code — Push 之後 Plugin 會自動更新嗎？
@@ -69,6 +71,8 @@ sequenceDiagram
 - 也可以在 `/plugin` → Marketplaces 分頁切換。
 - `settings.json` 的值優先於 `known_marketplaces.json`（引自官方文件，未實測）。
 - 預設值：官方 marketplace 大多開啟，第三方和本機的關閉（引自官方文件，未實測）。
+- `CLAUDE_CODE_PLUGIN_SEED_DIR` 指定的 seed 目錄也是關閉：它是唯讀的，`git pull` 會失敗（舊筆記，2026-08，未重新查證）。
+- 管理員可以在 managed settings 的 marketplace entry 上逐項設 `"autoUpdate": true`（同上）。
 
 ---
 ## 3. 條件二：版本字串有變
@@ -139,3 +143,10 @@ claude plugin update sync@jason-plugins
 3. `plugin.json` 有寫死 `version` 嗎？
 4. 送出第一則訊息後，超過十分鐘了嗎？跑過 `/reload-plugins` 嗎？
 5. 有設 `DISABLE_AUTOUPDATER=1` 嗎？它會連 plugin 的 auto-update 一起關掉，除非加上 `FORCE_AUTOUPDATE_PLUGINS=1`（引自官方文件，未實測）。
+
+想自己管 Claude Code 的更新、但保留 plugin 自動更新，就兩個都設：
+
+```shell
+export DISABLE_AUTOUPDATER=1
+export FORCE_AUTOUPDATE_PLUGINS=1
+```

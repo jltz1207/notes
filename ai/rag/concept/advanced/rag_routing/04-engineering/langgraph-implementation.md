@@ -23,6 +23,7 @@ class NoOpRouter(BaseRouter):           # ← 關鍵
 
 **`NoOpRouter` 很關鍵。** 有了它，「關掉 router」和「開啟 router」走的是同一條程式碼路徑，不會有 `if router is not None` 散落各處，ablation 實驗才不會被汙染。
 
+---
 ## 6.2 Pre-router：對話歷史處理
 
 解決 `FOLLOW_UP` 的雞生蛋問題：
@@ -39,6 +40,7 @@ class NoOpRouter(BaseRouter):           # ← 關鍵
 
 省錢技巧：先用啟發式過濾，只有「問句 < 15 字 且 含指代詞」才呼叫 LLM 改寫，能擋掉 70%+ 的呼叫。
 
+---
 ## 6.3 LangGraph 骨架
 
 ```python
@@ -91,6 +93,7 @@ for leaf in ["lookup", "global", "metadata", "multi_hop", "refuse"]:
 app = g.compile(checkpointer=checkpointer)
 ```
 
+---
 ### 四個設計要點
 
 1. **Static 分派用 `add_conditional_edges`，agentic 只存在於 subgraph 內。** 不要讓整張圖都是迴圈
@@ -98,6 +101,7 @@ app = g.compile(checkpointer=checkpointer)
 3. **`trace` 從頭累積到尾。** 事後 debug 爛答案，第一件事就是看它走了哪條路
 4. **`multi_hop` subgraph 必設 `recursion_limit`**
 
+---
 ## 6.4 各路徑的下游處理
 
 ### `GLOBAL` — 三種做法
@@ -143,6 +147,7 @@ retrieve → 檢查 … → 達 max_steps 或足夠
 synthesize
 ```
 
+---
 ## 6.5 Streaming 與延遲體感
 
 Router 落在 TTFT（Time To First Token）之前，使用者體感是「空白等待」。
@@ -160,6 +165,7 @@ yield {"type": "routing", "route": "GLOBAL", "message": "正在整理全文摘�
 
 這同時提升透明度 —— 使用者知道系統理解了他要的是摘要而非查詢。配合 `astream_events()` 模式，多一種 event type 即可。
 
+---
 ## 6.6 多tenant安全（極重要）
 
 > **tenant隔離永遠不能依賴 router。**
@@ -172,4 +178,4 @@ Router 是概率性元件，隔離必須是確定性的。做法：
 
 ---
 
-⬅ [進階技術](../03-advanced-techniques/README.md) ｜ [回索引](../README.md) ｜ 下一篇 → [評估](../05-evaluation/00-evaluation-and-metrics.md)
+⬅ [進階技術](../03-advanced-techniques/README.md) ｜ [回索引](../README.md) ｜ 下一篇 → [評估](../05-evaluation/00-evaluation-and-metrics/00-evaluation-and-metrics.md)

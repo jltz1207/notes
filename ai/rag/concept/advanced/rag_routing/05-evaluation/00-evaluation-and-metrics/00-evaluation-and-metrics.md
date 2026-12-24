@@ -8,6 +8,7 @@
 
 這是 routing 最陰險的地方，也是必須獨立測量的唯一理由。
 
+---
 ## 7.2 資料集建構
 
 在既有 golden set 加一欄：
@@ -24,8 +25,10 @@
 
 **每類至少 20 條**，含邊界案例（刻意放介於兩類之間的問句）。
 
+---
 ## 7.3 指標
 
+---
 ## 指標
 | 指標 | 說明 |
 |---|---|
@@ -43,8 +46,7 @@
 | **Downstream success by route** | 每條路徑分開算最終答案品質 |
 | **線上 route 分佈漂移** | 各類別佔比隨時間的變化 |
 
-
-
+---
 ## 7.4 Cost-weighted error
 
 誤判的代價不對稱：
@@ -58,6 +60,7 @@ OUT_OF_SCOPE → LOOKUP   代價低   多花點錢，答案還算合理
 
 **設計偏誤方向：讓 router 偏向「多做一點」而非「拒答」。** `OUT_OF_SCOPE` 的判定門檻應設得比其他類別高。
 
+---
 ## 7.5 常見混淆對與對策
 
 | 混淆對 | 原因 | 對策 |
@@ -66,6 +69,7 @@ OUT_OF_SCOPE → LOOKUP   代價低   多花點錢，答案還算合理
 | `LOOKUP` ↔ `GLOBAL` | 「這份文件關於什麼」介於兩者 | 加 scope 詞範例（所有／整份／共同 → GLOBAL） |
 | `METADATA` ↔ `LOOKUP` | 「最新的財報說什麼」兩者都要 | 定義複合類別或改 execution plan |
 
+---
 ## 7.6 CI 回歸
 
 Router 是**行為會靜默漂移**的元件（換模型、改 prompt、加類別都會影響）。
@@ -74,4 +78,4 @@ Router 是**行為會靜默漂移**的元件（換模型、改 prompt、加類�
 
 ---
 
-⬅ [工程實作](../04-engineering/langgraph-implementation.md) ｜ [回索引](../README.md) ｜ 下一篇 → [Production 考量](../06-production/00-production-considerations.md)
+⬅ [工程實作](../../04-engineering/langgraph-implementation.md) ｜ [回索引](../../README.md) ｜ 下一篇 → [Production 考量](../../06-production/00-production-considerations.md)

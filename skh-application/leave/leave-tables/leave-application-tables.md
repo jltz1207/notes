@@ -91,6 +91,8 @@ related:
 - **之後怎樣變**：申請狀態改變時，HRESS 把每一段的 `LDB_LD_STATUS` 改成和 `LD_STATUS` 一樣（`LeaveService.cs:1290-1293`）。
 - **這張單的重點**：LD 2189669 第 1 段只得 2 天，所以舊那份年假剩下 1.75 天，在 2026-06-01 被 forfeit。
 
+<br/>
+
 > **和 `HRM_LD_LEAVE_DETAIL` 的分別**：`LD` 是整張申請，`LDB` 是這張申請拆開後的每一段，好像一張單據和它的明細。
 >
 > | | `HRM_LD_LEAVE_DETAIL` | `HRM_LDB_LEAVE_DETAIL_BREAKDOWN` |
@@ -119,6 +121,8 @@ related:
 > - **為甚麼要分兩個表**：一張申請可能**跨兩份年假**，`LD` 只有一行，記不了「哪幾天扣哪一份」，所以要在 `LDB` 分段。
 > - **這張單的問題在 `LDB`**：`LD` 的 5 天沒錯，錯的是 `LDB` 的分段：第 1 段應該是 3.75 天，卻只有 2 天。
 > - `LDB_CAT` 另有 `TakenFiscalYear`、`TakenCurrPeriod` 兩類分段，所以同一張申請在 `LDB` 可能有更多行；看扣哪一份年假，只看 `Balance` 那類。
+
+<br/>
 
 > **分段時先扣哪一份**：先用快到期那份（`bal`，ref = `forfeit_dt`），用完才扣下一份（`overflow_bal`）。HRESS `GetBreakdownBalAL()`（`LeaveService.cs:2139`）註解："Consume the current balance first"。
 >

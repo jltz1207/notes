@@ -1,6 +1,6 @@
 # Alembic Notes — Index
 
-> Split from a single `SQLAlchemy & Alembic.md` export into per-topic files. Images that were inline base64 now live as real files in [images/](images/). SQLAlchemy-specific notes live in [../sqlalchemy/](../sqlalchemy/).
+> Split from a single `SQLAlchemy & Alembic.md` export into per-topic files. SQLAlchemy-specific notes live in [../sqlalchemy/](../sqlalchemy/).
 
 - [alembic-with-fastapi.md](alembic-with-fastapi.md) — What Alembic does, `app/db/session.py`, `app/models/user.py`
 - [core-workflow.md](core-workflow.md) — Init, configure `sqlalchemy.url`, `target_metadata`, autogenerate, upgrade/downgrade

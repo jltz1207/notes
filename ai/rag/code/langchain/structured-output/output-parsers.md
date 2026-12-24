@@ -1,5 +1,6 @@
 # Structure Output
 
+---
 # OutputParser
 
 ![BaseOutputParser（繼承自 Runnable，支援 LCEL）分兩類：純文字／標記類有 StrOutputParser、JsonOutputParser、MarkdownListOutputParser；結構化／物件類有 PydanticOutputParser、SimpleJsonOutputParser、EnumOutputParser](../images/image73.png)
@@ -32,8 +33,7 @@ chain = prompt | model | StrOutputParser()
 result_str = chain.invoke({"input": "你好"})
 ```
 
-\- \- \- \- \- \-
-
+---
 ## B）PydanticOutputParser
 
 - 將大模型的 JSON 字串，強行解析並驗證為 Python 的 Pydantic 物件  
@@ -68,6 +68,7 @@ print(type(result))  # 輸出: <class '__main__.TaskUrgency'>
 print(result.is_urgent)  # 輸出: True (可以直接用點運算子呼叫屬性！)
 ```
 
+---
 ## C) JsonOutputParser 
 
 - 與 `PydanticOutputParser` 類似，但它不強制綁定特定的 Pydantic 類別，而是直接回傳一個 Python **`dict`**   

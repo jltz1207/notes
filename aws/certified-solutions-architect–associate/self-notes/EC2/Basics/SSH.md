@@ -1,6 +1,5 @@
 # SSH 與連線到 EC2
 
----
 ## SSH 是什麼
 
 **SSH (Secure Shell)** 是一種加密網絡協定，讓你透過不安全的網絡（例如 Internet）安全地連線並管理遠端電腦或 server。

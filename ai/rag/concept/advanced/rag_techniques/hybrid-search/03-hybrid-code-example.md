@@ -84,7 +84,7 @@ for q in ["HTTP 500 status code", "Tell me about slithering reptiles", "snake"]:
 - **keyword query**：BM25 和 dense 都把 HTTP 500 排第一，兩邊同意 → RRF 第一。
 - **語意 query**：`reptiles` 剛好字面出現在 Snakes 那份文件，所以 BM25 也命中；dense 不靠字面也找得到。
 - **兩邊的第 2 名都是雜訊**：BM25 的第 2 名分數是 0（例如 HTTP 500 query 的 Snakes），dense 的第 2 名只是「最不遠」。`EnsembleRetriever` 不會過濾低分，所以合併後 3 筆裡有 2 筆無關。
-- **`snake` 的 BM25 結果是巧合**：`snake` 對不到 `Snakes`（大小寫 + 單複數），4 份文件分數全是 0；`get_top_n` 取排序後的前 `k` 筆，同分時剛好取到索引最大的 Snakes。原理見 [01-dense-vs-sparse-bm25.md](01-dense-vs-sparse-bm25.md) §4.4。
+- **`snake` 的 BM25 結果是巧合**：`snake` 對不到 `Snakes`（大小寫 + 單複數），4 份文件分數全是 0；`get_top_n` 取排序後的前 `k` 筆，同分時剛好取到索引最大的 Snakes。原理見 [01-dense-vs-sparse-bm25.md](01-dense-vs-sparse-bm25.md) <u>Section 4.4</u>。
 
 > [!warning] 合併後要再過濾或 rerank
 > RRF 只排名次，不判斷「夠不夠相關」。要避免雜訊進 prompt，後面接 reranker（[reranking/01](../reranking/01-cross-encoders-and-rerankers.md)）或分數門檻。

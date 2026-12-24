@@ -75,6 +75,7 @@ They are the tools you use to transform a functional API into a professional, we
 
 Think of Tags as your "Folder Dividers" and Metadata as the "Labels and Descriptions" that tell users what the folders contain.
 
+---
 ### Tags: The Organizer
 
 - group related endpoints together  
@@ -94,6 +95,7 @@ async def get_users():
 api_router.include_router(users.router, prefix="/users", tags=["Users"])
 ```
 
+---
 ### Metadata: The Detailed Context
 
 - allows adding rich descriptions, summaries, and external links to your API. You can define metadata for the **entire app** or for **specific tags**
@@ -119,4 +121,5 @@ app = FastAPI(openapi_tags=tags_metadata)
 
 **Visual Difference:**  
 **![Swagger UI 的 AI tag：旁邊有描述 Powerful AI processing endpoints. 和連結 Learn more about our AI Model](../images/image32.png)**  
+
 ---

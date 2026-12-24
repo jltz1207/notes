@@ -1,6 +1,5 @@
 # AMI (Amazon Machine Image)
 
----
 ## 是什麼
 
 - Instance 的自定義模板：一個已經裝好所有軟件的 image。

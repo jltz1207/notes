@@ -4,6 +4,7 @@
 - if called it in entry point, it will be “\_\_main\_\_”  
 - If called it in other python like, setup.py, then will be “setup”
 
+---
 ## Usage
 
 - ensure certain code only runs if the file is executed in [main.py](http://main.py)  

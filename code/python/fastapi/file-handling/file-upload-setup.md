@@ -100,7 +100,7 @@ async def upload_raw(request: Request):
     return {"size": len(binary_data)}
 ```
 
-## ---
+---
 
 ## 3\. handle file
 

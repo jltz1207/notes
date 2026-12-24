@@ -7,6 +7,7 @@ In a standard Web API, a DB query takes 10–50ms. In an AI API, a GPT-4o respon
 * **Sync (Bad):** If you use a standard `def`, your server thread is "locked" for 30 seconds. No other user can connect.  
 * **Async (Good):** With `async def`, the thread is released back to the "Event Loop" while waiting for the AI. Your server can handle thousands of concurrent users even with slow AI responses.
 
+---
 ## Comparison
 
 | Concept | C\# (.NET) | Python (FastAPI) |
@@ -17,6 +18,7 @@ In a standard Web API, a DB query takes 10–50ms. In an AI API, a GPT-4o respon
 | **Yielding Multiple** | IAsyncEnumerable\<T\> | **Asynchronous Generators** (async yield) |
 | **Background Work** | Task.Run() | BackgroundTasks (FastAPI Built-in) |
 
+---
 ## Streaming Concept
 
 **1. The Mechanics: How it Works**
@@ -31,8 +33,7 @@ The "Magic" happens through the interaction between the **Event Loop** and **Asy
    - While the AI is "thinking" for the next chunk (during an `await`), the Event Loop is **free** to handle other users.
 4. **The Close:** When the generator finishes, a final "zero-length" chunk is sent to close the connection.
 
-## 
-
+---
 ## Example
 
 ```python

@@ -11,7 +11,6 @@ related:
 ---
 # Git：只在本機忽略檔案（不改 .gitignore）
 
----
 ## TL;DR
 
 - 未被 track 的檔案 → 寫進 `.git/info/exclude`（語法同 `.gitignore`，不會被 commit）。

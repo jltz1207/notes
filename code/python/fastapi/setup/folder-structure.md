@@ -34,6 +34,8 @@ hk-ai-backend/
 │   │   └── user\_service.py  
 │   └── tests/            \# Unit & Integration Tests  
 └── scripts/              \# Helper scripts (data seeding, etc.)  
+
+---
 ### Key Component Breakdown
 
 1. `app/api/` (The Controllers)

@@ -28,6 +28,7 @@ class InventoryItem(BaseModel):
     price: float = Field(gt=0)
     batch_number: int = Field(multiple_of=10)
 ```
+
 ---
 
 ## String Constraints 
@@ -54,6 +55,7 @@ class Profile(BaseModel):
 - `examples`: Provides a list of example values for API documentation.
 - `alias`: This is a lifesaver when your Python code uses `snake_case` but the API you're consuming uses `camelCase`.
 
+---
 ### Code Example
 
 ```python
@@ -104,6 +106,7 @@ This is the most important part.
 - A `default` value (like `default="123"`) is **static**—every new user would start with "123" unless you changed it.
 - A `default_factory` is **dynamic.** it takes a function (a "factory") and runs that function every single time a new object is created. This ensures that no two users accidentally share the same ID.
 
+---
 ### Code
 
 ```python

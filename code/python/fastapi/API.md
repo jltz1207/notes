@@ -11,6 +11,7 @@
 | **Environments** | ASPNETCORE\_ENVIRONMENT | APP\_CONFIG\_MODE (Manual via .env) | Switching between "Local Llama" (Dev) and "GPT-4" (Prod). |
 | **Documentation** | Swashbuckle / NSwag | **Auto-generated Swagger** (/docs) | Testing your AI endpoints instantly without a frontend. |
 
+---
 # Setup
 
 ## Description
@@ -34,22 +35,27 @@ uv
 
 ### \# 1.download uv on web
 
+---
 ### \# 2\. Initialize the pyproject.toml (Your .csproj)
 
 uv init
 
+---
 ### \# 3\. Add the Core Dependencies
 
 uv add \-r requirements.txt
 
+---
 ### \# add Folder Structure
 
 mkdir app, app/api, app/api/v1, app/api/v1/endpoints, app/core, app/db, app/models, app/schemas, app/services, app/tests; new-item app/\_\_init\_\_.py, app/main.py, app/api/\_\_init\_\_.py, app/api/v1/\_\_init\_\_.py, app/api/v1/api.py, app/core/\_\_init\_\_.py, app/core/config.py, app/db/\_\_init\_\_.py, app/db/session.py, app/models/\_\_init\_\_.py, app/schemas/\_\_init\_\_.py, app/services/\_\_init\_\_.py, .env \-ItemType File
 
+---
 ### START COMMAND
 
  uv run fastapi dev app/main.py \--app app
 
+---
 # Configuration and Environments
 
 ## Overview
@@ -61,6 +67,7 @@ mkdir app, app/api, app/api/v1, app/api/v1/endpoints, app/core, app/db, app/mode
 | **Access Pattern** | IOptions\<AzureOptions\> | get\_settings() Dependency |
 | **Validation** | AddOptions\<T\>().Validate(...) | Native Pydantic Validation |
 
+---
 ## pydantic-settings
 
 Step 1: Create the .env
@@ -95,6 +102,7 @@ settings = Settings()
 
 - Pydantic looks for a match between the environment variable name (`OPENAI_API_KEY`) and your class attribute name (`openai_api_key`). It ignores case by default.
 
+---
 ## Implementing Environments (Dev vs. Prod)
 
 ```python
@@ -109,6 +117,7 @@ def get_settings():
     return Settings(_env_file=".env.dev")
 ```
 
+---
 # Package Dependencies
 
 ## The "Package Mapping"
@@ -123,6 +132,7 @@ def get_settings():
 | **CLI Tool** | dotnet add package | **uv add** or pip install |
 | **Isolation** | Global Assembly Cache / Local | **Virtual Environments (.venv)** |
 
+---
 ### Javascript & Python
 
 | Feature | Node.js (JS) | FastAPI (Modern Python) |
@@ -155,6 +165,7 @@ The lock file solves this by recording the **exact version** and the **exact has
 | **Flexibility** | Ranges allowed (e.g., `^1.0.0`). | **Zero flexibility. Frozen.** |
 | **Sub-deps** | Usually hidden. | Lists every "grandchild" dependency. |
 | **Security** | None. | Contains **Hashes** to prevent malicious code injection. |
+
 ---
 
 ## The `pyproject.toml` (Your new `.csproj`)
@@ -217,6 +228,7 @@ In .NET, your dependencies are usually compiled into your `/bin` folder. In Pyth
 - **What it is:** A hidden folder in your project that contains a private copy of the Python interpreter and all your "NuGet" packages.
 - **Why:** This prevents "DLL Hell." Project A can use FastAPI 0.100 while Project B uses FastAPI 0.115 on the same machine without conflict.
 
+---
 # lifespan
 
 ## lifespan
@@ -306,6 +318,7 @@ FastAPI enters lifespan(app)
 └── done
 ```
 
+---
 # Dependency Injection (DI)
 
 ## Three Ways to Use Objects from Other Files
@@ -323,12 +336,14 @@ def create(payload: UserCreate): # Use it directly as a type hint
     return payload
 ```
 
+---
 ### Method B: Dependency Injection
 
 - use **`Depends`** when the object needs to "do something" or "setup something" before the route starts.  
 - **Use for:** Database sessions, Auth checks, fetching a "Current User" from a database.  
 - **C\# Equivalent:** Constructor Injection in a Controller.
 
+---
 ### Method C: Global Singletons
 
 - **Use for:** Shared clients like an OpenAI client or a Redis cache that doesn't change per request
@@ -341,9 +356,10 @@ client = OpenAI(api_key="...")
 from app.core.ai_client import client # Use the same instance everywhere
 ```
 
+---
 ### Method D: Static class
 
-## ---
+---
 
 ## When To Use DI
 
@@ -353,7 +369,7 @@ You should use `Depends` instead of a simple import in these three scenarios:
 2. **Logic Execution:** If you need to run code before the route (like checking if a JWT token is valid).
 3. **Testing/Mocking:** If you want to easily swap a "Real Email Service" for a "Mock Email Service" during unit testing (FastAPI allows you to override dependencies easily).
 
-## ---
+---
 
 ## Dependency Injection (DI)
 
@@ -487,8 +503,7 @@ def checkout(
 | One Lifecycle: Even though three different things (the `UserService`, the `PaymentService`, and the endpoint itself) asked for `get_db_session`, FastAPI only executed the `get_db_session` generator once.  Transaction Safety: Because they all shared `DB-Conn-a3f12b`, you can run a safe transaction where everything either succeeds together, or gets rolled back together.  |
 | :---- |
 
-\- \- \- \- \- \- \- \- \- \- \- \- \- \-
-
+---
 ### Transient
 
 - async def route(db \= Depends(get\_db, use\_cache \= False)
@@ -522,6 +537,7 @@ In a standard Web API, a DB query takes 10–50ms. In an AI API, a GPT-4o respon
 * **Sync (Bad):** If you use a standard `def`, your server thread is "locked" for 30 seconds. No other user can connect.  
 * **Async (Good):** With `async def`, the thread is released back to the "Event Loop" while waiting for the AI. Your server can handle thousands of concurrent users even with slow AI responses.
 
+---
 ## Comparison
 
 | Concept | C\# (.NET) | Python (FastAPI) |
@@ -532,6 +548,7 @@ In a standard Web API, a DB query takes 10–50ms. In an AI API, a GPT-4o respon
 | **Yielding Multiple** | IAsyncEnumerable\<T\> | **Asynchronous Generators** (async yield) |
 | **Background Work** | Task.Run() | BackgroundTasks (FastAPI Built-in) |
 
+---
 ## Streaming Concept
 
 **1. The Mechanics: How it Works**
@@ -546,8 +563,7 @@ The "Magic" happens through the interaction between the **Event Loop** and **Asy
    - While the AI is "thinking" for the next chunk (during an `await`), the Event Loop is **free** to handle other users.
 4. **The Close:** When the generator finishes, a final "zero-length" chunk is sent to close the connection.
 
-## 
-
+---
 ## Example
 
 ```python
@@ -566,6 +582,7 @@ async def stream_ai():
     return StreamingResponse(ai_word_generator(), media_type="text/plain")
 ```
 
+---
 # Folder Structure
 
 hk-ai-backend/  
@@ -602,6 +619,8 @@ hk-ai-backend/
 │   │   └── user\_service.py  
 │   └── tests/            \# Unit & Integration Tests  
 └── scripts/              \# Helper scripts (data seeding, etc.)  
+
+---
 ### Key Component Breakdown
 
 1. `app/api/` (The Controllers)
@@ -623,12 +642,14 @@ Don't put AI logic (like calling OpenAI or RAG) inside the route functions. Put 
 
 This is where your `BaseSettings` (Topic 3) live. It reads your `.env` and provides a single source of truth for your OpenAI keys and DB URLs.
 
+---
 # \_\_init\_\_.py
 
 ## Definition
 
 **\_\_init\_\_.py** is the "Passport" for your folders. It tells the Python interpreter: *"This folder isn't just a collection of random files; it is a **Package** that can be imported."*
 
+---
 ## What does it actually do?
 
 ### A. The Package Marker (Primary Role)
@@ -637,6 +658,7 @@ When you try to run `from app.api import users`, Python first looks into the `ap
 
 > **Rule of Thumb:** Every folder in your `app/` directory should have an `__init__.py` file (even if it's empty) to ensure your imports work consistently.
 
+---
 ### B. The Initialization Script
 
 The code inside `__init__.py` runs **automatically** the very first time anyone imports that package.
@@ -644,6 +666,7 @@ The code inside `__init__.py` runs **automatically** the very first time anyone 
 * **C\# Analogy:** It’s like a **Static Constructor** for an entire folder.  
 * **Use Case:** If you have a `db/` folder, you might put a `print("Database Layer Initialized")` in its `__init__.py`.
 
+---
 # Router(API)
 
 ## Folder Structure
@@ -719,6 +742,7 @@ They are the tools you use to transform a functional API into a professional, we
 
 Think of Tags as your "Folder Dividers" and Metadata as the "Labels and Descriptions" that tell users what the folders contain.
 
+---
 ### Tags: The Organizer
 
 - group related endpoints together  
@@ -738,6 +762,7 @@ async def get_users():
 api_router.include_router(users.router, prefix="/users", tags=["Users"])
 ```
 
+---
 ### Metadata: The Detailed Context
 
 - allows adding rich descriptions, summaries, and external links to your API. You can define metadata for the **entire app** or for **specific tags**
@@ -763,6 +788,7 @@ app = FastAPI(openapi_tags=tags_metadata)
 
 **Visual Difference:**  
 **![Swagger UI 的 AI tag：旁邊有描述 Powerful AI processing endpoints. 和連結 Learn more about our AI Model](images/image32.png)**  
+
 ---
 
 # Example
@@ -784,6 +810,7 @@ api_router.include_router(ai_tasks.router, prefix="/ai", tags=["AI Engineering"]
 
 \-
 
+---
 ## Endpoints/ (The "Individual Controllers")
 
 Example (`app/api/v1/endpoints/users.py`):
@@ -805,6 +832,7 @@ async def create_user():
 
 \-
 
+---
 ## Connection (In [`main.py`](http://main.py))
 
 \# app/main.py  
@@ -887,6 +915,7 @@ async def delete_user(user_id: int):
     return None
 ```
 
+---
 ### Error Status Code
 
 - 404
@@ -909,6 +938,7 @@ async def get_user(user_id: int):
 - status\_code=status.HTTP\_500\_INTERNAL\_SERVER\_ERROR,  
 - status\_code=status.HTTP\_401\_UNAUTHORIZED	
 
+---
 # config (.env)
 
 ## core/config.py
@@ -978,6 +1008,7 @@ can’t comment out keys \-\> keys have to match with .env’s
   2. **File Scan:** It looks for the `.env` file you defined in `Config`.
   3. **Merging:** It merges them. If `DATABASE_URL` is in your `.env` and also in your code, it **overwrites** the code's value with the `.env` value.
 
+---
 ### Pydantic’s Pros
 
 | Feature | `.env` Only | `config.py` |
@@ -1000,6 +1031,7 @@ can’t comment out keys \-\> keys have to match with .env’s
 - allows type like int instead of just string in .env  
 - .env always strings
 
+---
 # SQLAlchemy ORM Setup (Explaination)
 
 ## Database Entity/Database Schema
@@ -1024,6 +1056,7 @@ In the `models/` folder, you define the **Database Schema**.
 │   └── base.py      # Base class for Models
 ```
 
+---
 ### db/session.py (SQLAlchemy version 2.0)
 
 from sqlalchemy import create\_engine  
@@ -1126,6 +1159,7 @@ class OTPCreate(BaseModel):
     type: OTPType = OTPType.LOGIN
 ```
 
+---
 # Run and Debug
 
 1. Python: Select Interpreter \=\> `.\.venv\Scripts\python.exe`  
@@ -1184,8 +1218,7 @@ LoginFastapi/            <-- You are here in your terminal
 - tables will be created once “`Base.metadata.create_all(bind=engine)`” in [**main.py**](http://main.py)  
 - use SQLite Viewer to view data
 
-## 
-
+---
 # JWT (Dependency Approach)
 
 ## First Approach: Security Dependencies
@@ -1224,6 +1257,7 @@ def read_user_me(current_user: str = Depends(get_current_user)):
 
 ## 1\. uv add "python-jose\[cryptography\]"
 
+---
 ## 2\. createToken function (jwtService)
 
 from datetime import datetime, timedelta, timezone  
@@ -1241,11 +1275,13 @@ class JwtService:
 
 jwt\_service \= JwtService()
 
+---
 ## 3\. get\_current\_user function
 
 - handles subsequent request after login  
 - extract token from request header
 
+---
 ### **First Approach: Security Dependencies (RECOMMEND)**
 
 from datetime import datetime, timedelta, timezone  
@@ -1288,7 +1324,7 @@ async def get\_current\_user(token: str \= Depends(oauth2\_scheme), db:Session \
 * **Input**: Authorization: Bearer abc123xyz  
 * **Output**: abc123xyz
 
-
+---
 ## 4\. Routes
 
 from datetime import datetime, timedelta, timezone  
@@ -1324,10 +1360,12 @@ async def read\_users\_me(current\_user: dict \= Depends(get\_current\_user)):
 
 # Middleware
 
+---
 # Middleware
 
 - is a function that runs for every single request beforereaching path operation
 
+---
 ## Lifecycle
 
 When a request hits your FastAPI server, it follows this exact sequence:
@@ -1337,6 +1375,7 @@ When a request hits your FastAPI server, it follows this exact sequence:
 3. **Processing:** Your route function (e.g., `@app.get("/")`) does its work and generates a response.
 4. **Response Phase:** The response travels back *through* the middleware. The middleware can now modify the response (like adding custom security headers or timing the execution) before the user sees it.
 
+---
 ## Structure
 
 ```python
@@ -1360,6 +1399,7 @@ async def add_process_time_header(request: Request, call_next):
     return response
 ```
 
+---
 ## Middleware vs. Dependencies
 
 | Feature | Middleware | Dependencies (`Depends`) |
@@ -1369,6 +1409,7 @@ async def add_process_time_header(request: Request, call_next):
 | **Complexity** | Harder to access DB or specific route logic. | Easy access to DB, Auth, and path parameters. |
 | **Response** | Can easily modify the outgoing Response object. | Not designed to modify the Response object directly. |
 
+---
 ## CORS Middleware
 
 - predefined by fastapi
@@ -1390,6 +1431,7 @@ app.add\_middleware(
     allow\_headers=\["\*"\],  
 )
 
+---
 # highlighted function
 
 user \= dict(username="jose", age=25)  
@@ -1397,6 +1439,7 @@ user \= {“username”: “jose”, “age”: 25}
 
 - to py dictionary
 
+---
 # request
 
 ## pass request (without pydantic model)
@@ -1408,6 +1451,7 @@ async def upload_raw(request: Request):
     # Now you can save 'binary_data' using the 'wb' mode we talked about
     return {"size": len(binary_data)}
 ```
+
 ---
 
 ## request properties
@@ -1419,6 +1463,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 @router.post("/login", response\_model \= UserDto)  
 async def login(loginModel: LoginModel, request:Request, db:Session \= Depends(get\_db)):
 
+---
 ### Keys
 
 - request.base\_url: accessing the **server** host (“[http://127.0.0.1:8000/](http://127.0.0.1:8000/)”)
@@ -1441,7 +1486,6 @@ async def get_ip(request: Request):
 
 ---
 
-## 
 
 # File
 
@@ -1545,7 +1589,7 @@ async def upload_raw(request: Request):
     return {"size": len(binary_data)}
 ```
 
-## ---
+---
 
 ## 3\. handle file
 
@@ -1580,13 +1624,14 @@ class OtherService:
 
 - library used: pathlib, shutil
 
+---
 # UploadFile & bytes
 
 ## Fastapi File Handling
 
 Fastapi offers two ways to receive files: `bytes` (using `File()`) and `UploadFile`. You almost always want to use `UploadFile` because it is much more efficient and feature-rich.  
- 
 
+---
 ### bytes
 
 ```python
@@ -1626,6 +1671,7 @@ async def get_file_size(file: bytes = File(...)):
     }
 ```
 
+---
 ### UploadFile
 
 ---
@@ -1641,6 +1687,7 @@ async def get_file_size(file: bytes = File(...)):
 | **File Size** | Risk of crashing the server on large files (OOM). | Great for **large files** (videos, heavy PDFs, images). |
 | **Metadata** | No access to filename or content type directly. | Easy access to **filename**, **content-type**, etc. |
 | **API style** | Acts like raw data. | Acts like a standard **Python file-like object**. |
+
 ---
 
 # Bytes vs Stream
@@ -1701,12 +1748,13 @@ async def process_stream(file: UploadFile = File(...)):
 | **Size Limitations** | Strict. Limited by your server's available hardware RAM. | Infinite. Can handle gigabytes or terabytes of data effortlessly. |
 | **Data Type** | A static immutable/mutable sequence of integers (0-255). | An active, open connection/pointer you read from over time. |
 
-## ---
+---
 
 ## Handling 
 
 - two ways to access blob
 
+---
 ## (A) Bytes
 
 - raw binary data  
@@ -1726,6 +1774,7 @@ print(len(contents))  # Output: 1048576 (if the file is 1MB)
 
 —
 
+---
 ## (B) File-like object
 
 - handle/pointer to the data
@@ -1742,6 +1791,7 @@ print(type(file_handle)) # Output: <class 'tempfile.SpooledTemporaryFile'>
 # You can move the 'playhead' to the start of the file
 file_handle.seek(0)
 ```
+
 ---
 
 # File(...) Form(...)
@@ -1756,6 +1806,7 @@ Content-Type: application/json → BaseModel / Body()
 Content-Type: multipart/form-data → Form() \+ File()   
 Content-Type: application/x-www-form-urlencoded → Form() (no files) 
 
+---
 ### Example
 
 ```python
@@ -1769,6 +1820,7 @@ async def upload_document(
 ):
 ```
 
+---
 # static class vs singleton
 
 **1. The Static Class (The "Utility Toolbox")**
@@ -1803,6 +1855,7 @@ A Singleton is a single instance of a class that is shared across your entire ap
 | **Testing** | Harder to "Mock" in tests. | Easy to replace with a "Mock" service. |
 | **Polymorphism** | Cannot implement interfaces easily. | Can inherit from other classes (e.g., `BaseService`). |
 
+---
 # when to use singleton
 
 **Use a singleton when:**
@@ -1818,6 +1871,7 @@ A Singleton is a single instance of a class that is shared across your entire ap
 * It hides a dependency that should be explicit. A constructor parameter like `CollectionManager(client=...)` tells you what it needs just from the signature; a hidden global lookup doesn't.  
 * You might plausibly want more than one differently-configured instance at once — multiple backends for different environments, per-test overrides, multi-region setups. A singleton forecloses that early, and unwinding it later is a bigger refactor than injecting the dependency would've been from the start.
 
+---
 # singleton (Race Condition)
 
 ## State vs Stateless
@@ -1827,6 +1881,7 @@ A Singleton is a single instance of a class that is shared across your entire ap
 - Race Condition happens  
 - If User A and User B call the singleton at the exact same millisecond to update a variable, they will overwrite each other's data, leading to unpredictable bugs 
 
+---
 ### Stateless
 
 - Multiple threads can execute the same method at the same time without interfering with each other  
@@ -1861,11 +1916,13 @@ class store\_indexer:
 def get\_vector\_store\_indexer() \-\> store\_indexer:  
     return store\_indexer()
 
+---
 ### Explanation
 
 - lru\_cache(maxisize=1) \=\> makes it become a singleton  
 * must return same store\_index()
 
+---
 ### Fix
 
 1. Lock  

@@ -37,6 +37,7 @@
 把答案存成筆記，繼續累積
 ```
 
+---
 ## 從旅程反推出的四個硬需求
 
 | # | 需求 | 為什麼是硬需求 |
@@ -71,6 +72,7 @@
 
 這是這份文件最重要的一節。**同樣的 concept map，在不同產品形態下優先級完全不同。**
 
+---
 ## ⬆️ 升級為核心（在通用 RAG 中只是「重要」）
 
 | 概念 | 原優先 | 在此形態 | 原因 |
@@ -84,6 +86,7 @@
 | **Parent-child 檢索** | ★★★ | **★★★★** | 小 chunk 精準定位（引用）+ 大 chunk 完整語境（生成），**同時解決 B 和答案品質** |
 | **Ingestion 延遲與進度** | ★★ | **★★★★** | 使用者可見 |
 
+---
 ## ⬇️ 降級（在通用 RAG 中很重要，這裡不是）
 
 | 概念 | 原優先 | 在此形態 | 原因 |
@@ -95,6 +98,7 @@
 | **複雜的 multi-hop agentic** | ★★ | ★ | 5–50 份文件，多數「跨文件」問題可用擴大 k + 好的 rerank 解決 |
 | **Semantic cache** | ★★ | ★ | 每個 notebook 私有，跨使用者命中率極低 |
 
+---
 ## 保持不變
 
 Eval（Layer 4）在任何形態下都是 `★★★★`。**產品形態不影響這一點。**
@@ -160,6 +164,7 @@ Eval（Layer 4）在任何形態下都是 `★★★★`。**產品形態不影�
 └──────────────────────────────────────────────────────────────────────────────┘
 ```
 
+---
 ## 三個架構決策的理由
 
 **① Ingestion 同時產出文件級與 chunk 級產物**
@@ -235,6 +240,7 @@ class Note(Base):
     id, notebook_id, content, source_message_id
 ```
 
+---
 ## 三個容易漏掉的欄位
 
 | 欄位 | 為什麼必要 |
@@ -319,6 +325,7 @@ evals/
 └── results.db                   # config_hash → metrics 歷史
 ```
 
+---
 ## 一個 config 控制全部
 
 ```python
@@ -377,6 +384,7 @@ class PipelineConfig:
 
 這階段直接對應四個硬需求。
 
+---
 ### 1a. 解析與 ingestion（需求 D）
 ```
 概念：型別偵測、layout-aware parsing、正規化保留位置資訊、進度事件
@@ -384,12 +392,14 @@ class PipelineConfig:
 ```
 ⚠️ 正規化時**必須保留 page/char offset**，否則後面引用做不出來，要回頭重做。
 
+---
 ### 1b. Parent-child chunking（需求 B + 品質）
 ```
 概念：parent-child、adaptive chunking（已有）、contextual retrieval
 產出：child 用於檢索與引用定位，parent 用於生成
 ```
 
+---
 ### 1c. Summary index（需求 C）
 ```
 概念：document summary index、map-reduce
@@ -397,12 +407,14 @@ class PipelineConfig:
       「摘要這個 notebook」延遲 < 3s
 ```
 
+---
 ### 1d. Citation pipeline（需求 B）
 ```
 概念：span-level citation、citation resolver
 產出：答案每句帶 [^chunk_id]，前端可跳轉到原文高亮
 ```
 
+---
 ### 1e. 拒答（需求 A）
 ```
 概念：abstention、post-retrieval gate

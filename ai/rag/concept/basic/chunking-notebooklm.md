@@ -1,6 +1,7 @@
 # Chunking (Notebooklm)
 
 adaptive splitter  
+
 ---
 
 Context Retrieval
@@ -57,7 +58,6 @@ Standard vector search excels at needle-in-a-haystack lookups ("What was the Q3 
   * During ingestion, generate and store **Document-Level Summaries**, **Section Executive Summaries**, and **Entity Maps** alongside standard chunks.  
   * Route thematic or cross-document queries to these macro-summaries first rather than pulling 20 fragmented micro-chunks.
 
-## 
 
 ---
 
@@ -139,6 +139,7 @@ Multi-turn chat within a document notebook easily degenerates when prior chat tu
   2. **Chat History:** Compacted summary of previous turns \+ last N raw message pairs.  
 * Never let chat turn history contaminate the vector query string during retrieval—always rewrite the search query using a standalone query transformer.
 
+---
 # architect
 
 ```
@@ -168,10 +169,12 @@ Since users upload documents incrementally (1 today, 5 tomorrow, up to the syste
 To handle this gracefully without re-indexing old files or breaking performance, software architects decouple **Data Ingestion** (static, write once) from **Retrieval Execution** (dynamic, query time).  
 Here is the architectural blueprint for managing dynamic document uploads:
 
+---
 ## **1\. At Ingestion Time: Immutable & Standardized Chunking**
 
 When a document is uploaded, process it independently of everything else. It doesn’t matter if it’s the 1st or 50th document.
 
+---
 ### **A. Tag Every Vector with Universal Metadata**
 
 Store every vector with a standard schema that allows for multi-tenant and multi-file filtering.  
@@ -189,6 +192,7 @@ JSON
   }  
 }
 
+---
 ### **B. Index Hierarchically (Parent-Child Strategy)**
 
 Don't just store one chunk size. At upload time, store documents at **multiple resolutions**:
@@ -199,10 +203,12 @@ Don't just store one chunk size. At upload time, store documents at **multiple r
 
 **Key Rule:** Ingestion is **idempotent**. You write vectors once. You never re-embed or re-chunk existing documents when a user adds a new document.
 
+---
 ## **2\. At Query Time: Dynamic Runtime Adaptation**
 
 Since the index remains static, **the query pipeline is what adapts** based on the state of the user's notebook at the exact second they press "Enter".
 
+---
 ### **Step 1: Detect Notebook State**
 
 Read the front-end state:
@@ -214,6 +220,7 @@ Python
 active\_doc\_ids \= get\_user\_selected\_doc\_ids() \# e.g., \["doc\_1", "doc\_5", "doc\_12"\]  
 active\_doc\_count \= len(active\_doc\_ids)
 
+---
 ### **Step 2: Dynamically Route Retrieval Strategy**
 
 Because you pre-indexed using hierarchical chunks, you can change retrieval strategies instantly at query time based on $N$:
@@ -266,6 +273,7 @@ filter \= {
 *   
 * 
 
+---
 ## **Summary Architecture**
 
                       \[ Document Uploaded \]  

@@ -2,7 +2,7 @@
 > Cross-encoder 把「問題」和「一段文件」**塞進同一個模型一起讀**，讀完只吐出**一個數字**：這段文件有多回答這個問題。數字越大越相關，reranking 就是照這個數字重新排序。
 
 > [!info] 本篇的例子與數字來源
-> - 全篇沿用 [01-cross-encoders-and-rerankers.md](../01-cross-encoders-and-rerankers.md) §3 的 medication X 例子。
+> - 全篇沿用 [01-cross-encoders-and-rerankers.md](../01-cross-encoders-and-rerankers.md) <u>Section 3</u> 的 medication X 例子。
 > - 分數 B 0.9959、C 0.9953、A 0.4482 是該篇用 FlashRank `ms-marco-MiniLM-L-12-v2` 的**實測**結果。
 > - logit 欄位是用 sigmoid 公式從實測分數**反推**的（**推論**），不是直接印出來的。
 
@@ -50,7 +50,7 @@ flowchart TD
 [CLS] what are the core side effects of medication x ? [SEP] patients taking medication x frequently report nausea , dizziness , and headaches . [SEP]
 ```
 
-- `[CLS]`：放在最前面的「總結位置」，最後的分數就從這裡拿（見 §4）。
+- `[CLS]`：放在最前面的「總結位置」，最後的分數就從這裡拿（見 <u>Section 4</u>）。
 - `[SEP]`：分隔線，隔開 query 和文件，也標記結尾。
 - 模型另外會收到一串 0/1 標記（token type），告訴它哪些字屬於 query（0）、哪些屬於文件（1）。
 
@@ -73,7 +73,7 @@ flowchart TD
 這種「字對字」的對照，是 cross-encoder 比 bi-encoder 準的主要原因。
 
 > [!warning] 看得到不等於一定判斷對
-> 實測中 MiniLM 給 C 0.9953，只比 B 少 0.0006；另外兩個 FlashRank 模型甚至把 C 排在 B 前面（見 [01](../01-cross-encoders-and-rerankers.md) §3.3）。C 字面上就有 `side effects`，模型容易被這種字面重疊騙到。
+> 實測中 MiniLM 給 C 0.9953，只比 B 少 0.0006；另外兩個 FlashRank 模型甚至把 C 排在 B 前面（見 [01](../01-cross-encoders-and-rerankers.md) <u>Section 3.3</u>）。C 字面上就有 `side effects`，模型容易被這種字面重疊騙到。
 
 ---
 ## 4. 步驟 ③④：從「讀完的結果」變成一個數字
@@ -155,13 +155,13 @@ scores = model.predict(pairs)                   # 每一對跑一次模型，各
 reranked = [d for _, d in sorted(zip(scores, candidates), reverse=True)]
 ```
 
-- `predict` 回傳的是 raw logit 還是已經 sigmoid 過的 0–1 分數，取決於模型設定（**未實測**）。只拿來排序的話兩者結果一樣（見 §5.2）。
+- `predict` 回傳的是 raw logit 還是已經 sigmoid 過的 0–1 分數，取決於模型設定（**未實測**）。只拿來排序的話兩者結果一樣（見 <u>Section 5.2</u>）。
 - 實際跑過、有輸出的版本見 [02-retrieve-then-rerank-code.md](../02-retrieve-then-rerank-code.md)（FlashRank）。
 
 ---
 ### 7.2 使用時要注意
 
-- **分數只適合比較同一個 query 底下的候選**。不同 query 的分數不能直接比；設固定門檻（例如「分數大於 0.9 才採用」）也不可靠。實測中，同一對 query + B 換一批候選一起送，分數就會在 0.910–0.946 之間浮動（[01](../01-cross-encoders-and-rerankers.md) §3.3，TinyBERT）。
+- **分數只適合比較同一個 query 底下的候選**。不同 query 的分數不能直接比；設固定門檻（例如「分數大於 0.9 才採用」）也不可靠。實測中，同一對 query + B 換一批候選一起送，分數就會在 0.910–0.946 之間浮動（[01](../01-cross-encoders-and-rerankers.md) <u>Section 3.3</u>，TinyBERT）。
 - **成本跟候選數成正比**：k 個候選就要跑 k 次模型，而且不能像 bi-encoder 那樣把文件向量事先算好存起來。所以通常先用 retriever 撈 top 50–100，再交給 cross-encoder 精排。
 
 ---

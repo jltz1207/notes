@@ -66,6 +66,7 @@
 1.8 Managed settings(`permissions.deny`/`sandbox.enabled`/`env`/`forceLoginMethod`)vs Managed CLAUDE.md 的控制 vs 提醒分工
 1.9 Sandbox 隔離與 `--dangerously-skip-permissions` 的風險邊界
 
+---
 ### 節點 2:每個 session 都成立且短 → CLAUDE.md(root)/ Managed policy
 2.1 四 scope 選擇判準(還有誰需要這條規則)
 2.2 CLAUDE.md 是 user-message-level context,非 system prompt——機率性遵守本質
@@ -74,17 +75,20 @@
 2.5 Concatenation 順序與 soft weighting(非 override,矛盾=任意選擇非勝負)
 2.6 200 行門檻與 `/doctor` 精簡邏輯(能被 codebase 推導的不該留)
 
+---
 ### 節點 3:每個 session 都成立但長/多主題,或需跨 worktree/repo 共用 → `.claude/rules/*.md`(無 paths)+ symlink
 3.1 無 paths rule 與 CLAUDE.md 等價本質(只整理,不省 context)
 3.2 imports vs rules 資料夾的適用時機差異
 3.3 symlink 共用(單檔/整包)、循環偵測、團隊協作靜默斷裂陷阱
 3.4 `claudeMdExcludes` 在 monorepo 排除不相關檔案
 
+---
 ### 節點 4:只在「相關檔案被讀到」時才需要成立的執行細節 → Path-scoped rules
 4.1 `paths` frontmatter 觸發時機(file read 觸發,非 tool use、非規劃階段)——規劃期架構約束仍須放 CLAUDE.md 的分界
 4.2 Glob 語法陷阱:brace expansion 預算(1,000 pattern / 4MiB)、`[` bracket expression 誤判、版本敏感行為
 4.3 Compaction 對 nested CLAUDE.md / path rule 的不對稱影響(root 存活,nested 需重新觸發)
 
+---
 ### 節點 5:偶爾使用的多步驟已知流程 → Skills
 5.1 `SKILL.md` frontmatter 完整欄位(`name`/`description`/`allowed-tools`/`argument-hint`/`arguments`/`disable-model-invocation`)
 5.2 explicit `/name` vs description-based auto-invocation 的判斷機制
@@ -94,6 +98,7 @@
 5.6 `$ARGUMENTS`/`$N`/具名 `arguments:` 三種傳參模式與 shell-style quoting
 5.7 Plan Mode 下 skill 是否繼承唯讀限制
 
+---
 ### 節點 6:需要平行/隔離/大量機械化的工作 → Subagents / Worktrees / 批次委派
 6.1 Subagent 啟動時零繼承對話記憶,只吃 prompt 裡給的內容
 6.2 Foreground(`/subtask`)vs background(`/fork`/`/background`)執行模式差異
@@ -104,6 +109,7 @@
 6.7 何時委派划不來:cold-start/context 重建成本 > 自己做的成本
 6.8 常見失效模式(endless correction loop / phantom file path / shared module breakage)的早期辨識法
 
+---
 ### 節點 7:需要外部系統/服務存取 → MCP
 7.1 Transport 類型(stdio vs SSE/HTTP)與各自適用場景
 7.2 Server 定義存放位置(`.mcp.json` vs settings tree),CLI/IDE/Desktop 共用同一份設定
@@ -111,6 +117,7 @@
 7.4 信任邊界本質:MCP server 是被授權執行任意程式碼的第三方,是安全決策不是配置步驟
 7.5 斷線處理:`/mcp reconnect <server>`
 
+---
 ### 節點 8:需要跨團隊/跨機器分發、版本化 → Plugins
 8.1 Plugin 可打包的六種組件(skills/subagents/slash commands/hooks/output styles/MCP server defs)
 8.2 `plugin.json` manifest 格式
@@ -119,6 +126,7 @@
 8.5 User-level(`~/.claude/plugins/`)vs project-level 安裝範圍
 8.6 Skill 需要 Plugin 包裝才能分發給團隊、但單人使用不需要——這條邊界的結構性原因
 
+---
 ### 節點 9:需要記住「非規則性質」的跨 session 觀察/踩坑心得 → Auto memory
 9.1 與 CLAUDE.md 的本質分工(誰寫的、何時寫入)
 9.2 `MEMORY.md` 索引層(200行/25KB)+ topic file 細節層,載入時機完全不同
@@ -126,12 +134,14 @@
 9.4 Subagent 不繼承主對話 auto memory(fork 例外),可透過 `memory` 欄位擁有獨立目錄
 9.5 開關粒度(互動式 toggle / per-project / 環境變數 / 改路徑)
 
+---
 ### 節點 10:任務大到「錯誤方向代價很高」→ Plan Mode 與 Build Cycle 紀律
 10.1 Plan Mode 工具白名單本質(唯讀工具集,而非單純「先問過你」的 UI 慣例)
 10.2 計畫產出不落盤,除非手動存成 PRD.md
 10.3 Build Cycle 六步驟與 feature-by-feature 拆解的關係
 10.4 Plan Mode vs「寫緊的 CLAUDE.md + Auto-Accept Edits」的實質差異——兩者防的是不同種類的錯誤
 
+---
 ### 節點 11(跨切面):Context 生命週期管理
 11.1 Launch-time eager / on-demand lazy / 永不自動載入 三表
 11.2 Compaction 觸發點(~92% window)、`/compact [instructions]` 可操縱保留內容
@@ -206,6 +216,7 @@
 | 5.3 progressive disclosure | 5.1 | 這是決定「這條規則該放 CLAUDE.md 還是 skill」的關鍵依據,GOAL 明確要求的判斷力核心 |
 | 11.4 prompt cache 失效觸發條件 | 無 | GOAL 明確要求估算 context 成本;retrieval pipeline 重構會頻繁加規則/加 hook,不知道什麼操作會炸 cache,等於盲估成本 |
 
+---
 ### P1(三個月內需要)
 
 | 項目 | 前置 | 理由 |
@@ -216,6 +227,7 @@
 | 8.1–8.6 Plugins 全套 | 5.1(skill 先懂) | ACTIVE_DELIVERABLE 的終態是「收斂成可重用的 project-level 配置」,一旦要跨 AsistAi 其他 repo 分發,就是 plugin 的場景 |
 | 1.4 deny 繞過陷阱 | 1.1 | hook 寫完後,若同時要用 permissions.deny 補防護,需要知道繞過模式避免假安全感 |
 
+---
 ### P2(值得知道)
 
 | 項目 | 前置 | 理由 |

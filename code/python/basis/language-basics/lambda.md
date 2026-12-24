@@ -5,6 +5,7 @@
 -  a "disposable" one-line function  
 - direct equivalent of a JavaScript Arrow Function (=\>).
 
+---
 ### Breaking down
 
 ```python
@@ -12,6 +13,7 @@
 lambda u : u["score"]
 ```
 
+---
 ### Comparing to Arrow function
 
 | Feature | JavaScript (ES6+) | Python |
@@ -21,6 +23,7 @@ lambda u : u["score"]
 | Usage in Filter | `users.filter(u -> u.age > 10)` | `filter(lambda u: u.age > 10, users)` |
 | Usage in Sort | `users.sort((a, b) => a.score - b.score)` | `users.sort(key=lambda u: u.score)` |
 
+---
 ### Use
 
 (A) Sorting   

@@ -17,7 +17,7 @@ related:
 
 > [!info] 查證
 > - 查證日期：2026-10-16；Python 3.14.4、langchain-core 1.6.11、langchain-classic 1.0.8。
-> - §2 的範例用兩個回傳固定清單的假 retriever 實際跑過 `EnsembleRetriever`，順序與分數和手算一致。
+> - <u>Section 2</u> 的範例用兩個回傳固定清單的假 retriever 實際跑過 `EnsembleRetriever`，順序與分數和手算一致。
 
 ---
 ## 1. 運作方式
@@ -29,7 +29,7 @@ BM25 分數沒有上限（實測可以是 3.5），cosine similarity 落在 −1
 ---
 ### 1.2 流程
 
-用 §2 實測的例子（兩邊各 4 筆、權重 0.5 / 0.5）：
+用 <u>Section 2</u> 實測的例子（兩邊各 4 筆、權重 0.5 / 0.5）：
 
 ```mermaid
 flowchart LR
@@ -40,7 +40,7 @@ flowchart LR
 ```
 
 - A、C 兩邊都有，分數加總後排前兩名；只出現在一邊的 B、E、D、F 分數約只有一半。
-- `EnsembleRetriever` 本身回傳全部 6 筆，`[:4]` 是另外接的一步（§2.3）。
+- `EnsembleRetriever` 本身回傳全部 6 筆，`[:4]` 是另外接的一步（<u>Section 2.3</u>）。
 
 1. **平行執行**：query 送給 ensemble 裡的每個 retriever。
 2. **RRF 計分**：看每份文件在各清單的名次，套公式：

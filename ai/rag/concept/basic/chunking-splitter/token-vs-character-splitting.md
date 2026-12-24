@@ -1,5 +1,6 @@
 # Token-based vs Character-based (Splitting)
 
+---
 # Character-based (default)
 
 ## Code
@@ -14,8 +15,7 @@ class RecursiveChunks(BaseChunker):
 - chunk\_size, chunk\_overlap  
 - number of character is the base unit to count
 
-\- \- \- \- \- \- \- \- \- \- \-
-
+---
 ## Counting Character
 
 The following Character is counted as 1 character 
@@ -53,6 +53,7 @@ splitter = RecursiveCharacterTextSplitter(
 )
 ```
 
+---
 ## Pros (Guarantees)
 
 **A. Perfect Alignment with Context Windows**

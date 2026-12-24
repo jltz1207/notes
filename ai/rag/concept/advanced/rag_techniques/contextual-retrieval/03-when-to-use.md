@@ -19,7 +19,7 @@ related:
 
 > [!info] 查證
 > - 查證日期：2026-10-16；Python 3.14.4。
-> - §4 的 gating code 是偽代碼（`vector_db`、`reranker` 是假設的介面），用 stub 函式跑過分支邏輯；`8000` tokens、`>3` 文件等門檻是原筆記的設計值，不是量測出來的最佳值。
+> - <u>Section 4</u> 的 gating code 是偽代碼（`vector_db`、`reranker` 是假設的介面），用 stub 函式跑過分支邏輯；`8000` tokens、`>3` 文件等門檻是原筆記的設計值，不是量測出來的最佳值。
 > - 「~35–50% retrieval failure 下降」改為 Anthropic 原文的 35% / 49% / 67%（見 [01-concept.md](01-concept.md)）。
 > - 延遲數字（200–500 ms、50–150 ms）來自原筆記，**未實測**。
 
@@ -39,7 +39,7 @@ flowchart TD
     Q2b -->|"否"| D["Standard Vector Search<br>例：客服 FAQ bot，<br>每則 Q&A 自成一體"]
 ```
 
-例子取自 §2.2、§3.2、§2.3、§3.3 列的情境。
+例子取自 <u>Section 2.2</u>、<u>Section 3.2</u>、<u>Section 2.3</u>、<u>Section 3.3</u> 列的情境。
 
 ---
 ### 1.2 對照表
@@ -131,13 +131,13 @@ def execute_rag_pipeline(query: str, active_doc_ids: list[str], user_latency_pre
 ```
 
 ---
-### 4.4 圖解：§4.5 的 7 個情境各走哪條路
+### 4.4 圖解：Section 4.5 的 7 個情境各走哪條路
 
 ```mermaid
 flowchart TD
     S["request"] --> R1{"Rule 1<br>只選 1 份文件且 ≤ 8000 tokens？"}
     R1 -->|"是：1 small doc"| FULL["整份文件直接放進 prompt<br>不檢索、不 rerank"]
-    R1 -->|"否"| R2{"query 有精確識別碼<br>或文件 > 3 份？"}
+    R1 -->|"否"| R2{"query 有精確識別碼<br>或文件多於 3 份？"}
     R2 -->|"否：1 huge book<br>2 docs, concept query"| DENSE["dense top_k=20"]
     R2 -->|"是：4 docs, concept query<br>2 docs, error code<br>4 docs, ultra_fast"| HYB["hybrid top_k=50"]
     DENSE --> R3{"Rule 3<br>候選 ≤ 3 或 ultra_fast？"}

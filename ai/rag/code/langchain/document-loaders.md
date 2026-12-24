@@ -1,5 +1,6 @@
 # Document-loader
 
+---
 # concept
 
 | Feature | path | bytes |
@@ -25,8 +26,10 @@ doc = Document(
 )
 ```
 
+---
 # pdf
 
+---
 # PDF
 
 ## Code
@@ -82,8 +85,10 @@ class Document:
 ]
 ```
 
+---
 # text
 
+---
 # Text
 
 ```python
@@ -119,6 +124,7 @@ print(f"Metadata: {documents[0].metadata}")
 - the len(documents) is always  1  
 - only one Document exist
 
+---
 # md
 
 ```python

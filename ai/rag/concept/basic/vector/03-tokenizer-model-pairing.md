@@ -11,18 +11,18 @@ related:
 # Tokenizer 與 embedding model 必須配對
 
 > [!summary] TL;DR
-> - **Embedding model 只吃 token ID**，第一層就是 embedding lookup。所以文字一定要先經過 tokenizer，但 **tokenizer 不在 embedding model 的權重裡**：同一個 repo 裡，`tokenizer.json` 和 `model.safetensors` 是兩個檔案（實測，Section 0.3）。
-> - `SentenceTransformer.encode()` 看起來直接吃文字，其實是把 tokenizer 和 embedding model 包在一起（Section 0.3）。
-> - **Embedding model 只認得自己 tokenizer 的 ID**。同一個 ID 9262，在 MiniLM 是 `java`、在 GPT-2 是 ` maintenance`、在 cl100k 是 `pective`（實測，Section 1.2）。
-> - 把 cl100k 的 ID 餵給 MiniLM：`I'm debugging Java` 被讀成 `[unused39] range telecast basement`，vector 和正確結果的 cosine 只剩 **0.0168**；ID 超出 vocab 範圍時直接 `IndexError`（實測，Section 1.3–1.4）。
-> - 避免方法：**永遠不要把 model 和 tokenizer 拆開**。API model 直接送文字；Hugging Face model 用同一個 repo 名稱載入兩者（Section 2）。
-> - **Chroma 的 `HuggingFaceEmbeddingFunction` 是 cloud，不是 local**：它把文字 POST 到 `api-inference.huggingface.co`。真正在本機跑的是 `SentenceTransformerEmbeddingFunction`（實測，Section 3）。原筆記這裡寫錯了。
+> - **Embedding model 只吃 token ID**，第一層就是 embedding lookup。所以文字一定要先經過 tokenizer，但 **tokenizer 不在 embedding model 的權重裡**：同一個 repo 裡，`tokenizer.json` 和 `model.safetensors` 是兩個檔案（實測，<u>Section 0.3</u>）。
+> - `SentenceTransformer.encode()` 看起來直接吃文字，其實是把 tokenizer 和 embedding model 包在一起（<u>Section 0.3</u>）。
+> - **Embedding model 只認得自己 tokenizer 的 ID**。同一個 ID 9262，在 MiniLM 是 `java`、在 GPT-2 是 ` maintenance`、在 cl100k 是 `pective`（實測，<u>Section 1.2</u>）。
+> - 把 cl100k 的 ID 餵給 MiniLM：`I'm debugging Java` 被讀成 `[unused39] range telecast basement`，vector 和正確結果的 cosine 只剩 **0.0168**；ID 超出 vocab 範圍時直接 `IndexError`（實測，<u>Section 1.3</u>–<u>Section 1.4</u>）。
+> - 避免方法：**永遠不要把 model 和 tokenizer 拆開**。API model 直接送文字；Hugging Face model 用同一個 repo 名稱載入兩者（<u>Section 2</u>）。
+> - **Chroma 的 `HuggingFaceEmbeddingFunction` 是 cloud，不是 local**：它把文字 POST 到 `api-inference.huggingface.co`。真正在本機跑的是 `SentenceTransformerEmbeddingFunction`（實測，<u>Section 3</u>）。原筆記這裡寫錯了。
 
 > [!info] 查證
 > - 全篇實測：2026-10-21；Python 3.13.14、transformers 5.20.2、sentence-transformers 6.1.0、tiktoken 0.14.0、chromadb 1.5.9，在 scratchpad 的拋棄式 venv 執行。
-> - Section 0.3：Python 3.14.4、tokenizers 0.23.3、huggingface_hub 2.2.0，另一個只裝 `tokenizers` 的 venv（沒有 torch）。
-> - Section 2.2 的 OpenAI：openai 3.35.1、tiktoken 0.14.0（Python 3.14.4，另一個 venv）；用 `httpx2.MockTransport` 攔截 request，**沒有真的送出**，沒有測 server 的回應。
-> - Section 3.3 的 `HuggingFaceEmbeddingFunction`：讀 chromadb 1.5.9 原始碼 `chromadb/utils/embedding_functions/huggingface_embedding_function.py`，並把 HTTP client 換成假的來攔截請求，**沒有真的送出**。所以沒有測這個 endpoint 現在是否還能用。
+> - <u>Section 0.3</u>：Python 3.14.4、tokenizers 0.23.3、huggingface_hub 2.2.0，另一個只裝 `tokenizers` 的 venv（沒有 torch）。
+> - <u>Section 2.2</u> 的 OpenAI：openai 3.35.1、tiktoken 0.14.0（Python 3.14.4，另一個 venv）；用 `httpx2.MockTransport` 攔截 request，**沒有真的送出**，沒有測 server 的回應。
+> - <u>Section 3.3</u> 的 `HuggingFaceEmbeddingFunction`：讀 chromadb 1.5.9 原始碼 `chromadb/utils/embedding_functions/huggingface_embedding_function.py`，並把 HTTP client 換成假的來攔截請求，**沒有真的送出**。所以沒有測這個 endpoint 現在是否還能用。
 > - Running example：**B = `I'm debugging Java`**，和 [02-how-embedding-is-made.md](02-how-embedding-is-made.md) 相同。
 
 ---
@@ -32,10 +32,12 @@ related:
 
 `Embedding model（神經網路本身）`只吃 token ID：
 
-- 它的第一層就是 embedding matrix 查表，用 ID 當列號（[02-how-embedding-is-made.md](02-how-embedding-is-made.md) Section 2）。
+- 它的第一層就是 embedding matrix 查表，用 ID 當列號（[02-how-embedding-is-made.md](02-how-embedding-is-made.md) <u>Section 2</u>）。
 - 文字不能直接送進去，一定要先有人把它換成 ID。
 
 > 負責這件事的是 tokenizer。它和 embedding model 永遠配套，但**不在 embedding model 裡面**。
+
+<br/>
 
 > **Embedding model 和 transformer model 的分別**
 >
@@ -52,9 +54,9 @@ related:
 > | `Qwen2.5-0.5B-Instruct` | 預測下一個 token | `Qwen2ForCausalLM`，24 層 | 否（是 LLM） | 是 |
 > | word2vec | 每個字一個 vector | 沒有 self-attention | 是 | 否 |
 >
-> - MiniLM 和 Qwen2.5 的架構和層數來自兩者 `config.json` 的實測（見 [02b-llm-tokenizer-and-internals.md](02b-llm-tokenizer-and-internals.md) Section 2.3）；word2vec 那一列未實測。
+> - MiniLM 和 Qwen2.5 的架構和層數來自兩者 `config.json` 的實測（見 [02b-llm-tokenizer-and-internals.md](02b-llm-tokenizer-and-internals.md) <u>Section 2.3</u>）；word2vec 那一列未實測。
 > - 本篇講的是 tokenizer 和 **embedding model** 的配對，所以用 embedding model 這個詞。
-> - 「transformer」在 [02-how-embedding-is-made.md](02-how-embedding-is-made.md) Section 3 只指 encoder 那 6 層，不包含第一層的 lookup；說「transformer model」時則是指整個 model，兩者範圍不同。
+> - 「transformer」在 [02-how-embedding-is-made.md](02-how-embedding-is-made.md) <u>Section 3</u> 只指 encoder 那 6 層，不包含第一層的 lookup；說「transformer model」時則是指整個 model，兩者範圍不同。
 
 ---
 ### 0.2 圖解
@@ -84,23 +86,23 @@ sentence-transformers/all-MiniLM-L6-v2
 ```
 
 - **Tokenizer 可以單獨載入**：這次的 venv 只裝了 `tokenizers`，沒有 torch，也沒有下載權重，照樣能 encode 出 9 個 ID。
-- **Embedding model 也是單獨載入的**：`AutoTokenizer` 和 `AutoModel` 是分開的兩個物件，code 見 Section 2.3。
+- **Embedding model 也是單獨載入的**：`AutoTokenizer` 和 `AutoModel` 是分開的兩個物件，code 見 <u>Section 2.3</u>。
 - **`SentenceTransformer` 是把兩者包在一起**：`encode()` 裡面先跑 tokenizer，再跑 embedding model。
-    - [02-how-embedding-is-made.md](02-how-embedding-is-made.md) Section 4.2 實測過：自己用 tokenizer + embedding model 手算的結果，和 `encode()` 的 cosine 是 1.000000。
+    - [02-how-embedding-is-made.md](02-how-embedding-is-made.md) <u>Section 4.2</u> 實測過：自己用 tokenizer + embedding model 手算的結果，和 `encode()` 的 cosine 是 1.000000。
 
-> 不只 embedding model，LLM 也一樣：Qwen2.5 的 repo 也是 `tokenizer.json` 加 `model.safetensors`，見 [02b-llm-tokenizer-and-internals.md](02b-llm-tokenizer-and-internals.md) Section 1.2。
+> 不只 embedding model，LLM 也一樣：Qwen2.5 的 repo 也是 `tokenizer.json` 加 `model.safetensors`，見 [02b-llm-tokenizer-and-internals.md](02b-llm-tokenizer-and-internals.md) <u>Section 1.2</u>。
 
 ---
 ## 1. 為什麼必須配對
 
 ### 1.1 為什麼要注意
 
-Embedding model 本質上是一張**用 token ID 查的大表**（embedding matrix，見 [02-how-embedding-is-made.md](02-how-embedding-is-made.md) Section 2）。
+Embedding model 本質上是一張**用 token ID 查的大表**（embedding matrix，見 [02-how-embedding-is-made.md](02-how-embedding-is-made.md) <u>Section 2</u>）。
 
 - 訓練時，model 學到的是「**ID 9262 這一列**」代表什麼，不是「`java` 這個字串」代表什麼。
 - 如果送進去的 ID 是`另一個 tokenizer` 產生的，model 照樣查表，只是查到**別的字**。
 
-**後果有三種**（原筆記列的；前兩種在 Section 1.3–1.4 實測過）：
+**後果有三種**（原筆記列的；前兩種在 <u>Section 1.3</u>–<u>Section 1.4</u> 實測過）：
 - 產生無意義的 vector
 - 找不到相關資料
 - 直接 crash
@@ -159,7 +161,7 @@ cl100k ids: [57950]  MiniLM vocab size: 30522
 ERROR: IndexError index out of range in self
 ```
 
-- 這種情況至少會 crash，比 Section 1.3 容易發現。
+- 這種情況至少會 crash，比 <u>Section 1.3</u> 容易發現。
 
 ---
 ## 2. 怎麼確保配對
@@ -170,7 +172,7 @@ ERROR: IndexError index out of range in self
 
 用官方的配對工具：
 
-- **OpenAI 等 API model**（例如 `text-embedding-3-small`）：不要自己用 local tokenizer 準備輸入，直接把**文字**交給 client library，tokenize 在 server 上做（code 見 Section 2.2）。
+- **OpenAI 等 API model**（例如 `text-embedding-3-small`）：不要自己用 local tokenizer 準備輸入，直接把**文字**交給 client library，tokenize 在 server 上做（code 見 <u>Section 2.2</u>）。
 - **Hugging Face / local model**：tokenizer 和 model **從同一個 repo 名稱**載入。
 
 ---
@@ -218,9 +220,9 @@ C body: {'model': 'text-embedding-3-small', 'input': [101, 1045, 1005, 1049, 213
 ```
 
 - **送文字時，client 沒有在本機 tokenize**：A 的 `input` 就是原文字串，tokenize 確實留給 server。
-- **API 也接受 token ID**：B 送的是 `cl100k_base` 的 ID，和 Section 1.3 cl100k 切出來的 `40 2846 28803 8102` 一樣。
+- **API 也接受 token ID**：B 送的是 `cl100k_base` 的 ID，和 <u>Section 1.3</u> cl100k 切出來的 `40 2846 28803 8102` 一樣。
 - **Client 不會檢查 ID 是哪個 tokenizer 產生的**：C 把 MiniLM 的 ID 原封不動送出去，沒有任何錯誤。
-    - Server 收到後會怎樣這次沒有測（沒有 API key）。推論會和 Section 1.3 一樣，查到別的字、產生沒意義的 vector，因為這些 ID 都在 cl100k 的範圍內。
+    - Server 收到後會怎樣這次沒有測（沒有 API key）。推論會和 <u>Section 1.3</u> 一樣，查到別的字、產生沒意義的 vector，因為這些 ID 都在 cl100k 的範圍內。
 - `encoding_format: 'base64'` 是 client 自動加的：vector 用 base64 傳回來再在本機解開，`resp.data[0].embedding` 拿到的仍是 float list（讀 client 行為推論，未查證原始碼）。
 
 > 送文字，就不可能配錯；送 ID，配對要自己負責。
@@ -238,7 +240,7 @@ tokenizer = AutoTokenizer.from_pretrained(model_name)
 model = AutoModel.from_pretrained(model_name)
 ```
 
-- 更簡單的做法是 `SentenceTransformer(model_name)`：一次載入 tokenizer、model 和 pooling 設定（見 [02-how-embedding-is-made.md](02-how-embedding-is-made.md) Section 4.3）。
+- 更簡單的做法是 `SentenceTransformer(model_name)`：一次載入 tokenizer、model 和 pooling 設定（見 [02-how-embedding-is-made.md](02-how-embedding-is-made.md) <u>Section 4.3</u>）。
 
 ---
 ### 2.4 細節：第一次慢、之後快
@@ -280,8 +282,8 @@ sequenceDiagram
     App->>DB: 存文字 + vector
 ```
 
-- ①② 就是 Section 0.2 的兩步，只是搬到 provider 的 server 上跑：你送出的是文字，看不到中間的 ID。
-- Tokenizer 和 embedding model 都由 provider 管理，所以送文字不可能配錯；`cl100k_base` 是根據 Section 2.2 的 `tiktoken.encoding_for_model()` 推論的，server 內部無法直接驗證。
+- ①② 就是 <u>Section 0.2</u> 的兩步，只是搬到 provider 的 server 上跑：你送出的是文字，看不到中間的 ID。
+- Tokenizer 和 embedding model 都由 provider 管理，所以送文字不可能配錯；`cl100k_base` 是根據 <u>Section 2.2</u> 的 `tiktoken.encoding_for_model()` 推論的，server 內部無法直接驗證。
 - Local 的版本沒有中間那一段：tokenizer 和 embedding model 都在 app 的同一個 process 裡跑。
 
 ---
@@ -353,4 +355,4 @@ hf_ef = embedding_functions.HuggingFaceEmbeddingFunction(
 ```
 
 - 用 `api_key_env_var` 比直接傳 `api_key=` 好：chromadb 原始碼裡，直接傳的 key 會出現 warning「Direct api_key configuration will not be persisted」。
-- 不管哪一種，**建 collection 和查詢都要用同一個 embedding function**，見 [04-vectors-in-rag.md](04-vectors-in-rag.md) Section 4.1。
+- 不管哪一種，**建 collection 和查詢都要用同一個 embedding function**，見 [04-vectors-in-rag.md](04-vectors-in-rag.md) <u>Section 4.1</u>。

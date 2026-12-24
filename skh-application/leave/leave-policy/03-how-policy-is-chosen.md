@@ -38,6 +38,8 @@ related:
 | 年資 | `LR_HAS_SERVICE`、`LR_START_SYMBOL` / `LR_START_YEAR`、`LR_END_SYMBOL` / `LR_END_YEAR` | 由 `spi_year_service_cal_date` 計 |
 | 試用期 | `LR_PROB_ENABLE` | `SPI_PROB_END_DATE`（HRESS 才用） |
 
+<br/>
+
 > **employ type 和 full / part time 是甚麼**
 >
 > employ type 是同工的聘用類別（長工 / 合約），存在 `HRM_SPI_STAFF_PERSONAL_INFO.SPI_EMPLOYMENT_TYPE`；leave rank 那邊對應 `HRM_LR_LEAVE_RANK.LR_SPI_EMPLOY_TYPE`。full / part time 是同一個模式。

@@ -9,30 +9,35 @@ else:
   print("a is greater than b")
 ```
 
+---
 ## Short Hand
 
 ```python
 print("A") if a > b else print("B")
 ```
 
+---
 ## And
 
 ```python
 if a > b and c > a:
 ```
 
+---
 ## Or
 
 ```python
 if a > b or a > c:
 ```
 
+---
 ## Not
 
 ```python
 if not a > b:
 ```
 
+---
 ## Nested If
 
 ```python
@@ -44,6 +49,7 @@ if x > 10:
     print("but not above 20.")
 ```
 
+---
 ## Pass (meaningless, avoid error)
 
 ```python
@@ -51,6 +57,7 @@ if b > a:
   pass
 ```
 
+---
 ## Switch (match/case)
 
 ```python

@@ -53,6 +53,8 @@ related:
    - AL 那一行的 `cal_start_dt`、`init_dt`、`next_init_dt`、`forfeit_dt`、`next_forfeit_dt` 全部 = 入職日（例如 2007-06-11）。這只是「待計算」的狀態，由第 2 步計出真正的值。
    - 再 Save 或修改入職日：`updateStaffLeaveBalance()`（`SqlDataProvider.cs:16689`）把日期重設成入職日，下一次排程會重新計算。
 
+<br/>
+
    > **詳細流程、程式碼和 SQL** 見 [create-staff-leave.md](../HRMIS2/create-staff-leave.md)：
    >
    > - <u>Section 2</u>：Save Staff Profile 時走 `create` / `update` 哪一條路
@@ -70,6 +72,8 @@ related:
    | `next_init_dt` | `init_dt` + 1 年 | 2008-06-01 |
    | `forfeit_dt` | `next_init_dt` + `forfeitPeriod` 個月 | 2008-08-01（當時 `forfeitPeriod` = 2） |
    | `next_forfeit_dt` | `forfeit_dt` + 1 年 | 2009-08-01 |
+
+<br/>
 
    > **詳細解釋、例子和程式碼**見 [annual-leave-schedule-job.md](annual-leave-schedule-job.md)：
    >

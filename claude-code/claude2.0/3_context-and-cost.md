@@ -65,6 +65,8 @@ pie title "影片 B：開新對話時的 context（示意，只知道總數）"
 - 「背景資訊」應該就是官方文件的 Context 卡片（中文介面的翻譯，推論）。
 - **實測**：統計本機全部 transcript，`<command-name>/context</command-name>` 出現 17 次，這個指令在本機確實被用過。
 
+<br/>
+
 > **Context 和方案用量是兩件事**：
 >
 > - Context：這個 session 的對話塞了多少，滿了會自動總結。

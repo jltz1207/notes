@@ -12,7 +12,6 @@ related:
 ---
 # Detached HEAD
 
----
 ## TL;DR
 
 - 正常：`HEAD → branch → commit`；detached：`HEAD → commit`，中間沒有 branch。

@@ -17,7 +17,7 @@ updated: 2026-10-28
 - **Node：`human_review`（Interrupt）**
   - 網站是高度視覺化的東西，graph 應該在這裡停下來。
   - 你審核提出的結構並「Approve」，AI 才開始花 token 產生 10 頁的 HTML。
-  - 做法見 [02-dynamic-breakpoints.md](../07-human-in-the-loop/02-dynamic-breakpoints.md)。
+  - 做法見 [02-dynamic-breakpoints.md](../agent/07-human-in-the-loop/02-dynamic-breakpoints.md)。
 
 ---
 ## 2. 執行階段（Map-Reduce）
@@ -31,7 +31,7 @@ sitemap 核准後，用 **`Send()` API** 產生平行的 developer。
 
 ![軟體開發生命週期（Software Development Life Cycle）示意圖：1 Planning → 2 Analysis → 3 Design → 4 Implementation → 5 Testing & Integration → 6 Maintenance，六個階段繞成一圈（圖片來源：Shutterstock）](images/software-development-life-cycle.png)
 
-- `Send()` 的用法見 [02-map-reduce.md](../08-subgraph-and-parallel/02-map-reduce.md)。
+- `Send()` 的用法見 [02-map-reduce.md](../agent/08-subgraph-and-parallel/02-map-reduce.md)。
 
 ---
 ## 3. 素材階段（平行 tools）

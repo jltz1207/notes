@@ -28,15 +28,15 @@ related:
 
 ```mermaid
 flowchart LR
-    subgraph disk["~/.claude/projects/&lt;slug&gt;/"]
-        T["&lt;session-id&gt;.jsonl<br/>（transcript）"]
+    subgraph disk["~/.claude/projects/{slug}/"]
+        T["{session-id}.jsonl<br/>（transcript）"]
     end
-    subgraph daemon["daemon（~/.claude/jobs/&lt;id&gt;/）"]
+    subgraph daemon["daemon（~/.claude/jobs/{id}/）"]
         B1["bg session A<br/>（running / done）"]
         B2["bg session B"]
     end
     R["/resume<br/>claude --resume"] -->|"讀 transcript，<br/>在目前終端機繼續"| T
-    AV["← / claude agents<br/>claude attach &lt;id&gt;"] -->|"attach，<br/>不重新載入"| B1
+    AV["← / claude agents<br/>claude attach {id}"] -->|"attach，<br/>不重新載入"| B1
     AV --> B2
 ```
 
@@ -68,10 +68,10 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-    S["bg session"] -->|"claude stop &lt;id&gt;"| ST["已停止<br/>對話保留"]
-    ST -->|"claude attach &lt;id&gt;"| S
-    S -->|"claude rm &lt;id&gt;"| RM["從列表刪除<br/>（連同 worktree）"]
-    ST -->|"claude rm &lt;id&gt;"| RM
+    S["bg session"] -->|"claude stop {id}"| ST["已停止<br/>對話保留"]
+    ST -->|"claude attach {id}"| S
+    S -->|"claude rm {id}"| RM["從列表刪除<br/>（連同 worktree）"]
+    ST -->|"claude rm {id}"| RM
     RM -->|"claude --resume"| NEW["載入 transcript<br/>（不再是原本的 bg session）"]
 ```
 

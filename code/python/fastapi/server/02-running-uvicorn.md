@@ -10,6 +10,7 @@ related: ["[[Uvicorn and ASGI]]", "[[Uvicorn Process and Event Loop Model]]", "[
 
 > 查證日期：2026-09-18（uvicorn 0.53.0、fastapi-cli 0.0.32；選項以 `uvicorn --help` 為準）
 
+---
 ## TL;DR
 - 啟動格式：`uvicorn <module>:<變數名>`，例如 `uvicorn app.main:app`。
 - 開發：`--reload`（改檔自動重啟）。正式環境：`--workers N`（多個 process）。**兩者不能同時用**。
@@ -27,6 +28,7 @@ related: ["[[Uvicorn and ASGI]]", "[[Uvicorn Process and Event Loop Model]]", "[
 | FastAPI CLI | `fastapi dev` / `fastapi run` | 快速上手，自動偵測 app |
 | 程式內呼叫 | `uvicorn.run(...)` | IDE 直接按 Run、自訂啟動流程 |
 
+---
 ### 1.1 uvicorn CLI
 
 ```bash
@@ -37,6 +39,7 @@ uvicorn app.main:app
 
 `app.main` 是 **module path**（`app/main.py`），不是檔案路徑。詳見 [run-and-debug.md](../debugging/run-and-debug.md) 的 `main:app` 一節。
 
+---
 ### 1.2 FastAPI CLI
 
 ```bash
@@ -47,6 +50,7 @@ fastapi run --workers 4
 
 沒有指定路徑時，會依序嘗試 `main.py`、`app.py`、`api.py`、`app/main.py`、`app/app.py`、`app/api.py`，並在其中找名為 `app` 或 `api` 的 FastAPI 物件。
 
+---
 ### 1.3 在程式裡啟動
 
 ```python
@@ -121,6 +125,7 @@ WARNING:  "workers" flag is ignored when reloading is enabled.
 > [!warning] `--host 127.0.0.1` 在 Docker 裡
 > container 內的 `127.0.0.1` 只有 container 自己連得到。從 host 或其他 container 連進來會失敗，所以 container 內一定要 `--host 0.0.0.0`。`fastapi run` 的預設就是 `0.0.0.0`。
 
+---
 ### 3.2 放在 reverse proxy 後面
 
 ```mermaid
@@ -138,6 +143,7 @@ flowchart LR
 > [!warning] 不要隨便設 `--forwarded-allow-ips '*'`
 > 這樣任何人都能偽造 `X-Forwarded-For`，冒充別的 IP。只有在確定 uvicorn 只能被 proxy 連到時才這樣設。
 
+---
 ### 3.3 穩定性與關機
 
 | 選項 | 預設 | 說明 |

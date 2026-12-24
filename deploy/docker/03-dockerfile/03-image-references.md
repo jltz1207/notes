@@ -6,6 +6,7 @@ created: 2026-11-04
 
 > 本篇未實測（撰寫環境沒有 Docker），依官方文件與 image 的運作方式整理，查證日期 2026-11-04。文中的 digest 和 image ID 都是示意值。
 
+---
 ## 1. Image 名稱的結構
 
 ### 1.1 四個部分與預設值
@@ -62,6 +63,8 @@ docker build -t my-agent:v1.0.2 -t my-agent:latest .
     - `jerrychang/...`：第一段沒有 `.` 也沒有 `:`，當成 Docker Hub 上的 namespace。
 - 只有 Docker Hub 會補 `library`。寫成 `localhost:5000/my-agent` 時，namespace 就是空的。
 - `docker images` 顯示的是縮寫：`docker.io/library/my-agent` 只會顯示成 `my-agent`。
+
+<br/>
 
 > **命名規則**（引自 Docker 官方文件，未實測）：
 >
@@ -233,6 +236,8 @@ $ docker tag my-agent:latest jerrychang/my-agent:v1.0.0
 - **兩者平等**：Docker 不記得誰先誰後。刪掉其中一個名字，只要另一個還指著，image 就還在（引自官方文件，未實測）。
 - 第一個參數只是用來找到 image，也可以直接寫 image ID：`docker tag aaa111 jerrychang/my-agent:v1.0.0`，見 <u>Section 5.3</u>。
 
+<br/>
+
 > **1. 新名字是整串 `jerrychang/my-agent:v1.0.0`，不只是 `jerrychang/my-agent`**
 >
 > ```text
@@ -389,6 +394,8 @@ docker build .                    # 最後一行 writing image sha256:bbb222...
 docker build -q .                 # 只印 ID
 docker build --iidfile id.txt .   # 把 ID 寫進檔案，CI 常用
 ```
+
+<br/>
 
 > **containerd image store 下的 image ID**（未實測）：
 >

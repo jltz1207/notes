@@ -9,6 +9,7 @@ prerequisites: [5_plugins/0_concept, decisions/2_skill-vs-claude-md]
 related:
   - "[[2_skill-vs-claude-md]]"
   - "[[1_plugin-essentials]]"
+  - "[[6_marketplace-and-lifecycle]]"
 last_reviewed: 2026-08-06
 checked_against_version: null
 ---

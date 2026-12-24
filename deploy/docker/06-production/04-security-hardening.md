@@ -42,6 +42,8 @@ CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
 
 > `addgroup -S` / `adduser -S -G` 是 Alpine（BusyBox）的語法；Debian 系的 `python:3.11-slim` 參數不同（例如 `groupadd -r` / `useradd -r -g`）（推論，未實測）。
 
+<br/>
+
 > 改用 non-root user 之後，要寫資料的目錄（掛 named volume 的地方）也要先在 image 裡建好並 `chown`，否則 volume 屬於 root、寫不進去，見 [../04-storage-and-networking/01-volumes.md](../04-storage-and-networking/01-volumes.md) <u>Section 2.5</u>。
 
 ---

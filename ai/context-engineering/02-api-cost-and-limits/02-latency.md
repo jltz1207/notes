@@ -25,7 +25,7 @@ related:
 > - 絕對秒數只代表這台 CPU。GPU server 會快一到兩個數量級；要看的是**比例與趨勢**。
 > - TTFT 是 client 端 wall-clock（收到第一個非空 chunk）；prefill / decode 時間取自 Ollama 最後一個 chunk 的 `prompt_eval_duration` / `eval_duration`。
 > - Claude streaming 的部分引自官方文件，未實測（沒有 API key）。
-> - 已有筆記不重複：TTFT vs throughput 的定義見 [05-misc-concepts.md](../../rag/code/langchain/tokens-and-context/05-misc-concepts.md) Section 4；prompt caching 的機制與 LangChain 用法見 [rag_techniques/prompt-caching/](../../rag/concept/advanced/rag_techniques/prompt-caching/)。
+> - 已有筆記不重複：TTFT vs throughput 的定義見 [05-misc-concepts.md](../../rag/code/langchain/tokens-and-context/05-misc-concepts.md) <u>Section 4</u>；prompt caching 的機制與 LangChain 用法見 [rag_techniques/prompt-caching/](../../rag/concept/advanced/rag_techniques/prompt-caching/)。
 
 ---
 ## 0. 回應為什麼要等
@@ -41,7 +41,7 @@ related:
 ---
 ### 0.2 一步一步看：一個 7,775 tokens 的 request
 
-`qwen2.5:1.5b`，CPU（Section 2.2 實測 `L=8000` 那一筆）：
+`qwen2.5:1.5b`，CPU（<u>Section 2.2</u> 實測 `L=8000` 那一筆）：
 
 ```text
 t = 0 s       送出 prompt 7,775 tokens
@@ -59,7 +59,7 @@ t = 51.81 s   最後一個 token
 ---
 ### 0.3 相同的前綴不用重算：前綴重用
 
-同一份 7,783 tokens 文件送 4 次（Section 3.3 實測）：
+同一份 7,783 tokens 文件送 4 次（<u>Section 3.3</u> 實測）：
 
 ```text
 ① 第一次送                 TTFT 48.39 s   ← 整段 prefill
@@ -83,12 +83,12 @@ t = 51.81 s   最後一個 token
 1. 按下送出後畫面空白多久（TTFT）
 2. 文字吐完要多久（總時間）
 
-> Context engineering 主要影響第一種：塞進 prompt 的每個 token 都要在 prefill 算一次，而且 attention 讓成本隨長度超線性增加（[02-attention.md](../01-fundamentals/02-attention.md) Section 4）。輸出長度則主要影響第二種。
+> Context engineering 主要影響第一種：塞進 prompt 的每個 token 都要在 prefill 算一次，而且 attention 讓成本隨長度超線性增加（[02-attention.md](../01-fundamentals/02-attention.md) <u>Section 4</u>）。輸出長度則主要影響第二種。
 
 ---
 ### 1.2 圖解：一個 7,775 tokens 的 request
 
-Section 2 實測 `L=8000` 那一筆：
+<u>Section 2</u> 實測 `L=8000` 那一筆：
 
 ```mermaid
 sequenceDiagram
@@ -102,7 +102,7 @@ sequenceDiagram
 ```
 
 - 51.81 s 裡有 49.01 s（95%）花在 prefill。這個長度下，要變快就得處理 prompt，縮短輸出幫助不大。
-- Prefill 一次處理整段 prompt；decode 每一步只產生 1 個 token，但要讀整份 KV cache（[03-kv-cache.md](../01-fundamentals/03-kv-cache.md) Section 1.2）。
+- Prefill 一次處理整段 prompt；decode 每一步只產生 1 個 token，但要讀整份 KV cache（[03-kv-cache.md](../01-fundamentals/03-kv-cache.md) <u>Section 1.2</u>）。
 
 ---
 ## 2. 實測：prompt 長度 vs TTFT 與 decode
@@ -135,7 +135,7 @@ for L in [500, 2000, 4000, 8000, 16000]:
     ttft, total, last = stream(p, 64)
 ```
 
-- 每個 prompt 第一行放一個隨機 UUID，**故意讓每次的前綴都不同**，量到的才是「沒有重用」的 TTFT（原因見 Section 3）。
+- 每個 prompt 第一行放一個隨機 UUID，**故意讓每次的前綴都不同**，量到的才是「沒有重用」的 TTFT（原因見 <u>Section 3</u>）。
 - 先送一個 `Hello` 暖機，讓模型載入時間不算進第一筆。
 
 ---
@@ -172,7 +172,7 @@ xychart-beta
 | 7,775 | 49.26 s | 159 tok/s | 25.2 tok/s |
 | 15,476 | 128.67 s | 121 tok/s | 16.9 tok/s |
 
-- **Prefill 速度一直下降**（312 → 121 tok/s）：越後面的 token 要對越多前面的 token 做 attention，平均每個 token 越貴。這就是 [02-attention.md](../01-fundamentals/02-attention.md) Section 4 的 O(n²) 在真模型上的樣子。
+- **Prefill 速度一直下降**（312 → 121 tok/s）：越後面的 token 要對越多前面的 token 做 attention，平均每個 token 越貴。這就是 [02-attention.md](../01-fundamentals/02-attention.md) <u>Section 4</u> 的 O(n²) 在真模型上的樣子。
 - **Decode 也變慢**（45.8 → 16.9 tok/s）：每產生一個 token，都要讀一次整份 KV cache，context 越長讀得越多。
 - 輸出沒有每次都到 64 tokens：`eval_count` 46、47、15 是模型自己結束了。16k 那筆只有 15 tokens，decode 速度的樣本比較少，參考價值較低。
 
@@ -225,14 +225,14 @@ r4 = stream("X" + doc + ASK, 32)                                      # ④ one 
 
 - **`prompt_eval_count` 不會因為重用而變小**：② 仍然回報 7,783，要看 `prompt_eval_duration`（47.99 → 0.04 s）才看得出有重用。193,597 tok/s 不是真的算這麼快，而是用「沒重算的 token 數 ÷ 很短的時間」得到的假數字。
 - **重用是嚴格的前綴比對**：④ 在開頭加了 `X`，token 序列從第一個位置就不同，KV cache 全部作廢（47.77 s，和 ① 一樣）。和 [01-radix-tries-and-caching.md](../../rag/concept/advanced/rag_techniques/prompt-caching/01-radix-tries-and-caching.md) 的模擬結論一致：只改第 1 個 token，後面全部 miss。
-- **Section 2 的 UUID 就是一個反例**：我故意把 `Request <uuid>` 放在第一行來**阻止**重用。真實系統把時間戳、request ID 放在 system prompt 開頭，效果一模一樣：每個 request 都要整段重算（**推論**）。易變的內容要放在最後。
+- **<u>Section 2</u> 的 UUID 就是一個反例**：我故意把 `Request <uuid>` 放在第一行來**阻止**重用。真實系統把時間戳、request ID 放在 system prompt 開頭，效果一模一樣：每個 request 都要整段重算（**推論**）。易變的內容要放在最後。
 - Claude 的 prompt caching 也是前綴比對：前綴裡任何一個 byte 改變，之後的 cache 全部失效；渲染順序是 `tools` → `system` → `messages`（引自 Anthropic 官方 claude-api skill，未實測）。用法見 [02-langchain-example.md](../../rag/concept/advanced/rag_techniques/prompt-caching/02-langchain-example.md)，Claude Code 裡的失效條件見 [0_prompt-cache-invalidation.md](../../../claude-code/2_context-and-cost/0_prompt-cache-invalidation.md)。
 
 ---
 ### 3.5 限制
 
 - 只測了「連續兩個 request」的重用。Ollama 能同時保留多少份 cache、多久會被清掉，這次沒有測（未實測）。
-- Claude API 的 cache 有 TTL（預設 5 分鐘）和最低可快取長度；細節見 [01-radix-tries-and-caching.md](../../rag/concept/advanced/rag_techniques/prompt-caching/01-radix-tries-and-caching.md) Section 5（引自官方文件）。
+- Claude API 的 cache 有 TTL（預設 5 分鐘）和最低可快取長度；細節見 [01-radix-tries-and-caching.md](../../rag/concept/advanced/rag_techniques/prompt-caching/01-radix-tries-and-caching.md) <u>Section 5</u>（引自官方文件）。
 
 ---
 ## 4. 輸出長度
@@ -277,7 +277,7 @@ Streaming 回應的事件順序：
 - **Thinking 造成的停頓**：Opus 5.5、Sonnet 5.5 等新模型預設開 adaptive thinking，而 thinking 的 `display` 預設是 `"omitted"`：thinking block 照樣串流，但文字是空的。畫面上看起來就是「很久都沒有字」。要讓使用者看到推理摘要，設 `thinking: {type: "adaptive", display: "summarized"}`。
 - **Effort** 控制 thinking 的深度與整體 token 花費。調低 effort 會減少 thinking tokens，所以也會縮短 TTFT 與總時間（**推論**，依 thinking tokens 是在可見文字之前生成）。
 - **Fast mode**（Opus 5 / 5.5 / 4.8、Claude API only）：同一個模型、每秒輸出 token 最多 2.5 倍，價格較高。
-- **Prompt caching** 省下的就是 Section 3 的 prefill。
+- **Prompt caching** 省下的就是 <u>Section 3</u> 的 prefill。
 
 ---
 ## 6. 判斷流程：回應太慢，先改哪裡

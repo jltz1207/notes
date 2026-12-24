@@ -15,6 +15,7 @@ last_reviewed: 2026-08-07
 
 觸發時機:每次 CI(PR/push),尤其是修改 router prompt、範例集(`ROUTE_EXAMPLES`)、或 taxonomy 定義時。
 
+---
 ## 步驟/協定
 
 1. 讀取 [[02-eval-set-construction.spec]] 產出的標註集
@@ -24,6 +25,7 @@ last_reviewed: 2026-08-07
 5. 與上一個 baseline(通常是上一次 merge 到 main 的結果)比較;若 accuracy 掉幅超過門檻,CI fail
 6. 門檻設定必須參考 [[01-eval-set-sample-size.model]] 算出的信賴區間寬度——不能設得比雜訊區間還窄
 
+---
 ## 可執行程式碼
 
 ```python
@@ -71,15 +73,17 @@ jobs:
       - run: python scripts/run_router_eval.py --eval-set eval/router_eval_set.jsonl --baseline eval/baseline_result.json
 ```
 
-> [VERIFY]: `max_drop=0.03`(掉 3% 擋 merge)沿用 `05-evaluation/00-evaluation-and-metrics.md` §7.6 的既有建議,但那個數字未經 [[01-eval-set-sample-size.model]] 的信賴區間驗證——若 eval set 每類只有 15–20 條,3% 的變動可能完全落在雜訊範圍內,門檻需要重新校準。
+> [VERIFY]: `max_drop=0.03`(掉 3% 擋 merge)沿用 `05-evaluation/00-evaluation-and-metrics.md` <u>Section 7.6</u> 的既有建議,但那個數字未經 [[01-eval-set-sample-size.model]] 的信賴區間驗證——若 eval set 每類只有 15–20 條,3% 的變動可能完全落在雜訊範圍內,門檻需要重新校準。
 > [VERIFY]: 上面的 CI workflow yaml 只是示意結構,實際 CI 系統是否為 GitHub Actions、實際腳本路徑,需要核對 AsistAi 目前用的 CI 設定。
 
+---
 ## 成功判準
 
 - Pipeline 能在一次 CI run 內跑完整份 eval set(若 router 含 LLM 呼叫,需評估延遲/成本是否可接受,必要時只在 CI 跑 embedding 層而非完整 cascade)
 - 每次 PR 都能看到 accuracy、per-class recall、confusion matrix 的產出報告,而不只是 pass/fail(方便人工判斷是否為誤報)
 - `router_version` 隨每次 prompt/範例集修改遞增,並記錄在結果 artifact 中
 
+---
 ## 已知限制
 
 - 若 router 包含 LLM 呼叫,每個 PR 都跑完整 eval set 的成本與延遲可能不划算,需考慮條件式觸發(只在改動 router 相關檔案時跑)或取樣子集

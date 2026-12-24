@@ -54,10 +54,10 @@ def cpu_task():
 ```mermaid
 flowchart TD
     Q{"工作大部分時間在？"}
-    Q -->|等 I/O| IO{"有 async library 嗎？<br/>（httpx、asyncpg…）"}
-    Q -->|算| CPU["multiprocessing /<br/>ProcessPoolExecutor"]
-    IO -->|有| A["asyncio<br/>await client.get(...)"]
-    IO -->|沒有，只有 sync library| T["threading /<br/>asyncio.to_thread"]
+    Q -->|"等 I/O"| IO{"有 async library 嗎？<br/>（httpx、asyncpg…）"}
+    Q -->|"算"| CPU["multiprocessing /<br/>ProcessPoolExecutor"]
+    IO -->|"有"| A["asyncio<br/>await client.get(...)"]
+    IO -->|"沒有，只有 sync library"| T["threading /<br/>asyncio.to_thread"]
 ```
 
 | 情境 | 工具 | 原因 |

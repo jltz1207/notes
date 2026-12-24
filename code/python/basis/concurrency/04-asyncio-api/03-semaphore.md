@@ -22,6 +22,7 @@ related: ["[[asyncio.gather]]", "[[asyncio.to_thread]]", "[[Python asyncio]]"]
 await asyncio.gather(*(self._llm.complete(...) for batch in batches))
 ```
 
+---
 ### 1.1 發生了什麼
 
 1. `*` unpacking 會**一次把 generator 取完**，產生所有 coroutine object。
@@ -31,10 +32,11 @@ await asyncio.gather(*(self._llm.complete(...) for batch in batches))
 ```mermaid
 flowchart LR
     B["500 個 batch"] --> G["gather(*...)"]
-    G -->|同時 500 個 request| API["LLM API"]
-    API -->|大量 429| X["一批 request 失敗"]
+    G -->|"同時 500 個 request"| API["LLM API"]
+    API -->|"大量 429"| X["一批 request 失敗"]
 ```
 
+---
 ### 1.2 後果
 
 | 問題 | 說明 |
@@ -58,13 +60,14 @@ Semaphore 像一個**有 N 個位子的入口**：
 ```mermaid
 flowchart LR
     Q["500 個 coroutine"] --> S{"Semaphore(10)<br/>剩餘位子？"}
-    S -->|有位子| R["執行 LLM request<br/>（同時最多 10 個）"]
-    S -->|滿了| W["在 async with sem 排隊"]
-    R -->|完成，歸還位子| S
-    W -.->|有人釋放| S
+    S -->|"有位子"| R["執行 LLM request<br/>（同時最多 10 個）"]
+    S -->|"滿了"| W["在 async with sem 排隊"]
+    R -->|"完成，歸還位子"| S
+    W -.->|"有人釋放"| S
     R --> API["LLM API"]
 ```
 
+---
 ### 2.2 實作
 
 ```python
@@ -94,6 +97,7 @@ class Summarizer:
 > 3.10 起 `Semaphore` 在第一次使用時才綁定 event loop，可以在 `__init__` 建立。
 > 3.9 以前若在 loop 外建立，可能因綁到不同 loop 而出錯，應在 async 函式內建立。
 
+---
 ### 2.3 Demo：驗證同時數量
 
 ```python
@@ -174,6 +178,7 @@ async def guarded(prompt):
         return await llm.complete(prompt)
 ```
 
+---
 ### 3.2 仍然需要 retry
 
 限流只能**降低** 429 的機率，不能保證不發生。建議：
@@ -181,6 +186,7 @@ async def guarded(prompt):
 - 對 429 / timeout 做 **exponential backoff retry**（例如 `tenacity`，或 LLM SDK 內建的 `max_retries`）。
 - 搭配 `return_exceptions=True`，避免單一失敗丟掉全部結果（見 [[asyncio.gather]]）。
 
+---
 ### 3.3 Task 仍然是一次全部建立
 
 Semaphore 只限制「同時執行 request」的數量，`gather` 仍會**一次建立全部 Task**。
@@ -188,6 +194,7 @@ Semaphore 只限制「同時執行 request」的數量，`gather` 仍會**一次
 - 數百到數千個：通常沒問題。
 - 數十萬個：記憶體負擔明顯，改用 `asyncio.Queue` + 固定數量 worker，或把資料分段處理。
 
+---
 ### 3.4 選多大的 N？
 
 - 參考 API provider 的 rate limit 文件，從保守的值開始（例如 5–10）。

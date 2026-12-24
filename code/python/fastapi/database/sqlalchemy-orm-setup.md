@@ -22,6 +22,7 @@ In the `models/` folder, you define the **Database Schema**.
 │   └── base.py      # Base class for Models
 ```
 
+---
 ### db/session.py (SQLAlchemy version 2.0)
 
 from sqlalchemy import create\_engine  

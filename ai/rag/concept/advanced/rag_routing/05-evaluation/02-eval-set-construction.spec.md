@@ -15,6 +15,7 @@ last_reviewed: 2026-08-07
 
 觸發時機:一次性建立;之後每次 taxonomy 定義變動(新增/合併類別)時要重新檢視是否需要補標。
 
+---
 ## 步驟/協定
 
 1. **先套用 [[01-eval-set-sample-size.model]]** 決定每類目標樣本數——建議以「每類 ≥ 20 條」為下限,而非直接套用 ACTIVE_DELIVERABLE 字面的「50–100 條」總數。若 taxonomy 有 6 類,每類只有 8–16 條,信賴區間過寬,見該篇的計算範例。
@@ -29,6 +30,7 @@ last_reviewed: 2026-08-07
    ```
 5. **一致性檢驗**:至少抽 20 條讓兩個人獨立標註,計算一致率;低於 90% 代表 taxonomy 定義本身有問題,回頭修 `01-taxonomy/01-query-taxonomy-design.md` 的類別定義,不是重標同一份資料
 
+---
 ## 可執行程式碼
 
 ```python
@@ -52,8 +54,9 @@ def inter_annotator_agreement(labels_a: list[str], labels_b: list[str]) -> float
     return agree / len(labels_a)
 ```
 
-> [VERIFY]: 本篇假設沿用 `05-evaluation/00-evaluation-and-metrics.md` §7.2 給出的 JSONL 欄位格式(`query` / `expected_route` / `gt_chunks`)。那篇本身是 SHALLOW 且未曾實際跑過,建立前應先核對是否有其他既有 eval harness 已經在用不同的欄位命名。
+> [VERIFY]: 本篇假設沿用 `05-evaluation/00-evaluation-and-metrics.md` <u>Section 7.2</u> 給出的 JSONL 欄位格式(`query` / `expected_route` / `gt_chunks`)。那篇本身是 SHALLOW 且未曾實際跑過,建立前應先核對是否有其他既有 eval harness 已經在用不同的欄位命名。
 
+---
 ## 成功判準
 
 - 每類樣本數達到 [[01-eval-set-sample-size.model]] 算出的目標下限
@@ -61,8 +64,9 @@ def inter_annotator_agreement(labels_a: list[str], labels_b: list[str]) -> float
 - 雙人標註一致率 > 90%(未達標視為協定失敗,需回頭修 taxonomy,不是放寬標準)
 - 資料集含 `source` 欄位,且 `simulated` 占比在任何後續報告中明確揭露
 
+---
 ## 已知限制
 
 - 若 AsistAi 尚無真實 query log,整份 eval set 可能高比例是 `simulated`,其反映的 query 分佈不等於真實使用者分佈——任何用這份 eval set 算出的 accuracy 都要註明這個前提
 - 邊界案例的「刻意」注入會讓整體 accuracy 系統性低於真實流量下的 accuracy,不能拿這份 eval set 的數字直接跟未來線上監控的 accuracy 比較
-- 本協定不涵蓋如何從真實 query log 做 embedding clustering 來歸納 taxonomy(那是 `01-taxonomy/01-query-taxonomy-design.md` §3.3 的既有範疇,本篇假設 taxonomy 類別已經定案)
+- 本協定不涵蓋如何從真實 query log 做 embedding clustering 來歸納 taxonomy(那是 `01-taxonomy/01-query-taxonomy-design.md` <u>Section 3.3</u> 的既有範疇,本篇假設 taxonomy 類別已經定案)

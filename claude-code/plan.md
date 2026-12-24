@@ -4,10 +4,12 @@
 > 盤點日期：2026-09-29；Claude Code 2.1.284。
 > 方法：列出 `claude-code/` 全部 .md，逐一 grep 候選主題，區分「有專篇」與「只在表格或別篇帶過一行」。
 
+---
 ## 已有專篇
 
 CLAUDE.md 系列、tools、hooks、skills、plugins、permissions / sandbox、subagents、MCP（2 篇）、session branching / fork、context / cost（prompt cache、compaction）、prompt engineering / plan mode。
 
+---
 ## P0 — 日常工程工作每天會用
 
 1. **Headless / scripting**：`claude -p`、`--output-format json|stream-json`、`--allowedTools`、pipe 輸入、exit code。目前只有 `tools/2_ToolName-format.md:65` 一行範例。
@@ -17,6 +19,7 @@ CLAUDE.md 系列、tools、hooks、skills、plugins、permissions / sandbox、su
 5. **Worktree 平行開發**：已完成，見 `7_worktree-with-claude/`（4 篇 + README）。
 6. **Model、effort 與成本**：`/model`、effort level、fast mode、`/usage`，以及任務與 model 的搭配。
 
+---
 ## P1 — 團隊協作與進階
 
 7. **Settings 全貌**：user / project / local / managed 四層、常用 key、env var。`permissions/0_concept.md` 只涵蓋權限的優先序。
@@ -25,17 +28,20 @@ CLAUDE.md 系列、tools、hooks、skills、plugins、permissions / sandbox、su
 10. **自動化**：`/loop`、`/schedule`（routines）、background session。
 11. **IDE 與 terminal**：VS Code extension、keybindings、statusline、output styles。
 
+---
 ## P2 — 有餘力再補
 
 12. Agent SDK
 13. 疑難排解：`/doctor`、`--debug`、log 位置
 14. 安全與治理：prompt injection、managed settings、OpenTelemetry
 
+---
 ## 既有內容的問題
 
 - ~~`README.md` index 過時~~：2026-09-29 已重寫，收錄全部資料夾。
 - ~~`workflows/0_long-session-best-practices.md:8` 的 worktree 定義錯誤~~：已修正（見 `pitfalls/2_worktree-definition-corrected.md`）。
 
+---
 ## 建議順序
 
 1. ~~先完成第 5 項（worktree）~~ 已完成。
@@ -43,6 +49,7 @@ CLAUDE.md 系列、tools、hooks、skills、plugins、permissions / sandbox、su
 3. 每個主題開編號資料夾（例如 `8_headless-and-ci/`），附 README index；demo 以實測輸出為準並標查證日期與版本。
 4. 批量處理可用 `knowledge-gap-pipeline` skill：gap analysis → design spec → 分批生成。
 
+---
 ## 狀態
 
 | # | 主題 | 狀態 |

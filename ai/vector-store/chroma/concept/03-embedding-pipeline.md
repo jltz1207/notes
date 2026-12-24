@@ -6,6 +6,7 @@
 - If you don't choose one, Chroma uses a basic local model (`all-MiniLM-L6-v2`).
 - While convenient, professional applications often need more "intelligence" (OpenAI) or "privacy" (local HuggingFace models).
 
+---
 ### Swapping the "Engine"
 
 - Chroma provides a utility module to easily swap models. When you change the embedding function, you are changing how the database "understands" language.
@@ -69,6 +70,7 @@ image_collection = client.get_or_create_collection(
 )
 ```
 
+---
 ### Example - CLIP (Contrastive Language-Image Pre-training)
 
 - Trained on millions of pairs of images and their captions.
@@ -85,6 +87,7 @@ To find the best match (image to the text):
 
 - It calculates the mathematical difference between the text vector and the image vector.
 
+---
 ### The "Pipeline"
 
 In a professional setting, your pipeline looks like this:
@@ -94,6 +97,7 @@ In a professional setting, your pipeline looks like this:
 3. **Querying:** When a user types "red sports car," you feed that text into the **Text Encoder**.
 4. **Retrieval:** Chroma finds the image vectors that are mathematically closest to the "red sports car" text vector.
 
+---
 ### Implementation
 
 ```python

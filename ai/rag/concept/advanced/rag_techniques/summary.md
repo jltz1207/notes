@@ -12,7 +12,7 @@ related:
 > [!summary] TL;DR
 > - 這些技巧不互斥，而是疊在 pipeline 的不同階段：**ingestion**（adaptive splitter、contextual retrieval、雙索引）→ **query time**（routing → query transformation → hybrid search → rerank → context 預算 → 生成 + prompt caching → 背景查核）。
 > - 標成 `[Good Practice]` 的四個：hybrid search、contextual retrieval、retrieve-then-rerank、adaptive splitter。**Contextual retrieval + hybrid search** 是 Gold Standard（Anthropic：top-20 failure rate −49%，加 rerank −67%）。
-> - 2026-10-16 重新查證後，最重要的幾個修正：LangChain BM25 預設不做任何正規化、中文完全失效；reranker 分數是 sigmoid 不是 softmax，而且小模型會排錯；原 token counter 靜默丟掉對話歷史；`langchain.retrievers` 在 LangChain 1.x 已不存在。完整清單見 §5。
+> - 2026-10-16 重新查證後，最重要的幾個修正：LangChain BM25 預設不做任何正規化、中文完全失效；reranker 分數是 sigmoid 不是 softmax，而且小模型會排錯；原 token counter 靜默丟掉對話歷史；`langchain.retrievers` 在 LangChain 1.x 已不存在。完整清單見 <u>Section 5</u>。
 
 > [!info] 查證
 > - 查證日期：2026-10-16；Python 3.14.4、langchain-core 1.6.11、langchain-classic 1.0.8、langchain-community 0.4.2、langchain-text-splitters 1.1.3、rank-bm25 0.2.2、FlashRank 0.2.10、tiktoken 0.14.0、fastembed 0.9.0。
@@ -68,7 +68,7 @@ flowchart TD
 
 - **一直開、成本低**：routing 的 deterministic 規則層（regex，實測約 0.85 µs，見 [routing/01](routing/01-rule-based-routing.md)）；prompt caching（放對位置時讀取很便宜，但寫入有加價，prefix 不固定時反而多付錢）。
 - **Ingestion 時一次性投資**：adaptive splitter、contextual retrieval，成本每份文件付一次。
-- **Runtime 動態判斷**：query transformation、hybrid search、reranking，見 §3.3。連兩個字的問候語都跑完整三步是在浪費延遲。
+- **Runtime 動態判斷**：query transformation、hybrid search、reranking，見 <u>Section 3.3</u>。連兩個字的問候語都跑完整三步是在浪費延遲。
 
 ---
 ## 3. `[Good Practice]` 與決策
@@ -95,7 +95,7 @@ flowchart TD
 | 否 | 否 | 標準 vector search |
 
 ---
-### 3.3 Runtime gating（stub 實測的決策表，完整版見 [contextual-retrieval/03](contextual-retrieval/03-when-to-use.md) §4）
+### 3.3 Runtime gating（stub 實測的決策表，完整版見 [contextual-retrieval/03](contextual-retrieval/03-when-to-use.md) Section 4）
 
 | 情境 | Hybrid search？ | Rerank？ |
 | :-- | :-- | :-- |
@@ -125,22 +125,22 @@ flowchart TD
 
 | 原說法 | 實測結果 | 筆記 |
 | :-- | :-- | :-- |
-| 1000 字中文 chunk 可能變 2000 tokens | `cl100k_base` 1127、`o200k_base` 718 tokens；倍數依 tokenizer 而定 | [chunking/01](chunking/01-cjk-basics.md) §3 |
-| 「中」= `U+4E00`、`E4 B8 80` | 那是「一」；「中」= `U+4E2D`、`E4 B8 AD` | [chunking/01](chunking/01-cjk-basics.md) §1.3 |
-| （未提）| `MarkdownHeaderTextSplitter` 會 `strip()` 每一行，code 縮排消失 | [chunking/02](chunking/02-adaptive-splitter.md) §3.3 |
-| BM25 前處理會轉小寫、stemming | LangChain `BM25Retriever` 預設只有 `split()`；中文整句一個 token | [hybrid-search/01](hybrid-search/01-dense-vs-sparse-bm25.md) §4 |
-| BM25 IDF 用 Lucene 公式 | `rank_bm25` 沒有 `+1`，半數文件出現的詞 IDF = 0，更多則為負 | [hybrid-search/01](hybrid-search/01-dense-vs-sparse-bm25.md) §4.3 |
-| `from langchain.retrievers import EnsembleRetriever` | LangChain 1.4.6 `ModuleNotFoundError`，改用 `langchain_classic` | [hybrid-search/03](hybrid-search/03-hybrid-code-example.md) §3 |
+| 1000 字中文 chunk 可能變 2000 tokens | `cl100k_base` 1127、`o200k_base` 718 tokens；倍數依 tokenizer 而定 | [chunking/01](chunking/01-cjk-basics.md) <u>Section 3</u> |
+| 「中」= `U+4E00`、`E4 B8 80` | 那是「一」；「中」= `U+4E2D`、`E4 B8 AD` | [chunking/01](chunking/01-cjk-basics.md) <u>Section 1.3</u> |
+| （未提）| `MarkdownHeaderTextSplitter` 會 `strip()` 每一行，code 縮排消失 | [chunking/02](chunking/02-adaptive-splitter.md) <u>Section 3.3</u> |
+| BM25 前處理會轉小寫、stemming | LangChain `BM25Retriever` 預設只有 `split()`；中文整句一個 token | [hybrid-search/01](hybrid-search/01-dense-vs-sparse-bm25.md) <u>Section 4</u> |
+| BM25 IDF 用 Lucene 公式 | `rank_bm25` 沒有 `+1`，半數文件出現的詞 IDF = 0，更多則為負 | [hybrid-search/01](hybrid-search/01-dense-vs-sparse-bm25.md) <u>Section 4.3</u> |
+| `from langchain.retrievers import EnsembleRetriever` | LangChain 1.4.6 `ModuleNotFoundError`，改用 `langchain_classic` | [hybrid-search/03](hybrid-search/03-hybrid-code-example.md) <u>Section 3</u> |
 | Contextual retrieval 降低 ~35–50% 失敗率 | Anthropic：−35%（embedding）、−49%（+BM25）、−67%（+rerank），指標是 top-20 failure rate | [contextual-retrieval/01](contextual-retrieval/01-concept.md) |
-| Reranker 用 softmax 正規化 | 每對各自 sigmoid，分數不加總為 1；同一對分數會隨同批候選浮動 | [reranking/01](reranking/01-cross-encoders-and-rerankers.md) §3.3 |
-| Reranker 會把真正回答問題的 B 排第一 | 三個 FlashRank 模型只有一個做到 | [reranking/01](reranking/01-cross-encoders-and-rerankers.md) §3.3 |
-| FlashRank 預設 `ms-marco-TinyBERT-L-6-v2` | `FlashrankRerank` 預設 `ms-marco-MultiBERT-L-12` | [reranking/02](reranking/02-retrieve-then-rerank-code.md) §3 |
-| Bucket allocation 一律用原始 query 打分 | 這樣做 skew 反轉成 1 A + 3 B；bucket 內用子查詢打分才平衡 | [query-transformation/02](query-transformation/02-sub-query-decomposition.md) §4.3 |
-| 「少於 2 個詞 → DIRECT_LLM」 | 中文問句被當成問候語，跳過檢索 | [routing/03](routing/03-agentic-routing.md) §4 |
-| Token counter 範例可直接用 | `chat_history` 沒算進預算、也沒放進 prompt | [production-patterns/01](production-patterns/01-context-window-management.md) §4 |
-| Radix trie 的 `r`→`t` 可合併成 `rt` | `car` 是詞，`r` 節點必須保留 | [prompt-caching/01](prompt-caching/01-radix-tries-and-caching.md) §2.3 |
-| 讀 cache 是 O(1) | 讀取量和 prefix 長度成正比（推論） | [prompt-caching/01](prompt-caching/01-radix-tries-and-caching.md) §5.4 |
-| 所有人共用同一個 radix tree | Claude API 依 workspace 隔離 | [prompt-caching/01](prompt-caching/01-radix-tries-and-caching.md) §5.2 |
+| Reranker 用 softmax 正規化 | 每對各自 sigmoid，分數不加總為 1；同一對分數會隨同批候選浮動 | [reranking/01](reranking/01-cross-encoders-and-rerankers.md) <u>Section 3.3</u> |
+| Reranker 會把真正回答問題的 B 排第一 | 三個 FlashRank 模型只有一個做到 | [reranking/01](reranking/01-cross-encoders-and-rerankers.md) <u>Section 3.3</u> |
+| FlashRank 預設 `ms-marco-TinyBERT-L-6-v2` | `FlashrankRerank` 預設 `ms-marco-MultiBERT-L-12` | [reranking/02](reranking/02-retrieve-then-rerank-code.md) <u>Section 3</u> |
+| Bucket allocation 一律用原始 query 打分 | 這樣做 skew 反轉成 1 A + 3 B；bucket 內用子查詢打分才平衡 | [query-transformation/02](query-transformation/02-sub-query-decomposition.md) <u>Section 4.3</u> |
+| 「少於 2 個詞 → DIRECT_LLM」 | 中文問句被當成問候語，跳過檢索 | [routing/03](routing/03-agentic-routing.md) <u>Section 4</u> |
+| Token counter 範例可直接用 | `chat_history` 沒算進預算、也沒放進 prompt | [production-patterns/01](production-patterns/01-context-window-management.md) <u>Section 4</u> |
+| Radix trie 的 `r`→`t` 可合併成 `rt` | `car` 是詞，`r` 節點必須保留 | [prompt-caching/01](prompt-caching/01-radix-tries-and-caching.md) <u>Section 2.3</u> |
+| 讀 cache 是 O(1) | 讀取量和 prefix 長度成正比（推論） | [prompt-caching/01](prompt-caching/01-radix-tries-and-caching.md) <u>Section 5.4</u> |
+| 所有人共用同一個 radix tree | Claude API 依 workspace 隔離 | [prompt-caching/01](prompt-caching/01-radix-tries-and-caching.md) <u>Section 5.2</u> |
 | `ChatAnthropic(..., temperature=0)` | Claude Sonnet 5.5 對非預設 sampling 參數回 400 | [prompt-caching/02](prompt-caching/02-langchain-example.md) |
 
 ---
@@ -151,7 +151,7 @@ flowchart TD
 ---
 ## Self-Test
 
-1. 依 §2 的 pipeline，哪些技巧在 ingestion、哪些在 query time？
+1. 依 <u>Section 2</u> 的 pipeline，哪些技巧在 ingestion、哪些在 query time？
 2. 四個 `[Good Practice]` 是哪些？Gold Standard 是哪個組合？
 3. 為什麼 prompt caching 不是「零成本」？
 4. 在中文語料上，hybrid search 和 agentic routing 各有哪個實測陷阱？

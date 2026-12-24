@@ -33,6 +33,8 @@ claude -w feature-auth
 
 已經退出的，就用 <u>Section 4</u> 的手動方式。
 
+<br/>
+
 > **退出 Claude Code session 的方式**：
 >
 > | 方式 | 說明 |

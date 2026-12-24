@@ -16,18 +16,18 @@ related:
 >     - 問題只放結尾：25/50
 >     - 只放開頭：19/50
 >     - 前後各一次：**35/50**
->     - 前後各一次比只放結尾多答對 10 題（McNemar p=0.03）（實測，Section 4）
-> - **這個模型沒有出現 U 形，而是越前面越好**：問題放結尾時，答案文件在第 1 篇 8/10，在第 23 篇 1/10，在緊貼問題的第 30 篇只有 4/10（實測，Section 3）。
+>     - 前後各一次比只放結尾多答對 10 題（McNemar p=0.03）（實測，<u>Section 4</u>）
+> - **這個模型沒有出現 U 形，而是越前面越好**：問題放結尾時，答案文件在第 1 篇 8/10，在第 23 篇 1/10，在緊貼問題的第 30 篇只有 4/10（實測，<u>Section 3</u>）。
 > - **錯誤幾乎都是「挑到只對一半條件的文件」**：
 >     - 問 Orion 的 billing，答成 Orion 的 search（同一個 project）
 >     - 或答成 Cygnus 的 billing（同一個 component）
->     - 問題放結尾的 25 個錯誤裡，22 個是同一個 project（實測，Section 3.3）
-> - ⚠️ **LangChain `LongContextReorder` 在文件數是偶數時，會把檢索第 1 名放到最後一篇**：30 篇時第 1 名在 position 30、第 2 名在 position 1（實測）。對這個模型，這比照原順序放第 1 篇差（**推論**，Section 5）。
+>     - 問題放結尾的 25 個錯誤裡，22 個是同一個 project（實測，<u>Section 3.3</u>）
+> - ⚠️ **LangChain `LongContextReorder` 在文件數是偶數時，會把檢索第 1 名放到最後一篇**：30 篇時第 1 名在 position 30、第 2 名在 position 1（實測）。對這個模型，這比照原順序放第 1 篇差（**推論**，<u>Section 5</u>）。
 > - **要求「先抄出原句再回答」：25/50 → 35/50**（p=0.006）。
 >     - 抄出來的句子能逐字在文件裡找到的 27 題，**全部答對**
->     - 15 個錯誤全都附了一句文件裡**不存在**的「引文」（實測，Section 7）
-> - **XML 格式沒有讓這個小模型答得更準**（plain 26、numbered 20、XML 20 / 50），但多了 40% tokens。編號（numbered / XML）的價值在**追查錯誤**：答錯時，引用的文件編號有 21–24/30 指向錯誤答案真正的來源（實測，Section 6）。
-> - **問題放開頭會讓前綴 cache 失效**：同一批文件換一個問題，問題在結尾時 0.35 s，在開頭時 9.27 s，前後各一次 12.39 s（實測，Section 4.5）。
+>     - 15 個錯誤全都附了一句文件裡**不存在**的「引文」（實測，<u>Section 7</u>）
+> - **XML 格式沒有讓這個小模型答得更準**（plain 26、numbered 20、XML 20 / 50），但多了 40% tokens。編號（numbered / XML）的價值在**追查錯誤**：答錯時，引用的文件編號有 21–24/30 指向錯誤答案真正的來源（實測，<u>Section 6</u>）。
+> - **問題放開頭會讓前綴 cache 失效**：同一批文件換一個問題，問題在結尾時 0.35 s，在開頭時 9.27 s，前後各一次 12.39 s（實測，<u>Section 4.5</u>）。
 
 > [!info] 查證
 > - 查證日期：2026-10-21。
@@ -52,15 +52,15 @@ related:
 
 這不只是比喻：
 
-- Causal mask 讓每個 token 只能看**前面**的 token（[02-attention.md](../01-fundamentals/02-attention.md) Section 2）。
+- Causal mask 讓每個 token 只能看**前面**的 token（[02-attention.md](../01-fundamentals/02-attention.md) <u>Section 2</u>）。
 - 問題放在結尾時，模型在處理文件那段時還沒看到問題，只有最後的問題 token 能回頭看文件。
 - 問題放在開頭時，處理文件時已經看過問題，但答題時離問題很遠。
-- **推論**：前後各放一次，兩個好處都拿到。Section 4 的實測支持這點。
+- **推論**：前後各放一次，兩個好處都拿到。<u>Section 4</u> 的實測支持這點。
 
 ---
 ### 0.2 一步一步看：一題答錯、一題答對
 
-實測（Section 4，seed 0）：30 篇 wiki 條目，答案在第 23 篇。和問題相關的條目：
+實測（<u>Section 4</u>，seed 0）：30 篇 wiki 條目，答案在第 23 篇。和問題相關的條目：
 
 ```text
 [ 2] The billing service of Project Draco  is owned by Team Petrel.   ← 同一個 component
@@ -88,10 +88,10 @@ related:
 
 | 旋鈕 | 測什麼 | 結果（50 題） | 章節 |
 | :-- | :-- | :-- | :-- |
-| 答案文件放第幾篇 | 第 1、8、15、23、30 篇 | 越前面越好：8 → 1–4 / 10 | Section 3 |
-| 問題放哪裡 | 結尾 / 開頭 / 前後各一次 | 25 / 19 / **35** | Section 4 |
-| 檢索結果怎麼排 | 原順序 vs `LongContextReorder` | 偶數篇時第 1 名被放到最後（推論會變差） | Section 5 |
-| 文件格式、引用 | plain / numbered / XML；先抄原句 | 格式不影響準確率；先抄原句 25 → **35** | Section 6、7 |
+| 答案文件放第幾篇 | 第 1、8、15、23、30 篇 | 越前面越好：8 → 1–4 / 10 | <u>Section 3</u> |
+| 問題放哪裡 | 結尾 / 開頭 / 前後各一次 | 25 / 19 / **35** | <u>Section 4</u> |
+| 檢索結果怎麼排 | 原順序 vs `LongContextReorder` | 偶數篇時第 1 名被放到最後（推論會變差） | <u>Section 5</u> |
+| 文件格式、引用 | plain / numbered / XML；先抄原句 | 格式不影響準確率；先抄原句 25 → **35** | <u>Section 6</u>、<u>Section 7</u> |
 
 ---
 ## 1. Context ordering 在決定什麼
@@ -104,15 +104,15 @@ RAG 或 agent 把文件放進 prompt 時，至少有三個決定，通常沒人�
 - **問題的位置**：system prompt 裡先講任務、文件放後面？還是文件先、問題最後？
 - **文件的包裝**：直接串接？加編號？加 XML tag 和 source？
 
-> 這三個決定不增加任何 token 成本（XML 包裝例外，Section 6.3），但會改變答案。
+> 這三個決定不增加任何 token 成本（XML 包裝例外，<u>Section 6.3</u>），但會改變答案。
 
 ---
 ### 1.2 和既有筆記的分工
 
 - 長 context 品質下降的現象與論文：[04-long-context-quality.md](../01-fundamentals/04-long-context-quality.md)，本篇只測「排法」。
-- Lost in the Middle 簡述與 reranker 把 top 50 壓到 top 5：[03-when-to-use.md](../../rag/concept/advanced/rag_techniques/contextual-retrieval/03-when-to-use.md) Section 4.6。
-- 動態組 prompt（midstream）：[01-context-window-management.md](../../rag/concept/advanced/rag_techniques/production-patterns/01-context-window-management.md) Section 3。
-- 前綴重用與 TTFT：[02-latency.md](../02-api-cost-and-limits/02-latency.md) Section 3；本篇 Section 4.5 只補「問題位置」對 cache 的影響。
+- Lost in the Middle 簡述與 reranker 把 top 50 壓到 top 5：[03-when-to-use.md](../../rag/concept/advanced/rag_techniques/contextual-retrieval/03-when-to-use.md) <u>Section 4.6</u>。
+- 動態組 prompt（midstream）：[01-context-window-management.md](../../rag/concept/advanced/rag_techniques/production-patterns/01-context-window-management.md) <u>Section 3</u>。
+- 前綴重用與 TTFT：[02-latency.md](../02-api-cost-and-limits/02-latency.md) <u>Section 3</u>；本篇 <u>Section 4.5</u> 只補「問題位置」對 cache 的影響。
 
 ---
 ## 2. 實驗設計
@@ -137,7 +137,7 @@ flowchart TD
 
 - 30 篇 = 6 個 project（Orion、Vega、Lyra、Draco、Cygnus、Hydra）× 5 個 component（billing、search、auth、notifications、reporting），每篇一個 team，team 名不重複。
 - 和答案只差一個條件的干擾有 9 篇：4 篇是 Orion 的其他 component，5 篇是其他 project 的 billing。
-- 這模擬 RAG 裡「檢索回來的 chunk 都很像」的情況，和 [04-long-context-quality.md](../01-fundamentals/04-long-context-quality.md) Section 2 的困難版 NIAH 同一個想法。
+- 這模擬 RAG 裡「檢索回來的 chunk 都很像」的情況，和 [04-long-context-quality.md](../01-fundamentals/04-long-context-quality.md) <u>Section 2</u> 的困難版 NIAH 同一個想法。
 
 ---
 ### 2.2 Code
@@ -183,8 +183,8 @@ def grade(ans, gold, docs):
            "wrong:same-component" if src["component"] == "billing" else "wrong:other"
 ```
 
-- `ask()` 和 [04-long-context-quality.md](../01-fundamentals/04-long-context-quality.md) Section 2.2 相同，只是 `num_ctx` 設 8192、`num_predict` 設 40。
-- `num_predict 40` 是記取 [04-long-context-quality.md](../01-fundamentals/04-long-context-quality.md) Section 2.4 的教訓：輸出上限太小，完整句子的回答會被截斷、誤判成錯。Section 3、4 的 150 題，最長的回答是 73 個字元（一句完整句子），沒有一題被截斷。
+- `ask()` 和 [04-long-context-quality.md](../01-fundamentals/04-long-context-quality.md) <u>Section 2.2</u> 相同，只是 `num_ctx` 設 8192、`num_predict` 設 40。
+- `num_predict 40` 是記取 [04-long-context-quality.md](../01-fundamentals/04-long-context-quality.md) <u>Section 2.4</u> 的教訓：輸出上限太小，完整句子的回答會被截斷、誤判成錯。<u>Section 3</u>、<u>Section 4</u> 的 150 題，最長的回答是 73 個字元（一句完整句子），沒有一題被截斷。
 - 評分抓答案裡**第一個出現的 team 名**，再回查它來自哪篇文件，所以能分出錯誤類型。
 
 ---
@@ -228,7 +228,7 @@ flowchart LR
 
 - **推論**（依 3.1、3.2）：對這個模型，答案前面每多一篇「看起來對」的干擾，就多一次被搶先的機會。答案越後面，前面的干擾越多，所以越後面越差。
 - 這也解釋了第 30 篇為什麼不好：緊貼問題沒有幫助，前面 29 篇裡的 9 篇干擾都已經出現過了。
-- 對 RAG 的含義：**最有把握的 chunk 放第一篇**；放進 context 的干擾越少越好（reranker 把 top 50 壓到 top 5 的理由，見 Section 1.2）。
+- 對 RAG 的含義：**最有把握的 chunk 放第一篇**；放進 context 的干擾越少越好（reranker 把 top 50 壓到 top 5 的理由，見 <u>Section 1.2</u>）。
 
 ---
 ## 4. 實測：問題放哪裡
@@ -240,7 +240,7 @@ flowchart LR
 - **任務先講**：「請回答以下問題：⋯」→ 文件
 - **文件先放**：文件 → 「根據以上內容，⋯」
 
-> 兩種寫法的差別，在 causal mask 下不是風格問題（Section 0.1）。
+> 兩種寫法的差別，在 causal mask 下不是風格問題（<u>Section 0.1</u>）。
 
 ---
 ### 4.2 結果
@@ -314,8 +314,8 @@ xychart-beta
 
 - 時間是 client 端 wall-clock，`num_predict 8`，幾乎都是 prefill（Q2 那欄，Ollama 回報的 `prompt_eval_duration` 分別是 0.11、8.99、12.03 s）。
 - **`end`**：Q2 和 Q1 共用「說明 + 30 篇文件」這段前綴，只要算最後的問題，0.35 s。
-- **`start`、`both`**：prompt 的第一句就是問題，換問題 = 從第一個 token 就對不上，整段重算。這和 [02-latency.md](../02-api-cost-and-limits/02-latency.md) Section 3 的「最前面多 1 個字元就不能重用」是同一件事。
-- `Q1 再一次` 三種都很快：Ollama 在 Q2 之後還留著 Q1 的前綴。**推論**：這台機器的 Ollama 至少同時保留 2 份前綴 cache（[02-latency.md](../02-api-cost-and-limits/02-latency.md) Section 3.5 的待確認項目，這裡只確認了「至少 2 份」）。
+- **`start`、`both`**：prompt 的第一句就是問題，換問題 = 從第一個 token 就對不上，整段重算。這和 [02-latency.md](../02-api-cost-and-limits/02-latency.md) <u>Section 3</u> 的「最前面多 1 個字元就不能重用」是同一件事。
+- `Q1 再一次` 三種都很快：Ollama 在 Q2 之後還留著 Q1 的前綴。**推論**：這台機器的 Ollama 至少同時保留 2 份前綴 cache（[02-latency.md](../02-api-cost-and-limits/02-latency.md) <u>Section 3.5</u> 的待確認項目，這裡只確認了「至少 2 份」）。
 - `both` 第一次比 `end` 慢 3.7 s，prompt 只多 27 tokens，原因未查明。可能是 CPU 負載波動，這組只跑了一次。
 - 第一次跑這個實驗時，三種擺法用了**同一批文件**，`both` 第一次只要 0.39 s：它的開頭（問題 + 文件）和剛跑過的 `start` 完全一樣，命中了 `start` 留下的 cache。所以後來改成每種擺法用新的文件重跑，上表是重跑的結果。
 
@@ -387,11 +387,11 @@ flowchart LR
     class B bad
 ```
 
-- **推論**（依 Section 3.1 的位置曲線，沒有直接跑 `LongContextReorder` + 模型）：如果 retriever 的第 1 名就是答案，對這個模型，`LongContextReorder` 會讓正確率從 8/10 掉到 4/10。
-- `LongContextReorder` 的前提是模型有 U 形曲線，結尾也很好。Section 3 的模型沒有這個性質，前提就不成立。
+- **推論**（依 <u>Section 3.1</u> 的位置曲線，沒有直接跑 `LongContextReorder` + 模型）：如果 retriever 的第 1 名就是答案，對這個模型，`LongContextReorder` 會讓正確率從 8/10 掉到 4/10。
+- `LongContextReorder` 的前提是模型有 U 形曲線，結尾也很好。<u>Section 3</u> 的模型沒有這個性質，前提就不成立。
 
 > [!warning] 套用 reorder 之前先量自己的模型
-> `LongContextReorder` 不會報錯，也不會說它把第 1 名放到哪裡。模型的位置曲線不是 U 形時（例如 Section 3 的「越前面越好」），它可能把最好的文件放到最差的位置。先用自己的模型跑一次 Section 3 的位置實驗，再決定要不要 reorder。
+> `LongContextReorder` 不會報錯，也不會說它把第 1 名放到哪裡。模型的位置曲線不是 U 形時（例如 <u>Section 3</u> 的「越前面越好」），它可能把最好的文件放到最差的位置。先用自己的模型跑一次 <u>Section 3</u> 的位置實驗，再決定要不要 reorder。
 
 ---
 ## 6. 文件格式與引用
@@ -413,7 +413,7 @@ xml：        <document index="2">
              </document>
 ```
 
-- XML 格式照 Claude 官方文件的範例結構（Section 6.4）。
+- XML 格式照 Claude 官方文件的範例結構（<u>Section 6.4</u>）。
 - 問題改成要求引用：`Answer with the team name, then the number of the document you used, like: Team X (document N).`
 
 ---
@@ -429,8 +429,8 @@ xml：        <document index="2">
 
 - **引用正確**：引用的文件編號 = 答案文件的位置。plain 沒有編號，模型只能用猜的；8 次「猜對」全部是答案在第 1 篇時答 `document 1`。
 - **答錯時能追到來源**：答錯時，引用的那篇文件確實寫著模型答的那個 team。numbered 30 個錯誤中有 24 個是這樣：看引用就知道它被哪篇干擾騙了。
-- 和 Section 4 的 `end` 比：同樣是 numbered + 問題在結尾，只多了「要附引用」這句，答對從 25 降到 20。這組沒有做成對檢定，可能是雜訊。
-- 答案在第 23、30 篇時，三種格式都很差，和 Section 3 的位置效應一致。
+- 和 <u>Section 4</u> 的 `end` 比：同樣是 numbered + 問題在結尾，只多了「要附引用」這句，答對從 25 降到 20。這組沒有做成對檢定，可能是雜訊。
+- 答案在第 23、30 篇時，三種格式都很差，和 <u>Section 3</u> 的位置效應一致。
 
 ---
 ### 6.3 Token 成本
@@ -457,8 +457,8 @@ xml：        <document index="2">
 >
 > 這次用 `qwen2.5:1.5b`、2.4k tokens 實測：
 > - **1 方向一致但不顯著**：`end` 25 vs `start` 19（p=0.26）。而且官方沒提的「前後各一次」更好（35）。官方的建議是針對 **20k+ tokens** 和 Claude，這裡兩者都不符合。
-> - **2 對準確率沒有幫助**（XML 20 vs plain 26），但編號讓錯誤可以追查（Section 6.2）。這可能是小模型的限制，不能推到 Claude。
-> - **3 有效**，見 Section 7。
+> - **2 對準確率沒有幫助**（XML 20 vs plain 26），但編號讓錯誤可以追查（<u>Section 6.2</u>）。這可能是小模型的限制，不能推到 Claude。
+> - **3 有效**，見 <u>Section 7</u>。
 
 ---
 ## 7. 先抄出原句，再回答
@@ -479,7 +479,7 @@ the question inside <quote></quote> tags, then give the team name inside <answer
 
 | 設定 | 1 | 8 | 15 | 23 | 30 | 合計 |
 | :-- | --: | --: | --: | --: | --: | --: |
-| 只問答案（Section 4 的 `end`） | 8 | 5 | 7 | 1 | 4 | 25/50 |
+| 只問答案（<u>Section 4</u> 的 `end`） | 8 | 5 | 7 | 1 | 4 | 25/50 |
 | 先抄原句再回答 | **10** | 6 | 7 | **6** | **6** | **35/50** |
 
 - 成對比較：只有「先抄原句」答對 11 題，只有「只問答案」答對 1 題，McNemar **p=0.0063**。
@@ -529,14 +529,14 @@ flowchart TD
 ```
 
 - 本篇所有數字來自一個 1.5B 模型；換成 Claude 或其他大模型時，**位置曲線要重量**，流程圖的問題順序可以沿用。
-- 需要追查錯誤時（例如 production 的 RAG），用 numbered 或 XML 加上引用，比 plain 多 5–40% tokens（Section 6.3）。
+- 需要追查錯誤時（例如 production 的 RAG），用 numbered 或 XML 加上引用，比 plain 多 5–40% tokens（<u>Section 6.3</u>）。
 
 ---
 ## 9. 限制
 
 - **只有一個 1.5B、4-bit 量化的模型**、約 2.4k tokens。論文與 Claude 官方建議針對的是更大的模型與更長的 context（20k+），結論不能直接外推。
-- **每格只有 10 題**：Section 4.3 的 `both` 優勢與 Section 7.2 的 quote 優勢是顯著的；位置曲線上相鄰兩格的差異（例如第 8 篇 5 vs 第 15 篇 7）不顯著。
+- **每格只有 10 題**：<u>Section 4.3</u> 的 `both` 優勢與 <u>Section 7.2</u> 的 quote 優勢是顯著的；位置曲線上相鄰兩格的差異（例如第 8 篇 5 vs 第 15 篇 7）不顯著。
 - **合成文件、單一事實問題**：每篇只有一個 owner，問題只有一種句型；真實文件更長、更雜，多跳問題沒測。
-- **干擾的位置沒有控制**：干擾文件在哪一篇由 seed 決定，不同位置的格子裡，答案前面的干擾數不同。這正是 Section 3.3 推論的來源，但也代表「位置效應」和「前面有幾篇干擾」混在一起。
-- **Section 5 是推論**：沒有直接跑 `LongContextReorder` + 模型，而是用 Section 3 的位置曲線推算。
-- **`temperature 0` 不保證可重現**（[04-long-context-quality.md](../01-fundamentals/04-long-context-quality.md) Section 2.4）；這次沒有重跑同一題來量翻轉率。
+- **干擾的位置沒有控制**：干擾文件在哪一篇由 seed 決定，不同位置的格子裡，答案前面的干擾數不同。這正是 <u>Section 3.3</u> 推論的來源，但也代表「位置效應」和「前面有幾篇干擾」混在一起。
+- **<u>Section 5</u> 是推論**：沒有直接跑 `LongContextReorder` + 模型，而是用 <u>Section 3</u> 的位置曲線推算。
+- **`temperature 0` 不保證可重現**（[04-long-context-quality.md](../01-fundamentals/04-long-context-quality.md) <u>Section 2.4</u>）；這次沒有重跑同一題來量翻轉率。

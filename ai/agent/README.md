@@ -118,9 +118,9 @@
 ---
 ## Projects
 
-- [projects/memory-agent.md](projects/memory-agent.md) — 三種 long-term memory（profile / todo / instruction）的 agent：schema、prompt、node、graph
-- [projects/website-generator.md](projects/website-generator.md) — Architect → Map-Reduce 開發 → 素材 → 整合 → QA，加上 3 種 RAG 策略
-- [projects/research-assistant/01-project-design.md](projects/research-assistant/01-project-design.md) — 設計、demo 流程、parent graph（map / reduce / 寫報告）
-- [projects/research-assistant/02-generate-analysts-subgraph.md](projects/research-assistant/02-generate-analysts-subgraph.md) — Generate Analysts sub-graph、human feedback 迴圈
-- [projects/research-assistant/03-conduct-interview-subgraph.md](projects/research-assistant/03-conduct-interview-subgraph.md) — Conduct Interview sub-graph：提問、平行搜尋、回答、寫 section
-- [projects/claims-agent/design-spec.md](projects/claims-agent/design-spec.md) — 醫療保險理賠審核 agent 的 design spec（面試專案，未實作）：流程、規則計算、條款檢索、MCP、安全、50 宗 eval
+- [../projects/memory-agent.md](../projects/memory-agent.md) — 三種 long-term memory（profile / todo / instruction）的 agent：schema、prompt、node、graph
+- [../projects/website-generator.md](../projects/website-generator.md) — Architect → Map-Reduce 開發 → 素材 → 整合 → QA，加上 3 種 RAG 策略
+- [../projects/research-assistant/01-project-design.md](../projects/research-assistant/01-project-design.md) — 設計、demo 流程、parent graph（map / reduce / 寫報告）
+- [../projects/research-assistant/02-generate-analysts-subgraph.md](../projects/research-assistant/02-generate-analysts-subgraph.md) — Generate Analysts sub-graph、human feedback 迴圈
+- [../projects/research-assistant/03-conduct-interview-subgraph.md](../projects/research-assistant/03-conduct-interview-subgraph.md) — Conduct Interview sub-graph：提問、平行搜尋、回答、寫 section
+- [../projects/claims-agent/design-spec.md](../projects/claims-agent/design-spec.md) — 醫療保險理賠審核 agent 的 design spec（面試專案，未實作）：流程、規則計算、條款檢索、MCP、安全、50 宗 eval

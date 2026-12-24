@@ -16,8 +16,7 @@ result_join = await session.execute(stmt_join)
 user_with_address = result_join.scalars().all()
 ```
 
-\- \- \- \- \- \- \- \- \-
-
+---
 ## Insert
 
 You can insert data either by executing an explicit `insert()` statement or by adding an object to the session.
@@ -37,12 +36,12 @@ session.add(new_user)  # No await here!
 await session.flush()  # Awaited here to send it to the DB
 ```
 
-\- \- \- \- \- \- \- \- \-
-
+---
 ## Update
 
 Like inserts, bulk updates use `execute()`, while individual object updates are tracked by the session and sent during a flush.
 
+---
 ### Method A)
 
 ```python
@@ -58,6 +57,7 @@ if user:
     await session.commit()
 ```
 
+---
 ### Method B)
 
 ```python
@@ -68,8 +68,7 @@ stmt = update(User).where(User.role == "User").values(role="Standard User")
 await session.execute(stmt)
 ```
 
-\- \- \- \- \- \- \- \- \-
-
+---
 ## Delete
 
 | synchronous
@@ -94,8 +93,7 @@ await session.execute(stmt)
   |
 | :---- |
 
-\- \- \- \- \- \- \- \- \-
-
+---
 ## Commit
 
 Committing finalizes the transaction, writes all pending changes to the database, and closes the transaction block. This involves network round-trips and must be awaited.

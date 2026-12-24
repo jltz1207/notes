@@ -90,6 +90,8 @@ flowchart TD
 
 低於 128 KB 的檔案不會搬，一直留在 Frequent Access tier **[文件]**。
 
+<br/>
+
 > **S3 Express One Zone**：另一個方向，追求**速度**而不是便宜。
 > - 資料只放在你選的一個 AZ，availability 是 99.95% **[文件]**。
 > - 延遲低於 10 毫秒，適合 AI 訓練等大量讀取（來自 slides）。

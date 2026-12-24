@@ -1,6 +1,5 @@
 # EBS Volume 與 Snapshot
 
----
 ## EBS Volume 是什麼
 
 - **Persistent**：即使 instance 被 terminate，資料依然存在（前提是 Delete on Termination 已關閉，見下面 §Root Volume vs 其他 Volume），可以把資料取回。

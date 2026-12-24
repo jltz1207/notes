@@ -21,8 +21,10 @@ def fetch_users():
     time.sleep(1)
 ```
 
+---
 # @abstractmethod
 
+---
 # abstract interface
 
 - use python abc module (python standard library)
@@ -84,6 +86,7 @@ class Vehicle(ABC):
 | Why use pass? Python does not allow empty code blocks after statements like if, for, while, def, or class. Leaving these blocks blank throws an IndentationError. Placing pass inside them keeps the code syntactically valid.  |
 | :---- |
 
+---
 # @classmethod
 
 ## @classmethod 
@@ -156,6 +159,7 @@ DatabaseConnection.set_timeout(60)
 print(DatabaseConnection.get_timeout())  # Output: 60
 ```
 
+---
 # @staticmethod
 
 @staticmethod
@@ -192,6 +196,7 @@ class Document:
             return False
 ```
 
+---
 # @property
 
 @property
@@ -252,6 +257,7 @@ client.timeout = 60     # Works perfectly fine
 client.timeout = -5     # CRASHES safely with: ValueError: Timeout must be a positive
 ```
 
+---
 # @lru\_cache & singleton
 
 ## @lru\_cache 
@@ -331,7 +337,6 @@ print(load_config_file("config_v2.json"))
 print(load_config_file("config_v1.json"))
 ```
 
-### 
 
 **Race Condition Problem**
 
@@ -391,14 +396,14 @@ Two Main Scenario
 - The Goal: The cache is just serving read-only data (like a configuration file or a theme setting). Threads need to look at it, but they shouldn't be changing the global copy.
 - Solution: return immutable object instead (so user can mutate the cached object) deep copy of the returned object, before mutation
 
-## 
 
-## ---
+---
 
 ## For Higher Performance
 
 In caching, the ultimate goal is a high **Hit Rate** (the percentage of times the system finds what it needs in the cache instead of recalculating or querying the database). 
 
+---
 ### ![Cache size 與 hit rate 的折線圖：size 16 時約 75%，到 128 時約 96%，之後加到 1024 只升到約 99%](../images/image76.png)
 
 If `maxsize` is too small (e.g., `1`):
@@ -413,6 +418,4 @@ As shown in the graph above, once your cache is large enough to hold your active
 | Example for a function with no parameters, `maxsize=1` and `maxsize=128` behave exactly the same in terms of your application's output and speed. Because there are no arguments, the cache only ever has one unique key to store: an empty tuple `()`. |
 | :---- |
 
-### 
 
-###

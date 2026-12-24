@@ -86,6 +86,8 @@ flowchart LR
 | `<acctA>`（舊） | 44 | 9 | `archived-sessions.idx`、`scheduled-tasks.json`、`waiting-input` |
 | `<acctB>`（目前） | 44 | 5 | 同上 |
 
+<br/>
+
 > **「No folder」session 也有 transcript**：
 >
 > Desktop 不指定資料夾開 session 時，cwd 是 `<app>\scratch-workspaces\<acct>\<org>\…` 底下的暫存資料夾。

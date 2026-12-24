@@ -214,6 +214,7 @@ flowchart TB
 - psycopg（3）指的是 psycopg 第 3 代。
     - 它是 Python 連 PostgreSQL 最常用的 driver，也是 psycopg2 的下一代。括號裡的 3 是用來區分它和 psycopg2 的。
 
+---
 ### 2.1 特性
 
 - **sync + async**：`psycopg.connect()` 是 sync 版，`psycopg.AsyncConnection.connect()` 是 async 版，兩者 API 對稱。

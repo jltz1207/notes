@@ -30,7 +30,7 @@ related:
 
 ## 1. 全貌（一次 grantLeave 由頭到尾）
 
-下圖把第 2 節（排程控制）和第 3 節（每日流程）串在一起；第 4–6 節（分流、派假、寫 DB）只用 Note 帶過。
+下圖把 <u>Section 2</u>（排程控制）和 <u>Section 3</u>（每日流程）串在一起；<u>Section 4</u>–<u>Section 6</u>（分流、派假、寫 DB）只用 Note 帶過。
 
 ```mermaid
 sequenceDiagram
@@ -186,7 +186,7 @@ SQL 條件：
 | `IsInitializationDay` | `:439-443` `handleNewBalance()`（3.4） |
 | `isProjectedTerminationDate` | `:162`，只限 Projected AL |
 | `ProjectedCalcStartDate` | `:1177`、`:1236`，只限 Projected AL |
-| `isNotFullMonthOnly`、`hasJobChangeInPeriod` | `:1247-1248` `SplitStaffByJobChangeAsync()`（第 4 節） |
+| `isNotFullMonthOnly`、`hasJobChangeInPeriod` | `:1247-1248` `SplitStaffByJobChangeAsync()`（<u>Section 4</u>） |
 | `hasForfeit`、`LeaveBalanceKY` | 在 `Services/`、`Repository/` 找不到 `= ...` 的賦值，看來一直維持預設值 |
 
 名單為空時：

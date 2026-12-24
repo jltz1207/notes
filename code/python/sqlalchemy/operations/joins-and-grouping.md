@@ -67,6 +67,7 @@ results = db.execute(stmt).all()
 | Average | `func.avg(Model.age)` | The mean value. |
 | Min/Max | `func.min()`, `func.max()` | The smallest or largest value. |
 
+---
 ### Grouping \+ Count
 
 ```python
@@ -82,6 +83,7 @@ for dept_name, count in results:
     print(f"{dept_name}: {count} users")
 ```
 
+---
 ### having clause
 
 ```python

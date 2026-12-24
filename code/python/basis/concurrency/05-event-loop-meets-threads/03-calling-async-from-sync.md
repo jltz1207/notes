@@ -22,11 +22,11 @@ related: ["[[asyncio.to_thread]]", "[[Event Loop 架構（Async + Sync）]]", "[
 ```mermaid
 flowchart TD
     Q{"目前這條 thread<br/>有 event loop 在跑嗎？"}
-    Q -->|沒有| Q2{"只跑一次，還是多次？"}
-    Q2 -->|一次| R1["asyncio.run(coro())"]
-    Q2 -->|多次，共用同一個 loop| R2["with asyncio.Runner() as r:<br/>r.run(coro1()); r.run(coro2())"]
-    Q -->|有，而且我就在 loop thread 上| R3["不能阻塞等待<br/>→ 改成 async def 往上傳<br/>→ 或 create_task（不等結果）"]
-    Q -->|有，但我在別的 thread| R4["asyncio.run_coroutine_threadsafe(coro, loop)<br/>.result(timeout=...)"]
+    Q -->|"沒有"| Q2{"只跑一次，還是多次？"}
+    Q2 -->|"一次"| R1["asyncio.run(coro())"]
+    Q2 -->|"多次，共用同一個 loop"| R2["with asyncio.Runner() as r:<br/>r.run(coro1()); r.run(coro2())"]
+    Q -->|"有，而且我就在 loop thread 上"| R3["不能阻塞等待<br/>→ 改成 async def 往上傳<br/>→ 或 create_task（不等結果）"]
+    Q -->|"有，但我在別的 thread"| R4["asyncio.run_coroutine_threadsafe(coro, loop)<br/>.result(timeout=...)"]
 ```
 
 ---
@@ -122,6 +122,7 @@ sequenceDiagram
 - 回傳的是 **`concurrent.futures.Future`**（thread-safe），用 `.result()` 等待。
 - 只能在「不是 loop thread」的地方呼叫 `.result()`，否則就是自己等自己（deadlock）。
 
+---
 ### 背景 loop thread 模式
 
 sync 應用（例如 Flask、Django sync view、GUI）想共用一個長期存在的 async client 時：
@@ -152,7 +153,7 @@ event loop 和它的物件（`Future`、`Queue`、`Event`）**都不是 thread-s
 | 設定 Future 結果 | `fut.set_result(v)` | `loop.call_soon_threadsafe(fut.set_result, v)` |
 | 放入 `asyncio.Queue` | `q.put_nowait(x)` | `loop.call_soon_threadsafe(q.put_nowait, x)` |
 
-`to_thread` 內部就是用 `call_soon_threadsafe`，把 worker thread 的結果送回 event loop thread。見 [[asyncio.to_thread]] §3.2。
+`to_thread` 內部就是用 `call_soon_threadsafe`，把 worker thread 的結果送回 event loop thread。見 [[asyncio.to_thread]] <u>Section 3.2</u>。
 
 ---
 

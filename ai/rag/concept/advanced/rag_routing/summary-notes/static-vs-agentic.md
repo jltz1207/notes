@@ -1,9 +1,11 @@
 ### Question
 ```用add_conditional_edges，去根據llm的result 去route，是agentic router 還是static router```
 
+---
 ### Answer
 **Static router。** `add_conditional_edges` 決定的是「decision 怎麼做」，不是「誰控制 flow」——這兩件事常被混在一起。
 
+---
 ## 兩個正交的軸
 
 | | 決策方式（how） | 控制權（who） |
@@ -16,6 +18,7 @@
 
 Anthropic 的 *Building Effective Agents* 分類法裡,這個 pattern 直接歸在 **workflow**(Routing workflow)而非 agent——workflow 是 LLM 被編排在預定路徑中,agent 是 LLM 自行主導流程與工具使用。
 
+---
 ## 一個容易踩的陷阱
 
 LangGraph 的 ReAct agent **也是用 `add_conditional_edges` 實作的**(`tools_condition`)。所以「有沒有用 conditional edges」完全無法區分 static 或 agentic。真正的分界是:
@@ -26,6 +29,7 @@ LangGraph 的 ReAct agent **也是用 `add_conditional_edges` 實作的**(`tools
 
 單向、一次性、有限 destination = static。回圈、步數不定、self-correction = agentic。
 
+---
 ## 什麼情況才算 agentic router
 
 ```
@@ -36,6 +40,7 @@ LLM ─→ tool_call ─→ result ─┐
 
 例如:retrieve 完發現 relevance 不足 → 自行 rewrite query → 再 retrieve → 還是不行 → 改走 web search。Corrective RAG(CRAG)、Self-RAG 屬於這一類。注意它們仍然用 `add_conditional_edges`,差別在於有 back edge 且迴圈次數由 LLM 的判斷結果決定。
 
+---
 ## 對 AsistAi 的實務意涵
 
 Static router 正是你 production 該要的,因為它保住三件事:

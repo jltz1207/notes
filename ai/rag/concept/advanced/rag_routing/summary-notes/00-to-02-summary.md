@@ -45,11 +45,12 @@ Routing 錯了不是分數掉一點，是**整題送錯子系統**，而且答�
 
 ```mermaid
 flowchart LR
-    Q[Query] --> Rt{Routing<br/>系統層}
-    Rt -->|走錯路徑| X["答案品質 ↓80%<br/>且難以察覺"]
-    Rt -->|走對路徑| P["Query Rewrite / Hybrid / Rerank<br/>（路徑內優化，做壞了只降 ~10%）"]
+    Q["Query"] --> Rt{"Routing<br/>系統層"}
+    Rt -->|"走錯路徑"| X["答案品質 ↓80%<br/>且難以察覺"]
+    Rt -->|"走對路徑"| P["Query Rewrite / Hybrid / Rerank<br/>（路徑內優化，做壞了只降 ~10%）"]
 ```
 
+---
 ### 標準 RAG 的假設與五種 Crash
 
 `chunks = retriever.get_relevant_documents(query, k=5)` 隱含四個假設；每個假設被違反，就是一種 Crash，也對應一條必須存在的獨立路徑：
@@ -98,11 +99,12 @@ mindmap
 
 **決策次數的判準（背下來）**：正確路徑能否從 query 本身決定？能 → static；必須先看到中間結果 → agentic。
 
+---
 ### 落地的 Query Taxonomy（承接 00 的五種 Crash）
 
 ```mermaid
 flowchart TD
-    Q[使用者 Query] --> Router{Router}
+    Q["使用者 Query"] --> Router{"Router"}
     Router -->|"答案在少數 chunk<br/>(default)"| LOOKUP["LOOKUP<br/>hybrid→rerank→生成+引用"]
     Router -->|"需涵蓋整份/整組文件"| GLOBAL["GLOBAL<br/>summary index / map-reduce"]
     Router -->|"問文件屬性,非內容"| METADATA["METADATA<br/>參數化 SQL"]
@@ -112,6 +114,7 @@ flowchart TD
 
 `FOLLOW_UP` **不是**一個類別——缺 context 無法分類，正確解法是在 router **前**加一層對話歷史處理，而非加類別。
 
+---
 ### Taxonomy 設計原則
 
 | 原則 | 說明 |
@@ -143,15 +146,16 @@ flowchart LR
     S2 -->|"流量夠大、taxonomy 穩定"| S3["Fine-tuned classifier<br/>(最終優化)"]
 ```
 
+---
 ### 實務最佳解：三層混合 Router
 
 ```mermaid
 flowchart TD
-    Q[Query] --> L1{"L1 規則 fast path<br/>~30% 命中, &lt;1ms"}
-    L1 -->|命中| OUT1[回傳 route]
-    L1 -->|未命中| L2{"L2 Embedding 相似度<br/>~60% 命中, ~20ms"}
-    L2 -->|"score ≥ 門檻(如0.75)"| OUT2[回傳 route + score當confidence]
-    L2 -->|低於門檻| L3["L3 LLM structured output<br/>~10% 流量, ~500ms"]
+    Q["Query"] --> L1{"L1 規則 fast path<br/>~30% 命中, 低於 1ms"}
+    L1 -->|"命中"| OUT1["回傳 route"]
+    L1 -->|"未命中"| L2{"L2 Embedding 相似度<br/>~60% 命中, ~20ms"}
+    L2 -->|"score ≥ 門檻(如0.75)"| OUT2["回傳 route + score當confidence"]
+    L2 -->|"低於門檻"| L3["L3 LLM structured output<br/>~10% 流量, ~500ms"]
     L3 --> OUT3["回傳 route + reasoning<br/>+ 順便抽取 filters"]
 ```
 

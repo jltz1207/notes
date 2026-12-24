@@ -10,6 +10,7 @@ import chromadb
 client = chromadb.HttpClient(host="chroma-server.company.com", port=8000)
 ```
 
+---
 ### Why?
 
 **Concurrency**

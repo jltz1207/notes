@@ -146,6 +146,8 @@ related:
     - 細節與版本敏感的欄位名見 `3_hooks/2_exit-code-vs-json-decision-channel.md`
 - **配置位置**：hooks 定義在 `settings.json` 的 `hooks` 區塊，支援多層級配置（使用者、專案、企業管理層）。
 
+<br/>
+
 > **修正說明**：舊版筆記主張「代碼 1 = 允許但會向 AI 顯示警告」。
 > - 依 `claude-code-progress.md` 的審計，這個說法過度簡化。
 > - 真正「跟 AI 溝通」的可靠管道是 exit 2 和 JSON stdout channel，不要把 exit 1 當成對 AI 溝通的機制。

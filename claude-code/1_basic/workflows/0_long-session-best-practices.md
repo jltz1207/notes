@@ -28,6 +28,8 @@ related:
     - 共用同一份 `.git` 物件庫
     - 可以平行處理多條開發線，不用 stash
 
+<br/>
+
 > **修正說明**：此處原本誤把 worktree 描述為「每次 commit 儲存 Claude 改了什麼」，和 commit 本身的行為混為一談。
 > - 正確定義見 `2_context-and-cost/claude-md/02-scopes-and-locations.md`
 > - 修正記錄見 `pitfalls/2_worktree-definition-corrected.md`
@@ -63,6 +65,8 @@ related:
     - `trigger: "manual"`（`/compact` 觸發）
     - `custom_instructions: null`
 - 要備份對話本身，應複製 `transcript_path` 指向的檔案。
+
+<br/>
 
 > **查證日期**：2026-09-29；Claude Code 2.1.285。
 > **實測**：在 throwaway repo 用 `claude -p "..."`，再 `claude -p --continue "/compact"`：

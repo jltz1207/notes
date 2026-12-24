@@ -10,6 +10,8 @@
 │  Generation   組裝 → 生成 → 引用 → 驗證               
 └─────────────────────────────────────────────────────┘
 ```
+
+---
 ### ingestion 指的是寫入路徑的整條流程:
 
 - Loading:PDF、Word、HTML、網頁 → 原始文字
@@ -17,6 +19,7 @@
 - Chunking:切塊(你的 adaptive splitter 就在這一層)
 - Embedding:轉成向量
 - Indexing:寫進 ChromaDB(帶 knowledge_base_id 等 metadata)以及 PostgreSQL 的 document / document_chunk
+
 ---
 ### **Routing 位於 Retrieval 層的最上游**
 - routing 改變的是**走哪條路**。
@@ -26,6 +29,7 @@
 - Rerank 做壞了 → 答案品質下降 10%
 - Routing 做壞了 → 整個問題被送到錯誤的子系統，答案品質下降 80%，而且**看起來很正常**
 
+---
 ## 0.2 學 RAG 的軌跡 
 
 ```
@@ -41,6 +45,7 @@ Routing 是分水嶺右邊的第一課，因為它**強迫你先定義問題的�
 
 面試時，「你會 rerank 嗎」和「你怎麼決定一個 query 該不該用 rerank」是兩個層級的問題。
 
+---
 ## 0.3 一個關鍵區分
 
 | | 參數調整 | Routing |

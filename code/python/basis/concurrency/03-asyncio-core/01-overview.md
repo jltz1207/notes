@@ -15,6 +15,7 @@
 | **event loop** | 排程中心：決定下一個執行的 coroutine，並監聽 I/O 是否就緒 |
 | **Task** | `asyncio.create_task()` 包裝的 coroutine，交給 event loop 在背景排程 |
 
+---
 ### 運作原理
 - **cooperative multitasking（協作式多工）**：coroutine 必須在 `await` 時主動讓出控制權。
 - 等待 I/O 時不佔 CPU → 單一 thread 可處理成千上萬個連線。
@@ -35,6 +36,7 @@ sequenceDiagram
     A-->>L: return "A"
 ```
 
+---
 ### 範例
 ```python
 import asyncio
@@ -59,7 +61,7 @@ asyncio.run(main())
 
 ## 2. asyncio vs threading vs multiprocessing
 
-> 三者的底層差異（preemptive vs cooperative、memory 模型）見 [03-process-thread-coroutine.md](../01-foundations/03-process-thread-coroutine.md)。
+> 三者的底層差異（preemptive vs cooperative、memory 模型）見 [03!-process-thread-coroutine.md](../01-foundations/03!-process-thread-coroutine.md)。
 
 | | asyncio | threading | multiprocessing |
 |---|---|---|---|
@@ -68,7 +70,7 @@ asyncio.run(main())
 | 資源消耗 | 最低 | 中 | 高 |
 | 受 GIL 影響 | 不適用（單 thread） | 是 | 否 |
 
-
+---
 ## 3. 常見陷阱
 
 1. **在 coroutine 內呼叫 blocking function**（`time.sleep`、`requests.get`）→ 卡住整個 event loop。

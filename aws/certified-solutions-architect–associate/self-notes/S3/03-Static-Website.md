@@ -64,6 +64,8 @@ flowchart LR
 | `/docs/` 自動找 `/docs/index.html` | ✅ **[文件]** | ❌ 只有根目錄 `/` 可以 **[文件]** |
 | 適合 | 練習、內部示範 | 正式網站 |
 
+<br/>
+
 > **兩種 S3 網址**，CloudFront 的 origin 要選第一種：
 > - 一般（REST endpoint）：`asistai-frontend.s3.<region>.amazonaws.com`，支援 HTTPS 和 OAC。
 > - Website endpoint：`asistai-frontend.s3-website-<region>.amazonaws.com`，不能用 OAC **[文件]**。有些 region 是 `s3-website.<region>`。

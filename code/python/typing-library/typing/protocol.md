@@ -2,6 +2,7 @@
 - Python 3.8 引入的 structural subtyping
 - 把「duck typing」變成 static type checker 看得懂的形式
 
+---
 ### 核心概念
 - **只要 class 有符合的 method / attribute，就自動算是該型別的子型別**，不需要繼承，也不需要 import 那個 Protocol。
 
@@ -20,6 +21,7 @@ def cleanup(resource: SupportsClose) -> None:
 
 cleanup(DatabaseConn())      # ✅ type checker 通過
 ```
+
 ---
 ### superset（超集）
 
@@ -33,6 +35,7 @@ class DatabaseConn:
     def query(self, sql: str): ...    # ✅ 多出來的，完全沒問題
     def commit(self): ...             # ✅ 同上
 ```
+
 ---
 反之，少一個就不通過：
 

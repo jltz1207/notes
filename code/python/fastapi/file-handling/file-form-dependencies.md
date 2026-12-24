@@ -10,6 +10,7 @@ Content-Type: application/json → BaseModel / Body()
 Content-Type: multipart/form-data → Form() \+ File()   
 Content-Type: application/x-www-form-urlencoded → Form() (no files) 
 
+---
 ### Example
 
 ```python

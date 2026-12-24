@@ -18,6 +18,7 @@
 | `services/chroma_service.py` | Reusable service |
 | `api/v1/endpoints/chroma.py` | API |
 
+---
 ### (A) Pydantic Models
 
 ```python
@@ -50,6 +51,7 @@ class ChromaQueryResponse(BaseModel):
     distances: list[list[float]] | None = None
 ```
 
+---
 ### (B) Reusable Service
 
 ```python
@@ -102,6 +104,7 @@ def get_chroma_service() -> ChromaService:
     return ChromaService()
 ```
 
+---
 ### (C) API
 
 ```python

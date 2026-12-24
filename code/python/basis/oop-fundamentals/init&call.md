@@ -6,6 +6,7 @@
 - used to initialize object attributes  
 - automatically called when creating a new instance of a class
 
+---
 ## Example
 
 ```python
@@ -47,6 +48,7 @@ class ChromaService:
 
 - the self will be passed automatically
 
+---
 ## \_\_call\_\_
 
 - if a class implements the **\_\_call\_\_** method, instances of that class behave like functions. You can "call" them using parentheses ().

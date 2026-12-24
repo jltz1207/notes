@@ -13,27 +13,28 @@ related:
 > [!summary] TL;DR
 > - **Attention 看到的是數字，不是文字**：
 >   - 文字 → tokenizer 換成 ID → 查 embedding 表換成向量 → 進到第 1 層 attention；之後每層的輸入是上一層的輸出。
->   - `SmolLM2-135M` 是 49,152 × 576 的 embedding 表、30 層（實測 config，Section 0.1）。
+>   - `SmolLM2-135M` 是 49,152 × 576 的 embedding 表、30 層（實測 config，<u>Section 0.1</u>）。
 > - 每個 token 產生 **Q（query：我要找什麼）、K（key：我有什麼）、V（value：我的內容）**。
 >   - Token 對每個 token 算 `Q·K / √d` 分數，softmax 成權重，再對 V 加權平均。這一步決定「這個 token 從 context 裡讀到什麼」。
 > - **Causal mask** 把未來 token 的分數設成 `-inf`，權重變 0。實測：句子後面多接一個 token，前 4 個 token 的輸出**完全不變**（max |Δ| = 0.0）；沒有 mask 時會變（0.269）。這正是 KV cache 能成立的原因（[03-kv-cache.md](03-kv-cache.md)）。
 > - **Multi-head**：把 `d_model` 切成多份各自做 attention。SmolLM2-135M 是 576 = 9 heads × 64，每層每個 head 都有一張 n × n 的權重矩陣（實測 shape `(1, 9, 6, 6)`）。
 > - **O(n²)**：分數矩陣是 n × n。實測一個 head：n 從 1024 加倍到 8192，矩陣 4 → 16 → 64 → 256 MiB，每次加倍正好 ×4；計算時間 0.9 → 65.1 ms（8 倍長、約 72 倍時間）。Context 長度加倍，attention 的記憶體和運算約變 4 倍。
 > - **Attention ≠ transformer**：attention 是每層裡的一個機制，transformer 是整個架構（embedding + 30 層 attention 加 MLP + 輸出層）。
->   - SmolLM2-135M 的參數只有 19.7% 在 attention，59.2% 在 MLP、21.0% 在 embedding 表（實測，Section 5）。
+>   - SmolLM2-135M 的參數只有 19.7% 在 attention，59.2% 在 MLP、21.0% 在 embedding 表（實測，<u>Section 5</u>）。
 > - 真模型的 attention 矩陣上三角全是 0（causal mask），而且第 15 層把 80–99% 的權重放在**第一個 token**（實測，一個 head）。
 
 > [!info] 查證
 > - 查證日期：2026-10-19；Python 3.14.6、numpy 2.5.4、torch 2.14.1+cpu、transformers 5.20.1，在 scratchpad 的拋棄式 venv 執行，CPU only。
-> - Section 1–2 的 Q/K/V 是 `numpy` 隨機 seed（`default_rng(0)`）產生的**玩具權重**：數字是真的計算結果，但不代表任何模型學到的語意。Section 3.3 是真模型 `HuggingFaceTB/SmolLM2-135M` 的 attention。
-> - Section 0.1 的 SmolLM2-135M `config.json`（`vocab_size` 49,152、`hidden_size` 576、`num_hidden_layers` 30）與 tokenizer 切法：2026-10-21；Python 3.14.6、tokenizers 0.23.3、huggingface_hub 2.2.0，在 scratchpad 的拋棄式 venv 執行。Section 0.1 的 mermaid 未經 `mermaid.parse()` 驗證（環境沒有 node）。
-> - Section 5 的模型結構與參數量：2026-10-21；Python 3.14.6、torch 2.14.1+cpu、transformers 5.20.2，在 scratchpad 的拋棄式 venv 執行。Section 5.2 的 mermaid 未經 `mermaid.parse()` 驗證（環境沒有 node）。
-> - Section 4 的計時是 CPU 上的 numpy 矩陣乘法，只看趨勢，不代表 GPU 上的數字。FlashAttention 的部分引自論文，未實測。
+> - <u>Section 1</u>–<u>Section 2</u> 的 Q/K/V 是 `numpy` 隨機 seed（`default_rng(0)`）產生的**玩具權重**：數字是真的計算結果，但不代表任何模型學到的語意。<u>Section 3.3</u> 是真模型 `HuggingFaceTB/SmolLM2-135M` 的 attention。
+> - <u>Section 0.1</u> 的 SmolLM2-135M `config.json`（`vocab_size` 49,152、`hidden_size` 576、`num_hidden_layers` 30）與 tokenizer 切法：2026-10-21；Python 3.14.6、tokenizers 0.23.3、huggingface_hub 2.2.0，在 scratchpad 的拋棄式 venv 執行。<u>Section 0.1</u> 的 mermaid 未經 `mermaid.parse()` 驗證（環境沒有 node）。
+> - <u>Section 5</u> 的模型結構與參數量：2026-10-21；Python 3.14.6、torch 2.14.1+cpu、transformers 5.20.2，在 scratchpad 的拋棄式 venv 執行。<u>Section 5.2</u> 的 mermaid 未經 `mermaid.parse()` 驗證（環境沒有 node）。
+> - <u>Section 4</u> 的計時是 CPU 上的 numpy 矩陣乘法，只看趨勢，不代表 GPU 上的數字。FlashAttention 的部分引自論文，未實測。
 
 ---
 ## 0. Attention 是什麼
 > 一句話：讓每個 token 的意思依上下文而定。
 
+---
 ### 主要作用
 
 1. **消除歧義**
@@ -61,6 +62,8 @@ Attention 看不到文字，也看不到 ID；它收到的是每個 token **目�
 >- `MLP` = 各自回座位消化：每個 token 自己把剛收到的資訊再加工一次，不再看別人。
 >
 > Attention 決定「從誰那裡讀」，MLP 決定「讀到以後怎麼處理」。
+
+<br/>
 
 >📌**爲何要經過多層 self-attention?**
 >
@@ -109,16 +112,16 @@ flowchart TD
     L30 --> P["預測下一個 token"]
 ```
 
-- **① tokenizer**：文字切成 token、換成 ID（[01-tokenization.md](01-tokenization.md) Section 1.1）。`Claude` 被切成 `Cl` `aud` `e` 3 塊，所以是 6 個 token。
+- **① tokenizer**：文字切成 token、換成 ID（[01-tokenization.md](01-tokenization.md) <u>Section 1.1</u>）。`Claude` 被切成 `Cl` `aud` `e` 3 塊，所以是 6 個 token。
 - **② embedding**：模型裡有一張 49,152 列 × 576 欄的表，vocab 裡每個 token 一列。用 ID 查表，`Ġthe` 的 ID 是 260，就取第 260 列。
-    - 這就是「模型替每個 token 準備一組 embedding」（[01b-bpe.md](01b-bpe.md) Section 2.5），也是 vocab 越大、模型參數越多的原因。
+    - 這就是「模型替每個 token 準備一組 embedding」（[01b-bpe.md](01b-bpe.md) <u>Section 2.5</u>），也是 vocab 越大、模型參數越多的原因。
 - **③④ 進到 attention**：每一層的第一步是 attention。
-    - 第 1 層收到的是 embedding，也就是 Section 1.3 code 裡的 `X`；接著 `X` 乘上 `Wq`、`Wk`、`Wv` 得到 Q、K、V。
+    - 第 1 層收到的是 embedding，也就是 <u>Section 1.3</u> code 裡的 `X`；接著 `X` 乘上 `Wq`、`Wk`、`Wv` 得到 Q、K、V。
     - 第 2 層以後收到的是上一層的輸出，每個 token 的數字已經混進別的 token 的資訊。**推論**：SmolLM2 有 30 層，每個 token 要經過 30 次 attention，一層比一層讀到更多。
 
 > 「進到 attention」= 某一層準備開始做 attention 的那一刻：第 1 層看到 embedding，之後每一層看到上一層的結果。
 
-- **筆記的玩具例子跳過了 ① ②**：Section 1.3 的 `X = rng.normal(size=(4, 4))` 是直接隨機產生的，假裝它是 4 個 token 的 embedding，每個只有 4 個數字。所以玩具例子是 4 個 token，真模型是 6 個。
+- **筆記的玩具例子跳過了 ① ②**：<u>Section 1.3</u> 的 `X = rng.normal(size=(4, 4))` 是直接隨機產生的，假裝它是 4 個 token 的 embedding，每個只有 4 個數字。所以玩具例子是 4 個 token，真模型是 6 個。
 - **位置資訊**：光有 embedding，分不出 `the` 是第幾個字。SmolLM2 的 config 有 `rope_theta`，代表它用 **RoPE（Rotary Position Embedding）**，在 attention 裡依位置「旋轉」Q 和 K，把位置放進比對分數裡（引自 RoPE 的說明，未實測）。
 
 ---
@@ -136,7 +139,7 @@ flowchart TD
 ---
 ### 0.3 一步一步看：`the` 在看誰
 
-句子 `Claude reads the prompt`，看第 3 個 token `the`（Section 1.3 實測輸出 ① ② 的第 3 列）：
+句子 `Claude reads the prompt`，看第 3 個 token `the`（<u>Section 1.3</u> 實測輸出 ① ② 的第 3 列）：
 
 ```text
 步驟 1 比對：the 的 Q 和每個 K 算分數（Q·K / √d）
@@ -154,15 +157,15 @@ flowchart TD
 ---
 ### 0.4 兩個限制：不能偷看未來、越長越貴
 
-**① 不能偷看未來**（causal mask，Section 2）
+**① 不能偷看未來**（causal mask，<u>Section 2</u>）
 
 - 上面的 `the` 有 61% 來自**後面**的 `prompt`
 - 但生成文字時，`prompt` 還沒寫出來，不可能看到
-- 所以把未來 token 的分數改成 `-inf`，比例變 0：`the` 變成 Claude 0.18、reads 0.20、the 0.62、prompt 0（Section 2.3 實測）
+- 所以把未來 token 的分數改成 `-inf`，比例變 0：`the` 變成 Claude 0.18、reads 0.20、the 0.62、prompt 0（<u>Section 2.3</u> 實測）
 
 > 每個 token 只看自己和前面的 token。
 
-**② 越長越貴**（O(n²)，Section 4）
+**② 越長越貴**（O(n²)，<u>Section 4</u>）
 
 - n 個 token 兩兩比對，就是 n × n 個分數
 - 實測一個 head：n 從 1024 加倍到 2048，分數矩陣從 4 MiB 變 16 MiB
@@ -174,12 +177,12 @@ flowchart TD
 
 ### 1.1 為什麼要注意
 
-Context engineering 處理的「放什麼進 context」，最後都要經過 attention 才會影響輸出：模型每產生一個 token，都靠 attention 決定要從前面哪些 token 讀資訊。Context 越長、這一步越貴（Section 4），塞進去的東西也會互相搶權重（[04-long-context-quality.md](04-long-context-quality.md)）。
+Context engineering 處理的「放什麼進 context」，最後都要經過 attention 才會影響輸出：模型每產生一個 token，都靠 attention 決定要從前面哪些 token 讀資訊。Context 越長、這一步越貴（<u>Section 4</u>），塞進去的東西也會互相搶權重（[04-long-context-quality.md](04-long-context-quality.md)）。
 
 ---
 ### 1.2 圖解：`the` 這個 token 在看誰
 
-句子 `Claude reads the prompt`，看第 3 個 token `the` 的那一列（Section 1.3 輸出 ① ②，沒有 mask）：
+句子 `Claude reads the prompt`，看第 3 個 token `the` 的那一列（<u>Section 1.3</u> 輸出 ① ②，沒有 mask）：
 
 ```mermaid
 flowchart LR
@@ -191,7 +194,7 @@ flowchart LR
 ```
 
 - Softmax 把分數差距放大：`prompt` 的分數 1.64 只比 `the` 的 0.73 高 0.91，權重卻是 0.61 vs 0.24。
-- ⚠️ `the` 有 61% 的資訊來自**後面**的 `prompt`。生成文字時，`prompt` 根本還沒產生，這在推論時不可能發生，所以需要 causal mask（Section 2）。
+- ⚠️ `the` 有 61% 的資訊來自**後面**的 `prompt`。生成文字時，`prompt` 根本還沒產生，這在推論時不可能發生，所以需要 causal mask（<u>Section 2</u>）。
 
 ---
 ### 1.3 實測
@@ -237,7 +240,7 @@ S, A, O = attend(X, causal=False)
 ```
 
 - 除以 `√d` 是為了讓分數不要隨維度變大而爆掉：`d` 越大，`Q·K` 的變異越大，softmax 會變得極端（幾乎 one-hot）。
-- 4 個 token 就有 4 × 4 = 16 個分數：**每個 token 對每個 token** 都要算一次，這就是 Section 4 的 n²。
+- 4 個 token 就有 4 × 4 = 16 個分數：**每個 token 對每個 token** 都要算一次，這就是 <u>Section 4</u> 的 n²。
 - Q、K、V 各自代表什麼、為什麼除以 `√d`、W_Q 怎麼學出來，見 [02b-qkv.md](02b-qkv.md)。
 
 ---
@@ -263,7 +266,7 @@ flowchart LR
 
 - 被擋掉的 0.61 不是消失，而是 softmax 重新分配給前面 3 個 token：`the` 自己從 0.24 升到 0.62。
 
-接著在句尾多接一個 token `carefully`（Section 2.3 輸出 ④）：
+接著在句尾多接一個 token `carefully`（<u>Section 2.3</u> 輸出 ④）：
 
 ```mermaid
 flowchart LR
@@ -312,7 +315,7 @@ no mask: max |Δ| of first 4 outputs = 0.269
 
 ### 3.1 為什麼要注意
 
-一個 head 只有一組權重分配。Multi-head 讓每個 head 都讀完整的 `d_model` 輸入，用自己的 Q/K/V 投影成 `d_model / h` 維，各自決定看誰，最後再把 h 個輸出接回來；被切開的是輸出，不是輸入（見 [02b-qkv.md](02b-qkv.md) Section 8.4）。不同 head 可以專門處理不同關係（例如前一個字、主詞、對應的括號）。對 context 成本的影響是：**每一層、每一個 head 都有一張 n × n 的權重矩陣**。
+一個 head 只有一組權重分配。Multi-head 讓每個 head 都讀完整的 `d_model` 輸入，用自己的 Q/K/V 投影成 `d_model / h` 維，各自決定看誰，最後再把 h 個輸出接回來；被切開的是輸出，不是輸入（見 [02b-qkv.md](02b-qkv.md) <u>Section 8.4</u>）。不同 head 可以專門處理不同關係（例如前一個字、主詞、對應的括號）。對 context 成本的影響是：**每一層、每一個 head 都有一張 n × n 的權重矩陣**。
 
 ---
 ### 3.2 實測：shape 怎麼變
@@ -369,7 +372,7 @@ tensor([[1.00, 0.00, 0.00, 0.00, 0.00, 0.00],
         [0.82, 0.01, 0.01, 0.02, 0.06, 0.08]], dtype=torch.bfloat16)
 ```
 
-- **Tokenization 先決定 n**：`Claude` 在這個 tokenizer 被切成 `Cl` `aud` `e` 三個 token（`Ġ` 代表前導空白，見 [01-tokenization.md](01-tokenization.md) Section 1.1），所以 4 個字變成 6 × 6 的矩陣。
+- **Tokenization 先決定 n**：`Claude` 在這個 tokenizer 被切成 `Cl` `aud` `e` 三個 token（`Ġ` 代表前導空白，見 [01-tokenization.md](01-tokenization.md) <u>Section 1.1</u>），所以 4 個字變成 6 × 6 的矩陣。
 - **上三角全是 0.00**：真模型確實套了 causal mask。
 - **`(1, 9, 6, 6)` × 30 層**：9 個 head、30 層，一次 forward 就有 270 張 6 × 6 權重矩陣。
 - **第 15 層把大部分權重放在第一個 token**（`Cl` 拿到 0.80–0.99）。這種「第一個 token 吸走權重」的現象在文獻中叫 **attention sink**（Xiao et al., 2023，*Efficient Streaming Language Models with Attention Sinks*；引自論文，本篇只在一個 head 觀察到，未系統性實測）。
@@ -422,7 +425,7 @@ n= 8192  matrix 8192x8192 =   256.0 MiB  QK^T    65.1 ms
 ---
 ### 4.4 換算到真模型
 
-**推論**（依 Section 4.3 的公式與 Llama-3-8B 公開架構：32 層、32 個 query head）：
+**推論**（依 <u>Section 4.3</u> 的公式與 Llama-3-8B 公開架構：32 層、32 個 query head）：
 
 | 項目 | 算式 | 結果 |
 | :-- | :-- | --: |
@@ -447,15 +450,15 @@ n= 8192  matrix 8192x8192 =   256.0 MiB  QK^T    65.1 ms
 
 兩個詞常被混著用，連本篇標題都是「Transformer Attention」。但它們不是同一層級的東西：
 
-- **Attention**：一個**機制**，負責讓每個 token 去看其他 token、混合大家的 V（Section 1）
+- **Attention**：一個**機制**，負責讓每個 token 去看其他 token、混合大家的 V（<u>Section 1</u>）
 - **Transformer**：一整個**模型架構**，attention 只是它每一層裡的其中一步
 
-> 用 Section 0.1 的比喻：attention 是「開會交換資訊」這一個動作；transformer 是整個流程：先查表拿到 embedding、再開 30 次會，每次開完都各自回座位消化（MLP），最後預測下一個字。
+> 用 <u>Section 0.1</u> 的比喻：attention 是「開會交換資訊」這一個動作；transformer 是整個流程：先查表拿到 embedding、再開 30 次會，每次開完都各自回座位消化（MLP），最後預測下一個字。
 
 分不清楚會誤判兩件事：
 
-- **成本從哪來**：attention 的成本是 O(n²)（Section 4），但模型大部分的**參數**在 MLP，不在 attention（Section 5.3）。
-- **改進在改哪裡**：FlashAttention 這類技術只改 attention 這一步（Section 4.4），transformer 其他部分不變。
+- **成本從哪來**：attention 的成本是 O(n²)（<u>Section 4</u>），但模型大部分的**參數**在 MLP，不在 attention（<u>Section 5.3</u>）。
+- **改進在改哪裡**：FlashAttention 這類技術只改 attention 這一步（<u>Section 4.4</u>），transformer 其他部分不變。
 
 ---
 ### 5.2 圖解：SmolLM2-135M 裡，attention 在哪
@@ -480,7 +483,7 @@ flowchart TD
 ```
 
 - 黃色那一格才是 **attention**；整張圖（包含查表、30 層、MLP、normalization、輸出層）才是 **transformer**。
-- 位置資訊（RoPE）不是獨立的一層：`rotary_emb` 算出旋轉角度，在 attention 裡套到 Q 和 K 上（Section 0.1）。
+- 位置資訊（RoPE）不是獨立的一層：`rotary_emb` 算出旋轉角度，在 attention 裡套到 Q 和 K 上（<u>Section 0.1</u>）。
 
 ---
 ### 5.3 實測：把 SmolLM2-135M 拆開看
@@ -510,7 +513,7 @@ LlamaDecoderLayer(
 lm_head: Linear(in_features=576, out_features=49152, bias=False)  tied=True
 ```
 
-- `self_attn` 是 attention，裡面 4 個矩陣：`q_proj`、`k_proj`、`v_proj` 產生 Q、K、V（Section 1），`o_proj` 把 9 個 head 的結果拼回 576 維。
+- `self_attn` 是 attention，裡面 4 個矩陣：`q_proj`、`k_proj`、`v_proj` 產生 Q、K、V（<u>Section 1</u>），`o_proj` 把 9 個 head 的結果拼回 576 維。
 - `k_proj`、`v_proj` 只輸出 192（= 3 個 head × 64），比 `q_proj` 的 576 少：這是 GQA，見 [03-kv-cache.md](03-kv-cache.md)。
 - `tied=True`：`lm_head` 和 `embed_tokens` 是同一塊記憶體，輸出層直接共用 embedding 表。
 - 印出的順序不是執行順序。執行順序是 `input_layernorm` → `self_attn` → 加回 → `post_attention_layernorm` → `mlp` → 加回（依 transformers 的 `LlamaDecoderLayer` 實作）。
@@ -536,11 +539,11 @@ lm_head: Linear(in_features=576, out_features=49152, bias=False)  tied=True
 | 在 SmolLM2-135M 裡 | 每層的 `self_attn` | 整個 `LlamaForCausalLM` |
 | 會不會看其他 token | **會**：token 之間交換資訊的唯一管道 | 只有 attention 那一步會；MLP、norm 都是每個 token 各算各的 |
 | 參數占比（SmolLM2-135M） | 19.7% | 100% |
-| 成本和 context 長度 n | O(n²)（Section 4） | attention 部分 O(n²)、MLP 部分 O(n)（Section 4.5，**推論**） |
+| 成本和 context 長度 n | O(n²)（<u>Section 4</u>） | attention 部分 O(n²)、MLP 部分 O(n)（<u>Section 4.5</u>，**推論**） |
 
 ---
 ### 5.5 細節
 
 - **Attention 比 transformer 早**：attention 最早用在 RNN 的翻譯模型上（Bahdanau et al., 2014）；transformer（Vaswani et al., 2017〈Attention Is All You Need〉）的改變是**拿掉 RNN**，只靠 attention 讓 token 交換資訊（引自論文，未實測）。
-- **原始 transformer 有兩半**：encoder 和 decoder，用在翻譯。GPT、Llama、SmolLM2 只用 decoder 那一半，加上 causal mask（Section 2）；BERT 只用 encoder 那一半，可以看前後文（引自各模型論文，未實測）。
-- **Self-attention vs cross-attention**：本篇講的都是 self-attention，Q、K、V 都來自同一段文字。原始 transformer 的 decoder 還有 cross-attention：Q 來自 decoder、K 和 V 來自 encoder（引自論文，未實測）。SmolLM2 這類 decoder-only 模型只有 self-attention（Section 5.3 的結構裡只有 `self_attn`）。
+- **原始 transformer 有兩半**：encoder 和 decoder，用在翻譯。GPT、Llama、SmolLM2 只用 decoder 那一半，加上 causal mask（<u>Section 2</u>）；BERT 只用 encoder 那一半，可以看前後文（引自各模型論文，未實測）。
+- **Self-attention vs cross-attention**：本篇講的都是 self-attention，Q、K、V 都來自同一段文字。原始 transformer 的 decoder 還有 cross-attention：Q 來自 decoder、K 和 V 來自 encoder（引自論文，未實測）。SmolLM2 這類 decoder-only 模型只有 self-attention（<u>Section 5.3</u> 的結構裡只有 `self_attn`）。

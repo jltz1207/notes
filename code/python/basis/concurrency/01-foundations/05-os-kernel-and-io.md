@@ -10,6 +10,7 @@ related: ["[[Process vs Thread vs Coroutine]]", "[[IO-bound vs CPU-bound]]", "[[
 
 > 查證日期：2026-09-18（Linux／WSL2、Python 3.14.4、uvicorn 0.53.0 + uvloop 0.22.1；下文 demo 與輸出皆實測）
 
+---
 ## TL;DR
 - Python 程式不能直接碰硬體。網路、檔案、計時、建立 thread，都要透過 **syscall** 請 **kernel** 代勞。
 - 所有 I/O 對象（socket、檔案、pipe）在 kernel 眼中都是一個 **file descriptor（fd）**，也就是一個整數。
@@ -69,6 +70,7 @@ print(s.fileno())   # e.g. 3 — just an index into the process's fd table
 | epoll 物件 | event loop 用來等待事件的物件本身 |
 | eventfd | 用來「叫醒」event loop（例如 `call_soon_threadsafe`） |
 
+---
 ### fd 有上限
 
 ```python
@@ -131,6 +133,7 @@ import selectors
 type(selectors.DefaultSelector()).__name__   # 'EpollSelector' on Linux
 ```
 
+---
 ### 4.2 用 20 行寫一個 event loop
 
 asyncio 的 event loop 本質上就是下面這個迴圈，再加上 coroutine、Task、timer 等包裝：
@@ -237,7 +240,7 @@ loop.add_reader(f.fileno(), callback)
 → 所以 **async 讀檔（`aiofiles`、`anyio.Path`、`asyncio.to_thread(open(...).read)`）的底層都是 thread pool**：把 blocking 的讀檔丟給 worker thread，event loop 不被卡住。
 
 > [!note] io_uring
-> Linux 5.1+ 的 **io_uring** 是真正的非同步 I/O 介面，可以處理檔案。uvloop 底層的 libuv 在 Linux 上會用它處理部分檔案操作。下面 §9 的實測中也看得到 `io_uring` 的 fd。標準的 asyncio loop 沒有使用它。
+> Linux 5.1+ 的 **io_uring** 是真正的非同步 I/O 介面，可以處理檔案。uvloop 底層的 libuv 在 Linux 上會用它處理部分檔案操作。下面 <u>Section 9</u> 的實測中也看得到 `io_uring` 的 fd。標準的 asyncio loop 沒有使用它。
 
 ---
 
@@ -281,14 +284,16 @@ TLS 加解密**不在** kernel，是由 user space 的 `ssl` module（或前面�
 | kernel | process、thread | **preemptive**：時間到就強制切換 |
 | event loop | coroutine / Task | **cooperative**：只在 `await` 切換 |
 
-kernel 不知道 coroutine 的存在。在 kernel 眼中，一個跑著 1 萬個 coroutine 的 event loop，就只是**一條 thread**。見 [03-process-thread-coroutine.md](03-process-thread-coroutine.md)。
+kernel 不知道 coroutine 的存在。在 kernel 眼中，一個跑著 1 萬個 coroutine 的 event loop，就只是**一條 thread**。見 [03!-process-thread-coroutine.md](03!-process-thread-coroutine.md)。
 
+---
 ### 8.2 memory
 
 - 每個 process 有獨立的**虛擬 memory 空間**，這是 worker 之間不共享 cache 的根本原因。
 - 同一個 process 的 thread 共享這個空間，所以需要 lock。
 - memory 不足時，kernel 的 **OOM killer** 會直接終止 process（在 container 裡常見的 exit code 137）。
 
+---
 ### 8.3 signal
 
 | 事件 | signal | 結果 |

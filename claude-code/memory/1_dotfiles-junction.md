@@ -37,6 +37,8 @@ related:
 - 路徑留在原地，讓 Claude Code 照舊讀寫。
 - 把那個路徑換成指向 repo 的連結。
 
+<br/>
+
 > **Junction 是什麼**：
 >
 > Windows 的目錄連結（`mklink /J` 建立）。程式打開 `memory\MEMORY.md`，檔案系統自動導到連結的目標資料夾。

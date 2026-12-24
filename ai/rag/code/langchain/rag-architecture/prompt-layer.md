@@ -37,6 +37,7 @@ rag/                                    # LangChain LCEL pipeline
     └── structured_parser.py
 ```
 
+---
 ## Explanation
 
 ### condense\_questoin\_prompt
@@ -90,7 +91,7 @@ qa_prompt = ChatPromptTemplate.from_messages([
 ])
 ```
 
-### ---
+---
 
 citation\_prompt
 

@@ -80,6 +80,8 @@ Connection: keep-alive
 4. **產生 state**：async 操作完成後，Event Loop 喚醒 generator。
    - generator 繼續執行，把資料處理成 string，然後 **yield** 出去（例如 `yield "Chunk A"`）。
 
+<br/>
+
 > **`__anext__()` 是什麼**：async iterator 的「給我下一個值」方法，是 `async for` 在背後實際呼叫的東西。
 >
 > | | 同步 | 非同步 |

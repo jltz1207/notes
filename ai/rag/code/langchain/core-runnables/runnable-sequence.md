@@ -28,6 +28,7 @@ Runnable[dict, PromptValue] | Runnable[PromptValue, AIMessage] | Runnable[AIMess
 
 整條 sequence 的型別 = 第一個的 IN 配最後一個的 OUT。中間每一步的 OUT 必須能餵進下一步的 IN，否則執行時才炸。
 
+---
 ### ⚠️ 靜態型別會退化
 
 `a | b | c` 的靜態型別實際會退化成 `Runnable[Any, Any]`，mypy **檢查不到**中間步驟是否對齊。

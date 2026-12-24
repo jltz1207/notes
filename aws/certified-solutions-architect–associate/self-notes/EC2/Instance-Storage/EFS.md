@@ -1,6 +1,5 @@
 # EFS (Elastic File System)
 
----
 ## 是什麼
 
 - 給多台 EC2 instances 共用的**共享資料夾**（類似企業內部的 NAS，或可以讓多台電腦同時同步讀寫的 Google Drive / OneDrive）。

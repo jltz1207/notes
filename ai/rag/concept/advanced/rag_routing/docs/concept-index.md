@@ -3,6 +3,7 @@
 > 非 eager-loaded。`CLAUDE.md` 只放「會改變行為的決策」，完整 concept 表、逐 note 摘要、folder↔concept 對照都在這裡。
 > 本專案（agentic_rag）獨立於 AsistAi，但沿用 `ai/rag/advanced/rag_routing/` 筆記中針對 AsistAi 情境累積的 routing 設計作為藍圖。
 
+---
 ## 〇、已拍板決策（原 Open Questions，2026 裁決）
 
 | # | 問題 | 決定 |
@@ -15,6 +16,7 @@
 | 6 | Embedding router 門檻 0.70 vs 0.75？ | 統一 **0.70**。 |
 | 7 | OUTPUT 該寫進 AsistAi repo 還是筆記 repo？ | 先寫在筆記 repo（`ai/rag/advanced/rag_routing/`），專案更名為 **agentic_rag**，非 AsistAi 本身的程式碼。 |
 
+---
 ## 一、逐 Note 摘要表（Phase 1）
 
 | Path | 主題 | 類型 |
@@ -48,6 +50,7 @@
 | appendix/01-glossary.md | 10 個術語定義 | 待分類 |
 | appendix/02-summary.md | 一句話總結 | 待分類 |
 
+---
 ## 二、Concept 表（Phase 2）
 
 ### Retrieval / Routing 核心層
@@ -69,6 +72,7 @@
 | Embedding router 取 max 不取 centroid，threshold=0.70（**已拍板**） | constraint | 用範例 query embedding，取最相似單點 | 避免類別內多樣性稀釋判斷力 | `routing-methods.md §4.3` |
 | Confidence 來源選擇 | constraint | 相似度分數/logprobs 可信；LLM 自報信心不可信 | 觀測與 threshold 設計不能用 LLM 自報信心 | `routing-methods.md §4.4` |
 
+---
 ### 工程實作層
 | Concept | 類型 | 定義 | Implication | Source |
 |---|---|---|---|---|
@@ -81,6 +85,7 @@
 | 租戶隔離不依賴 router | constraint | leaf node 強制注入 `knowledge_base_id` | 安全邊界必須是確定性強制項 | `langgraph-implementation.md §6.6` |
 | Gemini-only（**已拍板**，取代原 model routing ADR） | constraint | 不做 Ollama/Gemini 動態 model routing | LLM 層一律呼叫 Gemini，省一次額外分類呼叫 | `05-model-routing-integration.adr.md`（已拍板） |
 
+---
 ### 評估層
 | Concept | 類型 | 定義 | Implication | Source |
 |---|---|---|---|---|
@@ -95,6 +100,7 @@
 | Threshold accuracy-coverage curve | tool | 掃 0.5→0.9 找拐點 | 阻塞於上一篇有真實資料；已暫定 0.70 作起點 | `05-evaluation/04-embedding-router-threshold-curve.log.md` |
 | 沒有單一指標給完整圖像 | constraint | 8 指標互補案例 | 上線監控要並列多指標 | `指標及例子/README.md` |
 
+---
 ### Production / Ops 層
 | Concept | 類型 | 定義 | Implication | Source |
 |---|---|---|---|---|
@@ -107,6 +113,7 @@
 | 租戶隔離驗證協定 | constraint+tool | 用 A 租戶 session 夾帶 B 的 filter，斷言結果不含 B 內容 | 0 容忍測試 | `01-tenant-isolation-test-protocol.spec.md` |
 | Router 故障降級鏈 | pattern+tool | LLM(0.8s)→embedding(0.1s)→規則(0.05s)→default | Router 掛不等於服務掛 | `02-router-fallback-chain.spec.md` |
 
+---
 ### Router 延遲優化 Practices（使用者直接指定，擴充自 notes）
 > 這 3 項不是從 notes 逐字萃取，而是使用者在既有「延遲預算」「快取策略」概念之上直接指定的具體落地技術，已寫入 `CLAUDE.md`「核心設計決策」。
 
@@ -116,6 +123,7 @@
 | Router + Retriever 投機並行 | pattern | 不等 router 決策完成，先對最可能路徑（default `LOOKUP`）發起檢索；router 判定路徑一致就沿用結果，判定不同才丟棄重跑 | 需要 asyncio 任務層級的取消/丟棄機制，且只對 default 路徑投機，不能對每個分支都預發（成本會爆） | 這是原 notes 已有概念的正式落地：`00-production-considerations.md §8.1`「樂觀並行 —— router 與 dense retrieval 同時發，router 若判定不需要就丟棄」 |
 | Semantic cache | pattern | Route decision 快取從單純「normalize+hash 精確匹配」升級為「向量相似度找語意相近的歷史 query，直接複用其 route decision」 | 命中率高於 exact-hash，但需要獨立的相似度門檻（不可沿用 embedding router 的 threshold）與 tenant-scoped key，且要處理「快取命中但其實 taxonomy 已改版」的失效問題（可比照 `router_version`） | 使用者新增，擴充自 `00-production-considerations.md §8.3`「Route decision 快取（可快取數小時）」——原 notes 只提精確 key，未提語意相似度匹配 |
 
+---
 ### 決策經濟學層（09-decision-layer）
 | Concept | 類型 | 定義 | Implication | Source |
 |---|---|---|---|---|
@@ -128,12 +136,15 @@
 | NO_RETRIEVAL 分支整合 ADR（**已拍板：加入**） | constraint | 選項 A（獨立類別）已選定 | taxonomy 定案 7 類 | `08-no-retrieval-branch-integration.adr.md` |
 | 決策卡經驗法則 | constraint | 非標準 RAG 佔比>15%才做 router | 全庫唯一不依賴真實數據可直接套用的定性判準 | `appendix/00-decision-cards.md` |
 
+---
 ### 反模式（11 條，單獨列表不重複計入 constraint）
 見 `07-anti-patterns/anti-patterns.md`：沒有 eval set 就加 router／一上來就做 agentic／taxonomy 12 類／參數差異當分類理由／text-to-SQL／租戶隔離靠 router／router 讀文件內容／default=拒答／不做獨立 eval／改 prompt 不記版本／因流行做 agentic。
 
+---
 ### 進階技術（STUB，未列入正式 concept，僅記錄方向）
 Adaptive-RAG（NO_RETRIEVAL 的理論來源，已落地）／CRAG（post-retrieval evaluator）／Self-RAG（reflection token，不建議實作）／Agentic Routing（護欄五件套）。見 `03-advanced-techniques/`。
 
+---
 ## 三、Folder Structure ↔ Concept 對照
 
 | 目錄 | 責任邊界 | 對應 concept |
@@ -154,6 +165,7 @@ Adaptive-RAG（NO_RETRIEVAL 的理論來源，已落地）／CRAG（post-retriev
 
 > derive 模式產出，獨立於筆記 repo 現有的 `00-foundations/…/09-decision-layer/` 目錄——那是知識組織方式，這是實作組織方式。
 
+---
 ## 四、狀態總帳（可信度）
 
 不重複列，參考 `-summary/overall_summary.md` 第十一節「狀態總帳」——完整整理哪些程式碼骨架可信、哪些數字是示範值、16 條累積 VERIFY 清單。**新增提醒**：該節提到的 Ollama/Gemini 成本比較示範數字，因本專案已拍板只用 Gemini，套用前需重新用 Gemini 實際定價校準，不能直接沿用。

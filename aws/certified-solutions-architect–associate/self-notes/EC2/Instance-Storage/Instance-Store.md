@@ -1,6 +1,5 @@
 # EC2 Instance Store
 
----
 ## 是什麼
 
 - Instance 所在的宿主機 (host server) 上**物理連接的硬碟**。

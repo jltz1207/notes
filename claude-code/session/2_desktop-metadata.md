@@ -63,6 +63,8 @@ C:\Users\jthlee\AppData\Local\Claude-Data\
 - 檔名的 `<sessionId>` 多半等於 transcript 的 `cliSessionId`，但不一定（[1_transcript.md](1_transcript.md) <u>Section 2.1</u>）。
 - 同資料夾的其他檔案各是什麼，見 <u>Section 4</u>。
 
+<br/>
+
 > **`claude_<id>` 的 id 是什麼**：
 >
 > 這一層對應 **Windows 帳號**，不是 Claude 帳號；Claude 帳號是底下 `<accountUuid>` 那一層。
@@ -140,6 +142,8 @@ flowchart LR
 
 - 最後一行是重點：檔案本身不綁帳號，把它複製到另一個帳號的資料夾，就成了那個帳號的 session。`sync-all-desk-session` 就是靠這點運作（[4_sync-scenarios.md](4_sync-scenarios.md)）。
 - 全部檔案出現過約 60 個 top-level 欄位，例如 `createdAt`、`lastActivityAt`、`effort`、`forkedFromSessionId`、`previousTitles`、`rewindEdges`。
+
+<br/>
 
 > **`fromCliTranscript` 是什麼**：
 >

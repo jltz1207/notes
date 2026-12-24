@@ -21,7 +21,7 @@ related:
 > [!info] 查證
 > - 查證日期：2026-10-19；Python 3.14.6、fastembed 0.9.0、numpy 2.5.4，在拋棄式 venv 執行（Windows 筆電 CPU）。
 > - 兩個 embedding model：`BAAI/bge-small-en-v1.5`（英文，和 [query-transformation/01-hyde.md](../query-transformation/01-hyde.md) 同一個）、`sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`（多語）。
-> - 範例句是本篇手寫的 14 句；threshold `0.75` 是隨手選的起點，**不是**調出來的最佳值（§4 說明為什麼它在兩個模型上意義不同）。
+> - 範例句是本篇手寫的 14 句；threshold `0.75` 是隨手選的起點，**不是**調出來的最佳值（<u>Section 4</u> 說明為什麼它在兩個模型上意義不同）。
 > - 延遲是同一個 query 跑 50 次取平均，不含第一次載入模型的時間。
 > - [`semantic-router`](https://github.com/aurelio-labs/semantic-router)（aurelio-labs）是把這套做法包成 library 的實作；本篇自己用 numpy 寫，**沒有實測**該 library。
 
@@ -53,7 +53,7 @@ flowchart LR
 ---
 ### 1.3 圖解 ②：query 時，對到最近的路由
 
-用 bge-small 跑 `how do I reset my credentials?`，分數是 §2.2 的實測：
+用 bge-small 跑 `how do I reset my credentials?`，分數是 <u>Section 2.2</u> 的實測：
 
 ```mermaid
 flowchart TD
@@ -155,11 +155,11 @@ avg 3.2 ms / query (CPU)
 | Query | bge-small | multilingual | 說明 |
 | :-- | :-- | :-- | :-- |
 | `how do I reset my credentials?` | ✅ HYBRID 0.915 | ✅ HYBRID 0.836 | 改寫句兩個模型都抓得到 |
-| `你好` | ⚠️ LLM router（最高 DIRECT 0.671） | ✅ DIRECT 0.927 | 見 §3 |
-| `如何重設密碼？` | ⚠️ LLM router（最高是錯的 FULL 0.649） | ✅ HYBRID 0.811 | 見 §3 |
+| `你好` | ⚠️ LLM router（最高 DIRECT 0.671） | ✅ DIRECT 0.927 | 見 <u>Section 3</u> |
+| `如何重設密碼？` | ⚠️ LLM router（最高是錯的 FULL 0.649） | ✅ HYBRID 0.811 | 見 <u>Section 3</u> |
 | `hi, how do I reset my credentials?` | ✅ HYBRID 0.908 | ✅ HYBRID 0.798 | 開頭的 `hi` 沒有把它拉去 DIRECT |
-| `INC-7731 root cause` | ⚠️ LLM router（最高 FULL 0.674） | ⚠️ LLM router（最高 FULL 0.446） | 見 §5.1 |
-| `why did checkout fail more often in Q4 than Q3?` | ✅ FULL 0.779 | ⚠️ LLM router（FULL 0.509） | 見 §4 |
+| `INC-7731 root cause` | ⚠️ LLM router（最高 FULL 0.674） | ⚠️ LLM router（最高 FULL 0.446） | 見 <u>Section 5.1</u> |
+| `why did checkout fail more often in Q4 than Q3?` | ✅ FULL 0.779 | ⚠️ LLM router（FULL 0.509） | 見 <u>Section 4</u> |
 | `what's the weather in Tokyo?` | ✅ LLM router 0.527 | ✅ LLM router 0.191 | 不屬於任何路由，fallback 正確 |
 
 ---
@@ -198,7 +198,7 @@ Threshold 決定「多像才算命中」。但不同 embedding model 的 cosine 
 ---
 ### 4.2 實測：兩個模型的「底線」
 
-每個 query 裡，和它**無關**的路由拿到幾分（取自 §2.2、§2.3）：
+每個 query 裡，和它**無關**的路由拿到幾分（取自 <u>Section 2.2</u>、<u>Section 2.3</u>）：
 
 | | bge-small | multilingual |
 | :-- | :-- | :-- |
@@ -213,7 +213,7 @@ Threshold 決定「多像才算命中」。但不同 embedding model 的 cosine 
 ### 4.3 怎麼設定
 
 - **每換一個 embedding model 就重新校準 threshold**。做法：拿一批已標好路由的真實 query（包含「不屬於任何路由」的），掃 threshold，看誤路由率和 fallback 率的取捨（**推論**；本篇只有 7 個 query，不足以校準）。
-- 用 §2.3 的分數推算：multilingual 如果把 threshold 降到 0.5，checkout 那句（0.509）會進 `FULL_PIPELINE`，天氣（0.191）和 `INC-7731`（0.446）仍然 fallback（**推論**，依實測分數計算，沒有重跑）。
+- 用 <u>Section 2.3</u> 的分數推算：multilingual 如果把 threshold 降到 0.5，checkout 那句（0.509）會進 `FULL_PIPELINE`，天氣（0.191）和 `INC-7731`（0.446）仍然 fallback（**推論**，依實測分數計算，沒有重跑）。
 - Threshold 也可以每個路由各設一個；例如 `DIRECT_LLM` 設高一點，避免真問題被誤判成閒聊而跳過檢索（**推論**）。
 
 ---
@@ -223,7 +223,7 @@ Threshold 決定「多像才算命中」。但不同 embedding model 的 cosine 
 
 `INC-7731 root cause` 兩個模型都沒對到 `SPARSE_ONLY`（bge-small 0.611、multilingual 0.431），最高分反而是 `FULL_PIPELINE`，因為 `root cause` 和範例句 `summarize the root causes` 字面接近。Embedding 看的是語意，`INC-7731` 和 `JIRA-4802` 在它眼裡沒有「同樣是 ticket ID」的關係。
 
-這句在 [01-rule-based-routing.md](01-rule-based-routing.md) §3.2 被 `ID_PATTERN` 以 0.85 µs 直接送去 `SPARSE_ONLY`。規則放前面主要是省下這一次 embedding：就算 semantic 先跑，0.446 也低於 threshold 會棄權、再落到規則，結果一樣（實測見 [00-cascade-routing.md](00-cascade-routing.md) §3.4）。
+這句在 [01-rule-based-routing.md](01-rule-based-routing.md) <u>Section 3.2</u> 被 `ID_PATTERN` 以 0.85 µs 直接送去 `SPARSE_ONLY`。規則放前面主要是省下這一次 embedding：就算 semantic 先跑，0.446 也低於 threshold 會棄權、再落到規則，結果一樣（實測見 [00-cascade-routing.md](00-cascade-routing.md) <u>Section 3.4</u>）。
 
 ---
 ### 5.2 範例句的品質就是 router 的品質
@@ -241,7 +241,7 @@ Threshold 決定「多像才算命中」。但不同 embedding model 的 cosine 
 
 Cascade 的設計原則（每層要能棄權、依成本排序、最後一層一定給答案）和 17 個 query 的完整實測見 [00-cascade-routing.md](00-cascade-routing.md)；這裡只畫本篇幾句的位置。
 
-把 [01](01-rule-based-routing.md) §3.2 的規則層和本篇 multilingual 的結果（threshold 0.75）接起來：
+把 [01](01-rule-based-routing.md) <u>Section 3.2</u> 的規則層和本篇 multilingual 的結果（threshold 0.75）接起來：
 
 ```mermaid
 flowchart TD

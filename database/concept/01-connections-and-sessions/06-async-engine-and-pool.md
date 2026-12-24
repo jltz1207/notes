@@ -59,6 +59,8 @@ flowchart LR
 
 原筆記說「每條 OS thread 可能佔到 8MB」。
 
+<br/>
+
 > **8MB 指的是什麼**：Linux 預設的 thread stack 上限是 `ulimit -s` = 8192 KB（實測）。但這只是**保留的虛擬空間**，實際用到多少才佔多少實體記憶體。
 >
 > 實測：開 100 條只在等待的 Python thread：

@@ -12,6 +12,7 @@
 | **CLI Tool** | dotnet add package | **uv add** or pip install |
 | **Isolation** | Global Assembly Cache / Local | **Virtual Environments (.venv)** |
 
+---
 ### Javascript & Python
 
 | Feature | Node.js (JS) | FastAPI (Modern Python) |

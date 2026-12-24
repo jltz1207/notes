@@ -9,6 +9,11 @@ Claude Code 內建的 worktree 支援：一條指令開一個隔離的 session�
 - [3_practical-usage.md](3_practical-usage.md) — 一次性設定（`.gitignore`、`.worktreeinclude`、trust）、平行開發、review PR、`--tmux`、subagent `isolation: worktree`、merge 回 main、什麼時候改用 `git worktree add`
 - [4_pitfalls.md](4_pitfalls.md) — 症狀 → 原因速查：看不到本地 commit、`CLAUDE.md` 沒生效、LFS pointer、`Refusing to use`、Bash 被擋
 
+其他：
+- [utube_parallel-claude-code.md](utube_parallel-claude-code.md) — 影片筆記：用 git worktree 平行跑多個 Claude Code 的 playbook
+- [self-notes/session-link-worktree.md](self-notes/session-link-worktree.md) — 讓 session 進入 worktree 的方式：`--worktree`，或在既有 worktree 裡啟動
+
+---
 ## 尚未撰寫
 
 - Non-git VCS：用 `WorktreeCreate` / `WorktreeRemove` hook 取代 git 邏輯

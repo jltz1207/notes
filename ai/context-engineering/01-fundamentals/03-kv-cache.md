@@ -12,7 +12,7 @@ related:
 # KV Cache
 
 > [!summary] TL;DR
-> - **KV cache** 存的是每一層、每個已處理 token 的 K 和 V。因為 causal mask 讓舊 token 的計算結果不受新 token 影響（[02-attention.md](02-attention.md) Section 2），生成下一個 token 時只要餵 **1 個新 token**，不必重算整段。實測 SmolLM2-135M：用 cache 只餵 1 個 token，和重算全部 7 個 token 的 logits 最大差 2.19e-05，選出的 token 相同。
+> - **KV cache** 存的是每一層、每個已處理 token 的 K 和 V。因為 causal mask 讓舊 token 的計算結果不受新 token 影響（[02-attention.md](02-attention.md) <u>Section 2</u>），生成下一個 token 時只要餵 **1 個新 token**，不必重算整段。實測 SmolLM2-135M：用 cache 只餵 1 個 token，和重算全部 7 個 token 的 logits 最大差 2.19e-05，選出的 token 相同。
 > - **prefill / decode**：prompt 只在 prefill 算一次、把 K、V 寫進 cache；之後每步 decode 只輸入 1 個 token，讀 cache 再加 1 個位置（詳見 [02c-next-token.md](02c-next-token.md)）。
 > - **速度**：SmolLM2 生成 64 個 token，prompt 180 tokens 時有 cache 1.68 s、沒 cache 8.59 s（5.1 倍）；prompt 720 tokens 時 2.10 s vs 35.63 s（17 倍）。沒有 cache 時，prompt 越長、差距越大（實測，CPU）。
 > - **每 token 記憶體 = 2（K、V）× 層數 × KV head 數 × head_dim × 每個數值的 bytes**。Llama-3-8B（fp16）= 2 × 32 × 8 × 128 × 2 = **128 KiB/token**：8k context 1 GiB、32k context 4 GiB，而且是**每個 request** 各一份（依官方 config.json 計算）。
@@ -21,8 +21,8 @@ related:
 
 > [!info] 查證
 > - 查證日期：2026-10-19；Python 3.14.6、torch 2.14.1+cpu、transformers 5.20.1、huggingface_hub 2.2.0，在 scratchpad 的拋棄式 venv 執行，CPU only。
-> - Section 2 的模型參數直接讀各 repo 的 `config.json`（Llama 系列用公開鏡像 `NousResearch/`）。記憶體是**依公式計算**，只有 SmolLM2 的 cache 大小是從實際 tensor 量出來的（Section 2.3）。
-> - Section 4 是 Python **模擬**，驗證的是「預留 vs 分頁」的算術，不是真實 inference engine 的行為；沒有在 GPU server 上實測。
+> - <u>Section 2</u> 的模型參數直接讀各 repo 的 `config.json`（Llama 系列用公開鏡像 `NousResearch/`）。記憶體是**依公式計算**，只有 SmolLM2 的 cache 大小是從實際 tensor 量出來的（<u>Section 2.3</u>）。
+> - <u>Section 4</u> 是 Python **模擬**，驗證的是「預留 vs 分頁」的算術，不是真實 inference engine 的行為；沒有在 GPU server 上實測。
 > - 前綴重用（prompt caching）怎麼用 block 索引已寫在 [01-radix-tries-and-caching.md](../../rag/concept/advanced/rag_techniques/prompt-caching/01-radix-tries-and-caching.md)，本篇不重複，只講 cache 本身的大小與配置。
 
 ---
@@ -34,14 +34,14 @@ related:
 
 - **沒有筆記**：每寫一個新字，都把整本書從第一頁重讀一次
 - **有筆記**：讀過的每一頁都記下標籤（K）和重點（V），寫新字時只翻筆記
-- 筆記寫下後永遠不用改：causal mask 讓舊 token 不受新 token 影響（[02-attention.md](02-attention.md) Section 2）
+- 筆記寫下後永遠不用改：causal mask 讓舊 token 不受新 token 影響（[02-attention.md](02-attention.md) <u>Section 2</u>）
 
 > KV cache = 把每個舊 token 的 K、V 存起來，下一步只算新 token。
 
 ---
 ### 0.2 一步一步看：產生 `Claude reads the prompt` 的下一個 token
 
-SmolLM2-135M 實測（Section 1.3）：
+SmolLM2-135M 實測（<u>Section 1.3</u>）：
 
 ```text
 步驟 1 prefill：輸入 6 個 token  Cl aud e reads the prompt
@@ -63,13 +63,13 @@ SmolLM2-135M 實測（Section 1.3）：
 ---
 ### 0.3 代價：省時間，花記憶體
 
-- **省時間**（Section 1.4）：720 tokens 的 prompt 生成 64 tokens，有 cache 2.10 s、沒 cache 35.63 s
-- **花記憶體**（Section 2）：筆記要一直放在記憶體裡
+- **省時間**（<u>Section 1.4</u>）：720 tokens 的 prompt 生成 64 tokens，有 cache 2.10 s、沒 cache 35.63 s
+- **花記憶體**（<u>Section 2</u>）：筆記要一直放在記憶體裡
     - Llama-3-8B 每 token 128 KiB，32k context 就是 4 GiB
     - 而且是**每個 request 一份**
 - 縮小筆記的兩種方法：
-    - 多個 head 共用一份筆記（GQA，Section 3）
-    - 用到多少才配置多少（PagedAttention，Section 4）
+    - 多個 head 共用一份筆記（GQA，<u>Section 3</u>）
+    - 用到多少才配置多少（PagedAttention，<u>Section 4</u>）
 
 > KV cache 把「重算」換成「記住」：用記憶體換時間。
 
@@ -102,7 +102,7 @@ flowchart LR
 ```
 
 - 有 cache 時，每一步只算 1 個 token 的投影；舊 token 的 K、V 直接從 cache 讀。
-- 但新 token 的 Q 仍要和**所有**舊 K 做內積：讀 cache 的量和 context 長度成正比，所以 context 越長，每一步 decode 越慢（[02-attention.md](02-attention.md) Section 4.5）。
+- 但新 token 的 Q 仍要和**所有**舊 K 做內積：讀 cache 的量和 context 長度成正比，所以 context 越長，每一步 decode 越慢（[02-attention.md](02-attention.md) <u>Section 4.5</u>）。
 
 ---
 ### 1.3 實測：cache 的 shape，以及結果是否一樣
@@ -198,7 +198,7 @@ flowchart LR
     class H bad
 ```
 
-- 每一項都是乘法，任何一項減半，cache 就減半：少一半 KV head（GQA，Section 3）、改用 8-bit（2 → 1 byte）、或少一半 context。
+- 每一項都是乘法，任何一項減半，cache 就減半：少一半 KV head（GQA，<u>Section 3</u>）、改用 8-bit（2 → 1 byte）、或少一半 context。
 - 4 GiB 是**一個** 32k request；同時 10 個就是 40 GiB，已經超過一張 24 GB 顯卡（**推論**）。
 
 ---
@@ -226,7 +226,7 @@ Qwen/Qwen2.5-1.5B-Instruct       layers=28 q_heads=12 kv_heads= 2 head_dim=128 -
 HuggingFaceTB/SmolLM2-135M       layers=30 q_heads= 9 kv_heads= 3 head_dim= 64 ->    22.5 KiB/token, 8k ctx   0.18 GiB, 32k ctx   0.70 GiB
 ```
 
-**對照真實 tensor**：SmolLM2 用 fp32（4 bytes）時，公式是 2 × 30 × 3 × 64 × 4 = 46,080 bytes = 45 KiB/token；Section 1.3 實際量到 6 個 token 的 cache 共 276,480 bytes = 45 KiB × 6，**完全吻合**。fp16 則減半成 22.5 KiB（上表）。
+**對照真實 tensor**：SmolLM2 用 fp32（4 bytes）時，公式是 2 × 30 × 3 × 64 × 4 = 46,080 bytes = 45 KiB/token；<u>Section 1.3</u> 實際量到 6 個 token 的 cache 共 276,480 bytes = 45 KiB × 6，**完全吻合**。fp16 則減半成 22.5 KiB（上表）。
 
 ---
 ### 2.4 細節
@@ -241,9 +241,9 @@ HuggingFaceTB/SmolLM2-135M       layers=30 q_heads= 9 kv_heads= 3 head_dim= 64 -
 
 ### 3.1 為什麼要注意
 
-Section 2.2 的公式裡，**KV head 數**是唯一可以靠架構設計大幅縮小、又不必縮短 context 的項目。三種設計的差別只在「幾個 query head 共用一組 K/V」：
+<u>Section 2.2</u> 的公式裡，**KV head 數**是唯一可以靠架構設計大幅縮小、又不必縮短 context 的項目。三種設計的差別只在「幾個 query head 共用一組 K/V」：
 
-| 設計 | Query head 與 KV head | 例子（Section 2.3） | KV cache / token（fp16） |
+| 設計 | Query head 與 KV head | 例子（<u>Section 2.3</u>） | KV cache / token（fp16） |
 | :-- | :-- | :-- | --: |
 | **MHA**（Multi-Head Attention） | 每個 query head 各有一組 K/V | Llama-2-7B：32 Q / 32 KV | 512 KiB |
 | **GQA**（Grouped-Query Attention） | 每組 query head 共用一組 K/V | Llama-3-8B：32 Q / 8 KV（4 個共用 1 組） | 128 KiB |
@@ -273,7 +273,7 @@ flowchart TB
 ---
 ### 3.3 限制
 
-- KV head 越少，模型表達力越受限。GQA 論文（Ainslie et al., 2023，*GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints*）的結論是 GQA 品質接近 MHA、速度接近 MQA（引自論文，未實測）。這也是近年主流模型多用 GQA 的原因（**推論**，依 Section 2.3 中 Llama-3、Qwen2.5、SmolLM2 都是 GQA）。
+- KV head 越少，模型表達力越受限。GQA 論文（Ainslie et al., 2023，*GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints*）的結論是 GQA 品質接近 MHA、速度接近 MQA（引自論文，未實測）。這也是近年主流模型多用 GQA 的原因（**推論**，依 <u>Section 2.3</u> 中 Llama-3、Qwen2.5、SmolLM2 都是 GQA）。
 - 本篇只比較 cache 大小，沒有比較品質。
 
 ---
@@ -336,5 +336,5 @@ contiguous: 32 requests fit; paged (avg 799 tok, rounded up to blocks): 81 reque
 ### 4.4 細節
 
 - **Block 大小**：vLLM 預設 16 tokens（引自 vLLM 文件，未實測）。Block 越大，最後一塊的浪費越多；越小，索引管理的開銷越大。
-- **分頁讓前綴共用變簡單**：兩個 request 的前綴相同時，可以指向同一批 block，不必複製。Prompt caching 就建立在這上面，block 怎麼用 hash / radix trie 索引見 [01-radix-tries-and-caching.md](../../rag/concept/advanced/rag_techniques/prompt-caching/01-radix-tries-and-caching.md) Section 3–4。
+- **分頁讓前綴共用變簡單**：兩個 request 的前綴相同時，可以指向同一批 block，不必複製。Prompt caching 就建立在這上面，block 怎麼用 hash / radix trie 索引見 [01-radix-tries-and-caching.md](../../rag/concept/advanced/rag_techniques/prompt-caching/01-radix-tries-and-caching.md) <u>Section 3</u>–<u>Section 4</u>。
 - **模擬的簡化**：假設每個 request 一開始就知道最終長度；真實 engine 是邊生成邊配置 block，記憶體不夠時要排隊或把 request 暫停、換出（preemption）（引自 vLLM 論文 Kwon et al., 2023，未實測）。

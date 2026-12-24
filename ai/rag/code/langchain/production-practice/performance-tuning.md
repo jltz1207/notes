@@ -1,5 +1,6 @@
 # Practice
 
+---
 # llm (improve performance)
 
 ## Set Timeout, retries
@@ -16,6 +17,7 @@
       └──────────────────────────────( 3. Trigger Fallback Model )
 ```
 
+---
 ### Code
 
 ```python
@@ -42,6 +44,7 @@
 
 - instead of create in every time
 
+---
 ### Wrong Example
 
 - init model again in every calls
@@ -63,6 +66,7 @@ class LLMFactory():
         raise ValueError(f"Unsupported LLM_PROVIDER_TYPE: {settings.LLM_PROVIDER_TYPE!r}")
 ```
 
+---
 # batch
 
 \- executes tasks **concurrently** 
@@ -110,4 +114,5 @@ results = await chain.abatch(
     config={"max_concurrency": 3}       # default: unlimited
 )
 ```
+
 ---

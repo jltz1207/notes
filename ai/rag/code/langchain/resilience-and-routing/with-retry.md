@@ -25,10 +25,11 @@ model_with_retry = model.with_retry(
 - **Context Window Caution:** Do **not** rely on .with\_retry() alone for context length errors (e.g., BadRequestError: context\_length\_exceeded). Retrying the exact same oversized prompt payload will simply fail again every time. Use .with\_fallbacks() or dynamic prompt trimming for context size issues.
 
 
-## ---
+---
 
 Particle Examples
 
+---
 ### (A) Selective Retries for Specific Errors
 
 - retry on network errors, 5xx errors (No Bad request)
@@ -47,6 +48,7 @@ model_with_retry = model.with_retry(
 )
 ```
 
+---
 ### (B) Combine with\_retry() and with\_fallbacks()
 
 ```python
@@ -59,6 +61,7 @@ production_llm = primary_model.with_fallbacks([backup_model])
 response = production_llm.invoke("Summarize this document...")
 ```
 
+---
 ### (C) `with_retry` 與 `with_fallbacks` 的**順序有語意差異**
 
 兩者都是 `RunnableBinding`，套用順序決定誰包住誰：

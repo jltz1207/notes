@@ -19,6 +19,7 @@ Embedding routing（延遲 500ms → 20ms）
 Fine-tuned classifier（最終優化）
 ```
 
+---
 ## 4.2 規則／關鍵字
 
 只當作 **fast path**，不要當主力。
@@ -40,6 +41,7 @@ def rule_route(q: str) -> str | None:
 **優點**：零成本擋掉 20–30% 流量。
 **缺點**：規則會無限增生，且中文的斷詞讓關鍵字匹配不可靠。**永遠要有 fallback。**
 
+---
 ## 4.3 Embedding 相似度路由（推薦主力）
 
 原理：為每類準備數條代表性 query，把它們嵌入成向量。分類 = 找最相似的範例。
@@ -106,12 +108,14 @@ class EmbeddingRouter:
         return self.labels[idx], score
 ```
 
+---
 ### 三個容易踩錯的點
 
 1. **取 max 而非 centroid。** Centroid 會被類別內的多樣性稀釋。`GLOBAL` 裡「總結」和「列出所有風險」的中心點可能誰都不像。
 2. **相似度分數天然就是 confidence。** 這是此法最大的隱藏優勢——LLM 自報的 confidence 不可信，這個可信。
 3. **門檻要用資料調。** 拿 100 條標註 query 掃 0.5→0.9，畫 accuracy vs coverage 曲線，選拐點。
 
+---
 ## 4.4 LLM structured output
 
 冷啟動最快，適合驗證 taxonomy 是否合理。
@@ -141,6 +145,7 @@ OUT_OF_SCOPE: 與知識庫無關。
 router_chain = prompt | llm.with_structured_output(RouteDecision)
 ```
 
+---
 ### `filters` 是划算的搭便車
 
 Router 已經在讀問句，順便抽出 `date_range`、`doc_type`、`document_ids` 幾乎不增加成本，卻省掉一次獨立的 filter extraction 呼叫。
@@ -148,6 +153,7 @@ Router 已經在讀問句，順便抽出 `date_range`、`doc_type`、`document_i
 > 「上個月那份財報裡的營收數字」
 > → `route=LOOKUP`, `filters={"date_range": "last_month", "doc_type": "financial"}`
 
+---
 ### Confidence 的取得
 
 LLM 自報的 confidence 普遍過度自信，不要用。替代方案：
@@ -156,6 +162,7 @@ LLM 自報的 confidence 普遍過度自信，不要用。替代方案：
 2. **Embedding similarity**：天然連續值 ← 推薦
 3. **一致性檢查**：temp=0 與 temp=0.7 各跑一次，不一致視為低信心（成本翻倍，只用於離線分析）
 
+---
 ## 4.5 混合式（實務最佳解）
 
 ```python

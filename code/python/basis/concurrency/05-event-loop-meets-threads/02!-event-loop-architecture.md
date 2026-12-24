@@ -11,18 +11,20 @@ Event loop 是所有非同步程式（FastAPI、LangGraph 應用）的核心引�
 
 它在**啟動 server 的那一刻**就開始跑，直到 server 關閉為止。
 
+---
 ### 一次 loop tick 的四個步驟
 
 ```mermaid
 graph TD
     A["1. Fetch Next Task<br/>從 Ready Queue 取出一個 task"] --> B["2. Execute Code<br/>一路跑到碰上 await 為止"]
-    B --> C["3. Pivot &amp; Archive<br/>把 task 移到 Waiting Pool<br/>立刻釋放 CPU thread"]
+    B --> C["3. Pivot & Archive<br/>把 task 移到 Waiting Pool<br/>立刻釋放 CPU thread"]
     C --> D["4. Check OS Signals<br/>把已被喚醒的 task 從 Pool<br/>搬回 Ready Queue"]
     D --> A
 ```
 
 重點在第 3 步：碰到 `await` 就把 task 丟去 Waiting Pool，thread **馬上**空出來，而不是卡在那裡等。
 
+---
 ### 處理 request 的流程
 
 當 client 打到你的 endpoint：
@@ -39,6 +41,7 @@ graph TD
 
 用 Uvicorn 啟動 FastAPI 時，它開一個 process、在該 process 的 main thread 上建立**唯一一個** event loop，所有 async endpoint 都走這條 thread。
 
+---
 ### 三個使用者同時打 LLM API 的樣子
 
 ```mermaid
@@ -66,6 +69,7 @@ graph TD
 
 三個 task 全部掛在 OS kernel 的 watchlist 上，loop thread 本身是空的。等待這件事是 **OS kernel 在做**，不是 Python thread 在做。
 
+---
 ### 時間軸：loop 實際上怎麼在三個人之間穿插
 
 ```mermaid
@@ -130,6 +134,7 @@ def cpu_bound_task():
 
 這兩種東西如果直接跑在 main event loop thread 上，**整個 application 會鎖死**。解法是：event loop 維護一個真正的 OS background thread pool，把這些問題 task 委派出去。
 
+---
 ### Handoff 的完整過程
 
 ```mermaid
@@ -189,7 +194,6 @@ def handle_sync():
 
 ---
 
----
 
 ## 其實有兩個 thread pool：asyncio default executor vs AnyIO
 
@@ -224,6 +228,7 @@ flowchart TB
 - `to_thread` 用的是 asyncio 的 pool，不會吃掉 AnyIO 的 40 個名額。
 - `def` endpoint 把 AnyIO pool 塞滿時，`to_thread` 仍然有自己的 thread 可用，反過來也一樣。
 
+---
 ### 不會跨 worker 借 thread
 
 開 `--workers N` 時，**每個 worker 都有自己的一套 event loop 和這兩個 pool**。worker 的 event loop 呼叫 `to_thread` 時，**只會用自己 process 裡的 thread**。
@@ -239,6 +244,7 @@ flowchart TB
 
 100 次裡，**跨 pid 的次數是 0**。原因是 thread 屬於 process，而 worker 之間的 memory 互相隔離，worker 1 看不到也用不到 worker 2 的 thread。
 
+---
 ### 總量估算
 
 ```
@@ -276,6 +282,7 @@ graph TD
     LB --> N2
 ```
 
+---
 ### A. Multi-Processing（繞開 Python 的 GIL）
 
 因為 Python 有 GIL（Global Interpreter Lock），同一個 process 內的多條 threads 沒辦法在不同 CPU core 上平行執行 Python bytecode。
@@ -285,11 +292,13 @@ graph TD
 - 8 核心的 server，就跑 8 個 Uvicorn worker process
 - 每個 process 擁有自己的 CPU core、Python interpreter、以及專屬的 event loop thread
 
+---
 ### B. 給同步程式碼的內部 Thread Pool
 
 - 用一般 `def`（沒有 async）定義的 endpoint，FastAPI 會自動把它丟進 **Starlette 內部 thread pool**（預設約 40 條）執行，而不是跑在 main event loop 上
 - 這樣 blocking 程式碼就不會把 async event loop 卡死
 
+---
 ### C. 水平叢集擴展（Horizontal Cluster Scaling）
 
 要服務到數億使用者，就把 application 容器化（Docker / Kubernetes），在 load balancer（AWS ALB、Nginx）後面橫向擴展到數十甚至數百台虛擬機。

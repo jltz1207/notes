@@ -38,6 +38,7 @@ def upgrade() \-\> None:
         'created\_by',  
         nullable=False  
     )  
+
 ---
 
 ## Change database

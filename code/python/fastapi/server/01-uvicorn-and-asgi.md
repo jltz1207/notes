@@ -10,6 +10,7 @@ related: ["[[Running Uvicorn]]", "[[Uvicorn Process and Event Loop Model]]", "[[
 
 > 查證日期：2026-09-18（uvicorn 0.53.0、FastAPI 0.141.1、Starlette 1.6.0、Python 3.14.4，下文 demo 皆實測）
 
+---
 ## TL;DR
 - **uvicorn 是 ASGI web server**：負責監聽 port、接收 TCP 連線、解析 HTTP，再把 request 交給 app。
 - **FastAPI 是 framework**：負責 routing、驗證、DI、產生 OpenAPI 文件，**本身不會監聽 port**。

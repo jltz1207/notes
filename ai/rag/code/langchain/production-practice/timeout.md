@@ -18,7 +18,6 @@
        [ Fallback LLM Call: Claude Sonnet ]
 ```
 
-## 
 
 ---
 
@@ -38,6 +37,7 @@ except TimeoutError:
     print("⏱️ The entire graph execution exceeded 5 seconds and was killed.")
 ```
 
+---
 ### with\_fallbacks()
 
 ```python

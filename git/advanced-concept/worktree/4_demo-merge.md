@@ -53,4 +53,4 @@ git worktree remove <proj-feature-a 的路徑>   # 有未 commit 的改動會拒
 git branch -d master-feature-a               # 移除 worktree 不會刪 branch，要另外刪
 ```
 
-`-d` 只會刪已 merge 的 branch；還沒 merge 會被拒絕，確定不要才用 `-D`。細節見 [1_concept.md](1_concept.md) §3.3。
+`-d` 只會刪已 merge 的 branch；還沒 merge 會被拒絕，確定不要才用 `-D`。細節見 [1_concept.md](1_concept.md) <u>Section 3.3</u>。

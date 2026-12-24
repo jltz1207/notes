@@ -11,6 +11,7 @@ related: ["[[Python asyncio]]", "[[Event Loop vs asyncio]]", "[[asyncio.gather]]
 - 對象
     - to_thread 是給「會 blocking 的 sync function」用的，而且主要是 I/O 類的 blocking。
 
+---
 ## TL;DR
 - `to_thread` 把 **blocking 的 sync function** 丟到 **worker thread** 執行，event loop 不會被卡住。
 - 傳入的是 **function 本身**，不是 function 的呼叫結果：`to_thread(f, x)`，不是 `to_thread(f(x))`。
@@ -29,15 +30,16 @@ event loop 只有一條 thread。coroutine 裡的 blocking call（`time.sleep`�
 flowchart LR
     subgraph Bad["❌ 直接呼叫 blocking function"]
         L1["Event Loop thread"] --> B1["requests.get()<br/>卡住 1.5s"]
-        B1 -.->|其他 task 全部停擺| X1["ticker / 其他 request"]
+        B1 -.->|"其他 task 全部停擺"| X1["ticker / 其他 request"]
     end
     subgraph Good["✅ asyncio.to_thread"]
-        L2["Event Loop thread"] -->|丟出去| W["Worker thread<br/>requests.get()"]
+        L2["Event Loop thread"] -->|"丟出去"| W["Worker thread<br/>requests.get()"]
         L2 --> T2["繼續跑其他 task"]
-        W -.->|完成後通知| L2
+        W -.->|"完成後通知"| L2
     end
 ```
 
+---
 ### 1.2 Demo：卡住 vs 不卡住
 
 - blocking_io 是一個sync 的function
@@ -87,6 +89,7 @@ good:
   tick 1.0
 ```
 
+---
 ### 1.3 典型用途
 
 | 情境 | 例子 |
@@ -117,6 +120,7 @@ result = await asyncio.to_thread(func, /, *args, **kwargs)  # Python 3.9+
 
 - `func` 拋出的 exception 會在 `await` 處重新拋出，可以直接 `try/except`。
 
+---
 ### 2.2 搭配 `gather` 同時跑多個
 
 ```python
@@ -148,6 +152,7 @@ async def to_thread(func, /, *args, **kwargs):
 2. 用 `functools.partial` 把 `kwargs` 包進去。
 3. 交給 `run_in_executor(None, ...)`，`None` 代表使用 **default `ThreadPoolExecutor`**。
 
+---
 ### 3.2 執行流程
 
 ```mermaid
@@ -166,6 +171,7 @@ sequenceDiagram
     L->>C: resume，拿到回傳值
 ```
 
+---
 ### 3.3 為什麼有 GIL 還能加速 I/O？
 
 > GIL 的完整說明見 [04-gil.md](../01-foundations/04-gil.md)。
@@ -174,6 +180,7 @@ sequenceDiagram
 - 但 blocking I/O（`time.sleep`、socket、檔案讀寫）**等待時會釋放 GIL**。
 - 所以多條 thread 的**等待時間可以重疊**，道理和 [[asyncio.gather]] 的 concurrency 一樣。
 
+---
 ### 3.4 Default thread pool
 
 | 項目 | 說明 |
@@ -186,8 +193,9 @@ sequenceDiagram
 
 > [!note] 在 FastAPI 裡，這不是唯一的 thread pool
 > `def` endpoint 走的是另一個 **AnyIO thread pool**（上限 40），和 `to_thread` 的 pool 互不共用；開多個 uvicorn worker 時，每個 worker 各有一套，也不會跨 worker 借用 thread。
-> 詳見 [02-event-loop-architecture.md](02-event-loop-architecture.md) 的「其實有兩個 thread pool」一節。
+> 詳見 [02!-event-loop-architecture.md](02!-event-loop-architecture.md) 的「其實有兩個 thread pool」一節。
 
+---
 ### 3.5 `contextvars` 會被帶進 thread
 
 ```python
@@ -210,6 +218,7 @@ asyncio.run(main())
 > logging 的 request ID、tracing context 等，在 worker thread 內依然讀得到。
 > 直接用 `run_in_executor` **不會**自動複製 context。
 
+---
 ### 3.6 `to_thread` vs `run_in_executor`
 
 | | `asyncio.to_thread` | `loop.run_in_executor` |
@@ -265,6 +274,7 @@ async def main():
 > - process pool 的 function 和參數必須可以 **pickle**（通常要是 module-level function）。
 > - NumPy 等 C extension 在運算時可能釋放 GIL，這種情況 thread 仍有效果。
 
+---
 ### 4.2 ⚠️ cancel 不會停止 thread
 
 Python 無法強制終止 thread。cancel 只是讓 `await` 端不再等待，**function 仍會跑完**。
@@ -320,6 +330,7 @@ async def main():
 
 另一個做法：盡量給底層 blocking call 設 timeout（例如 `requests.get(url, timeout=10)`），避免 thread 無限期卡住。
 
+---
 ### 4.3 ⚠️ thread safety
 
 worker thread 和 event loop 是**不同的 thread**，存取共享狀態時可能出現 race condition。
@@ -342,6 +353,7 @@ def increment():
         counter += 1
 ```
 
+---
 ### 4.4 ⚠️ thread pool 有上限
 
 default pool 只有 `min(32, cpu_count + 4)` 個 worker，超過的任務會**排隊**。
@@ -398,6 +410,7 @@ await asyncio.to_thread(blocking_io, 1)
 
 和 [[asyncio.gather]] 的「先 `await` 再傳入」屬於同一類錯誤：**傳進去的應該是「待執行的東西」，而不是結果**。
 
+---
 ### 5.2 傳入 async function
 
 ```python
@@ -412,6 +425,7 @@ print(result)   # <coroutine object fetch at 0x...>
 
 async function 直接 `await fetch()` 即可，不需要 `to_thread`。
 
+---
 ### 5.3 忘記 `await`
 
 ```python
@@ -427,12 +441,12 @@ asyncio.to_thread(blocking_io, 1)   # BUG: nothing runs
 ```mermaid
 flowchart TD
     Q{"要在 async 程式中<br/>執行什麼？"}
-    Q -->|I/O，有 async library| A["直接 await async library"]
-    Q -->|I/O，只有 sync 版本| B["asyncio.to_thread"]
-    Q -->|CPU-bound 計算| C["run_in_executor +<br/>ProcessPoolExecutor"]
+    Q -->|"I/O，有 async library"| A["直接 await async library"]
+    Q -->|"I/O，只有 sync 版本"| B["asyncio.to_thread"]
+    Q -->|"CPU-bound 計算"| C["run_in_executor +<br/>ProcessPoolExecutor"]
     B --> D{"數量很多？"}
-    D -->|是| E["自訂 executor /<br/>Semaphore 限流"]
-    D -->|否| F["直接用 default pool"]
+    D -->|"是"| E["自訂 executor /<br/>Semaphore 限流"]
+    D -->|"否"| F["直接用 default pool"]
 ```
 
 ---

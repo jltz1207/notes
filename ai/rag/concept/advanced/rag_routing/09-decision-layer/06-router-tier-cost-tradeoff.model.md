@@ -15,6 +15,7 @@ last_reviewed: 2026-08-07
 
 適用於已經有至少兩種 router 實作可選、且各自有實測 accuracy/延遲數據時(見 [[03-cascade-router-eval.log]])。不適用於只有一種實作、尚未有比較對象的階段。
 
+---
 ## 公式與輸入變數
 
 ```
@@ -41,6 +42,7 @@ def tier_upgrade_worth_it(
     }
 ```
 
+---
 ## 計算範例
 
 假設從 embedding router(accuracy 82%)升級到 LLM router(accuracy 91%),平均誤判代價(依成本矩陣加權)是 5 個單位,LLM 呼叫比 embedding 貴 0.02 單位/次,每天 10,000 次呼叫:
@@ -58,6 +60,7 @@ def tier_upgrade_worth_it(
 
 > [VERIFY]: `delta_accuracy=0.09`(82%→91%)與 `avg_misroute_cost=5` 都是示範數字,需要用 [[03-cascade-router-eval.log]] 與 [[02-misclassification-cost-matrix.model]] 的真實數字替換;若兩層 router 的 accuracy 差距其實很小(例如 1–2%),結論可能完全相反——這個公式對 `delta_accuracy` 高度敏感,不能只憑印象估計。
 
+---
 ## 與其他決策模型的關係
 
 - 消費 [[02-misclassification-cost-matrix.model]] 的權重與 [[03-cascade-router-eval.log]] 的實測 accuracy/延遲

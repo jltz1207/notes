@@ -10,36 +10,43 @@
 
 達不到就是 taxonomy 有問題，不是模型有問題。
 
+---
 ## 3.2 通用類別參考
 
 以文件問答型系統為例：
 
+---
 ### `LOOKUP` — 事實檢索 (一般rag)
 - 例：「合約的付款期限是多久」「Q3 營收多少」
 - 特徵：答案在少數幾個 chunk，scope 明確
 - 下游：hybrid → rerank → generate with citations
 - **這是 default route**
 
+---
 ### `GLOBAL` — 全域／摘要
 - 例：「總結這份文件」「共同主題是什麼」「列出所有風險點」
 - 特徵：需涵蓋整份／整組文件，top-k 本質不足
 - 下游：document summary index / map-reduce
 - ⚠️ 最常見漏洞，收益最大的第一個分支
 
+---
 ### `METADATA` — 結構化查詢
 - 例：「我上週上傳了哪些檔案」「有幾份文件」
 - 特徵：答案在 DB metadata，不在文件內容
 - 下游：參數化 SQL
 
+---
 ### `MULTI_HOP` — 需拆解
 - 例：「A 的結論和 B 的數據有沒有矛盾」「比較三份提案」
 - 特徵：需多次檢索，後續 query 依賴前次結果
 - 下游：decomposition + 迭代（唯一需要 agentic 的分支）
 
+---
 ### `OUT_OF_SCOPE` — 超出範圍
 - 例：「今天天氣」「幫我寫詩」
 - 下游：直接回覆，零檢索
 
+---
 ### `META` — 系統性問題
 - 例：「你能做什麼」「你怎麼找到這答案的」
 - 下游：固定回覆或回傳 trace
@@ -50,6 +57,7 @@
 
 - 因為缺 context。這是**雞生蛋問題**，解法不是加類別，而是在 router 前加一層（見 [Pre-router：對話歷史處理](../04-engineering/langgraph-implementation.md#62-pre-router對話歷史處理)）。
 
+---
 ### `FOLLOW_UP`
 - 指「無法獨立理解、必須依賴對話歷史才能解釋」的問句
 
@@ -77,6 +85,7 @@
 
 第 4 步最重要：**分群是依語意，但 taxonomy 要依處理路徑。** 兩群語意不同但都走標準 RAG，就該合併。
 
+---
 ## 3.4 設計原則
 
 | 原則 | 說明 |

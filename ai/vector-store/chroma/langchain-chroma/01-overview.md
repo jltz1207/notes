@@ -13,6 +13,7 @@ In a production-ready **FastAPI** application, you rarely want LangChain to be i
 | **Complex Search/RAG** | LangChain | It handles the embedding, chunking, and similarity math automatically. |
 | **Admin/Cleanup** | Native Client | For deleting collections or counting total vectors across the whole system. |
 
+---
 ## Basic Code Pattern (to learn the flow)
 
 ```python
@@ -42,12 +43,14 @@ print(f"Total Vectors: {native_client.get_collection('salary_data').count()}")
 results = vector_db.similarity_search("How much does a senior dev make?")
 ```
 
+---
 ## The Relationship: Vector DB vs. Vector Store
 
 **Vector Database (The Engine):** This is the entire software system (like ChromaDB, Pinecone, or Weaviate). It handles the hard drive storage, the HNSW indexing math, and the security.
 
 **Vector Store (The Component):** This is the LangChain-specific abstraction. It is the "plug-in" that allows LangChain to talk to the database. When you code `vector_store = Chroma(...)`, you are creating a **Vector Store object that points to a specific collection inside the Vector Database**.
 
+---
 ## Single Source
 
 The biggest reason to work this way is that **ChromaDB is a file-based database**.
@@ -55,6 +58,7 @@ If you have one script trying to open the database using the Native Client and a
 
 By passing the `native_client` directly into LangChain, you ensure that only **one connection** is open at a time. This prevents your FastAPI app from crashing when multiple users try to access the knowledge base at once.
 
+---
 ### Code (Single Source)
 
 ```python

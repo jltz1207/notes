@@ -56,6 +56,8 @@ default via 172.20.16.1 dev eth0 proto kernel
 67.215.176.18 via 172.20.16.1 dev eth0
 ```
 
+<br/>
+
 > **為什麼是 `0.0.0.0/1` + `128.0.0.0/1`**：
 >
 > - OpenVPN 不改 `default` route，改成加兩條 `/1` 合起來涵蓋整個 IPv4。

@@ -70,6 +70,8 @@ C:\Users\jthlee\Documents\Jason-storage\notes\ai\agent -> C--Users-jthlee-Docume
 - `-` 本身也是非英數字元，但換成 `-` 結果不變，所以 `Jason-storage` 保持原樣。
 - `.claude` 的 `.` 加上前面的 `\` 變成 `--claude`。
 
+<br/>
+
 > **為什麼 notes 開頭是小寫 `c`**：
 >
 > 第一次在 notes 開 session 時，cwd 的磁碟代號就是小寫 `c:`。

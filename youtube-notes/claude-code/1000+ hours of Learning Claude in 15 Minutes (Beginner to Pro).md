@@ -10,6 +10,7 @@ status: draft
 
 > 講者自稱用了 Claude 超過 1,000 小時，每天用來建工具、跑 workflow，甚至用來創辦百萬美元級的公司。本片把 Claude 用戶分成六個等級，每級給出做法和 pro tip。
 
+---
 ## 六個等級總覽 (00:00)
 
 ```mermaid
@@ -30,6 +31,7 @@ flowchart LR
 | 5 | Builder | 直接交付軟件 | Claude Code（loops／tools／apps）、plan mode、remote control |
 | 6 | Agent Orchestrator | 變成基礎設施 | 主 agent + sub agents + Telegram、critique agent |
 
+---
 ## Level 1：Amateur（業餘者） (00:23)
 
 **特徵**：把 Claude 當高級 Google 搜尋 —— 問一個問題、拿到回應、關掉分頁。沒有記憶、沒有 Projects，Claude 不知道你在做甚麼。大概只用了 Claude **5%** 的能力，「像用 NASA 超級電腦算 2 + 2」。
@@ -41,12 +43,14 @@ flowchart LR
 | 1. 讓 Claude 先訪問你 | 「Before you answer, ask me any questions that you need to perform this task properly.」 | Claude 會問出它需要的 context，答案更好 |
 | 2. 讓 Claude 檢查自己的工作 | 每次說「Check your work.」 | 它會抓到自己的錯誤（雖然它本該一開始就做好），輸出更好 |
 
+---
 ## Level 2：Regular（常規用戶） (01:17)
 
 要停止每次都從零開始 —— 讓 Claude 有**持久記憶**。
 
 **特徵**：把 Claude 當**工作區**，而不只是聊天。按角色、按項目（initiative）、按客戶、按 workflow 開 **Projects**，Claude 每次都記得你是誰，產出越來越好。
 
+---
 ### 設定步驟
 
 ```mermaid
@@ -61,6 +65,7 @@ flowchart TB
 
 **講者的例子**：做 YouTube 影片有一個專用 Project，files 裏放了 voice document（說話風格）、branding document、過往喜歡的腳本範例。之後只需給方向、按 enter，Claude 就按他過去的方式產出 outline。
 
+---
 ### Pro tip：再加一份 system prompt
 
 讓 AI 訪問你，為某個**特定 workflow** 生成 system prompt。
@@ -74,6 +79,7 @@ flowchart TB
 
 > 講者推廣：他的「AI company OS」playbook（把 AI 整合進公司每個部門），在 Instagram DM「YouTube OS」免費索取。
 
+---
 ## Level 3：Integrator（整合者） (04:21)
 
 **特徵**：把 Claude 接到**工作真正所在的工具**（Gmail、Calendar、Drive、Slack、Notion），不再在多個工具和分頁間來回跳。「為甚麼要把 email 複製貼上到 Claude？直接叫 Claude 去拿就好。」Integrator **不離開 Claude**，在裏面完成工作，再把結果送到該去的地方。
@@ -91,16 +97,19 @@ flowchart TB
 - 「看我的 email，告訴我需要知道甚麼。」
 - 「我是公司 CEO，掃描過去一週的 Slack，給我 CEO 級別的公司全貌。」
 
+---
 ### Pro tip：Claude in Chrome
 
 安裝 **Claude in Chrome**（瀏覽器擴充），講者整天都在用：讓 chat 寫好操作指令 → 複製 → 貼到某網站上的 Claude in Chrome → 按 enter，它就去把工作做完。
 
 但在這個等級，Claude 仍然只是在「幫你」。
 
+---
 ## Level 4：Operator（操作者） (06:38)
 
 **特徵**：從「做事的人」變成「指揮的人」（doer → director）。這是 **human in the loop**：你設定會自行運行的任務，只負責審閱和批准。從「使用」Claude 變成「部署」Claude 去解決問題。
 
+---
 ### 三種部署方式
 
 | # | 方式 | 說明 |
@@ -116,6 +125,7 @@ flowchart TB
 
 **排程例子**：每晚 **8 點**收到一則訊息，根據 email 和 calendar 列出明天要做的一切，像有個 chief of staff（他確實有一位，但不需要她做這件事）。設定一次，每晚自動運行，有需要時可以及早調整明天的安排。
 
+---
 ### Pro tip：Skill chaining（串連 skills）
 
 ```mermaid
@@ -127,6 +137,7 @@ flowchart LR
 
 每個 skill 就像獨立打包的小型天才 agent，串在一起產出結果；整條 pipeline 都由串連的 skills 組成。
 
+---
 ## Level 5：Builder（建造者） (09:34)
 
 Schedules 和 skills 只能自動化**現有**工具；如果工具還不存在呢？
@@ -135,6 +146,7 @@ Schedules 和 skills 只能自動化**現有**工具；如果工具還不存在�
 
 **特徵**：用 **Claude Code** 寫代碼，建自訂 app、dashboard、內部工具。Claude 不再只是回答問題或設定 skills，而是**交付軟件**。講者稱到達這一級的人只佔人口 **0.04%**。
 
+---
 ### Claude Code 的三類建造
 
 | 類別 | 性質 | 說明 |
@@ -145,6 +157,7 @@ Schedules 和 skills 只能自動化**現有**工具；如果工具還不存在�
 
 **例子**：講者的 house manager Betty 不是程序員，卻建了一套系統，管理他和太太個人生活的所有 workflow：車、房地產、投資、預算等。「在 AI 世界，**英語就是新的程式語言**。」
 
+---
 ### Pro tip：Plan mode
 
 講者 **100%** 在建任何東西前都先用 plan mode：
@@ -156,10 +169,12 @@ Schedules 和 skills 只能自動化**現有**工具；如果工具還不存在�
 
 很多人抱怨做 AI app 成本太高，原因是**沒有事先規劃**；先 plan 能省很多錢。
 
+---
 ### Pro tip plus plus：Claude Code Remote Control
 
 講者每次離開電腦都用：在寫代碼的 terminal 輸入 `/remote-control`，就會連到手機上的 Claude app，可以繼續寫代碼。他試過三四次邊騎山地車邊在手機上寫代碼（結果有一次過彎時前輪打滑摔車受傷）。
 
+---
 ## Level 6：Agent Orchestrator（Agent 編排者） (12:13)
 
 上一級是學會建工具，這一級是學會**建團隊成員**。
@@ -171,6 +186,7 @@ Schedules 和 skills 只能自動化**現有**工具；如果工具還不存在�
 | 你的角色 | 審閱、批准每個任務 | 不參與工作本身，只在上層監督 |
 | Claude 的定位 | 被部署的工具 | 基礎設施 |
 
+---
 ### 建 agent 的思考框架
 
 講者不教某一種建法，而是給一個框架：
@@ -191,10 +207,12 @@ flowchart TB
 
 **平台**：講者用自己的平台 **Apex**（apex.host），但直接用 Claude 也能做到；Apex 背後的主 agent model 就是 Claude，Apex 只是令它更安全、更容易互動。
 
+---
 ### Pro tip：Critique agent
 
 主 agent 會請 **critique agent** 審閱 copywriting、research 等產出 → critique agent 列出改進意見交回 → 主 agent 重做 → 確保拿到最佳產出。
 
+---
 ## 結語：30 天挑戰 (14:21)
 
 多數人只是在「收集」Claude 功能（「這個我用過、那個我用過」），卻沒有把它們變成習慣。

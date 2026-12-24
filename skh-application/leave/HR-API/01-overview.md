@@ -121,7 +121,7 @@ flowchart TD
     A["GET /api/grantLeave?apiKey=...&nextExecuteDate=2026-03-29"] --> C["ExecuteScheduleJob.ExecuteQueryJob()"]
     B["GET /api/leaveCalculation?staffIDString=1234&lastWorkingDate=2026-12-31&joinedDate=2016-01-30"] --> C
     C -->|"讀 SCHEDULE_JOB_AL_SKH 的 NextExecDate"| D["ScheduledJobService.CalculateLeave()"]
-    D -->|"while calcDate <= lastWorkingDate，每日一次"| E["LeaveScheduledJobService.execute()"]
+    D -->|"while calcDate 小於或等於 lastWorkingDate，每日一次"| E["LeaveScheduledJobService.execute()"]
     E --> F["AlScheduledJobSkhService: filter / grantLeave / grantLeaveWithProRata"]
     D -->|"只有 SCHEDULE_JOB_AL_SKH：每日 save"| G["LeaveRepository.saveLeaveUpdatingCollectionModel()"]
     D -->|"只有 SCHEDULE_JOB_AL_SKH"| H["HRM_SC_SCHEDULE_CONTROL: Processing → Waiting / Failed"]

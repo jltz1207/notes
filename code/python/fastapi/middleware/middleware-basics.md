@@ -1,9 +1,11 @@
 # Middleware
 
+---
 # Middleware
 
 - is a function that runs for every single request beforereaching path operation
 
+---
 ## Lifecycle
 
 When a request hits your FastAPI server, it follows this exact sequence:
@@ -13,6 +15,7 @@ When a request hits your FastAPI server, it follows this exact sequence:
 3. **Processing:** Your route function (e.g., `@app.get("/")`) does its work and generates a response.
 4. **Response Phase:** The response travels back *through* the middleware. The middleware can now modify the response (like adding custom security headers or timing the execution) before the user sees it.
 
+---
 ## Structure
 
 ```python
@@ -36,6 +39,7 @@ async def add_process_time_header(request: Request, call_next):
     return response
 ```
 
+---
 ## Middleware vs. Dependencies
 
 | Feature | Middleware | Dependencies (`Depends`) |
@@ -45,6 +49,7 @@ async def add_process_time_header(request: Request, call_next):
 | **Complexity** | Harder to access DB or specific route logic. | Easy access to DB, Auth, and path parameters. |
 | **Response** | Can easily modify the outgoing Response object. | Not designed to modify the Response object directly. |
 
+---
 ## CORS Middleware
 
 - predefined by fastapi

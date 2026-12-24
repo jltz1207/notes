@@ -173,6 +173,8 @@ where spi_seq_num = @spiSeqNum
 
 重設後 AL 那行的 `init_dt` 和 `next_init_dt` 都是入職日，兩者相等。下一次 AL job 的 `handleNewBalance()` 會當它是新的 balance，由 `cal_start_dt` 重新計算四個日期（見 [../AL/annual-leave-init-date.md](../AL/annual-leave-init-date.md) <u>Section 1.2</u>）。
 
+<br/>
+
 > **例如** -> 入職日改成 2007-06-11：
 >
 > | 時間點 | `init_dt` | `next_init_dt` | `forfeit_dt` | `next_forfeit_dt` |
@@ -184,6 +186,8 @@ where spi_seq_num = @spiSeqNum
 > - `下一次 AL job` 後那一行是按 `handleNewBalance()` 的公式推算的，未實測。
 >
 > - 除了 createStaff 再按 Save，修改入職日時 `viewStaffProfile.aspx.cs:2479` 也會呼叫它。
+
+<br/>
 
 > **甚麼時候會呼叫 `updateStaffLeaveBalance()`**（兩處都要已有 balance）
 >

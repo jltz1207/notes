@@ -55,6 +55,7 @@ flowchart TB
     P1 <-->|"IPC（pipe、queue、socket）"| P2
 ```
 - event loop 只用一條 thread 做排程和執行 coroutine；blocking 的工作交給旁邊的 worker thread
+
 ---
 
 ## 2. 比較

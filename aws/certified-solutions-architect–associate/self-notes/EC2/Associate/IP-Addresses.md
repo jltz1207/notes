@@ -1,6 +1,5 @@
 # Private IP vs Public IP vs Elastic IP
 
----
 ## 比較
 
 | | **Private IP** | **Public IP** | **Elastic IP** |

@@ -55,7 +55,7 @@ sequenceDiagram
 
 > [!important] 只能在 `await` 處被取消
 > 如果 task 正在跑一段沒有 `await` 的 CPU 迴圈，`cancel()` 要等它碰到下一個 `await` 才會生效。
-> `to_thread` 的 worker thread 更是**完全不會被中斷**，見 [[asyncio.to_thread]] §4.2。
+> `to_thread` 的 worker thread 更是**完全不會被中斷**，見 [[asyncio.to_thread]] <u>Section 4.2</u>。
 
 ---
 
@@ -110,6 +110,7 @@ async def main():
 - `asyncio.timeout(None)` 表示不設限；可以用 `cm.reschedule(new_deadline)` 延長。
 - `asyncio.timeout_at(when)`：指定絕對時間（`loop.time()` 基準）。
 
+---
 ### 3.2 `asyncio.wait_for()`
 
 ```python
@@ -143,7 +144,7 @@ async def main():
 ```
 
 - 外層被 cancel 時，只有「等待」被取消，**被 shield 的 task 繼續跑**。
-- 要保留被 shield 的 task 的 reference，否則它可能被 garbage collect（同 [[Task and Future]] §4）。
+- 要保留被 shield 的 task 的 reference，否則它可能被 garbage collect（同 [[Task and Future]] <u>Section 4</u>）。
 - 適用：寫入 DB、扣款這類「開始了就要做完」的操作。
 
 ---
@@ -153,10 +154,10 @@ async def main():
 ```mermaid
 flowchart TB
     R["uvicorn 收到 client 斷線 / 關機"] -->|cancel| H["endpoint handler task"]
-    H -->|CancelledError 傳到 await 處| G["async with TaskGroup"]
+    H -->|"CancelledError 傳到 await 處"| G["async with TaskGroup"]
     G -->|cancel| T1["task 1"]
     G -->|cancel| T2["task 2"]
-    T1 & T2 -->|finally 清理| C["關閉連線、釋放資源"]
+    T1 & T2 -->|"finally 清理"| C["關閉連線、釋放資源"]
 ```
 
 取消是**由外往內**傳遞的：外層 task 被 cancel → 它正在 `await` 的東西被 cancel → 一路傳到最內層。每一層用 `finally` 清理自己的資源即可。

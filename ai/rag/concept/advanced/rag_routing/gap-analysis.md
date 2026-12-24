@@ -42,6 +42,7 @@
 
 獨立於現有筆記，圍繞「這個路由決策值不值得做、做得對不對、錯了怎麼辦」展開。
 
+---
 ### 1. 問題可分性理論
 - 1.1 Taxonomy 可分性驗證——inter-annotator agreement 作為 taxonomy 品質的必要條件（非模型能力上限）
 - 1.2 類別粒度的過/欠擬合——「每類必須有獨立下游處理路徑」作為唯一合類/拆類判準
@@ -50,6 +51,7 @@
 - 1.5 上下文依賴類別的消歧（FOLLOW_UP/指代消解）——為何不該是一個 route，而應是 router 前的獨立轉換步驟
 - 1.6 Query 複雜度分類作為獨立決策軸——「要不要檢索」與「往哪裡檢索」的解耦（Adaptive-RAG 式）
 
+---
 ### 2. 決策粒度與時機
 - 2.1 Static vs Dynamic（Agentic）決策的形式化判準——「正確路徑是否可由 query 本身唯一決定」，及其對延遲/成本/可測試性的影響
 - 2.2 Pre-retrieval / Post-retrieval / Iterative 三種決策時機的成本-效益比較
@@ -58,6 +60,7 @@
 - 2.5 路由對象的正交性——Data source / Index / Prompt / Model / Tool 五種對象共享同一決策框架，但成本結構與可觀測性不同
 - 2.6 Model routing（RouteLLM 式）在 Ollama/Gemini 混用場景下的具體決策設計
 
+---
 ### 3. 成本模型
 - 3.1 誤判成本矩陣的建構方法——為每組（真實類別, 預測類別）標定不對稱代價，而非只看 overall accuracy
 - 3.2 拒答（refuse/OUT_OF_SCOPE）在成本模型中的特殊地位
@@ -66,6 +69,7 @@
 - 3.5 Router 自身邊際成本 vs 節省的下游成本的損益平衡點
 - 3.6 隱性 router（既有 per-tenant/collection 隔離機制）的成本模型——新 router 必須在期望成本上顯著優於既有機制才值得上線
 
+---
 ### 4. 度量與驗證方法論
 - 4.1 Router-only eval 與 end-to-end RAG eval 的解耦——「router 錯誤會偽裝成 retrieval 錯誤」
 - 4.2 Confusion matrix 作為診斷工具——從混淆對反推 taxonomy 缺陷或訓練資料缺陷
@@ -75,6 +79,7 @@
 - 4.6 CI 回歸與 drift 偵測——router_version 追蹤、accuracy 掉幅門檻的可歸因性
 - 4.7 Confidence 校準與可信度來源的選擇——LLM 自報信心 vs embedding similarity vs logprobs
 
+---
 ### 5. 系統性容錯與降級
 - 5.1 Default route 的選擇邏輯——為何 fallback 該是標準 RAG 而非拒答
 - 5.2 NoOp/直通模式作為架構強制項——讓「有 router」與「無 router」共用同一條程式碼路徑
@@ -84,6 +89,7 @@
 - 5.6 Agentic 分支失控的護欄設計——recursion limit、token/成本上限、去重、全域 timeout
 - 5.7 上線策略作為風險遞增的階梯——shadow mode → 單分支 → 逐步開放，每階段的具體晉級指標
 
+---
 ### 6. 決策同構性（跨路由對象）
 - 6.1 Query routing 與 Model routing 的決策框架同構性
 - 6.2 Tool routing/Agent 選工具與 RAG 選子系統的同一本質
@@ -95,41 +101,41 @@
 
 | # | Canonical 概念 | 狀態 | 缺什麼 / 在哪 |
 |---|---|---|---|
-| 1.1 | Taxonomy 可分性驗證 | COVERED_SHALLOW | `01-taxonomy/01-query-taxonomy-design.md` §3.1/3.4 有一致率>90%判準，缺可運行程式碼與「一致率未達標時如何修正」的真實案例 |
-| 1.2 | 類別粒度過/欠擬合 | COVERED_SHALLOW | `01-taxonomy/01-query-taxonomy-design.md` §3.4 + `07-anti-patterns` 有規則，但「12 類 accuracy 崩潰」無真實數字佐證 |
-| 1.3 | 分群→taxonomy 轉換方法論 | COVERED_SHALLOW | `01-taxonomy/01-query-taxonomy-design.md` §3.3 有步驟，缺 clustering 程式碼與真實 200–500 條 query 跑出的結果 |
+| 1.1 | Taxonomy 可分性驗證 | COVERED_SHALLOW | `01-taxonomy/01-query-taxonomy-design.md` <u>Section 3.1</u>/<u>Section 3.4</u> 有一致率>90%判準，缺可運行程式碼與「一致率未達標時如何修正」的真實案例 |
+| 1.2 | 類別粒度過/欠擬合 | COVERED_SHALLOW | `01-taxonomy/01-query-taxonomy-design.md` <u>Section 3.4</u> + `07-anti-patterns` 有規則，但「12 類 accuracy 崩潰」無真實數字佐證 |
+| 1.3 | 分群→taxonomy 轉換方法論 | COVERED_SHALLOW | `01-taxonomy/01-query-taxonomy-design.md` <u>Section 3.3</u> 有步驟，缺 clustering 程式碼與真實 200–500 條 query 跑出的結果 |
 | 1.4 | 複合/跨類輸出型態 | COVERED_SHALLOW | `01-taxonomy/00-classification-dimensions.md` 維度四僅描述，無 execution-plan 實作 |
-| 1.5 | FOLLOW_UP 消歧步驟 | COVERED_SHALLOW | `04-engineering/langgraph-implementation.md` §6.2 只有文字描述的啟發式規則，無 code、無評估數據 |
+| 1.5 | FOLLOW_UP 消歧步驟 | COVERED_SHALLOW | `04-engineering/langgraph-implementation.md` <u>Section 6.2</u> 只有文字描述的啟發式規則，無 code、無評估數據 |
 | 1.6 | Query 複雜度獨立決策軸 | COVERED_SHALLOW | `03-advanced-techniques/00-adaptive-rag.md` 是 STUB（52字），自陳「深入學習待補」 |
 | 2.1 | Static vs Dynamic 形式化判準 | COVERED_SHALLOW | `01-taxonomy/00-classification-dimensions.md` 維度三最完整，但缺誤判情境（選錯 static/agentic 的代價）與真實案例 |
 | 2.2 | Pre/Post/Iterative 時機成本效益 | COVERED_SHALLOW | `01-taxonomy/00-classification-dimensions.md` 維度一 + `01-crag.md`（STUB） |
-| 2.3 | Cascade 分層退火設計 | COVERED_SHALLOW | `02-implementation/routing-methods.md` §4.5，全庫最扎實一段（有完整 code + 延遲估計），僅缺 EVIDENCE_TYPE 要求的真實誤判案例 |
+| 2.3 | Cascade 分層退火設計 | COVERED_SHALLOW | `02-implementation/routing-methods.md` <u>Section 4.5</u>，全庫最扎實一段（有完整 code + 延遲估計），僅缺 EVIDENCE_TYPE 要求的真實誤判案例 |
 | 2.4 | Reflection vs 外掛決策取捨 | COVERED_SHALLOW | `03-advanced-techniques/02-self-rag.md` 是 STUB（56字） |
 | 2.5 | 路由對象正交性 | COVERED_SHALLOW | `01-taxonomy/00-classification-dimensions.md` 維度五有表格，但 Index/Prompt/Tool routing 均只有一行帶過 |
 | 2.6 | Model routing 在 Ollama/Gemini 場景的應用 | MISSING | 僅 `00-classification-dimensions.md` 維度五提及 RouteLLM「值得注意」，未連結到 AsistAi 實際的 Ollama+Gemini 混用場景，無成本模型、無 code |
-| 3.1 | 誤判成本矩陣建構方法 | COVERED_SHALLOW | `05-evaluation/00-evaluation-and-metrics.md` §7.4 有方向性排序表，缺量化權重公式 |
-| 3.2 | 拒答代價特殊地位 | COVERED_SHALLOW | 散見 `00-evaluation-and-metrics.md` §7.4 + `00-production-considerations.md` §8.6 + `anti-patterns.md`，有共識但未整合成單一決策規則 |
-| 3.3 | Threshold accuracy-coverage curve | MENTIONED_ONLY | `02-implementation/routing-methods.md` §4.3 與 `00-production-considerations.md` §8.1 各一句話提及方法，從未真正跑出一條 curve |
+| 3.1 | 誤判成本矩陣建構方法 | COVERED_SHALLOW | `05-evaluation/00-evaluation-and-metrics.md` <u>Section 7.4</u> 有方向性排序表，缺量化權重公式 |
+| 3.2 | 拒答代價特殊地位 | COVERED_SHALLOW | 散見 `00-evaluation-and-metrics.md` <u>Section 7.4</u> + `00-production-considerations.md` <u>Section 8.6</u> + `anti-patterns.md`，有共識但未整合成單一決策規則 |
+| 3.3 | Threshold accuracy-coverage curve | MENTIONED_ONLY | `02-implementation/routing-methods.md` <u>Section 4.3</u> 與 `00-production-considerations.md` <u>Section 8.1</u> 各一句話提及方法，從未真正跑出一條 curve |
 | 3.4 | 「不路由」期望成本顯式運算 | **MISSING** | 僅 `appendix/00-decision-cards.md` 的定性經驗法則（「佔比>15%→要」），沒有任何 E[cost] 公式或數值比較框架 |
-| 3.5 | Router 邊際成本 vs 下游節省的損益平衡 | MISSING | `00-production-considerations.md` §8.2 只有「用最便宜模型」等定性建議，無損益平衡計算 |
+| 3.5 | Router 邊際成本 vs 下游節省的損益平衡 | MISSING | `00-production-considerations.md` <u>Section 8.2</u> 只有「用最便宜模型」等定性建議，無損益平衡計算 |
 | 3.6 | 既有隱性 router 的成本模型 | **MISSING** | 全庫完全未討論 AsistAi 現有的 per-user collection + `knowledge_base_id` filter 這個既有機制的準確率/成本/失敗模式 |
-| 4.1 | Router-only eval 解耦 | COVERED_SHALLOW | `00-evaluation-and-metrics.md` §7.1 論述清楚，例子（「30% 的 GLOBAL 被誤判」）是假想而非真實觀測 |
-| 4.2 | Confusion matrix 診斷工具 | COVERED_SHALLOW | `00-evaluation-and-metrics.md` §7.3/7.5，全部是假想範例，無真實 confusion matrix |
-| 4.3 | 標註資料集建構與規模估計 | COVERED_SHALLOW | `00-evaluation-and-metrics.md` §7.2 + `00-four-week-plan.md` 有「每類 20 條」「100 條」等經驗數字，無統計依據 |
-| 4.4 | A/B / shadow 對照實驗設計 | COVERED_SHALLOW | `00-production-considerations.md` §8.5 + `00-four-week-plan.md` Week2 有流程，缺顯著性判斷方法 |
+| 4.1 | Router-only eval 解耦 | COVERED_SHALLOW | `00-evaluation-and-metrics.md` <u>Section 7.1</u> 論述清楚，例子（「30% 的 GLOBAL 被誤判」）是假想而非真實觀測 |
+| 4.2 | Confusion matrix 診斷工具 | COVERED_SHALLOW | `00-evaluation-and-metrics.md` <u>Section 7.3</u>/<u>Section 7.5</u>，全部是假想範例，無真實 confusion matrix |
+| 4.3 | 標註資料集建構與規模估計 | COVERED_SHALLOW | `00-evaluation-and-metrics.md` <u>Section 7.2</u> + `00-four-week-plan.md` 有「每類 20 條」「100 條」等經驗數字，無統計依據 |
+| 4.4 | A/B / shadow 對照實驗設計 | COVERED_SHALLOW | `00-production-considerations.md` <u>Section 8.5</u> + `00-four-week-plan.md` Week2 有流程，缺顯著性判斷方法 |
 | 4.5 | 統計顯著性與樣本量 | **MISSING** | 全庫無任何討論；直接關係到 ACTIVE_DELIVERABLE 的 50–100 條 eval set 是否有統計意義 |
-| 4.6 | CI 回歸與 drift 偵測 | COVERED_SHALLOW | `00-evaluation-and-metrics.md` §7.6 + `00-production-considerations.md` §8.4，門檻「掉 3%」無依據來源，無 CI pipeline 程式碼 |
-| 4.7 | Confidence 校準比較 | COVERED_SHALLOW | `routing-methods.md` §4.4 列舉三種方法，無比較實驗、無真實分佈數據 |
+| 4.6 | CI 回歸與 drift 偵測 | COVERED_SHALLOW | `00-evaluation-and-metrics.md` <u>Section 7.6</u> + `00-production-considerations.md` <u>Section 8.4</u>，門檻「掉 3%」無依據來源，無 CI pipeline 程式碼 |
+| 4.7 | Confidence 校準比較 | COVERED_SHALLOW | `routing-methods.md` <u>Section 4.4</u> 列舉三種方法，無比較實驗、無真實分佈數據 |
 | 5.1 | Default route 選擇邏輯 | COVERED_SHALLOW | 散見多篇，一致但未整合成單一小節 |
-| 5.2 | NoOp/直通模式架構強制 | COVERED_SHALLOW | `langgraph-implementation.md` §6.1 有具體 code，缺 ablation 實際怎麼跑的展開 |
-| 5.3 | 租戶隔離與 router 解耦 | COVERED_SHALLOW | `langgraph-implementation.md` §6.6 + `00-production-considerations.md` Failure Modes，決策邊界與誤判成本講得最好，但無可驗證測試方法（單元測試/pen-test）與端到端 code |
-| 5.4 | Router 故障降級鏈 | MENTIONED_ONLY | `00-production-considerations.md` §8.6 僅一行「timeout+降級」，無具體數值、無 code |
-| 5.5 | Prompt injection 防禦邊界 | COVERED_SHALLOW | `00-production-considerations.md` §8.6 + `anti-patterns.md`，原則清楚，無攻擊測試案例 |
+| 5.2 | NoOp/直通模式架構強制 | COVERED_SHALLOW | `langgraph-implementation.md` <u>Section 6.1</u> 有具體 code，缺 ablation 實際怎麼跑的展開 |
+| 5.3 | 租戶隔離與 router 解耦 | COVERED_SHALLOW | `langgraph-implementation.md` <u>Section 6.6</u> + `00-production-considerations.md` Failure Modes，決策邊界與誤判成本講得最好，但無可驗證測試方法（單元測試/pen-test）與端到端 code |
+| 5.4 | Router 故障降級鏈 | MENTIONED_ONLY | `00-production-considerations.md` <u>Section 8.6</u> 僅一行「timeout+降級」，無具體數值、無 code |
+| 5.5 | Prompt injection 防禦邊界 | COVERED_SHALLOW | `00-production-considerations.md` <u>Section 8.6</u> + `anti-patterns.md`，原則清楚，無攻擊測試案例 |
 | 5.6 | Agentic 護欄五件套 | COVERED_SHALLOW | `03-agentic-routing.md` 是 STUB（63字），僅列清單無實作 |
-| 5.7 | 上線階梯與晉級指標 | COVERED_SHALLOW | `00-production-considerations.md` §8.5，流程清楚但缺具體晉級門檻數字 |
+| 5.7 | 上線階梯與晉級指標 | COVERED_SHALLOW | `00-production-considerations.md` <u>Section 8.5</u>，流程清楚但缺具體晉級門檻數字 |
 | 6.1 | Query routing 與 Model routing 同構性 | MENTIONED_ONLY | `00-classification-dimensions.md` 維度五一句話 + `01-reading-list.md` 提及論文 |
 | 6.2 | Tool routing/Agent 本質 | MENTIONED_ONLY | `00-classification-dimensions.md` 維度五一行 + `03-agentic-routing.md` 一句話 |
-| 6.3 | Index routing 抽象概念 | MENTIONED_ONLY | 抽象概念本身只在維度五表格一行；具體案例（summary index）在 `langgraph-implementation.md` §6.4 有較好展開，但未連結回「這是一種 index routing」的抽象框架 |
+| 6.3 | Index routing 抽象概念 | MENTIONED_ONLY | 抽象概念本身只在維度五表格一行；具體案例（summary index）在 `langgraph-implementation.md` <u>Section 6.4</u> 有較好展開，但未連結回「這是一種 index routing」的抽象框架 |
 
 **COVERED_SOLID：0 項。**
 
@@ -157,6 +163,7 @@
 | 2.4 | Self-RAG 深化 | P2 | 2.1 | 需要 fine-tune 能力，AsistAi 現況不具備，優先級最低 |
 | 6.2 / 6.3 | Tool/Index routing 抽象化 | P2 | 6.1 | 面試/概念完整性用途，非上線阻塞項 |
 
+---
 ### 學習路徑（依 dependency 排序，涵蓋所有 P0 與 P1）
 
 1. **量出 baseline**：分析既有 per-user collection + `knowledge_base_id` filter 的實際行為，抓一批真實 query 觀察它「不路由」時答錯在哪（3.6）

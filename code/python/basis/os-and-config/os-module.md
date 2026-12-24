@@ -4,6 +4,7 @@
 
 - interface between python code and the physical server
 
+---
 ## what os can do?
 
 1. Navigation (the current working directory)  
@@ -11,6 +12,7 @@
 3. File system Action (mkdir)  
 4. Environment Management
 
+---
 ## Environment Management
 
 ### os.environ
@@ -30,6 +32,7 @@ def _set_env(var: str):
 _set_env("GOOGLE_API_KEY")
 ```
 
+---
 ### os.getenv
 
 - a shortcut for looking up a secret or setting without risking a crash.  
@@ -47,6 +50,7 @@ api_key = os.getenv("GOOGLE_API_KEY", "missing_key")
 - `key`: The name of the environment variable you're looking for (e.g., `PORT`, `DB_URL`).
 - `default`: (Optional) What to return if the key isn't found. If you leave this out, it returns `None`.
 
+---
 ### Difference (os.getenv() vs os.environ\[\])
 
 | Syntax | Behavior | Use Case |
@@ -54,6 +58,5 @@ api_key = os.getenv("GOOGLE_API_KEY", "missing_key")
 | `os.environ["KEY"]` | **Crashes** (Raises `KeyError`) | Use for **Required** items (e.g., DB Password). |
 | `os.getenv("KEY")` | **Returns** `None` (No crash) | Use for **Optional** items (e.g., Log Level). |
 
-## ---
+---
 
-## 

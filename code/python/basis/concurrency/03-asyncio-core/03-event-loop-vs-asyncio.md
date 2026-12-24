@@ -33,7 +33,7 @@ flowchart TB
         end
         API --> Prim --> EL
     end
-    Impl["Loop 實作<br/>預設 SelectorEventLoop / ProactorEventLoop（Windows）<br/>或 uvloop"] -.->|提供| EL
+    Impl["Loop 實作<br/>預設 SelectorEventLoop / ProactorEventLoop（Windows）<br/>或 uvloop"] -.->|"提供"| EL
 ```
 
 ---

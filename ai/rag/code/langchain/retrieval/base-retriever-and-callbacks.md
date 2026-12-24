@@ -21,6 +21,7 @@ class SimpleRetriever(BaseRetriever):
 
 - (`_get_relevant_documents`), it acts as an internal method. When you call `.invoke("your query")` on the retriever from your pipeline, LangChain handles background tracking (using the `run_manager`) and automatically calls this function under the hood. 
 
+---
 # CallbackManagerForRetrieverRun
 
 ## `CallbackManagerForRetrieverRun` 

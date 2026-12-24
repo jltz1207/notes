@@ -1,6 +1,6 @@
 # Connections and Sessions — Index
 
-> How an app talks to PostgreSQL: connections, database sessions, transactions, pooling, and the SQLAlchemy `Session`. Files are numbered in dependency order: read 01 → 07. Demos in 01–05 were run against PostgreSQL 16.2 on 2026-09-18; 06 was not run against PostgreSQL (its `asyncio.gather` demo uses SQLite, 2026-11-06); 07 and 01 Section 6 were written on 2026-11-06 from source code and docs, not measured.
+> How an app talks to PostgreSQL: connections, database sessions, transactions, pooling, and the SQLAlchemy `Session`. Files are numbered in dependency order: read 01 → 07. Demos in 01–05 were run against PostgreSQL 16.2 on 2026-09-18; 06 was not run against PostgreSQL (its `asyncio.gather` demo uses SQLite, 2026-11-06); 07 and 01 <u>Section 6</u> were written on 2026-11-06 from source code and docs, not measured.
 
 - [01-connection-and-session.md](01-connection-and-session.md) — Connection = database session = backend process (1:1:1 in PostgreSQL), session state, how a connection is established; the original "Isolation Rule" and "Process Manager" notes checked against PostgreSQL (no undo log)
 - [02-transactions-and-autocommit.md](02-transactions-and-autocommit.md) — `BEGIN`/`COMMIT`/`ROLLBACK`, autocommit as a driver behavior, savepoints, `idle in transaction`, `CREATE INDEX CONCURRENTLY` and LangGraph `PostgresSaver.setup()`
@@ -10,6 +10,7 @@
 - [06-async-engine-and-pool.md](06-async-engine-and-pool.md) — Sync vs async under load, why async does not raise the pool limit, `create_async_engine` / `async_sessionmaker` setup, why `asyncio.gather` on one `AsyncSession` fails
 - [07-sharing-db-with-langgraph.md](07-sharing-db-with-langgraph.md) — SQLAlchemy and LangGraph `PostgresSaver` in one database: separate pools (recommended) with the connection-count math, and why `PostgresSaver(engine.raw_connection())` fails
 
+---
 ## Related notes elsewhere
 
 - [../02-concurrency/](../02-concurrency/01-mvcc-and-snapshots.md) — What concurrent sessions see (MVCC, isolation levels) and when they block each other (row locks)

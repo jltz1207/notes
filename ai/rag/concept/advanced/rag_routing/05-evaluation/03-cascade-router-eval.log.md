@@ -12,19 +12,22 @@ evidence_status: pending
 
 ## 對應的 spec/model
 
-本篇記錄拿真實(或標註)query 跑 `02-implementation/routing-methods.md` §4.5 三層 cascade router(規則 → embedding → LLM)的結果,補上該篇原本缺少的「真實誤判案例」。
+本篇記錄拿真實(或標註)query 跑 `02-implementation/routing-methods.md` <u>Section 4.5</u> 三層 cascade router(規則 → embedding → LLM)的結果,補上該篇原本缺少的「真實誤判案例」。
 
+---
 ## 執行日期與版本
 
-> TODO: 填入執行日期、`router_version`(對應 `06-production/00-production-considerations.md` §8.4 提到的版本追蹤欄位)、所用的 embedding 模型與 LLM 模型名稱。
+> TODO: 填入執行日期、`router_version`(對應 `06-production/00-production-considerations.md` <u>Section 8.4</u> 提到的版本追蹤欄位)、所用的 embedding 模型與 LLM 模型名稱。
 
+---
 ## 數據結果
 
 > TODO: 貼上這次執行的粗略統計(此處只需要初步的分層命中率,不必是完整 confusion matrix pipeline——完整自動化統計留給 `router-eval-ci-pipeline.spec`):
-> - 各層(規則/embedding/LLM)實際攔截的比例,與 `02-implementation/routing-methods.md` §4.5 估計的 30%/60%/10% 比較
+> - 各層(規則/embedding/LLM)實際攔截的比例,與 `02-implementation/routing-methods.md` <u>Section 4.5</u> 估計的 30%/60%/10% 比較
 > - 整體 accuracy(相對於 [[02-eval-set-construction.spec]] 產出的標註集)
-> - 觀察到的平均延遲,與 `06-production/00-production-considerations.md` §8.1 的延遲預算比較
+> - 觀察到的平均延遲,與 `06-production/00-production-considerations.md` <u>Section 8.1</u> 的延遲預算比較
 
+---
 ## 觀察到的誤判案例(至少 1 則)
 
 > TODO: 記錄至少一則真實跑出來的誤判,需包含:

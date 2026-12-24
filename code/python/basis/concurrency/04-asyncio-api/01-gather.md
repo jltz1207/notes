@@ -45,6 +45,7 @@ flowchart LR
 > 對。event loop **同一時間只執行一個 coroutine 的程式碼**。
 > `gather` 不是讓它們同時「執行」，而是讓它們同時「**等待**」。
 
+---
 ### 2.1 關鍵：等待 I/O 不需要 CPU
 
 DB 查詢或 LLM call 的真正工作在**遠端 server** 完成，程式只是在等回應。
@@ -71,6 +72,7 @@ sequenceDiagram
 3. 全部都在等待時 → 透過 OS 監聽哪個 socket 有資料。
 4. 哪個有回應 → resume 哪個 coroutine。
 
+---
 ### 2.2 時間軸
 
 ```
@@ -88,11 +90,13 @@ C waits I/O            |=====================500ms=====================|
 - CPU 上**永遠一個接一個**（A1 → B1 → C1），但**等待時間互相重疊**。
 - 總耗時 ≈ **500ms**（最長的那個），而不是 100 + 200 + 500 = 800ms。
 
+---
 ### 2.3 `gather` 實際做了什麼
 
 - 內部把每個 coroutine 包成 Task（`ensure_future`），交給 event loop 排程，再等全部完成。
 - `gather` **本身沒有平行執行能力**，只是讓多個 task 一起排隊、輪流推進。
 
+---
 ### 2.4 驗證：印出執行順序
 
 ```python
@@ -122,6 +126,7 @@ C end
 
 三個 `start` 先依序印出：每個 coroutine 一碰到 `await` 就讓出控制權。
 
+---
 ### 2.5 concurrency vs parallelism
 
 > 完整說明見 [01-concurrency-vs-parallelism.md](../01-foundations/01-concurrency-vs-parallelism.md)。
@@ -171,6 +176,7 @@ results = await asyncio.gather(
 | 成功的結果 | 呼叫者拿不到 | 保留 |
 | 適用情境 | 缺一不可 | 部分結果仍有價值 |
 
+---
 ### Demo 共用 helper
 
 ```python

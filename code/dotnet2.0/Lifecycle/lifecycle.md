@@ -1,16 +1,14 @@
 # ASP.NET Web Forms — Page Lifecycle 與 ViewState 全流程
 
----
-
 ## 1. 完整 Lifecycle 流程圖
 
 ```mermaid
 flowchart TD
-    START([HTTP Request 進入]) --> NEWPAGE["new Page 物件<br/>所有控制項為預設值"]
+    START(["HTTP Request 進入"]) --> NEWPAGE["new Page 物件<br/>所有控制項為預設值"]
 
     NEWPAGE --> PREINIT["PreInit<br/>換 MasterPage / Theme"]
     PREINIT --> INIT["Init<br/>建立控制項樹<br/>動態控制項必須在此建立"]
-    INIT --> INITC[InitComplete]
+    INIT --> INITC["InitComplete"]
 
     INITC --> TRACK{{"TrackViewState 開啟<br/>此後屬性變更才記入 ViewState"}}
 
@@ -23,7 +21,7 @@ flowchart TD
     LVS --> LPD["LoadPostData<br/>讀 Request.Form<br/>還原 TextBox / DropDown 選中值"]
     LPD --> PRELOAD
 
-    PRELOAD[PreLoad] --> LOAD["Page_Load<br/>控制項狀態已完整還原"]
+    PRELOAD["PreLoad"] --> LOAD["Page_Load<br/>控制項狀態已完整還原"]
 
     LOAD --> IFPB{"if !IsPostBack ?"}
     IFPB -->|true| IV["initializeVariables<br/>讀 Session / QueryString<br/>載入資料"]
@@ -37,8 +35,8 @@ flowchart TD
     CLICK --> LOADC
     AFTERLOAD -->|"首次載入"| LOADC
 
-    LOADC[LoadComplete] --> PRERENDER["PreRender<br/>最後修改 UI 的機會"]
-    PRERENDER --> PRC[PreRenderComplete]
+    LOADC["LoadComplete"] --> PRERENDER["PreRender<br/>最後修改 UI 的機會"]
+    PRERENDER --> PRC["PreRenderComplete"]
     PRC --> SVS["SaveViewState<br/>序列化 dirty 屬性<br/>→ Base64 → __VIEWSTATE"]
     SVS --> RENDER["Render<br/>產生 HTML"]
     RENDER --> UNLOAD["Unload<br/>Page 物件銷毀"]
@@ -196,6 +194,7 @@ flowchart TD
 | 處理按鈕動作 | 該按鈕的 event handler |
 | 依事件結果統一更新 UI | `PreRender` |
 
+---
 ### 各階段讀得到什麼
 
 | 階段 | ViewState | 控制項值 |
@@ -205,6 +204,7 @@ flowchart TD
 | Event handler | ✅ | ✅ |
 | `PreRender` | ✅ | ✅ |
 
+---
 ### 控制項走哪條通道
 
 | 控制項 | render 成 | 通道 | 關掉 ViewState 的後果 |

@@ -42,6 +42,8 @@ $ docker run -d \
     - Windows 用 `%cd%` 或 `${PWD}`。
 - **`target=/app`**：container 內工作目錄的路徑。
 
+<br/>
+
 > **Image 裡已經有 code，為什麼還要 bind mount**（推論，依 bind mount 的覆蓋行為，未實測）：
 >
 > Build 時的 `COPY . .` 已經把 code 放進 image 的 `/app`。Bind mount 不是把 code「加進去」，而是把 image 裡的 `/app` 蓋住：

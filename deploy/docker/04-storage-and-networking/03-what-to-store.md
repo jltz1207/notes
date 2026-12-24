@@ -109,7 +109,7 @@ flowchart LR
 
 > 未實測（查證日期：2026-11-05，本機沒有 Docker）：「named volume 空的時候才複製 image 內容」引自官方文件；「為什麼這樣設計」是推論。
 
-Section 1.1 的現象其實是兩個獨立的機制疊在一起：
+<u>Section 1.1</u> 的現象其實是兩個獨立的機制疊在一起：
 
 1. **「蓋住」是 Linux mount 的行為，不是 Docker 特有的規則**
     - 任何東西 mount 到 `/app`，container 就只看得到 mount 進來的內容。

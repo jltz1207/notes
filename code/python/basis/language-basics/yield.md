@@ -54,6 +54,7 @@ It is is a keyword used inside a function to return a value to the caller and pa
 	StopIteration:
 	```
 
+---
 ## Comparison (return vs yield)
 
 | Feature | `return` | `yield` |

@@ -1,5 +1,6 @@
 # async (syntax)
 
+---
 # async with
 
 ## with (Synchronous Context Manager )
@@ -13,8 +14,7 @@ with open("log.txt", "w") as file:
 
 When Python enters the block, it calls `__enter__()`. When it leaves the block (or crashes), it calls `__exit__()`. However, both of these operations are blocking. If `__enter__()` takes 2 seconds to open a network socket, your entire server thread freezes. 
 
-
-
+---
 ## async with (Asynchronous Context Manager)
 
 ```python
@@ -73,6 +73,7 @@ class AsyncDatabaseConnection:
 - if using “return” in this block, the return line will end the lifecycle of checkpointer.  
 - the graph will become a zombie (without checkpointer)
 
+---
 # @asynccontextmanager 
 
 - **Convertion**
@@ -156,6 +157,7 @@ async def database_session_pool(engine):
         await connection.close()
 ```
 
+---
 ### Pattern B \- 事務攔截模式 (`try...except...finally`) 
 
 - 如果你的上下文管理器需要主動**監聽錯誤**，並在崩潰時執行資料庫**回滾 (Rollback)** 事務時使用
@@ -179,13 +181,16 @@ async def transactional_context(session_factory):
         await session.close()
 ```
 
+---
 # complicated flow demo
 
 ![巢狀 lifespan 的執行順序（手寫編號 1 到 9）：先依序進入 lifespan 和 checkpointer_lifespan 的 aenter()，在 yield 交出控制權、server 開始運行；關閉時再逐層執行 aexit()](../../images/image90.png)  
+
 ---
 
 ![@asynccontextmanager 的 checkpointer_lifespan()：yield 之前的 code 等於 __aenter__()，yield 之後的 code 等於 __aexit__()](../../images/image91.png)
 
+---
 # 帶 yield 的 function 何時結束？
 
 > 查證日期：2026-12-18｜Python 3.10.12

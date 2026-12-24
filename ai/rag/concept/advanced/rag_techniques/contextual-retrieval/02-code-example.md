@@ -140,12 +140,12 @@ raw_chunk of #1: Operating margins for this segment improved to 28.4%, up 150 ba
 
 ### 2.1 這個玩具範例看不出 BM25 的貢獻
 
-只有 2 個 chunk、而且都來自同一份文件時，`ACME` 出現在每個 chunk 裡，`rank_bm25` 會給它**負的** IDF（實測 `get_scores(["ACME"])` 為 `[-0.106, -0.104]`）。要看 context 對 BM25 的效果，請看 [01-concept.md](01-concept.md) §3.2 那個多文件的實驗。
+只有 2 個 chunk、而且都來自同一份文件時，`ACME` 出現在每個 chunk 裡，`rank_bm25` 會給它**負的** IDF（實測 `get_scores(["ACME"])` 為 `[-0.106, -0.104]`）。要看 context 對 BM25 的效果，請看 [01-concept.md](01-concept.md) <u>Section 3.2</u> 那個多文件的實驗。
 
 ---
 ### 2.2 正式使用時加上 prompt caching（未實測）
 
-每個 chunk 都要把**同一份全文**送一次。Anthropic 的做法是把 `<document>` 那段放在 prompt 前面並標上 `cache_control`，之後每個 chunk 只付 cache read（約 0.1× input 價格），他們估算一次性成本約每百萬 document tokens $1.02。注意 cache 只在 prefix 達到模型的最低 token 數時才會生效（Claude Haiku 5.5 為 512 tokens），而且預設 TTL 是 5 分鐘。細節見 [prompt-caching/01](../prompt-caching/01-radix-tries-and-caching.md) §5。
+每個 chunk 都要把**同一份全文**送一次。Anthropic 的做法是把 `<document>` 那段放在 prompt 前面並標上 `cache_control`，之後每個 chunk 只付 cache read（約 0.1× input 價格），他們估算一次性成本約每百萬 document tokens $1.02。注意 cache 只在 prefix 達到模型的最低 token 數時才會生效（Claude Haiku 5.5 為 512 tokens），而且預設 TTL 是 5 分鐘。細節見 [prompt-caching/01](../prompt-caching/01-radix-tries-and-caching.md) <u>Section 5</u>。
 
 > [!note] `abatch` 的並行
 > `abatch` 會同時送出所有 chunk 的請求。prompt caching 的 cache entry 要等第一個請求開始處理後才可用，所以全部同時送出時，前面幾個請求可能都是 cache miss。這一點是**推論**，未實測；實務上可以先送一個請求暖 cache，再平行送其他的。

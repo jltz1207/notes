@@ -10,6 +10,7 @@ related: ["[[Coroutine Object]]", "[[Task and Future]]", "[[Timeout and Cancella
 
 > 查證日期：2026-09-18（Python 3.14.4、FastAPI 0.141.1、Starlette 1.6.0、uvicorn 0.53.0；下文輸出皆實測）
 
+---
 ## TL;DR
 - **async iterator**：每取下一個值都要 `await` 的 iterator。用 **`async for`** 走訪。
 - **async generator**：`async def` 裡面有 `yield`，是寫 async iterator 最簡單的方式。**LLM streaming、FastAPI `StreamingResponse`、LangGraph `astream` 底層都是它。**
@@ -85,6 +86,7 @@ asyncio.run(main())
 
 每個 token **一到就能處理**，不用等全部生成完。這就是 streaming 的意義：使用者看到第一個字的時間（time to first token）從 0.4s 縮短到 0.1s。
 
+---
 ### 手動取值：`anext()` / `aiter()`
 
 ```python
@@ -96,6 +98,7 @@ aiter(g) is g           # True
 await g.aclose()        # close it explicitly
 ```
 
+---
 ### 兩個限制
 
 ```python
@@ -302,6 +305,7 @@ async def relay(prompt):
 
 `async with` 寫在 generator 裡：client 斷線 → `CancelledError` → 離開 `async with` → 上游連線跟著關閉。
 
+---
 ### 7.2 LangGraph / LangChain
 
 `graph.astream(...)`、`astream_events(...)` 回傳的都是 async iterator，所以要用 `async for` 消費：

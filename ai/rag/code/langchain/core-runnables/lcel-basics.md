@@ -2,6 +2,7 @@
 
 LangChain 宣告式的元件串接方式，用 pipe 運算子 `|` 串接多個 `Runnable`。開箱即用支援 streaming、平行處理、async，不用額外寫這些邏輯。
 
+---
 ## 資料流
 
 ```
@@ -22,6 +23,7 @@ LangChain 宣告式的元件串接方式，用 pipe 運算子 `|` 串接多個 `
 
 ![LCEL 的資料流：chain = prompt | model | parser，prompt 的輸出是 model 的 input，model 的輸出是 parser 的 input，最後由 parser 產生 output](../images/image39.png)
 
+---
 ## 範例
 
 ```python
@@ -41,6 +43,7 @@ result = poem_chain.invoke({"topic": "秋天的楓葉"})
 print(result)
 ```
 
+---
 ## LCEL 提供的元件一覽
 
 `|` 只是最基本的一種組合。整個 Runnable 家族按用途分成五類：

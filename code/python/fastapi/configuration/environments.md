@@ -9,6 +9,7 @@
 | **Access Pattern** | IOptions\<AzureOptions\> | get\_settings() Dependency |
 | **Validation** | AddOptions\<T\>().Validate(...) | Native Pydantic Validation |
 
+---
 ## pydantic-settings
 
 Step 1: Create the .env
@@ -43,6 +44,7 @@ settings = Settings()
 
 - Pydantic looks for a match between the environment variable name (`OPENAI_API_KEY`) and your class attribute name (`openai_api_key`). It ignores case by default.
 
+---
 ## Implementing Environments (Dev vs. Prod)
 
 ```python

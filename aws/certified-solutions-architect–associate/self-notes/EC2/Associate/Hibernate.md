@@ -1,6 +1,5 @@
 # EC2 Hibernate
 
----
 ## 這是什麼
 
 - 暫時不用 server 時讓它休眠：AWS 把**作業系統記憶體 (RAM) 中的所有狀態保存到 EBS**，然後關機，**停止 compute（vCPU / RAM）計費**。

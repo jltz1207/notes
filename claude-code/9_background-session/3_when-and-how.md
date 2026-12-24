@@ -60,7 +60,7 @@ sequenceDiagram
     Sh->>AV: claude agents
     AV->>S: ↑/↓ 選列 → Enter 或 →（或 Alt+1..9）
     S-->>AV: 空白 prompt 按 ←（detach，session 繼續跑）
-    Sh->>S: claude attach <id|name>
+    Sh->>S: claude attach {id 或 name}
     S-->>Sh: Ctrl+Z（回 shell，session 繼續跑）
 ```
 

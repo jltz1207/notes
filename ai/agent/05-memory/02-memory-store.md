@@ -106,6 +106,8 @@ node 的參數（例如 `config`、`store`）是由 graph 注入的：
 3. 每次執行 node，engine 把第 1 步那個 store 當成 `store=` 傳進去。
     - 所以下面的 `call_model` 和 `write_memory` 拿到的是同一個 `across_thread_memory`。
 
+<br/>
+
 > **名字和 type hint 都要對**：
 > - 參數名是 `store`，但 type hint 寫錯（例如 `store: dict`）：不會注入。
 > - type hint 是 `BaseStore`，但 compile 時沒給 store：報錯 `Missing required config key 'store' for '<node name>'.`。

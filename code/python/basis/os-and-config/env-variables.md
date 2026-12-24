@@ -4,6 +4,7 @@
 - Security (Secrets Management)  
 - Environment Switching: Local to Production
 
+---
 ## Structure of  .env
 
 ```ini
@@ -14,12 +15,14 @@ DEBUG=True
 PORT=8000
 ```
 
+---
 ## Use
 
 ### (a) Install the library
 
 pip install python-dotenv
 
+---
 ### (b) Load and Access
 
 ```python

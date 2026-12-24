@@ -53,6 +53,7 @@ src/app/
                                                                         └──→ [Fail] → Re-Generate/Re-Retrieve
 ```
 
+---
 ## base.py
 
 - This abstract base class ensures that every specialized graph variant implements a standardized compilation pattern.  

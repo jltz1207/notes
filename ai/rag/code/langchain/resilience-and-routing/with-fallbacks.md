@@ -1,5 +1,6 @@
 # Resilience & Dynamic Routing
 
+---
 # Resilience & Dynamic Routing
 
 ## Background
@@ -8,8 +9,7 @@
 
 為了確保系統的**高可用性（High Availability）**，LangChain 在 LCEL 中提供了一個非常優雅的內建武器：`.with_fallbacks()`。 
 
-\- \- \- \- \-
-
+---
 # with\_fallbacks
 
 ## Fallback原理
@@ -18,8 +18,7 @@
 
 當主要的 Runnable 丟出異常（Exception）時，LangChain 的核心引擎會自動在幕後攔截這個錯誤，並立刻將一模一樣的輸入（Input）無縫轉發給備胎清單中的下一個模型，使用者端完全不會察覺到系統曾經崩潰過。
 
-\- \- \- \- \-
-
+---
 ## Code實演
 
 假設我們在生產環境中的主力大腦是 **GPT-4o**（昂貴、聰明、但有頻率限制），而我們在公司機房內網部署了一台 **Ollama (Llama 3\)** 作為完全免費、無限次數的備用基地。 
@@ -61,8 +60,7 @@ except Exception as e:
     print(f"如果連備胎都壞了，才會走到這裡：{e}")
 ```
 
-\- \- \- \- \-
-
+---
 ## 控制Exception
 
 - with properties (feature)
@@ -85,8 +83,7 @@ resilient_model_precise = primary_model.with_fallbacks(
 )
 ```
 
-\- \- \- \- \-
-
+---
 ## 對Retriever進行with\_fallbacks
 
 - fallbacks \-\> 用了local 的file searcher
@@ -113,11 +110,10 @@ main_rag_chain = {
 } | prompt | primary_model
 ```
 
-\- \- \- \- \-
-
+---
 ## 對Chain進行 with\_fallbacks
 
-- 任何 Chain内出現的error，也會觸chain的fallbacks  
+- 任何 Chain內出現的error，也會觸chain的fallbacks  
 - 最外層的try catch
 
 ```python
@@ -137,9 +133,8 @@ backup_chain = {
 ultimate_safe_chain = main_rag_chain.with_fallbacks([backup_chain])
 ```
 
-## 
 
-## ---
+---
 
 ## 為什麼有時候我們不只單做 Retriever 的 Fallback，還要保留「全鏈 Fallback」 
 

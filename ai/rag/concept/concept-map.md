@@ -50,6 +50,7 @@
 
 > **鐵律**：ingestion 的錯誤在下游無法修復。切壞的 chunk，再強的 reranker 也救不回來。
 
+---
 ## 1.1 文件解析
 
 | 概念 | 優先 | 說明 | 練習 |
@@ -62,6 +63,7 @@
 
 ⚠️ **你踩過的坑**：PDF loader 在換行間插入空格，導致 `RecursiveCharacterTextSplitter` 的段落切分失效。這類「解析層的靜默污染」是最難查的，**永遠要肉眼看一次解析後的原始文字**。
 
+---
 ## 1.2 Chunking
 
 | 概念 | 優先 | 說明 |
@@ -76,6 +78,7 @@
 
 **必做練習**：同一份語料切五種方式，用同一組 query 量 recall@5。你會發現 chunking 的影響大於 rerank。
 
+---
 ## 1.3 Chunk 增強
 
 | 概念 | 優先 | 說明 | 練習 |
@@ -85,6 +88,7 @@
 | **假設性問題生成** | ★★ | 為每個 chunk 生成「這段能回答什麼問題」，索引問題而非內容 | 對比直接索引 chunk 的效果 |
 | **摘要索引** | ★★ | 每份文件預生成摘要（GLOBAL 路徑的基礎） | 在 Celery worker 中實作 |
 
+---
 ## 1.4 索引生命週期
 
 | 概念 | 優先 | 說明 |
@@ -113,6 +117,7 @@
 | **Routing** | ★★★ `[✓]` | 見專門筆記 | — |
 | **Query performance prediction** | ★ | 預測一個 query 會不會檢索失敗 | 用 retrieval score 分佈當特徵 |
 
+---
 ## 2.2 檢索與融合
 
 | 概念 | 優先 | 說明 |
@@ -128,6 +133,7 @@
 
 **必懂公式**：RRF 的 `score = Σ 1/(k + rank_i)`。理解為何用 rank 而非 score（不同檢索器的分數不可比）。
 
+---
 ## 2.3 過濾
 
 | 概念 | 優先 | 說明 |
@@ -137,6 +143,7 @@
 | **租戶隔離** | ★★★ `[✓]` | 強制注入，不可依賴 LLM |
 | **權限感知檢索（ACL）** | ★★ | 使用者只能看到有權限的文件——企業場景的硬需求 |
 
+---
 ## 2.4 重排
 
 | 概念 | 優先 | 說明 | 練習 |
@@ -146,6 +153,7 @@
 | **Rerank 的邊際效益** | ★★★ | **recall@50 低時 rerank 完全無用** | 先量 recall@50，再決定要不要 rerank |
 | **k 的選擇** | ★★ | retrieve k 與 rerank top-n 的搭配 | 掃 (k, n) 網格 |
 
+---
 ## 2.5 索引結構
 
 | 概念 | 優先 | 說明 |
@@ -184,6 +192,7 @@
 >
 > **如果只能學一層，學這層。**
 
+---
 ## 4.1 資料集
 
 | 概念 | 優先 | 說明 |
@@ -194,6 +203,7 @@
 | **標註一致性** | ★★ | 多人標註、Cohen's kappa |
 | **資料集版本控管** | ★★ | Eval set 會演進，必須可追溯 |
 
+---
 ## 4.2 指標
 
 | 層級 | 指標 | 說明 |
@@ -212,6 +222,7 @@
 
 **鐵律**：`★★★` **retrieval 與 generation 必須分開量。** 只看最終答案，你會花數週調 prompt，而真正的問題是 chunk 從沒被撈到。
 
+---
 ## 4.3 方法論
 
 | 概念 | 優先 | 說明 |
@@ -332,6 +343,7 @@
 [ ] Security                ← 差異化機會
 ```
 
+---
 ## 建議路徑
 
 ### Milestone 1：測量能力（2–3 週）★最高優先
@@ -340,35 +352,41 @@ Golden set（100 條）→ retrieval/generation 分離量測 → failure taxonom
 ```
 **驗收**：能用數據回答「rerank 為我的系統帶來多少 recall 提升，代價是多少 ms」
 
+---
 ### Milestone 2：檢索品質（3–4 週）
 ```
 BM25 手接 → RRF → contextual retrieval → parent-child → 完整 (k, n) 網格掃描
 ```
 **驗收**：recall@5 相對 baseline 提升 > 20%，且每一項提升都有數據歸因
 
+---
 ### Milestone 3：生成可信度（2 週）
 ```
 Span-level citation → faithfulness 驗證 → 拒答機制 → context 順序優化
 ```
 **驗收**：任何答案都能追溯到來源；無答案問題的拒答率 > 90%
 
+---
 ### Milestone 4：Production（3–4 週）
 ```
 延遲預算 → 快取層 → 完整 trace → 增量索引 → embedding 版本遷移
 ```
 **驗收**：p95 < 3s；能在不停機下換 embedding model
 
+---
 ### Milestone 5：Security（1–2 週）
 ```
 Injection 自我測試 → ACL 檢索 → PII 處理 → 稽核日誌
 ```
 **驗收**：自己寫的 10 個 injection payload 全部無效
 
+---
 ### Milestone 6：進階選修
 ```
 GraphRAG / RAPTOR / embedding fine-tuning / 多模態
 ```
 
+---
 ## 一個貫穿的專案
 
 **不要為每個 milestone 開新專案。** 用同一個系統，每個 milestone 加一層，並且每次都在同一組 eval set 上量 delta。

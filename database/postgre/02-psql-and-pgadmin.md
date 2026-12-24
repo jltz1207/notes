@@ -88,6 +88,8 @@ flowchart LR
 - 1.1 的 psql 和 server 在同一個 container，不用開 port。
 - 1.2 要經過 Docker 的 port mapping，少了它 `localhost:5432` 在 host 上什麼都沒有。
 
+<br/>
+
 > **方法 2 -> 要成立有兩個前提**：
 >
 > 1. **host 上裝了 psql**。
@@ -122,6 +124,8 @@ flowchart LR
 
 - **meta-command**：以 `\` 開頭，由 psql 自己處理。整行就是一個指令，不需要 `;`。
 - **SQL**：送到 server 執行，以 `;` 結尾。
+
+<br/>
 
 > **meta-command 轉化過程**：
 > - server 從不會收到 `\dt` 這幾個字，但大部分 meta-command 會由 psql 轉成 SQL 再送去 server（引自官方文件，未實測）。

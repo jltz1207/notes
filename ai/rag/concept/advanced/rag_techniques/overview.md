@@ -55,7 +55,7 @@ flowchart LR
 ```
 
 - 綠色：有完整筆記；黃色：只被其他筆記部分涵蓋；灰色：還沒寫（列在 [README.md](README.md)「尚未撰寫」）。
-- Contextual retrieval 和 adaptive splitter 不在原 concept map 裡，但本資料夾有筆記，見 §2 表格最後兩列。
+- Contextual retrieval 和 adaptive splitter 不在原 concept map 裡，但本資料夾有筆記，見 <u>Section 2</u> 表格最後兩列。
 
 ---
 ## 2. 對照表

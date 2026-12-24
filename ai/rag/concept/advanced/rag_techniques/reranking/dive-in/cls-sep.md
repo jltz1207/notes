@@ -1,5 +1,6 @@
 兩個都是 tokenizer 自動加進序列的 **special token**，不是原文裡的字，是 BERT 系列模型的格式約定。
 
+---
 ## `[CLS]`（classification）
 
 - 固定放在**序列最前面**。
@@ -7,11 +8,13 @@
 - 訓練時，分類任務的 head 就接在它上面，所以模型會學著把「整體判斷」需要的資訊集中到這個位置。
 - 在 cross-encoder 裡，相關度分數就是從 `[CLS]` 的向量算出來的。
 
+---
 ## `[SEP]`（separator）
 
 - 用來**分隔兩段文字**，也標記序列結尾。
 - 搭配 token type embedding（segment A / B），讓模型知道哪段是 query、哪段是 doc。
 
+---
 ## 實際看一下
 
 ```python

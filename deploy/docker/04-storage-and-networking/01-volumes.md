@@ -84,6 +84,8 @@ Volume 是由 `Docker engine 全面接管`的一塊專屬儲存空間。
 - **最佳場景（Production）**：掛載正式環境的資料庫（PostgreSQL、MySQL）或 Redis。
     - 安全、效能高、完全由 Docker 管理，容易備份與轉移。
 
+<br/>
+
 > **Windows（Docker Desktop + WSL2）上 volume 存在哪裡**（推論，未實測，查證日期 2026-11-04）：
 >
 > 存在 Docker Desktop 自己的 distro，不是你的 Ubuntu：

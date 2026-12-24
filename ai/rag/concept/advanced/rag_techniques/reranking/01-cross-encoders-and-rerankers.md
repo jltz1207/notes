@@ -19,7 +19,7 @@ related:
 
 > [!info] 查證
 > - 查證日期：2026-10-16；Python 3.14.4、FlashRank 0.2.10（onnxruntime 1.31.0）。
-> - §3 的 rerank 分數來自實測；原筆記的分數（B 0.94、A 0.31、C 0.28）是示意數字，已替換。
+> - <u>Section 3</u> 的 rerank 分數來自實測；原筆記的分數（B 0.94、A 0.31、C 0.28）是示意數字，已替換。
 > - sigmoid 對照 `flashrank/Ranker.py` 原始碼：`scores = 1 / (1 + np.exp(-logits.flatten()))`。其他廠商（Cohere 等）的正規化方式**未查證**。
 
 ---
@@ -49,7 +49,7 @@ Cohere Rerank、bge-reranker-v2、mxbai-rerank 這些模型底層都是 cross-en
 
 ### 2.1 圖解
 
-用 §3 的 query 和文件 B 對照兩種架構：
+用 <u>Section 3</u> 的 query 和文件 B 對照兩種架構：
 
 ```mermaid
 flowchart LR
@@ -65,7 +65,7 @@ flowchart LR
 ```
 
 - 左邊 Doc B 的向量可以事先算好，所以快；右邊每來一個 query 就要把「query + Doc B」整組重跑一次。
-- 0.9959 是 §3.3 的實測分數。
+- 0.9959 是 <u>Section 3.3</u> 的實測分數。
 
 ---
 ### 2.2 Bi-encoder

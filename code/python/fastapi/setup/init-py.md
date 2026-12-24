@@ -4,6 +4,7 @@
 
 **\_\_init\_\_.py** is the "Passport" for your folders. It tells the Python interpreter: *"This folder isn't just a collection of random files; it is a **Package** that can be imported."*
 
+---
 ## What does it actually do?
 
 ### A. The Package Marker (Primary Role)
@@ -12,6 +13,7 @@ When you try to run `from app.api import users`, Python first looks into the `ap
 
 > **Rule of Thumb:** Every folder in your `app/` directory should have an `__init__.py` file (even if it's empty) to ensure your imports work consistently.
 
+---
 ### B. The Initialization Script
 
 The code inside `__init__.py` runs **automatically** the very first time anyone imports that package.

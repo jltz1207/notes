@@ -3,10 +3,12 @@
 This is [the roadmap I would personally follow](https://youtu.be/O2UmHpNlwUw) if I wanted to become an AI Engineer and get hired fast in 2026\.  
 The focus here is applied AI, which means building and deploying systems that use pre-trained AI models, not training or fine-tuning models from scratch.
 
+---
 ## About Me
 
 I have been working in the field of AI 10+ years. I started in 2013, completed both my bachelor’s and master’s degrees in artificial intelligence, and spent four years working as a data scientist. For the past three years, I’ve gone all-in on GenAI, running my own [AI development company](https://www.datalumina.com/) where we’ve completed over 50 full client builds. Everything in this roadmap comes directly from that real-world experience.
 
+---
 ## Introduction
 
 The term [AI Engineer](https://www.latent.space/p/ai-engineer) has evolved. Nowadays, an AI Engineer typically means:  
@@ -14,6 +16,7 @@ A software engineer who builds production-ready systems using pre-trained AI mod
 They integrate models form companies like OpenAI or Anthropic into real products — chatbots, document processors, assistants, and automation systems. They work on the [right side](https://www.latent.space/p/ai-engineer) of the API layer. On the left side, you’ll find Machine Learning Engineers and Data Scientists who train and optimize models.  
 While you can technically do AI engineering in almost any programming language, Python completely dominates the field. Every major LLM SDK, framework, and production stack in AI is built around Python. If you are serious about becoming an AI Engineer, learning Python is a must in my opinion.
 
+---
 ## Step 1: Learn the Foundations of AI Engineering
 
 Build your base as a software engineer who can write clean, maintainable Python code.
@@ -30,6 +33,7 @@ Build your base as a software engineer who can write clean, maintainable Python 
 
 Goal: you can build and run small Python projects locally with clean code and structure.
 
+---
 ## Step 2: Design AI Systems That Actually Work
 
 Understand how to think about and design AI systems before writing code.
@@ -46,6 +50,7 @@ Understand how to think about and design AI systems before writing code.
 
 Goal: you can design an AI system end-to-end and explain each step clearly.
 
+---
 ## Step 3: Build Production-Ready AI Backends
 
 Turn your local prototypes into scalable backend services.
@@ -61,6 +66,7 @@ Turn your local prototypes into scalable backend services.
 
 Goal: you can run a small backend locally or in Docker that connects to a database and exposes clean API routes.
 
+---
 ## Step 4: Connect AI to Your Data with RAG
 
 Teach your AI systems to access and use external information.
@@ -75,6 +81,7 @@ Teach your AI systems to access and use external information.
 
 Goal: you can connect your AI system to custom data sources and retrieve relevant context at runtime.
 
+---
 ## Step 5: Monitor and Optimize Your AI Systems
 
 Measure quality, cost, and reliability of your AI systems.
@@ -91,6 +98,7 @@ Measure quality, cost, and reliability of your AI systems.
 
 Goal: you can quantify performance, catch regressions early, and continuously improve your AI applications.
 
+---
 ## Step 6: Ship AI Applications to Production
 
 Get your systems online, stable, and maintainable.
@@ -106,6 +114,7 @@ Get your systems online, stable, and maintainable.
 
 Goal: you can deploy, monitor, and maintain your AI applications in a production-like environment.
 
+---
 ## Conclusion
 
 If you follow this roadmap step by step:

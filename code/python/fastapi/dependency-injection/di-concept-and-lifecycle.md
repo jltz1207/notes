@@ -1,4 +1,4 @@
-## ---
+---
 
 ## When To Use DI
 
@@ -8,7 +8,7 @@ You should use `Depends` instead of a simple import in these three scenarios:
 2. **Logic Execution:** If you need to run code before the route (like checking if a JWT token is valid).
 3. **Testing/Mocking:** If you want to easily swap a "Real Email Service" for a "Mock Email Service" during unit testing (FastAPI allows you to override dependencies easily).
 
-## ---
+---
 
 ## Dependency Injection (DI)
 

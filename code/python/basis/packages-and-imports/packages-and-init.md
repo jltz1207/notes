@@ -1,5 +1,6 @@
 # Packages & \_\_init\_\_.py
 
+---
 # Packages
 
 ## Import
@@ -18,6 +19,7 @@ Without the `if __name__ == "__main__":` guard, any code sitting at the "top lev
 
 \=\> Execute al the code inside the file
 
+---
 ### Flow
 
 1. [main.py](http://main.py)  
@@ -71,10 +73,12 @@ The main reason is **Speed**.
 
 \~\~\~
 
+---
 ### (A) Package Recognition
 
 - "Treat this folder as a library."
 
+---
 ### Old vs New
 
 **Older Version**
@@ -86,11 +90,13 @@ The main reason is **Speed**.
 - No longer necessary  
 - Any directory that contains Python scripts is able to be considered as a package
 
+---
 ### (B) Package-Level Initialization
 
 - when any package is imported, code inside (\_\_init\_\_.py) will be executed in very first time  
 - can set up global variables / logging that the whole package needs.
 
+---
 ### (C) Simplifying Imports 
 
 #### Example
@@ -179,6 +185,7 @@ __all__ = ["UserBase", "UserCreate", "UserUpdate", "UserLogin", "UserRe...
 
 - telling Python: **"Only allow these specific things to be exported."**
 
+---
 ### Without  \_\_all\_\_
 
 from package import \*  

@@ -3,8 +3,8 @@
 ## Fastapi File Handling
 
 Fastapi offers two ways to receive files: `bytes` (using `File()`) and `UploadFile`. You almost always want to use `UploadFile` because it is much more efficient and feature-rich.  
- 
 
+---
 ### bytes
 
 ```python
@@ -44,6 +44,7 @@ async def get_file_size(file: bytes = File(...)):
     }
 ```
 
+---
 ### UploadFile
 
 ---
@@ -59,4 +60,5 @@ async def get_file_size(file: bytes = File(...)):
 | **File Size** | Risk of crashing the server on large files (OOM). | Great for **large files** (videos, heavy PDFs, images). |
 | **Metadata** | No access to filename or content type directly. | Easy access to **filename**, **content-type**, etc. |
 | **API style** | Acts like raw data. | Acts like a standard **Python file-like object**. |
+
 ---

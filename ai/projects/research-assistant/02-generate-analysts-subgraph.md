@@ -143,7 +143,7 @@ for event in graph.stream({"topic":topic,"max_analysts":max_analysts,}, thread, 
 ```
 
 - `human_feedback` 是一個什麼都不做的 node，只是用來在它前面 interrupt（`interrupt_before=['human_feedback']`）。
-- static breakpoint 見 [01-static-breakpoints.md](../../07-human-in-the-loop/01-static-breakpoints.md)。
+- static breakpoint 見 [01-static-breakpoints.md](../../agent/07-human-in-the-loop/01-static-breakpoints.md)。
 
 ---
 ## 3. 情況一：不滿意，更新 state 後繼續

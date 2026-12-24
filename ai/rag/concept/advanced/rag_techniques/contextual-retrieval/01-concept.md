@@ -54,7 +54,7 @@ flowchart LR
     G1 ~~~ G5
 ```
 
-- `acme` 只出現在 p.1，兩個 chunk 都對不到；剩下的 `operating`、`margins` 兩邊一樣，所以**同分**（實測，code 見 §3.2）。
+- `acme` 只出現在 p.1，兩個 chunk 都對不到；剩下的 `operating`、`margins` 兩邊一樣，所以**同分**（實測，code 見 <u>Section 3.2</u>）。
 - 使用者問的是 ACME，卻有一半機率拿到 Globex 的 12.1%。
 
 ---
@@ -65,7 +65,7 @@ flowchart LR
 | | Contextual Retrieval（context injection） | Multi-vector |
 | :-- | :-- | :-- |
 | 改什麼 | 在 embedding / 建索引前**改寫 chunk 文字**，把全文 context 烤進去 | **不改原文**，為同一個 chunk / 文件建多個表示向量（摘要、假設問題、子 chunk） |
-| 索引與回傳內容 | 同一份文字（也可另存 raw chunk，見 [02-code-example.md](02-code-example.md) §3） | 索引用的向量和回傳給 LLM 的內容解耦 |
+| 索引與回傳內容 | 同一份文字（也可另存 raw chunk，見 [02-code-example.md](02-code-example.md) <u>Section 3</u>） | 索引用的向量和回傳給 LLM 的內容解耦 |
 
 ---
 ## 2. 架構
@@ -87,7 +87,7 @@ flowchart TD
     M -->|"tokenize"| B[("BM25 index")]
 ```
 
-- ③ 是唯一的 LLM 步驟，prompt 原文見 §4.1。
+- ③ 是唯一的 LLM 步驟，prompt 原文見 <u>Section 4.1</u>。
 - ⑤ 是**永久改寫**後的索引內容：dense 和 BM25 兩個索引吃的都是這一整串，不是 ② 的原文。
 
 ---
@@ -133,7 +133,7 @@ flowchart LR
     q3 -.->|"header 也有"| H
 ```
 
-- 拿掉 header：`acme` 對不到，回到 §1.2 同分的情況。
+- 拿掉 header：`acme` 對不到，回到 <u>Section 1.2</u> 同分的情況。
 - 拿掉原文：`operating` 對不到，`28.4%` 這種具體數字也不見了。
 
 ---
@@ -195,7 +195,7 @@ flowchart LR
 
 > [!note] 實驗設計的細節
 > - context 字串是手寫的，用來模擬 LLM 輸出；重點是 BM25 的行為，不是 LLM 的品質。
-> - 加了 7 筆無關的 `filler`、自訂 `tok` 做小寫和去標點。第一次只用 3 筆文件、預設 tokenizer 時，分數出現負數：`rank_bm25` 的 IDF 在「出現在超過一半文件」的 term 上會變負（見 [hybrid-search/01](../hybrid-search/01-dense-vs-sparse-bm25.md) §4），而且 LangChain 預設 tokenizer 大小寫敏感。**玩具規模的 BM25 實驗要注意語料大小。**
+> - 加了 7 筆無關的 `filler`、自訂 `tok` 做小寫和去標點。第一次只用 3 筆文件、預設 tokenizer 時，分數出現負數：`rank_bm25` 的 IDF 在「出現在超過一半文件」的 term 上會變負（見 [hybrid-search/01](../hybrid-search/01-dense-vs-sparse-bm25.md) <u>Section 4</u>），而且 LangChain 預設 tokenizer 大小寫敏感。**玩具規模的 BM25 實驗要注意語料大小。**
 > - 推論：context 帶進來的 keyword 主要幫助**區分不同文件**；同一份文件的所有 chunk 都會有同樣的公司名，它對「同文件內哪個 chunk 最相關」幫助有限，那部分仍靠原文。
 
 ---

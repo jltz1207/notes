@@ -57,6 +57,7 @@ print(data.keys())
 
 `embeddings` 預設不回傳是因為記憶體考量 —— 1000 筆 × 1024 維 float32 約 4MB，資料量大時會很痛。
 
+---
 ### 2.2 轉回 Document 物件
 
 ```python
@@ -72,6 +73,7 @@ docs = [
 
 `meta or {}` 是必要的防禦 —— Chroma 對沒有 metadata 的紀錄會回傳 `None`，直接傳給 `Document` 會炸。
 
+---
 ### 2.3 加上 filter
 
 `.get()` 支援跟 `similarity_search()` 相同的 `where` 語法：
@@ -92,6 +94,7 @@ data = vectorstore.get(
 )
 ```
 
+---
 ### 2.4 分頁
 
 ```python
@@ -116,6 +119,7 @@ def iter_all_docs(vectorstore, kb_id: str, page_size: int = 500):
 >
 > `[VERIFY]` Chroma 是否對 `.get()` 的排序有明確保證，官方文件沒有明說。實測時可比對兩次相同查詢的 `ids` 順序是否一致。
 
+---
 ### 2.5 只要數量
 
 ```python
@@ -137,6 +141,7 @@ count = vectorstore._collection.count()
 | **Qdrant** | `client.scroll(collection_name=...)` | ✅ | ✅ cursor-based | 原生 cursor，無 offset 一致性問題 |
 | **Pinecone** | `index.list()` 逐批取 id 再 `fetch()` | 部分 | ✅ | 兩階段，較繁瑣 |
 
+---
 ### FAISS 的特殊性
 
 ```python
@@ -159,6 +164,7 @@ FAISS 本身**只存向量**，`page_content` 和 metadata 存在外掛的 `InMe
 > [!danger] `.get()` 會繞過 retriever 層的 scope filter
 > 如果租戶隔離是在 retriever wrapper（例如 `_scope_filter`）實作的，直接呼叫 `vectorstore.get()` 就跳過了那道防線。這是很容易被忽略的資料外洩路徑。
 
+---
 ### 建議做法：強制注入 tenant 條件
 
 ```python
@@ -186,6 +192,7 @@ class KnowledgeBaseStore:
 
 如果「列出全部 documents」是高頻需求，代表 vector store 被當成 source of truth 在用了。
 
+---
 ### 建議的職責切分
 
 | 層 | 存什麼 | 負責哪些查詢 |
@@ -193,6 +200,7 @@ class KnowledgeBaseStore:
 | **PostgreSQL** | document 原文、metadata、ingestion 狀態、chunk 對應關係 | 列出檔案、顯示狀態、統計、審計 |
 | **ChromaDB** | embedding + 最小必要 metadata（`doc_id`, `knowledge_base_id`, `chunk_index`） | 語意檢索 |
 
+---
 ### 這樣切的好處
 
 **1. 各取所長**

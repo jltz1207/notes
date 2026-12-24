@@ -18,13 +18,13 @@ related:
 > - **只能用 server 那套規則數**：同一個含 tool 的 request，HF 的 chat template 算出 212、Ollama 實際用的 template 是 187，差 25 tokens（實測）。所以 Claude 的 `count_tokens` 吃的是和 Messages API 一樣的結構化 request（system、tools、messages），不是一段字串。
 > - **Claude `POST /v1/messages/count_tokens`**：免費、有獨立的 RPM 限制（Start 5,000 / Build 10,000 / Scale 20,000）、結果是**估計值**、不走 prompt cache；server tools、MCP connector、用 `url` / `file` 來源的圖片與文件會回錯誤（引自官方文件，未實測）。
 > - **兩種上限要分開處理**：輸入本身超過 context window → API 回 **400 `prompt is too long`**；輸入加上生成超過 → Claude 4.5 以後的模型會接受，生成到上限時 `stop_reason: "model_context_window_exceeded"`；碰到自己設的 `max_tokens` → `stop_reason: "max_tokens"`（引自官方文件，未實測）。
-> - 對照本機 Ollama：輸出碰到 `num_predict` 時回 `done_reason: "length"`，答案停在句子中間（實測）；輸入超過 `num_ctx` 時**不報錯、直接截掉前段**（[04-long-context-quality.md](../01-fundamentals/04-long-context-quality.md) Section 3）。
+> - 對照本機 Ollama：輸出碰到 `num_predict` 時回 `done_reason: "length"`，答案停在句子中間（實測）；輸入超過 `num_ctx` 時**不報錯、直接截掉前段**（[04-long-context-quality.md](../01-fundamentals/04-long-context-quality.md) <u>Section 3</u>）。
 
 > [!info] 查證
 > - 查證日期：2026-10-19。
 > - **實測**部分：Ollama 0.32.4 + `qwen2.5:1.5b`（Q4_K_M），transformers 5.20.1 的 `Qwen/Qwen2.5-1.5B-Instruct` tokenizer 與 chat template，tiktoken 0.14.0；在 scratchpad 的拋棄式 venv 執行。
 > - **Claude 的部分全部引自官方文件，未實測**（環境沒有 API key）：Token counting <https://platform.claude.com/docs/en/build-with-claude/token-counting>、Context windows <https://platform.claude.com/docs/en/build-with-claude/context-windows>，2026-10-19 讀取。模型上限表引自 Anthropic 官方 claude-api skill 的模型表（2026-10-06 快取）。
-> - 已有筆記不重複：LangChain 的 `usage_metadata` 見 [02-usage-metadata.md](../../rag/code/langchain/tokens-and-context/02-usage-metadata.md)；context window 怎麼運作、LLM 上限 vs application 上限見 [04-context-window.md](../../rag/code/langchain/tokens-and-context/04-context-window.md)；token budget 程式見 [01-context-window-management.md](../../rag/concept/advanced/rag_techniques/production-patterns/01-context-window-management.md) Section 4。
+> - 已有筆記不重複：LangChain 的 `usage_metadata` 見 [02-usage-metadata.md](../../rag/code/langchain/tokens-and-context/02-usage-metadata.md)；context window 怎麼運作、LLM 上限 vs application 上限見 [04-context-window.md](../../rag/code/langchain/tokens-and-context/04-context-window.md)；token budget 程式見 [01-context-window-management.md](../../rag/concept/advanced/rag_techniques/production-patterns/01-context-window-management.md) <u>Section 4</u>。
 
 ---
 ## 0. Token counting 在數什麼
@@ -43,7 +43,7 @@ related:
 ---
 ### 0.2 一步一步看：19 tokens 怎麼變成 187
 
-`qwen2.5:1.5b`，數字都是 server 回報的 `prompt_eval_count`（Section 1.3 實測）：
+`qwen2.5:1.5b`，數字都是 server 回報的 `prompt_eval_count`（<u>Section 1.3</u> 實測）：
 
 ```text
 步驟 1 使用者文字：上下文工程決定每次要把什麼放進 prompt。請用一句話解釋 KV cache。
@@ -70,14 +70,14 @@ related:
 - 自己套 HF chat template：212，和 server 差 25（tool 的渲染方式不同）
 - Server 自己數：187，基準
 
-> 只信 server 數出來的數字。Claude 的對應做法是 `count_tokens` API（Section 2）。
+> 只信 server 數出來的數字。Claude 的對應做法是 `count_tokens` API（<u>Section 2</u>）。
 
 ---
 ### 0.4 兩個上限：context window vs `max_tokens`
 
 - **Context window**：輸入 + 輸出**合計**的 token 上限，由模型決定
 - **`max_tokens`**：你替這次回應設的輸出 token 上限，模型看不到這個數字
-- 碰到 `max_tokens` 時答案會停在句子中間：Ollama `num_predict=20` 時停在「是一种用于提高应用程序性能」，`done_reason='length'`（Section 3.4 實測）
+- 碰到 `max_tokens` 時答案會停在句子中間：Ollama `num_predict=20` 時停在「是一种用于提高应用程序性能」，`done_reason='length'`（<u>Section 3.4</u> 實測）
 
 > 一定要檢查結束原因，不然會把截斷的答案當成完整答案。
 
@@ -97,7 +97,7 @@ Context window 和帳單算的是**模型實際看到的 token**，包括你沒�
 ---
 ### 1.2 圖解：同一個問題，三種 request
 
-問題固定是「Context Engineering 決定每次要把什麼放進 prompt。請用一句話解釋 KV cache。」（Section 1.3 輸出 ①）：
+問題固定是「Context Engineering 決定每次要把什麼放進 prompt。請用一句話解釋 KV cache。」（<u>Section 1.3</u> 輸出 ①）：
 
 ```mermaid
 flowchart LR
@@ -118,6 +118,7 @@ flowchart LR
 
 > 本節引自官方文件，未實測。
 
+---
 ### 2.1 怎麼呼叫
 
 ```python
@@ -179,6 +180,8 @@ print(response.json())                     # {"input_tokens": 14}
 
 把兩者混為一談，就會把「被截斷」誤判成「模型答完了」，或反過來。
 
+<br/>
+
 > **`max_tokens` 是什麼**：送出 request 時放在 body 裡的參數，只管**這一次**回應最多生成幾個 output tokens。
 >
 > ```python
@@ -216,7 +219,7 @@ flowchart TD
     class O,S2 bad
 ```
 
-- Claude 對「輸入太長」是**明確報錯**；本機 Ollama 是**靜默截斷**（實測見 [04-long-context-quality.md](../01-fundamentals/04-long-context-quality.md) Section 3）。
+- Claude 對「輸入太長」是**明確報錯**；本機 Ollama 是**靜默截斷**（實測見 [04-long-context-quality.md](../01-fundamentals/04-long-context-quality.md) <u>Section 3</u>）。
     - 後者更危險，因為程式看不出異常。
 - `model_context_window_exceeded` 是 Claude 4.5 以後的行為：`輸入 + max_tokens` 超過 window 時 API 仍接受，生成真的撞到 window 才停。
     - 更早的模型在送出時就回 validation error（可用 beta header `model-context-window-exceeded-2025-08-26` 改成新行為）。
@@ -275,5 +278,5 @@ num_predict=400: done_reason='stop' eval_count=231 tail='据提前存储到内�
 ---
 ### 3.6 限制
 
-- Section 1 只測了一個本機模型的 template；不同模型的 template 長度差很多，數字不能套到 Claude。重點是方法：用 server 回報的數字當基準。
+- <u>Section 1</u> 只測了一個本機模型的 template；不同模型的 template 長度差很多，數字不能套到 Claude。重點是方法：用 server 回報的數字當基準。
 - Claude 的 `count_tokens` 沒有實測，所以沒有「count_tokens 估計值 vs 實際 `usage.input_tokens`」的對照。有 API key 時要補。

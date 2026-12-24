@@ -25,6 +25,7 @@
 
 獨立於現有筆記,列出要把 AsistAi 上線所需掌握的概念,依實作階段展開:
 
+---
 ### 1. 撰寫各服務的 Dockerfile
 - 1a. Base image 選型:slim vs alpine vs distroless 在 Python 專案上的體積/相容性/除錯取捨(尤其 alpine 的 musl libc 相容性問題)
 - 1b. uv 在 Docker 內的安裝與相依性管理(`uv sync --frozen`、lockfile 一致性,對比 pip 流程的 cache 層差異)
@@ -33,6 +34,7 @@
 - 1e. ChromaDB 容器化模式(client-server vs embedded 對容器化的影響)
 - 1f. 單一 Dockerfile 用 `--target` 分流出多個服務 image,vs 每服務各自一份 Dockerfile
 
+---
 ### 2. 優化 build(layer / cache / multi-stage)
 - 2a. Multi-stage build 實際語法(`FROM ... AS builder`、`COPY --from=builder`)
 - 2b. uv 專屬 build cache mount 策略
@@ -41,6 +43,7 @@
 - 2e. `.dockerignore` 設計(排除 `.venv`/`__pycache__`/`.git`)
 - 2f. CI 環境下的 build cache 策略(GitHub Actions cache export/import)
 
+---
 ### 3. 服務間網路與資料持久化
 - 3a. 4+ 服務(api/worker/db/vector-store/broker)network 拓樸設計
 - 3b. PostgreSQL 資料持久化(named volume + `docker-entrypoint-initdb.d`)
@@ -49,6 +52,7 @@
 - 3e. Windows Docker Desktop / WSL2 下 volume 掛載行為差異(路徑轉換、效能)
 - 3f. Bind mount 後檔案權限錯亂(UID/GID,尤其 Windows→Linux 部署)
 
+---
 ### 4. Compose 編排(多服務)
 - 4a. 涵蓋 4+ 服務、跨 Dockerfile build context 的完整 `docker-compose.yml`
 - 4b. `depends_on: condition: service_healthy` 完整語法(Compose 3.8+)
@@ -56,6 +60,7 @@
 - 4d. `docker-compose.override.yml` 處理本機 vs 生產環境差異
 - 4e. 多服務間 `.env` 共用與區分(不同服務不同連線字串)
 
+---
 ### 5. 生產環境硬化
 - 5a. 各服務 resource limits 實際 compose 語法(compose v2 vs Swarm `deploy:` 差異)
 - 5b. non-root `USER` 搭配 uv venv 的權限實務坑
@@ -63,6 +68,7 @@
 - 5d. 多服務 log 關聯(api log + worker log 用 request id 串連)
 - 5e. Trivy 掃描實際指令與 CI 整合
 
+---
 ### 6. 除錯與根因定位
 - 6a. 系統化 debug 流程(logs → exec → inspect → network inspect 串成一套方法)
 - 6b. 常見多服務失敗模式總表(DNS 解析失敗、DB not ready、volume 權限、port 衝突、cache 失效)
@@ -126,6 +132,7 @@
 | 6a 系統化 debug 流程 | 4a(需要先有可運行的多服務系統才能練習定位根因) | GOAL 明文要求「逐步定位根因」 |
 | 6c/6d compose 版 log/exec/network inspect 指令 | 4a | 同上,是驗證整套系統的必備工具 |
 
+---
 ### P1(三個月內需要)
 | 概念 | 前置條件 | 理由 |
 |---|---|---|
@@ -140,9 +147,11 @@
 | 5d 多服務 log 關聯 | 4a | 建立在完整系統之上 |
 | 6b 故障排除總表彙整 | 3e, 3d, 4c 等已學過的坑 | 收斂各處已知坑,最後彙整成單一參照 |
 
+---
 ### P2(值得知道)
 1c/2b/2c(依附 1b 自然延伸)、1f、2f、4e、5b、5c、5e。
 
+---
 ### 學習路徑(dependency 排序,涵蓋所有 P0 + P1)
 
 1. `.dockerignore` 設計(2e)

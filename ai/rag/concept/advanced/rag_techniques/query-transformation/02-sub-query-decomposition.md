@@ -20,8 +20,8 @@ related:
 
 > [!info] 查證
 > - 查證日期：2026-10-16；Python 3.14.4、langchain-core 1.6.11、FlashRank 0.2.10（`ms-marco-MiniLM-L-12-v2`）、fastembed 0.9.0（`BAAI/bge-small-en-v1.5`）。
-> - 實測的部分：§3 平行檢索計時（用 `asyncio.sleep` 模擬延遲）、§4 去重 / global vs bucket / MMR。子查詢的檢索結果是**手寫的**，模擬 vector search 的輸出，重點在合併策略的行為。
-> - **未實測**：§2 的 LLM 拆解（沒有 API key）、§4.4 dynamic thresholding（原筆記只有標題，本篇補上的是設計說明）。
+> - 實測的部分：<u>Section 3</u> 平行檢索計時（用 `asyncio.sleep` 模擬延遲）、<u>Section 4</u> 去重 / global vs bucket / MMR。子查詢的檢索結果是**手寫的**，模擬 vector search 的輸出，重點在合併策略的行為。
+> - **未實測**：<u>Section 2</u> 的 LLM 拆解（沒有 API key）、<u>Section 4.4</u> dynamic thresholding（原筆記只有標題，本篇補上的是設計說明）。
 
 ---
 ## 1. 問題：single-vector bottleneck
@@ -40,7 +40,7 @@ related:
 ---
 ### 1.2 圖解：整個 lifecycle
 
-用 §4.3 實測的例子走一遍：
+用 <u>Section 4.3</u> 實測的例子走一遍：
 
 ```mermaid
 flowchart LR
@@ -113,7 +113,7 @@ async def run_parallel_retrieval(sub_queries: list[str]) -> dict[str, list]:
 ```
 
 - `return_exceptions=True`：某個子查詢失敗時不會讓整個 `gather` 丟例外，而是把例外物件放進結果，後面再過濾掉。
-- 回傳 `dict` 而不是攤平的 list：§4.3 的 bucket allocation 需要這個對應。
+- 回傳 `dict` 而不是攤平的 list：<u>Section 4.3</u> 的 bucket allocation 需要這個對應。
 
 ---
 ### 3.3 實測：循序 vs `gather`
@@ -322,7 +322,7 @@ mmr: Product A revenue grew 14% in 2024.
 
 - 不用固定 top-K，而是只留 rerank 分數高於門檻的 chunk。
 - 某個子查詢的 bucket **沒有任何 chunk 過門檻**時，不要硬塞低分 chunk，而是在 prompt 裡明確告訴 LLM「關於 X 沒有找到資料」，讓它回答時說明缺口，而不是用不相關的內容編答案。
-- 門檻要保守：[reranking/01](../reranking/01-cross-encoders-and-rerankers.md) §3.3 實測同一對的分數會隨同批候選浮動。
+- 門檻要保守：[reranking/01](../reranking/01-cross-encoders-and-rerankers.md) <u>Section 3.3</u> 實測同一對的分數會隨同批候選浮動。
 
 ---
 ## 5. Step 4：合成答案與 prompt 結構

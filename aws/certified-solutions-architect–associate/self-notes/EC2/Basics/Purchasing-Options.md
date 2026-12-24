@@ -1,6 +1,5 @@
 # EC2 Purchasing Options
 
----
 ## 總覽
 
 | 選項 | 折扣 | 承諾 | 會被中斷？ | 適用場景 |

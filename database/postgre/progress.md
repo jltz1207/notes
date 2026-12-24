@@ -19,7 +19,7 @@
 | 01-connection-url.md | ✅ 完成；URL 解析已離線實測 |
 | 02-psql-and-pgadmin.md | ✅ 完成；全部未實測 |
 | 03-asyncpg-vs-psycopg.md | ✅ 完成；benchmark 未跑 |
-| 04-enum-types.md | ✅ 完成；Section 2 離線實測，其餘未實測 |
+| 04-enum-types.md | ✅ 完成；<u>Section 2</u> 離線實測，其餘未實測 |
 | 05-stale-singleton-connection.md | ✅ 完成；重現與修法未實測 |
 | ../concept/01-connections-and-sessions/06-async-engine-and-pool.md | ✅ 完成；gather 用 SQLite 實測 |
 

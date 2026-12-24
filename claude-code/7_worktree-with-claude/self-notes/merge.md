@@ -20,6 +20,7 @@ related:
 
 > `常見做法是：`在 worktree 裡 commit 到它自己的 branch，再用本地 merge 併回 main，最後清理 worktree。
 
+<br/>
 
 > Worktree 和 main checkout 共用同一個 .git，所以在 worktree 裡做的 commit，`不用 push`，main checkout 馬上就看得到，可以直接 merge
 
@@ -31,6 +32,7 @@ related:
 >>
 >>![在 review-claude-code-docs 這個 worktree session 的輸入框打 commit these changes](images/commit-these-changes.png)
 
+<br/>
 
 > Option B
 >
@@ -82,6 +84,7 @@ git rebase main           # 所有 worktree 共用 .git，所以可以直接看�
 >
 >![Exiting worktree session 提示：worktree-review-git 有 1 個 commit；選項 1 Keep worktree，選項 2 Remove worktree（所有變更和 commit 會遺失）](images/exit-worktree-prompt.png)
 
+<br/>
 
 > Option B
 

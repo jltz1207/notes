@@ -46,7 +46,7 @@ checked_against_version: null
 ---
 ## 失效模式
 
-**症狀**:以為 deny 掉了某個危險的 MCP 工具,結果 server 底下换了個工具名稱或新增了一個功能相近的工具,原本的 deny 規則沒有涵蓋到。
+**症狀**:以為 deny 掉了某個危險的 MCP 工具,結果 server 底下換了個工具名稱或新增了一個功能相近的工具,原本的 deny 規則沒有涵蓋到。
 
 **根本原因**:Tool 級的 deny 規則(`mcp__<server>__<tool>`)綁定的是具體工具名稱字面值,server 更新後若工具改名或拆分,舊規則不會自動涵蓋新工具名——這與 `permissions/0_concept.md` 描述的「Bash 字面首碼匹配」是同一種脆弱性,只是換了個命名空間。
 

@@ -17,7 +17,6 @@
 
 ## Compare to .net
 
-### 
 
 | Feature | C# (System.ComponentModel) | Python (Pydantic) |
 | :---- | :---- | :---- |
@@ -64,6 +63,7 @@ try:
 except Exception as e:
     print(f"Validation Error: {e}")
 ```
+
 ---
 
 ## Code Example 2:  Staff CRUD Schemas (Three-Model Pattern)
@@ -118,6 +118,7 @@ async def update_staff(staff_id: int, staff_in: StaffUpdate):
     return updated_item
 ```
 
+---
 ### Explanation
 
 #### (A) class StaffBase(BaseModel):
@@ -200,6 +201,7 @@ db.refresh(db_staff)
 return db_staff
 ```
 
+---
 ## Highlighted function
 
 data.model\_dump()

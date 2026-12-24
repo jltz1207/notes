@@ -4,6 +4,7 @@
 
 `RunnableLambda` 把一般的 Python function／lambda 包裝成符合 LangChain 規範的 `Runnable`。一般 function 不是 `Runnable`，無法 `.invoke()`、`.stream()`，也不能直接放進 LCEL pipe（`|`）。
 
+---
 ## 隱式轉換
 
 把 function／lambda 放進 LCEL 時，LangChain 會在背後自動幫你包一層 `RunnableLambda`，不需要手動包裝：
@@ -56,6 +57,7 @@ chain_a = {
 } | prompt | ChatOpenAI()
 ```
 
+---
 ### 2. 放在管線最後（單獨一個 callable，做後處理）
 
 ```python
@@ -141,6 +143,7 @@ chain = (
 
 這就是為什麼 LCEL 裡到處都是 dict —— 它是唯一能同時攜帶多個值往下傳的載體。代價是 **stringly-typed**：`x["docs"]` 打錯字要跑到那一步才發現。
 
+---
 ## 限制 2：會阻斷 streaming
 
 ```python
@@ -153,6 +156,7 @@ llm | StrOutputParser() | RunnableGenerator(to_upper)
 
 原因與寫法見 [runnable-generator.md](runnable-generator.md)。
 
+---
 ## 附帶好處：免費得到 tracing
 
 包成 `RunnableLambda` 之後，這一步在 LangSmith 上就是一個獨立 span。配 `.with_config(run_name=...)` 給它一個看得懂的名字：
@@ -204,6 +208,7 @@ print(response.tool_calls)
 }]
 ```
 
+---
 ## 用在 LCEL 裡
 
 ```python

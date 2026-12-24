@@ -15,6 +15,7 @@ list3 = [True, False, False]
 list1 = ["abc", 34, True, 40, "male"]
 ```
 
+---
 ## Create
 
 ```python
@@ -24,12 +25,14 @@ print(thislist)
 thislist = list(("apple", "banana", "cherry")) # note the double round-brackets
 ```
 
+---
 ## Length
 
 ```python
 print(len(thislist))
 ```
 
+---
 ## Access
 
 ```python
@@ -48,6 +51,7 @@ print(thislist[2:]) # 2 to end
 print(thislist[-4:-1]) # last 4 to last one (excluded)
 ```
 
+---
 ## Check
 
 ```python
@@ -55,6 +59,7 @@ thislist = ["apple", "banana", "cherry"]
 if "apple" in thislist:
 ```
 
+---
 ## Change Value
 
 ```python
@@ -74,6 +79,7 @@ thislist.insert(2, "watermelon") # insert a new list item at pos 2 without repla
 thislist.append("orange") # add to the end of the list
 ```
 
+---
 ## Remove
 
 ```python
@@ -91,6 +97,7 @@ del thislist # delete the list
 thislist.clear() # empty the list
 ```
 
+---
 ## Loop
 
 ```python
@@ -113,6 +120,7 @@ newlist = [x for x in fruits if x != "apple"]
 newlist = [x for x in range(10)]
 ```
 
+---
 ## Sorting
 
 ```python
@@ -138,6 +146,7 @@ thislist = ["banana", "Orange", "Kiwi", "cherry"]
 thislist.reverse() # ['cherry', 'Kiwi', 'Orange', 'banana'] # reverse the order
 ```
 
+---
 ## Copy
 
 ```python
@@ -151,6 +160,7 @@ thislist = ["apple", "banana", "cherry"]
 mylist = thislist[:]
 ```
 
+---
 ## Join Lists
 
 ```python

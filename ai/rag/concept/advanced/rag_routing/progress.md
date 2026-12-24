@@ -6,6 +6,7 @@
 
 **2026-08-07 補充**:對每個資料夾內(≥2 個檔案)的檔名加上兩位數字前綴,標示閱讀/依賴順序(例如 `00-`、`01-`…)。單檔資料夾(`02-implementation`、`04-engineering`、`07-anti-patterns`)與各資料夾的 `README.md` 不加前綴。全庫的 Obsidian wikilink、相對路徑連結、錨點片段(`#anchor`)已同步更新,本檔案下方的路徑也已反映新檔名。
 
+---
 ## 已完成
 
 ### Batch 1(2026-08-07)— 3.6、4.3+4.5
@@ -14,26 +15,31 @@
 - [x] `05-evaluation/02-eval-set-construction.spec.md` — status: draft,協定完整
 - [x] `09-decision-layer/01-baseline-router-findings.log.md` — status: needs-data,骨架完成,**數據結果與誤判案例待你實際跑協定後填入**
 
+---
 ### Batch 2(2026-08-07)— 3.1、3.4、2.3
 - [x] `09-decision-layer/02-misclassification-cost-matrix.model.md` — status: draft,公式完整,權重為示範值未經業務校準
 - [x] `09-decision-layer/03-route-vs-no-route-expected-cost.model.md` — status: draft,公式完整,範例數字為示範值
 - [x] `09-decision-layer/04-route-vs-no-route-decision.log.md` — status: needs-data,**依賴上面兩個 log 填完真實資料才能計算**
 - [x] `05-evaluation/03-cascade-router-eval.log.md` — status: needs-data,**數據結果與誤判案例待實際跑 cascade router 後填入**
 
+---
 ### Batch 3(2026-08-07)— 3.3、4.1+4.2+4.6、2.6/6.1
 - [x] `05-evaluation/04-embedding-router-threshold-curve.log.md` — status: needs-data,**依賴 `cascade-router-eval.log` 先有真實資料才能掃 threshold,目前是骨架**
 - [x] `05-evaluation/05-router-eval-ci-pipeline.spec.md` — status: draft,pipeline 程式碼與 CI yaml 示意完整
 - [x] `09-decision-layer/05-model-routing-integration.adr.md` — status: draft,**「決定」欄位刻意留成 [VERIFY],需要你依真實數據拍板,不是 Claude 代填**
 
+---
 ### Batch 4(2026-08-07)— 5.3、5.4、3.5、3.2
 - [x] `06-production/01-tenant-isolation-test-protocol.spec.md` — status: draft,pytest 協定與斷言邏輯完整
 - [x] `06-production/02-router-fallback-chain.spec.md` — status: draft,降級鏈程式碼完整,timeout 數值為估計值待真實流量校準
 - [x] `09-decision-layer/06-router-tier-cost-tradeoff.model.md` — status: draft,公式完整,範例數字為示範值
 - [x] `09-decision-layer/07-refusal-cost-asymmetry-rule.model.md` — status: draft,公式完整,信心分數與真實機率的落差已標記 VERIFY
 
+---
 ### Batch 5(2026-08-07)— 1.6(最後一批)
 - [x] `09-decision-layer/08-no-retrieval-branch-integration.adr.md` — status: draft,**「決定」欄位刻意留成 [VERIFY],依賴 `route-vs-no-route-decision.log` 的真實數據**
 
+---
 ## 待完成
 
 規劃內的 16 篇筆記骨架已全數建立。剩下的不是「新筆記」,而是把骨架填成真的內容:
@@ -43,6 +49,7 @@
 3. 兩篇 ADR(`05-model-routing-integration.adr.md`、`08-no-retrieval-branch-integration.adr.md`)的「決定」欄位待實際拍板
 4. 解決「已知的設計層級待決問題」(見最下方)
 
+---
 ## 需要你親自填的資料(Claude 不可代填)
 
 以下欄位是 evidence-log 型別筆記的核心,依規格要求必須是真實資料,目前全部是 TODO 佔位,且有先後依賴關係:
@@ -56,6 +63,7 @@
 
 以及**已建立的 16 篇筆記,每篇底部 3 個反思 section 全部留空**,由你填寫後才能把 `status` 改成 `solid`。
 
+---
 ## 累積 VERIFY 標記清單
 
 **Batch 1**
@@ -84,6 +92,7 @@
 **Batch 5**
 16. `08-no-retrieval-branch-integration.adr.md` — 「決定」欄位需要 `route-vs-no-route-decision.log` 的真實數據,目前無法拍板,標記待你決定
 
+---
 ## 已知的設計層級待決問題
 
 - `00-baseline-router-audit-protocol.spec.md` 的 `AuditQuery` 與 `02-eval-set-construction.spec.md` 的 JSONL schema 高度重複,尚未決定兩者是否該共用同一份 eval set,或刻意保持獨立(見 Batch 1 生成報告)

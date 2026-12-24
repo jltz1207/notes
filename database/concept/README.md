@@ -2,6 +2,7 @@
 
 > Database concepts that don't depend on one driver or library, using PostgreSQL as the reference. Folders are numbered in reading order. PostgreSQL-specific commands, drivers and troubleshooting live in [../postgre/](../postgre/README.md).
 
+---
 ## [01-connections-and-sessions/](01-connections-and-sessions/README.md) — read 01 → 07
 
 How an app talks to the database. Measured on PostgreSQL 16.2 (01–05); 06 measured on SQLite only; 07 not measured.
@@ -14,6 +15,7 @@ How an app talks to the database. Measured on PostgreSQL 16.2 (01–05); 06 meas
 - [06-async-engine-and-pool.md](01-connections-and-sessions/06-async-engine-and-pool.md) — `create_async_engine` / `async_sessionmaker`, why async does not raise the pool limit, `asyncio.gather` on one `AsyncSession`
 - [07-sharing-db-with-langgraph.md](01-connections-and-sessions/07-sharing-db-with-langgraph.md) — SQLAlchemy + LangGraph checkpointer in one database (not measured)
 
+---
 ## 02-concurrency/ — read 01 → 02
 
 What happens when several sessions touch the same rows. Not measured; derived from the PostgreSQL 16 docs. Builds on 01–02 in `01-connections-and-sessions/`.
@@ -21,10 +23,12 @@ What happens when several sessions touch the same rows. Not measured; derived fr
 - [01-mvcc-and-snapshots.md](02-concurrency/01-mvcc-and-snapshots.md) — MVCC row versions (`xmin`/`xmax`, no undo log), snapshots, `read committed` vs `repeatable read`
 - [02-row-locking.md](02-concurrency/02-row-locking.md) — Who blocks whom, `SELECT ... FOR UPDATE`, re-evaluation after a lock wait, lost updates, table locks that block `SELECT`
 
+---
 ## 03-indexing/
 
 - [01-btree-index.md](03-indexing/01-btree-index.md) — Seq Scan vs B-Tree on 1,000,000 rows, where "about 20 jumps" comes from and why only ~4 pages are read, `CREATE INDEX`, `EXPLAIN`, costs
 
+---
 ## Not written yet
 
 - concurrency: deadlocks; `serializable` and serialization failures in depth; `NOWAIT` / `SKIP LOCKED` (job-queue pattern)

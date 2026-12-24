@@ -8,6 +8,7 @@ These specify the full path from the project's root or the site-packages folder.
 * **Pros:** Very clear; won't break if you move the file doing the importing.  
 * **Cons:** If you rename your top-level package, you have to change every import.
 
+---
 ## Relative Imports
 
 These use dots (.) to indicate the current and parent packages.
@@ -16,6 +17,7 @@ These use dots (.) to indicate the current and parent packages.
 * **Pros:** Concise; makes the package "portable" (you can rename the main folder easily).  
 * **Cons:** **Crucial Constraint:** They only work if the file is imported as part of a package. You cannot run a file containing relative imports directly with `python file.py`.
 
+---
 # Accessing Package Object
 
 General Case  

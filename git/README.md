@@ -34,6 +34,7 @@ Git 的基本概念、常用指令與進階功能（stash、worktree、detached 
 - [advanced-concept/worktree/3_remark.md](advanced-concept/worktree/3_remark.md) — 在 SourceTree 使用 worktree 的錯誤與誤會：branch 被佔用、手動搬移後 `move` 失敗、改動看不到
 - [advanced-concept/worktree/4_demo-merge.md](advanced-concept/worktree/4_demo-merge.md) — 把另一個 worktree 的 branch merge 回 main worktree（SourceTree 步驟）
 - [advanced-concept/worktree/5_restore-from-remote.md](advanced-concept/worktree/5_restore-from-remote.md) — 另一台電腦 push 了 worktree 的 branch 後，在這台用 `fetch` + `worktree add` 還原；常見錯誤、兩台輪流工作的同步、收尾
+- [advanced-concept/worktree/self-notes/operation.md](advanced-concept/worktree/self-notes/operation.md) — SourceTree 截圖：從 detached HEAD 用 `git worktree add -b` 建立 branch 和 worktree
 
 ---
 ## 其他

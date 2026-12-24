@@ -10,14 +10,15 @@
 - 不要 commit 任何東西。
 - 完成後，把實際使用的路徑、distro 名稱、port 寫進 `~/claude-gateway/README.md`。
 
+---
 ## 目標架構
 
 ```mermaid
 flowchart LR
-  CD[Claude desktop<br/>Windows] -->|PAC 命中 Claude domain| P[tinyproxy :8888<br/>WSL2]
-  P --> V[OpenVPN TCP<br/>CyberGhost] --> I[Internet]
-  O[Outlook / Teams / SQL Server] -->|PAC 其他：DIRECT| C[公司網路]
-  PAC[PAC server :8000<br/>WSL2] -.提供規則.-> CD
+  CD["Claude desktop<br/>Windows"] -->|"PAC 命中 Claude domain"| P["tinyproxy :8888<br/>WSL2"]
+  P --> V["OpenVPN TCP<br/>CyberGhost"] --> I["Internet"]
+  O["Outlook / Teams / SQL Server"] -->|"PAC 其他：DIRECT"| C["公司網路"]
+  PAC["PAC server :8000<br/>WSL2"] -.->|"提供規則"| CD
 ```
 
 | 元件 | 位置 | Port |

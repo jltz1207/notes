@@ -1,6 +1,5 @@
 # Security Groups
 
----
 ## 基本功能
 
 - **Firewall 角色**：充當 EC2 instance 的虛擬 firewall，規範哪些 **Ports** 可以被訪問，以及授權的 **IP ranges**（IPv4 與 IPv6）。

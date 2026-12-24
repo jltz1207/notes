@@ -28,7 +28,7 @@ related:
 
 `RecursiveCharacterTextSplitter` 依序嘗試分隔符：段落 → 換行 → 空白 → 單一字元。這套順序對英文很好，對其他內容會出事：
 
-- **中文**：字詞間沒有空白，空白分隔符永遠不觸發，最後落到「按字元硬切」。句界是 `。` 而不是 `.`。而且字元數會低估 token 數（見 [01-cjk-basics.md](01-cjk-basics.md) §3）。
+- **中文**：字詞間沒有空白，空白分隔符永遠不觸發，最後落到「按字元硬切」。句界是 `。` 而不是 `.`。而且字元數會低估 token 數（見 [01-cjk-basics.md](01-cjk-basics.md) <u>Section 3</u>）。
 - **Markdown**：意義藏在結構裡。按字元數切，標題和內文會被拆開，留下一個寫著「參數是 X、Y、Z」卻不知道在講哪個 API 的 chunk；code fence 也可能被切一半。
 - **Python**：意義單位是 function。從中間切開，函式本體就失去 signature；使用者搜「how do I authenticate」時對不上，因為 `authenticate` 這個字在另一個 chunk。
 
@@ -78,14 +78,14 @@ flowchart TD
 
 ![Adaptive splitter 流程：Document → Content detector（CJK ratio、syntax、AST）→ English 句子 / Chinese CJK 標點 / Markdown 標題層級 / Python AST 邊界 → Chunks + metadata](images/adaptive-splitter-flow.png)
 
-加上「遞迴」之後，用 §3 的範例文件（中文說明 + Python code block 的 Markdown）走一遍：
+加上「遞迴」之後，用 <u>Section 3</u> 的範例文件（中文說明 + Python code block 的 Markdown）走一遍：
 
 ```mermaid
 flowchart TD
     D["Markdown 文件<br>標題「認證模組」底下一段中文<br>子標題「範例」底下一個 python code block"] --> DET1{"detect()<br>有 # 標題 → markdown"}
     DET1 -->|"按標題切，標題寫進 metadata"| S1["Section 1<br>h1=認證模組<br>本模組負責使用者登入。…"]
     DET1 --> S2["Section 2<br>h1=認證模組、h2=範例、Code=python<br>def authenticate … def logout …"]
-    S1 -->|"遞迴：重新偵測"| DET2{"detect()<br>CJK 比例 > 0.3 → chinese"}
+    S1 -->|"遞迴：重新偵測"| DET2{"detect()<br>CJK 比例大於 0.3 → chinese"}
     S2 -->|"遞迴：重新偵測"| DET3{"detect()<br>Code=python → python"}
     DET2 -->|"按 。！？， 切"| O1["chinese chunk ×1<br>本模組負責使用者登入。…401 錯誤。"]
     DET3 -->|"按 class / def 切"| O2["python chunk<br>def authenticate …"]

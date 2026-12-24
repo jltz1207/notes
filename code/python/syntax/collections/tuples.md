@@ -11,18 +11,21 @@ tuple1 = ("abc", 34, True, 40, "male")
 thistuple = ("apple", "banana", "cherry")
 ```
 
+---
 ## Length
 
 ```python
 len(thistuple)
 ```
 
+---
 ## Constructor
 
 ```python
 thistuple = tuple(("apple", "banana", "cherry"))
 ```
 
+---
 ## Access
 
 ```python
@@ -35,6 +38,7 @@ print(thistuple[:4])
 print(thistuple[2:])
 ```
 
+---
 ## Check
 
 ```python
@@ -42,6 +46,7 @@ thistuple = ("apple", "banana", "cherry")
 if "apple" in thistuple:
 ```
 
+---
 ## Change Tuple Values (unchangeable)
 
 ```python
@@ -51,6 +56,7 @@ y[1] = "kiwi"
 x = tuple(y)
 ```
 
+---
 ## Add
 
 ```python
@@ -64,6 +70,7 @@ y = ("orange",) # add tuple to tuple
 thistuple += y
 ```
 
+---
 ## Unpack
 
 ```python
@@ -74,6 +81,7 @@ fruits = ("apple", "banana", "cherry", "strawberry", "raspberry")
 (green, yellow, *red) = fruits # red = ("cherry", "strawberry", "raspberry")
 ```
 
+---
 ## Loop
 
 ```python
@@ -90,6 +98,7 @@ while i < len(thistuple):
   i = i + 1
 ```
 
+---
 ## Join
 
 ```python

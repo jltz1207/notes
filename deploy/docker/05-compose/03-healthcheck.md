@@ -213,6 +213,8 @@ frontend-web:
       condition: service_healthy
 ```
 
+<br/>
+
 > **`condition` 一共有三個值**（引自官方文件，未實測，查證日期 2026-11-05）：
 >
 > | 值 | `frontend-web` 等到什麼時候才啟動 | 適用 |

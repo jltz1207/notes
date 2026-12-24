@@ -55,6 +55,7 @@ final_state = await self.graph.ainvoke(initial_state, config=config)
 return final_state
 ```
 
+---
 # Chat
 
 `src/app/api/v1/endpoints/chat.py`
@@ -170,8 +171,10 @@ def get_compiled_graph(
         raise HTTPException(status_code=500, detail="Graph selection orchestration unresolvable.")
 ```
 
+---
 # BaseMessage
 
+---
 # AIMessage
 
 ```json
@@ -202,6 +205,7 @@ def get_compiled_graph(
 }
 ```
 
+---
 # UserMessage
 
 ```json
@@ -215,6 +219,7 @@ def get_compiled_graph(
 }
 ```
 
+---
 # SystemMessages
 
 ```json

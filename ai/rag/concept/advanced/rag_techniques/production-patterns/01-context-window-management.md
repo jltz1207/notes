@@ -15,20 +15,20 @@ related:
 > - Context window = system prompt + 對話歷史 + 檢索 context + user query + **輸出保留（`max_tokens`）**。輸入 + 輸出超過上限，請求會失敗或被截斷。
 > - 三層策略（依 pipeline 位置）：**upstream** 控制進來多少（token 預算檢索、chunk 大小、壓縮、rerank 縮到 top-K、parent-child）；**midstream** 在組 prompt 時給每個元件分配預算、截斷歷史；**downstream** 只做送出前的最後把關（用目標模型的 tokenizer 算組好的 prompt + `max_tokens`）。
 > - 原筆記的 token counter 有 bug：函式收了 `chat_history` 卻**完全沒算、也沒放進 prompt**（**實測**：20 輪歷史被靜默忽略）。本篇附上修正版並實測。
-> - 原筆記用 `cl100k_base`；GPT-4o 系列用的是 `o200k_base`，中文 token 數差很多（見 [chunking/01](../chunking/01-cjk-basics.md) §3）。**要用目標模型自己的 tokenizer**。
+> - 原筆記用 `cl100k_base`；GPT-4o 系列用的是 `o200k_base`，中文 token 數差很多（見 [chunking/01](../chunking/01-cjk-basics.md) <u>Section 3</u>）。**要用目標模型自己的 tokenizer**。
 
 > [!info] 查證
 > - 查證日期：2026-10-16；Python 3.14.4、tiktoken 0.14.0。
-> - §4 的 code 是實測。§1–§3 的數字（250–500 tokens 的 chunk、8k window 的分配比例）是原筆記的經驗值，**未實測**。
+> - <u>Section 4</u> 的 code 是實測。<u>Section 1</u>–<u>Section 3</u> 的數字（250–500 tokens 的 chunk、8k window 的分配比例）是原筆記的經驗值，**未實測**。
 > - 原筆記開頭用「產業的最前端 / 末端」解釋 upstream / downstream，那是供應鏈的定義；這裡改成 pipeline 的意思。
-> - 原筆記把 rerank、parent-child 放在 downstream（「系統架構」）；它們發生在組 prompt **之前**，依 pipeline 位置應該屬於 upstream，2026-10-19 搬到 §2.2。Downstream 只留送出前的檢查。
+> - 原筆記把 rerank、parent-child 放在 downstream（「系統架構」）；它們發生在組 prompt **之前**，依 pipeline 位置應該屬於 upstream，2026-10-19 搬到 <u>Section 2.2</u>。Downstream 只留送出前的檢查。
 
 ---
 ## 1. 三層策略總覽
 
 ### 1.1 圖解
 
-用 §4.2 實測的 request（8,192-token window、query「How do I fix deadlocks?」）對應三層：
+用 <u>Section 4.2</u> 實測的 request（8,192-token window、query「How do I fix deadlocks?」）對應三層：
 
 ```mermaid
 flowchart LR
@@ -44,13 +44,13 @@ flowchart LR
     UP --> MID --> DOWN --> API["LLM API"]
 ```
 
->Upstream 的 rerank、parent-child（§2.2）不在這個實測裡，沒有數字；實測的 30 個 chunk 是直接當成已排序的檢索結果。
+>Upstream 的 rerank、parent-child（<u>Section 2.2</u>）不在這個實測裡，沒有數字；實測的 30 個 chunk 是直接當成已排序的檢索結果。
 
 | 層 | 在 pipeline 的哪裡 | 回答的問題 | 筆記裡的手段 |
 | :-- | :-- | :-- | :-- |
-| **Upstream**（上游） | chunking、檢索、rerank | 要撈多少東西、哪些東西進來？ | 資料流的上游，從 chunking、檢索到 rerank，決定「有多少東西、哪些東西被撈進來」。<br/> 不固定 `k`，改用 token 預算挑 chunk；chunk 控制在 250–500 tokens；先壓縮或摘要（§2.1）；rerank 縮到 top 3–5、parent-child（§2.2） |
-| **Midstream**（中段） | 組 prompt | 撈進來的東西、歷史、system prompt 怎麼分預算？ | 中段，把撈到的東西和歷史、system prompt 組成最終 prompt。<br/> 每個元件分配固定預算；對話歷史用 sliding window 截斷；一定要幫 `max_tokens` 留位置（§3） |
-| **Downstream**（下游） | 靠近送出 API 的一端 | 送出前怎麼確保不超限？ | 用目標模型的 tokenizer 算組好的整段 prompt + `max_tokens`（§5.1） |
+| **Upstream**（上游） | chunking、檢索、rerank | 要撈多少東西、哪些東西進來？ | 資料流的上游，從 chunking、檢索到 rerank，決定「有多少東西、哪些東西被撈進來」。<br/> 不固定 `k`，改用 token 預算挑 chunk；chunk 控制在 250–500 tokens；先壓縮或摘要（<u>Section 2.1</u>）；rerank 縮到 top 3–5、parent-child（<u>Section 2.2</u>） |
+| **Midstream**（中段） | 組 prompt | 撈進來的東西、歷史、system prompt 怎麼分預算？ | 中段，把撈到的東西和歷史、system prompt 組成最終 prompt。<br/> 每個元件分配固定預算；對話歷史用 sliding window 截斷；一定要幫 `max_tokens` 留位置（<u>Section 3</u>） |
+| **Downstream**（下游） | 靠近送出 API 的一端 | 送出前怎麼確保不超限？ | 用目標模型的 tokenizer 算組好的整段 prompt + `max_tokens`（<u>Section 5.1</u>） |
 
 判斷一個手段屬於哪一層，看它**在組 prompt 之前、之中、還是之後**作用，而不是看它是不是「架構層面」的做法。
 
@@ -62,7 +62,7 @@ flowchart LR
 控制 context window 最簡單的方法，是控制有多少檢索資料進入 prompt：
 
 - **用 token 預算檢索**：不要固定撈 `k=10` 份，而是設嚴格的 token 預算（例如 context 最多 3,000 tokens），持續加入相關 chunk 直到預算用完。
-- **chunk 不要太大**：原筆記建議 250–500 tokens 是保留語意和節省空間的平衡點（**未實測**）。CJK 用字元數控制會不準，見 [chunking/01](../chunking/01-cjk-basics.md) §3。
+- **chunk 不要太大**：原筆記建議 250–500 tokens 是保留語意和節省空間的平衡點（**未實測**）。CJK 用字元數控制會不準，見 [chunking/01](../chunking/01-cjk-basics.md) <u>Section 3</u>。
 - **語意壓縮 / 摘要**：
   - **Contextual compression**：用較小較快的模型（或 LLMLingua 這類工具）先刪掉檢索 chunk 裡多餘的字和不相關的句子，再放進 prompt。
   - **Map-reduce / refine**：一定要摘要長文件時，分批平行或迭代彙整，不要把原文一次塞進同一個 prompt。
@@ -204,7 +204,7 @@ pie showData
 ### 5.1 做法
 
 - **送出前的 guardrail token 計數**：在呼叫 API 之前，用模型專屬的 tokenizer（OpenAI 用 tiktoken、HuggingFace / Llama 用 transformers 的 tokenizer、Claude 用 Anthropic 的 `count_tokens`）程式化檢查 `prompt + max_tokens` 有沒有超過 context 上限。
-- 要算的是**組好的整段 prompt**，不是各段加總：分隔字元也佔 token（§4.3）。§4.2 修正版最後那行 `prompt=6902 + max_output=1000 <= 8192: True` 就是這個檢查。
+- 要算的是**組好的整段 prompt**，不是各段加總：分隔字元也佔 token（<u>Section 4.3</u>）。<u>Section 4.2</u> 修正版最後那行 `prompt=6902 + max_output=1000 <= 8192: True` 就是這個檢查。
 - 這一層不再調整內容；檢查沒過代表 upstream 或 midstream 的預算算錯了，要回去修預算，而不是在這裡臨時截斷（**推論**）。
 
 ---

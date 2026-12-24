@@ -2,6 +2,7 @@
 
 - 'hello' is the same as "hello"
 
+---
 ## Use quote inside a string
 
 ```python
@@ -9,6 +10,7 @@ print("He is called 'Johnny'")
 print('He is called "Johnny"')
 ```
 
+---
 ## Multiline Strings
 
 ```python
@@ -23,6 +25,7 @@ sed do eiusmod tempor incididunt
 ut labore et dolore magna aliqua.'''
 ```
 
+---
 ## Strings are Arrays
 
 ```python
@@ -30,6 +33,7 @@ a = "Hello, World!"
 print(a[1]) # e
 ```
 
+---
 ## String Length
 
 ```python
@@ -37,6 +41,7 @@ a = "Hello, World!"
 print(len(a))
 ```
 
+---
 ## Check String
 
 ```python
@@ -46,6 +51,7 @@ txt = "The best things in life are free!"
 print("expensive" not in txt)
 ```
 
+---
 ## Slicing
 
 ```python
@@ -62,6 +68,7 @@ b = "Hello, World!"
 print(b[-5:-2]) # orl (not include pos -2)
 ```
 
+---
 ## Upper, Lower
 
 ```python
@@ -72,6 +79,7 @@ a = "Hello, World!"
 print(a.lower())
 ```
 
+---
 ## Remove Whitespace
 
 ```python
@@ -79,6 +87,7 @@ a = " Hello, World! "
 print(a.strip()) # returns "Hello, World!"
 ```
 
+---
 ## Replace String
 
 ```python
@@ -86,6 +95,7 @@ a = "Hello, World!"
 print(a.replace("H", "J"))
 ```
 
+---
 ## Split String
 
 ```python
@@ -93,6 +103,7 @@ a = "Hello, World!"
 print(a.split(",")) # returns ['Hello', ' World!']
 ```
 
+---
 ## F-String
 
 - Okay for string and integer
@@ -107,6 +118,7 @@ txt = f"The price is {price:.2f} dollars"
 print(txt)
 ```
 
+---
 ## Escape character `\"`
 
 ```python

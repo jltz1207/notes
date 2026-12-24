@@ -14,6 +14,7 @@ status: in-progress
 
 > 查證日期：2026-12-20。現況一節來自讀 `master@3cd80ac` 的程式碼；AWS 的 timeout、規格、價錢未實測，標「未查證」的部分上線前要再確認。
 
+---
 ## Context
 
 後端（FastAPI + LangGraph + Chroma + Postgres）已可用 docker compose 在本機跑起來，下一步是做一個前端，並部署到 AWS。
@@ -24,10 +25,10 @@ status: in-progress
 
 | 現況 | 位置 | 影響 |
 |---|---|---|
-| 沒有 `CORSMiddleware` | [`app/main.py`](../../app/main.py) | 前端若在另一個網域，瀏覽器會擋 |
-| 只有 create / upload / get document，沒有「列出 KB、文件、對話」的 endpoint | [`knowledgeBases.py`](../../app/api/v1/endpoints/knowledgeBases.py)、[`chats.py`](../../app/api/v1/endpoints/chats.py) | 前端畫不出側欄、文件列表 |
+| 沒有 `CORSMiddleware` | `app/main.py` | 前端若在另一個網域，瀏覽器會擋 |
+| 只有 create / upload / get document，沒有「列出 KB、文件、對話」的 endpoint | `app/api/v1/endpoints/knowledgeBases.py`、`app/api/v1/endpoints/chats.py` | 前端畫不出側欄、文件列表 |
 | `/chat` 是 **POST + SSE**，事件 `status` / `route` / `token` / `error` / `done` | `chats.py:140-208` | 不能用 `EventSource`（只支援 GET），要用 `fetch` 讀 stream |
-| JWT Bearer，login / register 回傳 `token` | [`users.py`](../../app/api/v1/endpoints/users.py) | 前端自己保存 token，放 `Authorization` header |
+| JWT Bearer，login / register 回傳 `token` | `app/api/v1/endpoints/users.py` | 前端自己保存 token，放 `Authorization` header |
 | Chroma 是 `PersistentClient`（本機目錄） | `app/vectorstore/client.py:7` | **有狀態**，不能多 instance |
 | 檔案存本機磁碟；S3 版本只在註解提到，還沒實作 | `app/core/storage/` | 同上 |
 | Ingestion worker 和 API 同一個 process | `app/ingestion/worker.py` | 只能單 process，不能開多個 uvicorn workers |
@@ -94,6 +95,7 @@ flowchart LR
 > - 先 commit DB，再刪 Chroma 和檔案。如果刪 Chroma 或檔案時失敗，會回 500；再送一次 DELETE 會把剩下的刪完。所以 DELETE 是 idempotent。
 > - 已知限制：上傳和刪除 KB 同時發生時，新文件可能會寫進已刪除的 KB。這些文件不會被查到（所有查詢都先檢查 KB 歸屬），但會留下沒用的資料。
 
+---
 ### Phase 1：前端 MVP（約 1–2 週）
 
 技術：React + Vite + TypeScript、TanStack Query、React Router，UI 用 Tailwind 或 shadcn/ui。
@@ -120,6 +122,7 @@ Chat 的 SSE 事件處理：
 
 **完成條件**：本機 docker compose 環境走完「註冊 → 建 KB → 上傳 → 等 INDEXED → 聊天看到串流回答」。
 
+---
 ### Phase 2：AWS 基礎建設（約 2–3 天）
 
 每一步的原因和細節見 [aws-deployment-explained.md](aws-deployment-explained.md)。
@@ -158,6 +161,7 @@ Chat 的 SSE 事件處理：
 > - 或讓後端處理期間定時送 `: keepalive` 註解行。
 > - 改用 ALB 也有 60 秒 idle timeout，問題一樣。
 
+---
 ### Phase 3：CI/CD（約 1 天）
 
 - **後端**：push 到 master → 跑 test → build image（tag 用 git SHA）→ push ECR → SSM Run Command 在 EC2 依序執行：
@@ -181,6 +185,7 @@ Chat 的 SSE 事件處理：
   - 原因見 [03-Static-Website.md](../../certified-solutions-architect–associate/self-notes/S3/03-Static-Website.md) <u>Section 3</u>。
 - **認證**：GitHub Actions 用 OIDC assume IAM role，trust policy 限定這個 repo 和 branch。
 
+---
 ### Phase 4：上線後強化（有需要才做）
 
 | 觸發條件 | 改動 |

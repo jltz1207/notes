@@ -32,6 +32,7 @@ mega_chain = (
 
 以前每個元件呼叫方式都不同（`.generate()`、`.predict()`...），傳入的參數型態也不一致。繼承 `Runnable` 後全部統一支援 `.invoke()` / `.stream()` / `.batch()` —— 就像插座的國家標準，只要符合規格就能插進同一個介面。
 
+---
 ### 2. LCEL 的簡潔語法
 
 ```python
@@ -46,6 +47,7 @@ model_output = model.generate_chat_completion(formatted_prompt)
 final_result = output_parser.parse_model_response(model_output)
 ```
 
+---
 ### 3. 「一處宣告，全隨從」
 
 整條 chain 本身也是一個 Runnable，因此：
@@ -134,6 +136,7 @@ n = r.invoke("hello")     # mypy 知道 n: int
 r.invoke(123)             # mypy 報錯：期望 str
 ```
 
+---
 ### 對回傳型別標註的影響
 
 ```python

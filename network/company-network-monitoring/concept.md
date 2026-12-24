@@ -90,6 +90,8 @@ Request（`>` 開頭是 curl 送出去的內容）：
 - `User-Agent: curl/8.21.0`：發出 request 的程式和版本。
 - 最後的空行：表示 header 結束。`GET` 沒有 body，所以 request 到這裡就結束了。
 
+<br/>
+
 > **`%E8%AB%8B%E5%81%87%E7%90%86%E7%94%B1` 是什麼**：
 > URL 裡不能直接放中文，所以會先把每個字轉成 UTF-8 bytes，每個 byte 再寫成 `%` 加兩位 hex。這叫 **percent-encoding**（URL encoding）。
 > 「請假理由」4 個字，每個字是 3 個 bytes（**實測**，Python `str.encode('utf-8')`）：
@@ -119,6 +121,8 @@ Response（`<` 開頭是 Google 回傳的內容，**實測**節錄，cookie 值�
 - `200 OK` 之後，搜尋結果的 HTML 也是明文傳回來的。所以公司不只看到你搜了什麼，也看到 Google 給你的結果。
 - 3 個 `Set-Cookie` 的值，firewall 全都看得一清二楚。
 - 注意 `Secure` 這個 flag：`__Secure-STRP` 和 `AEC` 有，`NID` 沒有。<u>Section 2.3</u> 會用到這個差別。
+
+<br/>
 
 > **`Secure` flag 是什麼**：
 > 帶 `Secure` 的 cookie，browser 只會在 HTTPS 連線裡送出，走 `http://` 時不會送（引自 cookie 規格 RFC 6265，未實測）。
@@ -232,6 +236,8 @@ as ASCII: www.google.com
     - 整個 extension：2（清單長）+ 17（清單）= 19 = `0x13`
 - `'search' present? False`：整個 `ClientHello` 裡**沒有** `search`，只有 domain。
 
+<br/>
+
 > **為什麼 SNI 必須是明文**：
 > 同一個 IP 上可能架著幾百個網站。Server 要先知道你要連哪個網站，才能拿出對應的 certificate 來做 TLS handshake。
 > 這時加密還沒建立，所以 domain 只能用明文告訴 server。
@@ -256,6 +262,8 @@ first 48 bytes: 17 03 03 00 a3 b0 c6 90 dc ce d4 98 93 3d 68 ab 4b a5 7c a8 cf c
     - `00 a3`：後面接著 0xa3 = 163 bytes 的加密資料
 - 之後的 `b0 c6 90 dc ...` 就是加密後的 `GET /search?q=請假理由 ...`，看起來是隨機的 bytes。
 - 在這 168 bytes 裡，`search` 和 `google` 都找不到。
+
+<br/>
 
 > **146 bytes 為什麼變成 168 bytes**：
 > TLS 1.3 加密一段資料時會多加兩樣東西：
@@ -300,6 +308,8 @@ TLS inspection 也叫 **SSL decryption**，是大公司最常見的做法。它�
 **<u>Section 2.2</u> 的 168 bytes 明明是加密的，proxy 怎麼解得開？**
 
 答案是：它不是去破解加密，而是**讓你的電腦信任 proxy 冒充的網站**。
+
+<br/>
 
 > **Root CA 是什麼**：
 > 網站的 certificate 要由 **CA（Certificate Authority，憑證機構）** 簽發，browser 才會信任。
@@ -516,6 +526,8 @@ Current WinHTTP proxy settings:
 - `was resolved`：DNS query 送出了，也就是 <u>Section 2.2</u> 的 ①。
 - `from 10.62.225.145`：你的電腦拿到的是 **private IP**。
 - `GET / HTTP/1.1`、`Host: www.google.com`：這兩行是在 TLS 建立**之後**才送出的，在網路上是加密狀態，也就是 <u>Section 2.2</u> 的 ④。curl 印得出來，是因為它就是加密的那一端。
+
+<br/>
 
 > **`10.x.x.x` 代表什麼**：
 > `10.0.0.0/8`、`172.16.0.0/12`、`192.168.0.0/16` 是保留給內部網路的 **private IP**，在 internet 上無法直接連到。

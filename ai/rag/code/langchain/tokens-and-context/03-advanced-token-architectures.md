@@ -1,5 +1,6 @@
 # advanced token architectures
 
+---
 ### **4\. Advanced Token Architectures (Reasoning & Cache)**
 
 Modern LLM providers utilize advanced infrastructure systems to optimize performance and reduce latency. These are reflected in your message metadata objects:

@@ -4,12 +4,14 @@
 
 Query, returning a dictionary.
 
+---
 ### Common Operators
 
 - **$eq / $ne**: Equal to / Not equal to
 - **$gt / $gte**: Greater than / Greater than or equal to
 - **$lt / $lte**: Less than / Less than or equal to
 
+---
 ### Example 1: Single Filter
 
 ```python
@@ -39,6 +41,7 @@ results = collection.query(
 }
 ```
 
+---
 ### Example 2: Logical Operators ($and / $or)
 
 ```python

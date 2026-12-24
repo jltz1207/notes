@@ -24,12 +24,12 @@ related:
 
 ### 1.1 為什麼要分清楚
 
-切 chunk、算長度、做語言偵測時，會同時碰到「字元」「code point」「byte」「token」四種單位。把它們混在一起，就會出現「chunk_size=1000 但實際 token 數差很多」這類問題（見 §3）。
+切 chunk、算長度、做語言偵測時，會同時碰到「字元」「code point」「byte」「token」四種單位。把它們混在一起，就會出現「chunk_size=1000 但實際 token 數差很多」這類問題（見 <u>Section 3</u>）。
 
 ---
 ### 1.2 圖解：三個字從字元變成 bytes
 
-用 §1.3 實測的三個字對照，同樣兩步，bytes 數不同：
+用 <u>Section 1.3</u> 實測的三個字對照，同樣兩步，bytes 數不同：
 
 ```mermaid
 flowchart LR
@@ -45,7 +45,7 @@ flowchart LR
 ```
 
 - 第一步（查表）只給編號，和儲存無關；第二步（UTF-8）才決定佔幾個 byte。
-- 之後 tokenizer（BPE）再把 bytes 合併成 token，一個字可能是 1 個或多個 token，見 §3。
+- 之後 tokenizer（BPE）再把 bytes 合併成 token，一個字可能是 1 個或多個 token，見 <u>Section 3</u>。
 
 - **Unicode**：國際通用的字元目錄，給每個字元一個永久編號（code point）。它只是清單，不規定怎麼存成 0/1。
 - **UTF-8**：把 code point 轉成 bytes 的規則，變長編碼，ASCII 範圍和舊的 ASCII 完全相容。
@@ -91,10 +91,10 @@ for ch in ["A", "中", "一", "水", "é", "あ", "ア", "한", "😀", "𠀀"]:
 
 | 特性 | 英文 | CJK | 對 RAG 的影響 |
 | :-- | :-- | :-- | :-- |
-| 分詞 | 空白分隔（`The quick brown fox`） | 沒有空白（`我喜欢学习人工智能`） | 以空白切的 splitter / BM25 tokenizer 會失效（見 [02-adaptive-splitter.md](02-adaptive-splitter.md)、[hybrid-search/01](../hybrid-search/01-dense-vs-sparse-bm25.md) §4） |
+| 分詞 | 空白分隔（`The quick brown fox`） | 沒有空白（`我喜欢学习人工智能`） | 以空白切的 splitter / BM25 tokenizer 會失效（見 [02-adaptive-splitter.md](02-adaptive-splitter.md)、[hybrid-search/01](../hybrid-search/01-dense-vs-sparse-bm25.md) <u>Section 4</u>） |
 | 句尾 | 半形 `.` `!` `?` | 全形 `。` `！` `？` | 英文句子規則找不到句界 |
-| 每字資訊量 | 低（字母組成單字） | 高（1–2 個字常常就是一個詞） | 同樣字數，CJK 的 token 數高很多（§3） |
-| 字元集 | 約 26 個字母 + 重音 / 數字 | 中文常用字上萬；日文混用漢字 + 假名；韓文以諺文為主 | script 偵測要看多個 Unicode 區段（§4） |
+| 每字資訊量 | 低（字母組成單字） | 高（1–2 個字常常就是一個詞） | 同樣字數，CJK 的 token 數高很多（<u>Section 3</u>） |
+| 字元集 | 約 26 個字母 + 重音 / 數字 | 中文常用字上萬；日文混用漢字 + 假名；韓文以諺文為主 | script 偵測要看多個 Unicode 區段（<u>Section 4</u>） |
 
 ---
 ## 3. 實測：tokens per character
@@ -165,7 +165,7 @@ flowchart TD
     H -->|"是"| JA["日文<br>東京に行きます<br>日本語と中文（混合也算日文）"]
     H -->|"否"| K{"有諺文音節？<br>U+AC00–U+D7A3"}
     K -->|"是"| KO["韓文<br>서울에 갑니다"]
-    K -->|"否"| Z{"漢字比例 > 0.3？<br>U+4E00–U+9FFF"}
+    K -->|"否"| Z{"漢字比例大於 0.3？<br>U+4E00–U+9FFF"}
     Z -->|"是"| ZH["中文<br>我今天去北京"]
     Z -->|"否"| EN["其他<br>Hello world"]
 ```
@@ -199,7 +199,7 @@ Hello world -> 其他
 - **日文**：漢字（Kanji）混用兩套音節文字：平假名 `U+3040–U+309F`、片假名 `U+30A0–U+30FF`。所以日文要先看假名，否則會被誤判成中文。
 - **韓文**：偶爾用漢字（Hanja），主要是諺文（Hangul）音節 `U+AC00–U+D7A3`。
 
-這個判斷流程是**推論**出的簡化版；實務上的偵測器（例如 [02-adaptive-splitter.md](02-adaptive-splitter.md) §3 的 demo）通常用「CJK 字元比例 > 某個門檻」來決定路由。
+這個判斷流程是**推論**出的簡化版；實務上的偵測器（例如 [02-adaptive-splitter.md](02-adaptive-splitter.md) <u>Section 3</u> 的 demo）通常用「CJK 字元比例 > 某個門檻」來決定路由。
 
 ---
 ## Self-Test

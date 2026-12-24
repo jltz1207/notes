@@ -49,7 +49,7 @@ flowchart TD
 ```
 
 - 只有 `G`、`D`、`I` 三個節點會改 balance 和寫 txn，其他只改 status。
-- 本案 `C` 寫入的 LDB 是 48 / 72 小時（v1 修正後會是 90 / 30），之後 `G` 只是照這兩段扣，見 [apply-leave.md](../HRESS/apply-leave.md) Section 3.1。
+- 本案 `C` 寫入的 LDB 是 48 / 72 小時（v1 修正後會是 90 / 30），之後 `G` 只是照這兩段扣，見 [apply-leave.md](../HRESS/apply-leave.md) <u>Section 3.1</u>。
 
 | 動作 | Breakdown（LDB） | Balance | Bal txn（LBT） | 位置 |
 |---|---|---|---|---|
@@ -115,7 +115,7 @@ foreach (var bd in balBreakdowns)
 | grant / forfeit（特別假期） | `grantDaysAuto()`：提交時 grant（`:1183`），pending 時取消會 forfeit（`:1806`） | 按 policy |
 
 - txn 不記扣了 `bal` 還是 `overflow_bal`；要知道每段扣去哪一格，只能看 LDB 的 `RefInitDate` 和 `LeaveHour`。
-- `TxnDate = DateTime.Now`，所以 `Apply` 的日期是批核時間，不是放假日期（和 [hrm-leave-balance.md](hrm-leave-balance.md) Section 5.3 的例子一致）。
+- `TxnDate = DateTime.Now`，所以 `Apply` 的日期是批核時間，不是放假日期（和 [hrm-leave-balance.md](hrm-leave-balance.md) <u>Section 5.3</u> 的例子一致）。
 
 ---
 

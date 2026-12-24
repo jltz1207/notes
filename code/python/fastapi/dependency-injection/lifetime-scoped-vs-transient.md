@@ -55,8 +55,7 @@ def checkout(
 | One Lifecycle: Even though three different things (the `UserService`, the `PaymentService`, and the endpoint itself) asked for `get_db_session`, FastAPI only executed the `get_db_session` generator once.  Transaction Safety: Because they all shared `DB-Conn-a3f12b`, you can run a safe transaction where everything either succeeds together, or gets rolled back together.  |
 | :---- |
 
-\- \- \- \- \- \- \- \- \- \- \- \- \- \-
-
+---
 ### Transient
 
 - async def route(db \= Depends(get\_db, use\_cache \= False)

@@ -2,28 +2,33 @@
 
 > langchain-core 的 Runnable 家族：一個 runnable type 一個 file。
 
+---
 ## 基礎
 
 - [runnable-basics.md](runnable-basics.md) — `Runnable` 介面、`.invoke()`/`.stream()`/`.batch()`、`Runnable[In, Out]` 型別參數、自訂 Runnable
 - [runnable-serializable.md](runnable-serializable.md) — `RunnableSerializable`、Pydantic 限制、序列化 API、該不該繼承
 - [lcel-basics.md](lcel-basics.md) — LCEL 語法與資料流總覽
 
+---
 ## 組合（Composition）
 
 - [runnable-sequence.md](runnable-sequence.md) — `a | b | c`、In/Out 對齊、型別退化
 - [runnable-parallel.md](runnable-parallel.md) — `RunnableParallel`、dict 隱式轉換、並行執行
 - [runnable-each.md](runnable-each.md) — `.map()`，以及它跟 `.batch()` 的差別
 
+---
 ## 包裝（Adapter）
 
 - [runnable-lambda-and-tools.md](runnable-lambda-and-tools.md) — `RunnableLambda`、隱式轉換、只吃一個位置參數、`bind_tools()`
 - [runnable-generator.md](runnable-generator.md) — `RunnableGenerator`，串流中做 transform
 
+---
 ## 資料流控制
 
 - [runnable-passthrough.md](runnable-passthrough.md) — `RunnablePassthrough`、`.assign()`
 - [runnable-pick.md](runnable-pick.md) — `RunnablePick`，從 dict 抽出欄位
 
+---
 ## 分支與設定
 
 - [runnable-branch.md](runnable-branch.md) — `RunnableBranch`，LCEL 的 if/elif/else

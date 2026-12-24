@@ -9,6 +9,7 @@ related:
   - "[[0_concept]]"
   - "[[1_plugin-essentials]]"
   - "[[3_auto-update]]"
+  - "[[6_marketplace-and-lifecycle]]"
 ---
 
 # Claude Code — settings.json 的 Plugin 設定
@@ -24,7 +25,7 @@ related:
 > - 查證日期：2026-12-18，Claude Code 2.1.332，Windows 11
 > - 來源：code.claude.com 的 `settings`、`settings-reference`、`plugins/loading`、`plugin-marketplaces`、`discover-plugins`。
 > - 「實測」指這台電腦 `~/.claude/settings.json` 的實際內容。
-> - Section 3、5 有部分內容只讀到官方文件的摘要，沒有讀到原文，已標「未逐字查證」。
+> - <u>Section 3</u>、<u>Section 5</u> 有部分內容只讀到官方文件的摘要，沒有讀到原文，已標「未逐字查證」。
 
 ---
 ## 1. 一份實際的設定
@@ -66,6 +67,7 @@ flowchart LR
 
 格式是一個 object，key 是 marketplace 名稱，值包含 `source` 和可選的 `autoUpdate`。
 
+---
 ### 2.1 `source` 的種類
 
 | `source` | 必填 | 選填 | 用途 |
@@ -78,7 +80,7 @@ flowchart LR
 | `settings` | `name`、`plugins` | — | 直接在 settings 裡寫 plugin 目錄 |
 
 - `npm` 目前不能用，載入時會報錯 "not yet implemented"。
-- `hostPattern`、`pathPattern`、`skills-dir` 只能用在 managed 的 allowlist/blocklist（見 Section 5），寫在這裡會載入失敗。
+- `hostPattern`、`pathPattern`、`skills-dir` 只能用在 managed 的 allowlist/blocklist（見 <u>Section 5</u>），寫在這裡會載入失敗。
 - 以上整理自官方文件的摘要，未逐字查證。
 
 本機開發時，用 `directory` 指向 local clone，改完不必 push 就能測（未實測）：
@@ -91,6 +93,7 @@ flowchart LR
 }
 ```
 
+---
 ### 2.2 `autoUpdate`
 
 是否自動更新，依序看三個地方，先找到的為準：
@@ -100,6 +103,7 @@ flowchart LR
 
 所以 `jason-plugins` 一定要寫 `"autoUpdate": true`，不然不會自動更新。詳細流程見 [3_auto-update.md](3_auto-update.md)。
 
+---
 ### 2.3 寫在 project 檔的情況
 
 寫在 repo 的 `.claude/settings.json` 時，要使用者接受 folder trust 之後才生效。cloud session 不會加入這些 marketplace。
@@ -118,6 +122,7 @@ flowchart LR
 - 不在 marketplace 裡的 plugin，後綴有其他值：`@inline`（`--plugin-dir` 載入）、`@skills-dir`、`@synced`（從 claude.ai 同步）。
 - `/plugin install` 做的事，就是在 user settings 寫入 `true` 再下載。
 
+---
 ### 3.1 多層設定怎麼決定
 
 每個 plugin 分開判斷，以提到它的最高優先層為準。優先序由低到高：
@@ -125,8 +130,10 @@ flowchart LR
 `--add-dir` → user → project → local → `--settings` flag → managed
 
 - managed 寫 `true` 是強制開啟，寫 `false` 是禁止安裝，其他層都蓋不過。
+- 合併方式：`enabledPlugins` 逐 key 合併，同一個 key 的 boolean 由高優先層覆寫。
 - project 蓋過 user：要在自己電腦停用 project 開啟的 plugin，寫進 `.claude/settings.local.json`。
 
+---
 ### 3.2 還沒安裝時：自動裝還是不裝
 
 ```mermaid
@@ -143,6 +150,7 @@ flowchart TD
 - project 檔不會自動下載，因為檔案來自 repo，可能是別人 commit 的。plugin 可以帶 hook 和 script，clone 下來就自動裝太危險（這是推論，文件沒有寫理由）。
 - user settings 自動下載的那一段，我只讀到摘要，未逐字查證，也未實測。
 
+---
 ### 3.3 新 plugin 不會跟著 autoUpdate 出現
 
 ```mermaid

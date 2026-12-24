@@ -10,12 +10,14 @@ thisset = {"apple", "banana", "cherry"}
 thisset = {"apple", "banana", "cherry", True, 1, 2}
 ```
 
+---
 ## Constructor
 
 ```python
 thisset = set(("apple", "banana", "cherry"))
 ```
 
+---
 ## Add
 
 ```python
@@ -31,6 +33,7 @@ mylist = ["kiwi", "orange"]
 thisset.update(mylist) # add any iterable
 ```
 
+---
 ## Remove
 
 ```python
@@ -46,6 +49,7 @@ thisset.clear() # empty the set
 del thisset # delete the set
 ```
 
+---
 ## Loop / Access
 
 ```python
@@ -54,6 +58,7 @@ for x in thisset:
   print(x)
 ```
 
+---
 ## Union
 
 ```python
@@ -68,6 +73,7 @@ myset = set1.union(set2, set3, set4) # with multiple sets
 myset = set1 | set2 | set3 | set4
 ```
 
+---
 ## Update
 
 - changes the original set, instead of returning a new set
@@ -78,6 +84,7 @@ set2 = {1, 2, 3}
 set1.update(set2)
 ```
 
+---
 ## Intersection
 
 - keeps only duplicates
@@ -92,6 +99,7 @@ set3 = set1 & set2
 set1.intersection_update(set2) # change the original set, instead of returning a new set
 ```
 
+---
 ## Difference
 
 ```python

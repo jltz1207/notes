@@ -23,6 +23,7 @@ protected void btnSubmit_Click(object sender, EventArgs e)
     // 這裡讀 lblBalance.Text 和 txtReason.Text
 }
 ```
+
 ---
 ## 底層：同時偷偷記帳
 
@@ -49,6 +50,7 @@ public virtual string Text
 ```csharp
 lblBalance.ViewState["Text"] = "12.5";
 ```
+
 ---
 
 ## Request 1：使用者第一次開啟頁面（GET）
@@ -92,6 +94,7 @@ Render
 瀏覽器掃描 form，找到三個合格元素：
 
 ![span lblBalance 不合格，改走通道 A：和其他 field 一起打包進 __VIEWSTATE；合格送出的有 hidden input __VIEWSTATE、text input txtReason=發燒、submit btnSubmit=送出，POST 到 Leave.aspx](images/viewstate-form-fields.png)
+
 ---
 
 ## Request 2：Server 收到 POST
@@ -113,12 +116,14 @@ new Page()
 
 接著 lifecycle 開始跑：
 
+---
 ### 步驟 1：判斷 IsPostBack
 
 ```
 request 裡有 __VIEWSTATE → IsPostBack = true
 ```
 
+---
 ### 步驟 2：LoadViewState
 
 ```
@@ -129,6 +134,7 @@ request 裡有 __VIEWSTATE → IsPostBack = true
   → 套用：lblBalance.Text = "12.5"   ✅ 恢復了
 ```
 
+---
 ### 步驟 3：LoadPostData
 
 ```
@@ -138,6 +144,7 @@ request 裡有 __VIEWSTATE → IsPostBack = true
   → 套用：txtReason.Text = "發燒"     ✅ 恢復了
 ```
 
+---
 ### 步驟 4：Page_Load
 
 ```
@@ -146,6 +153,7 @@ IsPostBack = true → 跳過 if 區塊，不重設 lblBalance
 
 （如果這裡忘了寫 `if (!IsPostBack)`，`lblBalance.Text` 會被重設回 "12.5"，剛才 ViewState 的功夫就白費了 —— 這個例子剛好一樣看不出來，但如果是 GridView 就會把使用者的操作洗掉。）
 
+---
 ### 步驟 5：btnSubmit_Click
 
 ```

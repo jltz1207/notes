@@ -2,6 +2,7 @@
 
 - from typing import …
 
+---
 ## Literal Types
 
 - a field must be one of a few specific values   
@@ -14,6 +15,7 @@ class Server(BaseModel):
     status: Literal["up", "down", "maintenance"]
 ```
 
+---
 ## Annotated
 
 - attach "metadata" to a type without breaking the type itself   
@@ -31,6 +33,7 @@ class User(BaseModel):
     nickname: Username  # Both fields now share the same validation logic
 ```
 
+---
 ## Any
 
 - could be anything  
@@ -45,12 +48,12 @@ class Webhook(BaseModel):
     raw_data: Any  # Could be anything
 ```
 
-
+---
 ## Optional
 
 - can be null
 
-
+---
 ## Final 
 
 - constant

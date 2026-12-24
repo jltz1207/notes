@@ -470,6 +470,8 @@ existing_memories
   {'content': 'Lance had a nice bike ride in San Francisco this morning.'})]
 ```
 
+<br/>
+
 > **`"existing"` 的格式要求**：TrustCall 要求一個 3 元素 tuple 的 list，結構必須完全是這樣：
 >
 > ```python

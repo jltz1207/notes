@@ -14,7 +14,7 @@ Thought → Action → Observation → Thought → ... → Answer
 
 **何時真的需要**：只有當 `MULTI_HOP` 類別佔比 > 10%，且該類問題確實無法用固定的 decomposition 模板處理時。
 
-> 深入學習待補：`MULTI_HOP` subgraph 的具體實作（見[工程實作 §6.3](../04-engineering/langgraph-implementation.md)）、去重策略的實驗、與 [護欄 failure mode](../06-production/00-production-considerations.md) 的對照。
+> 深入學習待補：`MULTI_HOP` subgraph 的具體實作（見[工程實作 <u>Section 6.3</u>](../04-engineering/langgraph-implementation.md)）、去重策略的實驗、與 [護欄 failure mode](../06-production/00-production-considerations.md) 的對照。
 
 ---
 

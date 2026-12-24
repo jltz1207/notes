@@ -33,7 +33,7 @@ updated: 2026-10-28
 `task_mAIstro` 扮演決策者：依對話決定要更新哪一部分的 memory。
 
 > [!warning]
-> 一次只能更新**一部分**，這是這個設計的問題（`bind_tools(..., parallel_tool_calls=False)`）。開啟 `parallel_tool_calls` 的做法見 [04-parallel-tool-calls.md](../02-tools-and-routing/04-parallel-tool-calls.md)。
+> 一次只能更新**一部分**，這是這個設計的問題（`bind_tools(..., parallel_tool_calls=False)`）。開啟 `parallel_tool_calls` 的做法見 [04-parallel-tool-calls.md](../agent/02-tools-and-routing/04-parallel-tool-calls.md)。
 
 ---
 ## 2. Code
@@ -176,7 +176,7 @@ Your current instructions are:
 ---
 ### 2.3 Node
 
-- `Spy` 和 `extract_tool_info` 的定義見 [07-debugging-with-listeners.md](../05-memory/07-debugging-with-listeners.md) <u>Section 2</u>、<u>Section 6</u>。
+- `Spy` 和 `extract_tool_info` 的定義見 [07-debugging-with-listeners.md](../agent/05-memory/07-debugging-with-listeners.md) <u>Section 2</u>、<u>Section 6</u>。
 
 ```python
 from typing import TypedDict, Literal
@@ -355,7 +355,7 @@ def route_message(state: MessagesState, config: RunnableConfig, store: BaseStore
 ```
 
 - `route_message` 裡 `update_type == "user"` → `"update_profile"` 那個分支，原筆記在 export 時壞掉了（只剩 `tool_callstool_calls`），這裡依其餘分支的模式和 return type 的 `Literal` 補回。
-- 每個 update node 最後都回傳 `{"role": "tool", ..., "tool_call_id": tool_calls[0]['id']}`：這是 OpenAI 格式的 `ToolMessage`，見 [02-tools.md](../02-tools-and-routing/02-tools.md) <u>Section 5.1</u>。
+- 每個 update node 最後都回傳 `{"role": "tool", ..., "tool_call_id": tool_calls[0]['id']}`：這是 OpenAI 格式的 `ToolMessage`，見 [02-tools.md](../agent/02-tools-and-routing/02-tools.md) <u>Section 5.1</u>。
 
 ---
 ### 2.4 Graph

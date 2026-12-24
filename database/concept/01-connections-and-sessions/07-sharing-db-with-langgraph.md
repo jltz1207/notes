@@ -140,6 +140,8 @@ checkpointer.setup()   # 第一次部署時執行一次
 - 3 個 worker：3 × 25 = **75** 條 → 小於 97，可以。
 - 4 個 worker：4 × 25 = **100** 條 → 大於 97，**尖峰時會被拒絕**。
 
+<br/>
+
 > **為什麼上限是 97，不是 100**：
 >
 > `max_connections` 實測預設 `100`（[01-connection-and-session.md](01-connection-and-session.md) <u>Section 2</u>）。但 `superuser_reserved_connections` 預設 `3`，這 3 條只留給 superuser（引自 PostgreSQL 16 官方文件，未實測）。

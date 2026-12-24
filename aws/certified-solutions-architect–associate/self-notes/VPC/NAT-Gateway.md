@@ -11,6 +11,7 @@ related: [VPC-Basics.md]
 > [!note] 查證日期：2026-12-21
 > 標 **[文件]** 的說法對照過 AWS 官方文件（來源在文末）。沒有在 AWS 上實測，IP 是示意。
 
+---
 ## TL;DR
 
 - **NAT Gateway** 讓 private subnet 的機器主動連出去，但外面不能主動連進來。

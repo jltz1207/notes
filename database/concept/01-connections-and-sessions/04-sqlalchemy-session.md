@@ -187,6 +187,8 @@ checkedout after g1 close 0          ← connection 歸還 pool
 - `get_db()` 本身也**不會 commit**。要寫入，endpoint 裡要自己呼叫 `db.commit()`。
 - dependency 的 scope 概念見 [code/python/fastapi/dependency-injection/lifetime-scoped-vs-transient.md](../../../code/python/fastapi/dependency-injection/lifetime-scoped-vs-transient.md)；專案設定見 [code/python/fastapi/database/sqlalchemy-orm-setup.md](../../../code/python/fastapi/database/sqlalchemy-orm-setup.md)。
 
+<br/>
+
 > **`sessionmaker(autocommit=False, ...)` 在 2.0 還能用嗎？**
 >
 > 原筆記的 `sessionmaker(autocommit=False, autoflush=False, bind=engine)` 是 1.x 時代的寫法。實測 2.0.54：

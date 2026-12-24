@@ -89,6 +89,7 @@ builder.add_edge("force_answer", END)
 graph = builder.compile()
 ```
 
+---
 ## 執行
 
 ```python
@@ -104,6 +105,7 @@ result = await graph.ainvoke(
 )
 ```
 
+---
 ## 流程圖
 
 ```
@@ -120,6 +122,7 @@ START → entry (設 started_at_ms, 歸零 counters)
                    force_answer → END
 ```
 
+---
 ## 三個對號入座（回顧）
 
 | 東西 | 放哪 | 為什麼 |
@@ -128,6 +131,7 @@ START → entry (設 started_at_ms, 歸零 counters)
 | `tool_calls` / `tokens` | **state**，`operator.add` | 會累積，node 回傳增量 |
 | `started_at_ms` | **state**，無 reducer | 記一次不動，時間現算不累加 |
 
+---
 ### 各自的意義
 
 | 欄位 | 值 | 意思 | 單位 |
@@ -137,6 +141,7 @@ START → entry (設 started_at_ms, 歸零 counters)
 
 `max_wall_ms` 的 `ms` = milliseconds(毫秒),`wall` = wall-clock time(牆上時鐘時間,即真實流逝的時間,對比 CPU time)。`15_000` ms = 15 秒。
 
+---
 ## 為什麼護欄放 `route_after_tools` 而非 node 內
 
 在 conditional edge 判斷,而不是在 tool node 裡 `if over: return`,有兩個好處:
@@ -144,6 +149,7 @@ START → entry (設 started_at_ms, 歸零 counters)
 1. **node 保持單純** — tool node 只管執行 tool + 記帳,不摻路由邏輯
 2. **force_answer 是獨立節點** — 它能注入那句 "state what could not be verified",而且在 LangSmith 上看得到一個清楚的 `force_answer` span,你一眼知道這次是降級收場
 
+---
 ## 三個容易漏的點
 
 **`_tok()` 要真的算 token**,不是 `len(str)`。用你 LLM provider 的 usage metadata:

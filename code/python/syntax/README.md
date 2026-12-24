@@ -1,7 +1,8 @@
 # Python Syntax Notes — Index
 
-> Split from a single `Syntax.md` export into per-topic files. Images that were inline base64 now live as real files in [images/](images/). All code samples are in fenced ```python blocks.
+> Split from a single `Syntax.md` export into per-topic files. All code samples are in fenced ```python blocks.
 
+---
 ## Basics
 
 - [basics/comments.md](basics/comments.md) — Comments
@@ -10,17 +11,20 @@
 - [basics/global-variables.md](basics/global-variables.md) — `global` keyword
 - [basics/data-types-overview.md](basics/data-types-overview.md) — Built-in data type table
 
+---
 ## Types
 
 - [types/numbers.md](types/numbers.md) — `int`, `float`, `complex`, conversions
 - [types/strings.md](types/strings.md) — Quoting, multiline strings, indexing, slicing, methods, f-strings, escaping
 - [types/booleans.md](types/booleans.md) — `bool`, `isinstance`
 
+---
 ## Control Flow
 
 - [control-flow/if-else.md](control-flow/if-else.md) — `if`/`elif`/`else`, short-hand, `and`/`or`/`not`, nested `if`, `pass`, `match`/`case`
 - [control-flow/loops.md](control-flow/loops.md) — `for` loops
 
+---
 ## Collections
 
 - [collections/lists.md](collections/lists.md) — Create, access, slice, modify, remove, loop, sort, copy, join

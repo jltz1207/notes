@@ -93,6 +93,8 @@ num_ctx 2,048
 └─ 輸出保留 num_predict         256    ← 這一輪的回答
 ```
 
+<br/>
+
 > **LLM 的 response 也佔 context window 嗎？**：會，而且分兩種身份：
 >
 > - **這一輪正在生成的 response 算 output**：每生成一個 token 就佔一格，用的是步驟 2 預留的 256。
@@ -468,8 +470,8 @@ pinned = trim_messages(req2, max_tokens=INPUT_BUDGET, token_counter=qwen_count,
 
 ```mermaid
 flowchart LR
-    S10["第 10 輪<br>1,681 tokens<br>還不用 trim"] -->|"共用 58<br>開始 trim"| S11["第 11 輪<br>1,837 -> 1,580 tokens"]
-    S11 -->|"共用 62<br>又 trim 一次"| S12["第 12 輪<br>2,018 -> 1,574 tokens"]
+    S10["第 10 輪<br>1,681 tokens<br>還不用 trim"] -->|"共用 58<br>開始 trim"| S11["第 11 輪<br>1,837 → 1,580 tokens"]
+    S11 -->|"共用 62<br>又 trim 一次"| S12["第 12 輪<br>2,018 → 1,574 tokens"]
     classDef bad fill:#ffebee,stroke:#e53935
     class S11,S12 bad
 ```
@@ -714,6 +716,8 @@ Compact 換一種做法：
 3. 呼叫摘要模型（預設 prompt 是 `DEFAULT_SUMMARY_PROMPT`），得到一段摘要。
 4. 用 `RemoveMessage(id=REMOVE_ALL_MESSAGES)` 清空 state，換成「摘要 + 切點之後的訊息」。
 
+<br/>
+
 > **切點 = 縂則數 − `keep` 是什麼意思？**
 >
 >- **以「則」（message）為單位**
@@ -909,7 +913,7 @@ compactions at rounds: [11]
 
 ```mermaid
 flowchart LR
-    T10["第 10 輪<br>1,681 tokens"] -->|"共用 58<br>compact：第 1–7 輪換成摘要"| T11["第 11 輪<br>1,837 -> 736 tokens"]
+    T10["第 10 輪<br>1,681 tokens"] -->|"共用 58<br>compact：第 1–7 輪換成摘要"| T11["第 11 輪<br>1,837 → 736 tokens"]
     T11 ==>|"共用 736<br>整段重用"| T12["第 12 輪<br>917 tokens"]
     classDef good fill:#e8f5e9,stroke:#43a047
     class T12 good

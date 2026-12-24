@@ -8,6 +8,7 @@ related:
   - "[[1_plugin-essentials]]"
   - "[[3_auto-update]]"
   - "[[3_skill-vs-plugin-distribution]]"
+  - "[[6_marketplace-and-lifecycle]]"
 ---
 
 # Claude Code — 逐個安裝 Plugin 與 Skill

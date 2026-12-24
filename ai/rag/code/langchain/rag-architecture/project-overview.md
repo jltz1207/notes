@@ -1,5 +1,6 @@
 # RAG Architecture
 
+---
 # 1  \- Knowledge Base Project (by Claude)
 
 **ai-knowledge-assistant/**  

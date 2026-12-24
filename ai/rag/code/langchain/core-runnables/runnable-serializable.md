@@ -2,6 +2,7 @@
 
 > `Runnable` + Pydantic `BaseModel` + 可存成 JSON 再重建。LangChain 核心元件幾乎都是它的子類。
 
+---
 ## 繼承鏈
 
 ```
@@ -14,6 +15,7 @@ pydantic.BaseModel
              └─ RunnableSequence / RunnableParallel / ...
 ```
 
+---
 ## 關鍵事實：它是 Pydantic `BaseModel`
 
 這比「可序列化」影響更大 —— 繼承它等於接受整套 Pydantic 的規矩：
@@ -38,6 +40,7 @@ pydantic.BaseModel
 | `lc_attributes` | property → `dict` | 額外要一起存的衍生屬性 |
 | `lc_id()` | classmethod → `list[str]` | namespace + class name，即 JSON 裡的 `id` |
 
+---
 ### 完整例子
 
 ```python
@@ -71,6 +74,7 @@ p.batch(["a", "b"])      # ['>> a', '>> b']
 (p | p).invoke("x")      # '>> >> x'
 ```
 
+---
 ### 序列化 / 反序列化
 
 ```python

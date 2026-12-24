@@ -16,6 +16,7 @@ Router（embedding）           ~20ms
 3. 快取
 4. 樂觀並行 —— router 與 dense retrieval 同時發，router 若判定不需要就丟棄
 
+---
 ## 8.2 成本
 
 Router 呼叫量 = 總查詢量（每次都跑），**單位成本敏感度極高**。
@@ -24,12 +25,14 @@ Router 呼叫量 = 總查詢量（每次都跑），**單位成本敏感度極�
 - Prompt 越短越好，別塞完整對話歷史
 - 累積資料後改 embedding，邊際成本趨近零
 
+---
 ## 8.3 快取
 
 - **Query embedding 快取**：正規化後的 query hash → embedding，命中率意外地高
 - **Route decision 快取**：可快取數小時（taxonomy 不常變）
 - ⚠️ 快取 key 必須含 tenant context（若不同租戶開放路徑不同）
 
+---
 ## 8.4 觀測
 
 ```python
@@ -49,6 +52,7 @@ Router 呼叫量 = 總查詢量（每次都跑），**單位成本敏感度極�
 
 **`router_version` 很關鍵** —— 改 prompt 或加範例時，你要能對照前後的 accuracy 變化。
 
+---
 ## 8.5 上線策略
 
 ```
@@ -58,6 +62,7 @@ Router 呼叫量 = 總查詢量（每次都跑），**單位成本敏感度極�
 4. 持續監控       confidence 分佈 + per-route 使用者回饋
 ```
 
+---
 ## 8.6 Failure Modes
 
 | Failure Mode | 症狀 | 對策 |
@@ -72,4 +77,4 @@ Router 呼叫量 = 總查詢量（每次都跑），**單位成本敏感度極�
 
 ---
 
-⬅ [評估](../05-evaluation/00-evaluation-and-metrics.md) ｜ [回索引](../README.md) ｜ 下一篇 → [Anti-patterns](../07-anti-patterns/anti-patterns.md)
+⬅ [評估](../05-evaluation/00-evaluation-and-metrics/00-evaluation-and-metrics.md) ｜ [回索引](../README.md) ｜ 下一篇 → [Anti-patterns](../07-anti-patterns/anti-patterns.md)

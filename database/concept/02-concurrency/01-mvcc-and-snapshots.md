@@ -64,6 +64,8 @@ graph LR
 - A 和 B 讀同一個 row，拿到的是**不同的版本**。這就是 MVCC 的 multi-version。
 - 讀的人不用等寫的人：A 讀版本 1 時，不需要等 B 結束。
 
+<br/>
+
 > **`xmin` / `xmax` 是什麼**：
 >
 > PostgreSQL 在每個 row 版本的 header 裡記兩個 transaction ID（依官方文件 *Database Page Layout*，未實測）：
@@ -163,6 +165,8 @@ sequenceDiagram
 - 和 <u>Section 2.2</u> 的差異只在 ⑤：`1`（repeatable read）vs `0`（read committed）。
 - snapshot 是在 transaction 的**第一個 statement** 拍的，不是在 `BEGIN` 時拍（依官方文件，未實測）。
 - 這才是原筆記描述的行為：A 要結束 transaction（⑥），才看得到新值。
+
+<br/>
 
 > **如果 A 在 ⑤ 之後也想改這個 row**：
 >

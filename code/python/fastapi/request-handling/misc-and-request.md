@@ -5,6 +5,7 @@ user \= {“username”: “jose”, “age”: 25}
 
 - to py dictionary
 
+---
 # request
 
 ## pass request (without pydantic model)
@@ -16,6 +17,7 @@ async def upload_raw(request: Request):
     # Now you can save 'binary_data' using the 'wb' mode we talked about
     return {"size": len(binary_data)}
 ```
+
 ---
 
 ## request properties
@@ -27,6 +29,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 @router.post("/login", response\_model \= UserDto)  
 async def login(loginModel: LoginModel, request:Request, db:Session \= Depends(get\_db)):
 
+---
 ### Keys
 
 - request.base\_url: accessing the **server** host (“[http://127.0.0.1:8000/](http://127.0.0.1:8000/)”)
@@ -49,4 +52,3 @@ async def get_ip(request: Request):
 
 ---
 
-## 

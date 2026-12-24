@@ -33,7 +33,7 @@ flowchart TB
         A["attach 中的 bg session<br/>（只是畫面）"]
     end
     subgraph d["daemon"]
-        BG["bg session<br/>~/.claude/jobs/&lt;id&gt;/"]
+        BG["bg session<br/>~/.claude/jobs/{id}/"]
     end
     A -.->|"顯示 / 輸入"| BG
     N -->|"← 或 /bg"| BG

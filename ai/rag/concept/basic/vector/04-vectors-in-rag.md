@@ -12,15 +12,15 @@ related:
 # Vector 在 RAG 裡怎麼用
 
 > [!summary] TL;DR
-> - **Vector DB 的一筆資料 = ID + 原文 chunk + metadata + vector**。實測 Chroma：`doc_002` / `I'm debugging Java` / `{file: dev-log.md, category: coding}` / 384 個 float（Section 1）。
-> - RAG 分兩個 phase：**Indexing**（load → chunk → embed → store，做一次）和 **Querying**（embed query → search → retrieve → augment + generate，每個問題做一次）（Section 2–3）。
-> - 實測：query `How do I fix a bug in my Java code?` 排第一的是 `I'm debugging Java`（cosine distance 0.2946）；含 `Java` 但講咖啡的 `I'm drinking a hot Java` 排第三（0.5982）（Section 3.3）。
-> - **Chroma 預設 distance 看 embedding function**：給 `SentenceTransformerEmbeddingFunction` 時預設 `cosine`，什麼都不給時才是 `l2`（平方 L2）。在 normalized vector 上 `l2` 剛好是 cosine distance 的 2 倍，排序一樣（實測，Section 3.4）。
-> - 三條 production 原則：**同一個 embedding model 到底**、品質重於數量、retrieval 要單獨測（Section 4）。換 model 但維度不同會報錯；維度相同則不會報錯，只是結果靜默變差。
+> - **Vector DB 的一筆資料 = ID + 原文 chunk + metadata + vector**。實測 Chroma：`doc_002` / `I'm debugging Java` / `{file: dev-log.md, category: coding}` / 384 個 float（<u>Section 1</u>）。
+> - RAG 分兩個 phase：**Indexing**（load → chunk → embed → store，做一次）和 **Querying**（embed query → search → retrieve → augment + generate，每個問題做一次）（<u>Section 2</u>–<u>Section 3</u>）。
+> - 實測：query `How do I fix a bug in my Java code?` 排第一的是 `I'm debugging Java`（cosine distance 0.2946）；含 `Java` 但講咖啡的 `I'm drinking a hot Java` 排第三（0.5982）（<u>Section 3.3</u>）。
+> - **Chroma 預設 distance 看 embedding function**：給 `SentenceTransformerEmbeddingFunction` 時預設 `cosine`，什麼都不給時才是 `l2`（平方 L2）。在 normalized vector 上 `l2` 剛好是 cosine distance 的 2 倍，排序一樣（實測，<u>Section 3.4</u>）。
+> - 三條 production 原則：**同一個 embedding model 到底**、品質重於數量、retrieval 要單獨測（<u>Section 4</u>）。換 model 但維度不同會報錯；維度相同則不會報錯，只是結果靜默變差。
 
 > [!info] 查證
-> - Section 1.1、3.3、4.1：2026-10-21 實測；Python 3.13.14、chromadb 1.5.9、sentence-transformers 6.1.0，`SentenceTransformerEmbeddingFunction("all-MiniLM-L6-v2")`，`chromadb.EphemeralClient()`（in-memory），在 scratchpad 的拋棄式 venv 執行。Code 在 Section 5。
-> - Section 3 的「LLM 生成答案」那一步沒有實測（沒接 chat model），圖上標示意。
+> - <u>Section 1.1</u>、<u>Section 3.3</u>、<u>Section 4.1</u>：2026-10-21 實測；Python 3.13.14、chromadb 1.5.9、sentence-transformers 6.1.0，`SentenceTransformerEmbeddingFunction("all-MiniLM-L6-v2")`，`chromadb.EphemeralClient()`（in-memory），在 scratchpad 的拋棄式 venv 執行。Code 在 <u>Section 5</u>。
+> - <u>Section 3</u> 的「LLM 生成答案」那一步沒有實測（沒接 chat model），圖上標示意。
 > - Running example 延續 [01-what-is-embedding.md](01-what-is-embedding.md)：A、B 兩句 `Java`，再加兩筆咖啡、程式的文件，共 4 筆。
 
 ---
@@ -53,8 +53,8 @@ related:
 
 - 同一個 `file` 可以有很多筆（`cafe.md` 有 `doc_001`、`doc_003`）：一個檔案切成幾個 chunk，就有幾筆。
 - **只有 vector 拿來算距離**；document 是找到之後要送給 LLM 的原文，metadata 用來 filter（例如只查 `category: "coding"`）和標示來源。
-- `doc_002` 的前 3 維和 [02-how-embedding-is-made.md](02-how-embedding-is-made.md) Section 0 用 `SentenceTransformer.encode()` 算出的一樣：Chroma 只是幫你呼叫同一個 model。
-- `doc_005` 是 `Java` 的第三種意思（地名），只在這張表示範；Section 2–4 的實測只用 `doc_001`–`doc_004`。
+- `doc_002` 的前 3 維和 [02-how-embedding-is-made.md](02-how-embedding-is-made.md) <u>Section 0</u> 用 `SentenceTransformer.encode()` 算出的一樣：Chroma 只是幫你呼叫同一個 model。
+- `doc_005` 是 `Java` 的第三種意思（地名），只在這張表示範；<u>Section 2</u>–<u>Section 4</u> 的實測只用 `doc_001`–`doc_004`。
 - `doc_004` 的 `-0.0000` 是四捨五入後的值：原值是很小的負數。
 
 - 一份 PDF 或筆記會變成**很多筆**：每個 chunk 一筆，各自有自己的 vector。
@@ -80,7 +80,7 @@ related:
 
 > 重疊確保一個跨兩句的重點，至少會完整出現在某一筆裡。
 
-- 怎麼選 chunk size 和 overlap 比例，見 [chunk-size-selection.md](../chunking-splitter/chunk-size-selection.md)；embedding model 的長度上限（MiniLM 是 256 tokens）見 [02-how-embedding-is-made.md](02-how-embedding-is-made.md) Section 4.5。
+- 怎麼選 chunk size 和 overlap 比例，見 [chunk-size-selection.md](../chunking-splitter/chunk-size-selection.md)；embedding model 的長度上限（MiniLM 是 256 tokens）見 [02-how-embedding-is-made.md](02-how-embedding-is-made.md) <u>Section 4.5</u>。
 
 ---
 ## 2. Phase 1：Indexing（建索引，做一次）
@@ -96,7 +96,7 @@ flowchart LR
 - ② Chunk：本篇每個 chunk 就是一句，真實文件要用 splitter 切。
 - ③ Embed：每個 chunk 跑一次 [02-how-embedding-is-made.md](02-how-embedding-is-made.md) 的 4 步。
 - ④ Store：Chroma 把 vector 放進 **HNSW**（Hierarchical Navigable Small World）index，查詢時不用逐筆比較就能找到最近的 vector。實測 collection 設定：`{'space': 'l2', 'ef_construction': 100, 'ef_search': 100, 'max_neighbors': 16, ...}`。
-    - 這裡的 `'space': 'l2'` 是實測時自己指定的；用本篇的 `SentenceTransformerEmbeddingFunction` 不指定時預設是 `cosine`（Section 3.4）。
+    - 這裡的 `'space': 'l2'` 是實測時自己指定的；用本篇的 `SentenceTransformerEmbeddingFunction` 不指定時預設是 `cosine`（<u>Section 3.4</u>）。
 
 ---
 ## 3. Phase 2：Querying（每個問題做一次）
@@ -112,7 +112,7 @@ flowchart LR
     G --> A["⑥ Answer（示意）"]
 ```
 
-- ② 是整個流程最容易出錯的地方：query **必須**用和 indexing 時同一個 model（Section 4.1）。
+- ② 是整個流程最容易出錯的地方：query **必須**用和 indexing 時同一個 model（<u>Section 4.1</u>）。
 - ⑤ **Augment** = 把找到的 chunk 塞進 prompt；**Generate** = chat model 根據它寫答案。
 
 ---
@@ -171,6 +171,8 @@ Collection 設 `space="cosine"`（用 cosine 算距離）
 > - Similarity 範圍是 -1 到 1，所以 distance 範圍是 0 到 2：0 = 方向完全一樣，1 = 無關，2 = 完全相反。
 > - `doc_003` 的 distance 大於 1，表示 similarity 是負的，和 query 幾乎無關。
 
+<br/>
+
 > 設 threshold 時先確定看的是哪一個：「similarity 大於 0.7」等於「distance 小於 0.3」。
 
 ---
@@ -207,7 +209,7 @@ Collection 設 `space="cosine"`（用 cosine 算距離）
 - Chroma 的 `l2` 是**平方** L2，少了開根號那一步：上面 2 維例子會回傳 25，不是 5。
     - 少開根號只改變數值，不改變誰比較近。
 - 每一筆 `l2` 剛好是 `cosine` 的 2 倍（0.5892 = 2 × 0.2946）。
-    - 原因：MiniLM 的 vector 已 normalize 成長度 1（[02-how-embedding-is-made.md](02-how-embedding-is-made.md) Section 4.2），長度沒有差別，只剩方向。
+    - 原因：MiniLM 的 vector 已 normalize 成長度 1（[02-how-embedding-is-made.md](02-how-embedding-is-made.md) <u>Section 4.2</u>），長度沒有差別，只剩方向。
     - 此時 `‖a−b‖² = 2 × (1 − cos)`（推論，由實測數字和公式對照；也是「平方」的依據）。
 - 所以對 normalized vector，**兩種 space 排序相同**，只是數值不同；設 threshold 時要知道自己用的是哪一種。
 - 沒有 normalize 的 vector，`l2` 會受長度影響，排序可能和 `cosine` 不同（推論，本篇的 model 都有 normalize，沒有實測）。
@@ -233,7 +235,7 @@ config["space"] = ef.default_space() if ef else "l2"
 - **Top-k 用哪一種距離排，就是這裡決定的**：`n_results` 只決定回傳前幾名，排名用 collection 的 `space`，建好之後 query 時不能換。
 
 > [!note] 和原筆記的差異
-> 本篇原本寫「Chroma 沒指定時用 `l2`」，並把 `{'space': 'l2', ...}` 當成預設設定。那是因為 Section 3.3 的實測每次都明確傳了 `space`，從沒測到預設值；原始碼的 `else "l2"` 只在**沒有** embedding function 時成立。2026-10-21 補測後改正。
+> 本篇原本寫「Chroma 沒指定時用 `l2`」，並把 `{'space': 'l2', ...}` 當成預設設定。那是因為 <u>Section 3.3</u> 的實測每次都明確傳了 `space`，從沒測到預設值；原始碼的 `else "l2"` 只在**沒有** embedding function 時成立。2026-10-21 補測後改正。
 
 ---
 ## 4. 三條 production 原則
@@ -249,7 +251,7 @@ query with 1536-dim vector -> InvalidArgumentError: Collection expecting embeddi
 ```
 
 > [!warning] 維度相同就不會報錯
-> 上面的錯誤只在維度不同時出現。如果換成另一個同樣 384 維的 model（例如 `bge-small-en-v1.5`），Chroma 會照樣回傳結果，但 query vector 和 index 不在同一套座標裡，排序沒有意義（推論，根據 [03-tokenizer-model-pairing.md](03-tokenizer-model-pairing.md) Section 1.3：座標不一致時 cosine 掉到 0.0168 也沒有任何錯誤訊息）。換 model 等於要**重建整個 index**。
+> 上面的錯誤只在維度不同時出現。如果換成另一個同樣 384 維的 model（例如 `bge-small-en-v1.5`），Chroma 會照樣回傳結果，但 query vector 和 index 不在同一套座標裡，排序沒有意義（推論，根據 [03-tokenizer-model-pairing.md](03-tokenizer-model-pairing.md) <u>Section 1.3</u>：座標不一致時 cosine 掉到 0.0168 也沒有任何錯誤訊息）。換 model 等於要**重建整個 index**。
 
 ---
 ### 4.2 Embedding 品質重於數量
@@ -274,9 +276,11 @@ query with 1536-dim vector -> InvalidArgumentError: Collection expecting embeddi
 | **沒找到**對的 chunk | — | ❌ 答錯 | embedding model、chunk size、top-k |
 | 找對了 | **LLM 沒用好** | ❌ 答錯 | prompt、換 LLM |
 
+<br/>
+
 > **recall@k 和 MRR 怎麼算**：
 >
-> 用 Section 3.3 的實測排序來算。「哪些算相關」是依 category 假設的：Q1 的相關文件是 coding 類的 `doc_002`、`doc_004`；Q2 是 coffee 類的 `doc_003`、`doc_001`。
+> 用 <u>Section 3.3</u> 的實測排序來算。「哪些算相關」是依 category 假設的：Q1 的相關文件是 coding 類的 `doc_002`、`doc_004`；Q2 是 coffee 類的 `doc_003`、`doc_001`。
 >
 > | Query | 實測排序（1 → 4） | 相關文件 |
 > | :-- | :-- | :-- |

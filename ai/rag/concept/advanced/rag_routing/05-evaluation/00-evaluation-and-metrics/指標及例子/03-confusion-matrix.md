@@ -2,6 +2,7 @@
 
 資料見 [README 的 Eval Set 例子](README.md#eval-set-例子)。
 
+---
 ## Step 1：先數成 count 矩陣
 
 | 真實 ↓ ＼ 猜 → | LOOKUP | GLOBAL | METADATA | OUT_OF_SCOPE | **列總和** |

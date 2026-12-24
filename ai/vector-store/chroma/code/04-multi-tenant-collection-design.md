@@ -8,6 +8,7 @@
 
 If Google created a brand-new Collection inside a vector database every time a user clicked "New Notebook," the database server would quickly run out of file descriptors, metadata memory, and indexing overhead once millions of notebooks were created.
 
+---
 ### Solution — The Metadata Partition Strategy (Most Common)
 
 The system runs **one massive Collection** (or a few giant ones sharded by region) called something generic like `notebook_documents`. Every time you upload a document to a specific notebook, the system assigns a unique ID to that notebook.
@@ -74,6 +75,7 @@ vectorstore/
 └── __init__.py
 ```
 
+---
 ### schema.py
 
 ```python
@@ -163,6 +165,7 @@ def compute_content_hash(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 ```
 
+---
 ### collection_manager.py
 
 ```python
@@ -290,6 +293,7 @@ class CollectionManager:
         return {"chunk_count": collection.count()}
 ```
 
+---
 ### indexer.py
 
 ```python

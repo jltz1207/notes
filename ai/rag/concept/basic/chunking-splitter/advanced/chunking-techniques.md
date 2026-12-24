@@ -37,6 +37,7 @@ To solve the "Mid-Sentence Cut" problem, we use **Overlap**. This means the end 
   - Chunk Overlap: 100 characters.
 - **The Result:** The AI always has "peripheral vision." If a key fact is at the very end of a chunk, the next chunk carries that context forward so the meaning isn't lost.
 
+---
 ### Code Illustration
 
 ```python
@@ -79,14 +80,14 @@ The biggest mistake beginners make is setting the `chunk_size` too small (e.g., 
 - **Why?** A vector needs enough "meat" to have a distinct meaning. If the chunk is just "The manager said," the vector is useless because that phrase could mean anything.
 - **The Sweet Spot:** Usually **500–1000 characters** for general notes, or **200–400 tokens** for technical documentation.
 
+---
 # 2.1 Recursive Character Spliting
 
 ## Recursive Character Splitting
 
 ![Recursive chunking：依序嘗試用段落、換行、句號、逗號、空白切，仍太大才往下一層，最後才切字元；圖中標為 recommended default](images/recursive-chunking.png)
 
-\- \- \- \- \- \- \- \- \-
-
+---
 ### Seperator
 
 - The splitter has a prioritized list of Separators  
@@ -100,8 +101,7 @@ The biggest mistake beginners make is setting the `chunk_size` too small (e.g., 
 3. `" "` (Space / Words)
 4. `""` (Individual Characters - The "Nuclear Option")
 
-\- \- \- \- \- \- \- \- \-
-
+---
 ### Example
 
 Chunk Size: 100 character
@@ -147,8 +147,7 @@ Chunk 3:                                  |-- 200 overlap --|
 
 - 200 means 200 character (including space
 
-\- \- \- \- \- \- \- \- \- \-
-
+---
 ### Code
 
 ```python
@@ -203,6 +202,7 @@ python_splitter = RecursiveCharacterTextSplitter.from_language(
 )
 ```
 
+---
 # 2.2 Markdown/Code
 
 ## Markdown & Code Splitting 
@@ -243,10 +243,12 @@ for chunk in chunks:
     print("-" * 20)
 ```
 
+---
 ## Trap in Level 2
 
-Even at Level 2, you can lose "Global Context." If a paragraph says "As mentioned in Section 1...", the AI won't know what Section 1 said if it's in a different chunk. This is why we eventually need **Level 3**. 
+Even at Level 2, you can lose "Global Context." If a paragraph says "As mentioned in <u>Section 1</u>...", the AI won't know what <u>Section 1</u> said if it's in a different chunk. This is why we eventually need **Level 3**. 
 
+---
 # 2.3 Table Handling
 
 ## Table Handling
@@ -282,6 +284,7 @@ If your table is inside a messy PDF, `pypdf` might fail to read the columns corr
 
 # 3.1 Multi-Vector Pattern
 
+---
 # Multi-Vector Pattern 
 
 The Multi-Vector Retriever decouples the text used for embedding/vector search from the text used for LLM context generation. 
@@ -292,8 +295,7 @@ In standard RAG, the exact chunk you embed in the vector database is what you fe
 [ Summary / Question / Sub-chunk Vector ] --(Points to ID)--> [ Raw / Parent Document in Docstore ]
 ```
 
-\- \- \- \- \- \- \- \- \- \-
-
+---
 ## Example:
 
 Another Level 3 technique is to create **multiple vectors for one piece of text**.
@@ -304,8 +306,7 @@ Another Level 3 technique is to create **multiple vectors for one piece of text*
 
 **Why?** Users ask questions in different ways. By having multiple "summarized" vectors, you increase the chances of hitting the "bullseye" during a search.
 
-\- \- \- \- \- \- \- \- \- \-
-
+---
 ## Common Multi-Vector Use Cases 
 
 * **Summaries:** Generate a concise summary of a long document/table, embed the summary, but return the full original document upon retrieval.  
@@ -323,8 +324,7 @@ Another Level 3 technique is to create **multiple vectors for one piece of text*
 | **Retrieved Payload** | Can retrieve full raw documents, summaries, or specific mapped payloads. | Retrieves the **larger parent context block**. |
 | **Primary Goal** | Flexible representation mapping (e.g., matching intent vs. returning detail). | Resolving the context-length vs. search-precision trade-off. |
 
-\- \- \- \- \- \- \- \- \- \-
-
+---
 ## Code
 
 ```python
@@ -430,8 +430,7 @@ Returns Full Parent Docs
 (Passed to the LLM)
 ```
 
-\- \- \- \- \- \- \- \- \-
-
+---
 ### 1\. Vector store
 
 The **Vector Store** (e.g., Chroma, Qdrant, Pinecone) is optimized for high-speed, high-dimensional similarity search.
@@ -440,6 +439,7 @@ The **Vector Store** (e.g., Chroma, Qdrant, Pinecone) is optimized for high-spee
 * **Metadata stored:** A unique identifier link (`doc_id` or `parent_id`) attached to each vector.  
 * **Its role:** It processes incoming user queries, calculates vector similarity (e.g., cosine distance), and finds the most relevant light payload. It does **not** store the full, heavy source context.
 
+---
 ### 2\. Docstore (The Payload Vault)
 
 The **Docstore** (e.g., Redis, MongoDB, `InMemoryByteStore`, local disk) is a fast key-value lookup store.
@@ -447,8 +447,7 @@ The **Docstore** (e.g., Redis, MongoDB, `InMemoryByteStore`, local disk) is a fa
 * **What it stores:** The **full, un-truncated, original documents** (or large parent chunks), keyed by their unique IDs.  
 * **Its role:** It acts as a deterministic key-value store. When the retriever gets a matching ID from the Vector Store, it performs a direct lookup (`docstore.mget([id1, id2])`) to fetch the rich, context-heavy text for the LLM.
 
-\- \- \- \- \- \- \- \- \- \-
-
+---
 ## Metadata mapping 
 
 ```python
@@ -474,6 +473,7 @@ retriever = MultiVectorRetriever(
 &nbsp;&nbsp;└─ Executes key lookup: `docstore.mget(["a8f3b210-..."])`
 &nbsp;&nbsp;└─ Returns full raw Document!
 
+---
 # 3.2 Parent-Child Hierarchy
 
 ## Parent-Child Hierarchy 
@@ -484,6 +484,7 @@ retriever = MultiVectorRetriever(
 | Small Chunks are great for the Vector DB. (They have "sharp" meanings and are easy to find).  Big Chunks are great for the LLM. (They provide the full story so the AI doesn't have to guess).  Level 3 solves this by separating what we search from what we read.   |
 | :---- |
 
+---
 ### Key Concept
 
 - **Parent Chunks:** Larger segments of text (e.g., 500–2000 tokens, such as sections or chapters) that preserve the overarching theme and context.
@@ -496,6 +497,7 @@ retriever = MultiVectorRetriever(
 2. **Lookup:** Once relevant children are identified, the system looks up their associated `parent_id`.
 3. **Return:** The full **parent chunk** (or a stitched set of relevant children's parents) is sent to the Large Language Model (LLM) for generation.
 
+---
 ### Code
 
 ```python
@@ -586,8 +588,10 @@ print(retrieved_docs[0].page_content)
 
 ## Usecase
 
+---
 ## Other Approach: Multii-Vector
 
+---
 # 4\. Sementic Chunking
 
 ## Semantic Chunking
@@ -600,6 +604,7 @@ print(retrieved_docs[0].page_content)
 
 - When you run a Semantic Chunker, your chunks will no longer be uniform. Chunk 1 might be 300 characters, Chunk 2 might be 1,500, and Chunk 3 might be 80\. 
 
+---
 ## Steps
 
 Instead of counting letters, the Semantic Chunker performs a mathematical analysis on your text:
@@ -664,6 +669,7 @@ print(f"Created {len(semantic_chunks)} highly-focused semantic chunks.")
 | **Ingestion Cost** | Free. | Costs API credits because you embed during the split, and then embed again for ChromaDB. |
 | **Best Used For** | Massive documents, simple FAQs. | Complex legal, financial, or strict HR policies. |
 
+---
 # 5\. Late Chunking
 
 ![Traditional 與 Late Chunking 對比：前者先切 chunk 再各自 embed，失去跨 chunk 的 context；後者先 embed 整份文件得到 token embeddings，再切 chunk 並 pooling，保留全文 context](images/late-chunking.png)

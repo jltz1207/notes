@@ -16,7 +16,7 @@ related:
 > - **加入長得很像的干擾句後才開始出錯**：57/60。3 個錯誤都在 8k 以上、深度 25%–75%，而且答的都是 haystack 裡**別的 vault 的 code**，不是編造的；針在最前面或最後面時 0 錯。方向和 lost-in-the-middle 一致，但樣本很小。
 > - ⚠️ **評分方式會製造假的 lost-in-the-middle**：原始評分判了 17 個錯，其中 14 個是回答太長、被 12 tokens 的輸出上限截斷（`**48…`），code 本身是對的。只看原始分數，連沒有干擾的簡單版都會出現「中段變差」的假象。
 > - **`temperature 0` 也不保證每次一樣**：同一個 16k prompt，第一次答干擾項 `2949`，重跑答對 `4829`。
-> - ⚠️ **本機 server 沒設 `num_ctx` 會靜默截斷**：7,752 tokens 的 prompt 只有最後 2,050 tokens 進到模型，開頭的針被丟掉，模型編了一個 code（Section 3）。
+> - ⚠️ **本機 server 沒設 `num_ctx` 會靜默截斷**：7,752 tokens 的 prompt 只有最後 2,050 tokens 進到模型，開頭的針被丟掉，模型編了一個 code（<u>Section 3</u>）。
 
 > [!info] 查證
 > - 查證日期：2026-10-19；Ollama 0.32.4、`qwen2.5:1.5b`（Q4_K_M 量化，標稱 context 32,768），CPU only，`temperature 0`、`seed 0`。Prompt 長度用 Qwen2.5 官方 tokenizer（tokenizers 0.23.3）計算，實際送進模型的長度看 Ollama 回傳的 `prompt_eval_count`。
@@ -53,7 +53,7 @@ related:
 >
 > NIAH 測的是「放進去的資訊找不找得回來」，不是「放不放得下」。
 
-`qwen2.5:1.5b` 實測（Section 2）：
+`qwen2.5:1.5b` 實測（<u>Section 2</u>）：
 
 ```text
 步驟 1 準備 haystack：程式產生的小鎮句子，約 8k tokens
@@ -66,7 +66,7 @@ related:
 ```
 
 - 模型不是什麼都找不到，而是**挑錯了長得像的句子**。
-- 沒有干擾句時 60/60 全對；有干擾句時 57/60，錯的 3 次都在 8k 以上、深度 25%–75%（Section 2.5）。
+- 沒有干擾句時 60/60 全對；有干擾句時 57/60，錯的 3 次都在 8k 以上、深度 25%–75%（<u>Section 2.5</u>）。
 
 > 三個條件湊齊時最容易拿錯:
 > - 長
@@ -76,7 +76,7 @@ related:
 ---
 ### 0.3 量品質之前的兩個陷阱
 
-**① 評分本身出錯**（Section 2.3–2.4）
+**① 評分本身出錯**（<u>Section 2.3</u>–<u>Section 2.4</u>）
 
 - 輸出上限只給 12 tokens
 - 模型用完整句子回答，被截在 `…is **48`
@@ -84,7 +84,7 @@ related:
 
 > 先看判錯的原始輸出，再下結論。
 
-**② 資訊根本沒進到模型**（Section 3）
+**② 資訊根本沒進到模型**（<u>Section 3</u>）
 
 - Ollama 沒設 `num_ctx`
 - 7,752 tokens 的 prompt 只有最後 2,050 tokens 進模型，開頭的針被丟掉
@@ -108,8 +108,8 @@ Context window 是「放得進去」的上限，不是「用得好」的保證�
 | **Needle in a Haystack**（NIAH，Greg Kamradt 2023 年提出的測試法） | 在一大段無關文字（haystack）的某個深度插入一句事實（needle），問模型能不能找回 | 結果畫成「context 長度 × 插入深度」的熱圖 |
 | **有效 context 長度**（RULER，Hsieh et al., 2024，*RULER: What's the Real Context Size of Your Long-Context Language Models?*） | 比 NIAH 更難的任務組合：多根針、多跳追蹤、彙整 | 許多模型在**標稱長度以內**就明顯掉分；單針 NIAH 幾乎滿分不代表長 context 能力好 |
 
-- 和 attention 的關係：所有 token 搶同一份 softmax 權重（[02-attention.md](02-attention.md) Section 1.2），而且有些 head 會把大量權重放在開頭的 token（attention sink，[02-attention.md](02-attention.md) Section 3.3）。**推論**：中段的資訊比較容易被稀釋。
-- 已有筆記提過的對策：用 reranker 把候選從 top 50 壓到 top 5，減少放進 context 的量（[03-when-to-use.md](../../rag/concept/advanced/rag_techniques/contextual-retrieval/03-when-to-use.md) Section 4.6）。
+- 和 attention 的關係：所有 token 搶同一份 softmax 權重（[02-attention.md](02-attention.md) <u>Section 1.2</u>），而且有些 head 會把大量權重放在開頭的 token（attention sink，[02-attention.md](02-attention.md) <u>Section 3.3</u>）。**推論**：中段的資訊比較容易被稀釋。
+- 已有筆記提過的對策：用 reranker 把候選從 top 50 壓到 top 5，減少放進 context 的量（[03-when-to-use.md](../../rag/concept/advanced/rag_techniques/contextual-retrieval/03-when-to-use.md) <u>Section 4.6</u>）。
 
 ---
 ## 2. 實測：needle-in-a-haystack
@@ -303,7 +303,7 @@ default num_ctx L=8000 (qwen tokens 7752) depth=1.00 -> '7316' prompt_eval=2050
 
 - `qwen tokens 7752`：用 Qwen2.5 tokenizer 算出的 prompt 長度。
 - `prompt_eval=2050`：Ollama 實際送進模型的 token 數。7,752 → 2,050，約 74% 的內容被丟掉。
-- 同一個 prompt 加上 `num_ctx: 20480` 後，`prompt_eval_count` 是完整長度（Section 2 的每一筆都有設，見 Section 2 的輸出）。
+- 同一個 prompt 加上 `num_ctx: 20480` 後，`prompt_eval_count` 是完整長度（<u>Section 2</u> 的每一筆都有設，見 <u>Section 2</u> 的輸出）。
 
 ---
 ### 3.4 怎麼設定
@@ -314,5 +314,5 @@ default num_ctx L=8000 (qwen tokens 7752) depth=1.00 -> '7316' prompt_eval=2050
 | Modelfile | `PARAMETER num_ctx 20480`，再 `ollama create` 一個新模型名 | 用這個模型名的所有呼叫 |
 | Server 預設 | 環境變數 `OLLAMA_CONTEXT_LENGTH=20480` | 這個 Ollama server 的所有模型（引自官方文件，未實測） |
 
-- `num_ctx` 越大，KV cache 佔的記憶體越大：`qwen2.5:1.5b` 每 token 28 KiB（fp16），20,480 tokens 約 560 MiB（**推論**，依 [03-kv-cache.md](03-kv-cache.md) Section 2.3 的數字）。
+- `num_ctx` 越大，KV cache 佔的記憶體越大：`qwen2.5:1.5b` 每 token 28 KiB（fp16），20,480 tokens 約 560 MiB（**推論**，依 [03-kv-cache.md](03-kv-cache.md) <u>Section 2.3</u> 的數字）。
 - 2,050 是這台機器在 Ollama 0.32.4 預設設定下觀察到的值；不同版本、不同環境變數下預設值可能不同，所以每次都要用 `prompt_eval_count` 確認，不要假設。

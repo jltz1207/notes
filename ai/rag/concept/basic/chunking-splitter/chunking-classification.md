@@ -54,10 +54,7 @@ This is the "AI-driven" way to chunk, where the model decides where to cut based
 * **Agentic Chunking:** Using an LLM to read a document and decide: "Where does this specific idea end?"  
 * **Evaluation (Ragas/TruLens):** Learning how to measure if your chunking is actually working by testing how well the AI can answer questions based on those chunks.
 
-## 
-
-## 
-
+---
 ## **為什麼 Chunking 重要？**
 
 1. ## **檢索精度**：Chunk 太大 → 可能檢索到一堆無關資訊；Chunk 太小 → 語意斷裂，LLM 難以理解。
@@ -66,6 +63,7 @@ This is the "AI-driven" way to chunk, where the model decides where to cut based
 
 3. ## **使用者體驗**：Chunking 直接決定 LLM 回答時的上下文品質，影響最終答案的可讀性與可信度。
 
+---
 ## **五種主流文檔切分策略**
 
 ### **1\. 固定長度切分 (Fixed-length Split)**
@@ -75,6 +73,7 @@ This is the "AI-driven" way to chunk, where the model decides where to cut based
 * **缺點**：可能破壞語義邊界，例如把一個句子切一半。  
 * **適用場景**：短文檔、FAQ、產品說明。
 
+---
 ### **2\. 語義切分 (Semantic Split)**
 
 * **原理**：利用 NLP 模型 (如句子分割、語法樹分析) 在語義邊界斷開。  
@@ -82,6 +81,7 @@ This is the "AI-driven" way to chunk, where the model decides where to cut based
 * **缺點**：計算成本較高；遇到複雜格式（表格/程式碼）不一定好切。  
 * **適用場景**：法律文本、技術手冊、研究論文。
 
+---
 ### **3\. 遞歸切分 (Recursive Split)**
 
 * **原理**：先用結構化規則切大段（如章節、段落），若超過 Token 限制，再進一步細分。  
@@ -89,6 +89,7 @@ This is the "AI-driven" way to chunk, where the model decides where to cut based
 * **缺點**：實作稍微複雜，需要定義多層規則。  
 * **適用場景**：長篇技術文檔、混合格式（文字 \+ 表格 \+ 程式碼）的文件。
 
+---
 ### **4\. 滑動視窗切分 (Sliding Window Split)**
 
 * **原理**：在相鄰 Chunk 之間保留重疊區域，例如每段 300 Token，重疊 50 Token。  
@@ -96,6 +97,7 @@ This is the "AI-driven" way to chunk, where the model decides where to cut based
 * **缺點**：Chunk 數量會增加，向量庫變大。  
 * **適用場景**：對上下文依賴高的場景（醫療紀錄、對話紀錄）。
 
+---
 ### **5\. 混合策略 (Hybrid Strategy)**
 
 * **原理**：將固定長度 \+ 語義切分 \+ 滑動視窗組合使用。  

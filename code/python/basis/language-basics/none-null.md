@@ -13,6 +13,7 @@ print(type(None))  # Output: <class 'NoneType'>
 
 ```
 
+---
 ## 2. Why doesn't Python have `null`?
 
 It’s purely a language design choice by Python's creator, Guido van Rossum. Many programming languages use `null` or `nil`, but Python chose `None` to align with its philosophy of readable, English-like code.

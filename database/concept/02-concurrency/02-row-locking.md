@@ -52,6 +52,8 @@ related: ["[[MVCC and Snapshots]]", "[[Transactions and Autocommit]]", "[[Reques
 - 表格裡每一個「要」都只在**同一個 row** 時成立。User 2 改的是別的 row，一律不用等（<u>Section 1.3</u>）。
 - 原筆記寫「Delete and update will lock」，正確；但它們鎖的是 row，不是 table。
 
+<br/>
+
 > **`FOR UPDATE` 是什麼**：
 >
 > `SELECT ... FOR UPDATE` 讀出 row 的同時，拿下和 `UPDATE` 一樣強的 row lock。
@@ -85,6 +87,8 @@ sequenceDiagram
 - ② 不用等：B 碰的是 `item_id = 2`。
 - ③ 從 ① 之後一直等到 ④。鎖在 **commit 時**才放，不是 ① 的 statement 結束就放。
 - 好處（原筆記）：同一張 table 可以有幾千個人同時寫，只要大家碰的是不同的 row。
+
+<br/>
 
 > **原筆記的「便利貼」存在哪裡**：
 >
@@ -129,6 +133,8 @@ sequenceDiagram
 - B 沒有用「自己開始時看到的 `1`」，而是用 A commit 後的 `0`。所以**不會超賣**。
 - 擋下 B 的是 `CHECK (stock >= 0)`。05 實測的 `inventory_stock_check` 錯誤就是這個 constraint，只是 05 的兩個 request 是先後跑、沒有互相等待。
 - 推論：如果沒有這個 `CHECK`，B 會把 `stock` 改成 `-1` 並成功 commit。
+
+<br/>
 
 > **`repeatable read` 下不會重算**：
 >

@@ -16,6 +16,7 @@ d.eat()   # "eating" ← Dog 沒寫 eat，但從 Animal 拿到了
 
 `Dog(Animal)` 就是「Dog 繼承 Animal」。括號裡放的就是「父類別」。
 
+---
 ## 多重繼承：括號裡放兩個
 
 Python 允許一個 class 同時繼承多個父類別，用逗號分開：

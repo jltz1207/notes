@@ -156,6 +156,8 @@ postgresql://admin:secret_key@db-instance.cluster-xyz.us-east-1.rds.amazonaws.co
 - **Docker Compose**：app container 裡的 `localhost` 指的是 app container 自己。
     - 要連 db container，host 要寫 compose 的 **service 名稱**（例如 `db`）（推論：依 Docker 網路的運作方式，本篇未實測）。
 
+<br/>
+
 > **Unix socket 是什麼**：**同一台機器上**兩個程式之間的通訊管道。它是檔案系統上的一個特殊檔案，不經過網路，也就不經過 TCP/IP。
 >
 > - 透過 TCP 連線：`localhost:5432` → 網路 stack → PostgreSQL
@@ -389,6 +391,8 @@ with engine.connect() as conn:
 - 想把 URL 印出來除錯時，直接印 `engine.url`，密碼會被遮住。實測：`repr(engine.url)` 是 `'postgresql+psycopg://app:***@localhost:5432/loginapi_db'`。
 - 不用 pydantic-settings 的話，可以用 python-dotenv 的 `load_dotenv()`，再 `os.getenv("DATABASE_URL")`。實測讀到的字串相同。
 
+<br/>
+
 > **⚠️ 陷阱 1：用 f-string 自己拼 URL**：
 >
 > 把寫法二的欄位直接用 f-string 拼起來，密碼沒有被 encode：
@@ -529,6 +533,8 @@ SQLAlchemy 2.1.8 各寫法實際選用的 driver：
 | `postgresql+psycopg://` | `psycopg` | `QueuePool` |
 | `postgresql+psycopg2://` | `psycopg2` | `QueuePool` |
 | `postgresql+asyncpg://`（`create_async_engine`） | `asyncpg` | `AsyncAdaptedQueuePool` |
+
+<br/>
 
 > **這些 URL 會直接送到 PostgreSQL 嗎**：不會。任何連線 URL（包括 `postgresql://`）都只在 client 端被讀。
 >

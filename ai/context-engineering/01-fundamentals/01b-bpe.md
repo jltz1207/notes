@@ -11,19 +11,19 @@ related:
 # BPE（Byte-Pair Encoding）
 
 > [!summary] TL;DR
-> - **BPE** 的 vocabulary 是從語料「學」出來的：反覆把最常一起出現的相鄰兩段合併成新 token。常見字串最後變成 1 個 token，少見字串被切碎。實測玩具語料（Section 1.3）：出現 21 次的 `token` 經 4 次 merge 變成 1 個 token；出現 7 次的 `context` 經 8 次 merge 後還是 7 段。
-> - **每一輪都要用目前的切法重新數 pair**：合併會讓舊 pair 消失（第 2 輪 `o+k` 從 21 變 0）、新 pair 冒出（`to+k` 21 次）（實測，Section 2.2）。
-> - **Vocab = 初始零件 + 每輪合併出來的 token，舊的不刪**：玩具語料 8 輪後 vocab 是 12 + 8 = 20 個；其中 `to`、`tok`、`toke` 等 7 個在語料最後的切法裡已經用不到，但還在 vocab 裡（實測，Section 2.2）。
-> - Qwen2.5 的 vocab 151,665 = 256 個初始 byte + 151,387 條 merge rule + 22 個特殊 token（實測，Section 2.5）。
-> - **Encode 照學到的順序套用 merge，不是挑最長的 token**：語料裡沒有的 `tokenization` 從 13 個零件變成 9 tokens（實測，Section 3.1）。
-> - Training（Section 2）和 encoding（Section 3）的並排對照，以及換語料、重複 encode、成本的實測，見 [01c-training-vs-encoding.md](01c-training-vs-encoding.md)。
+> - **BPE** 的 vocabulary 是從語料「學」出來的：反覆把最常一起出現的相鄰兩段合併成新 token。常見字串最後變成 1 個 token，少見字串被切碎。實測玩具語料（<u>Section 1.3</u>）：出現 21 次的 `token` 經 4 次 merge 變成 1 個 token；出現 7 次的 `context` 經 8 次 merge 後還是 7 段。
+> - **每一輪都要用目前的切法重新數 pair**：合併會讓舊 pair 消失（第 2 輪 `o+k` 從 21 變 0）、新 pair 冒出（`to+k` 21 次）（實測，<u>Section 2.2</u>）。
+> - **Vocab = 初始零件 + 每輪合併出來的 token，舊的不刪**：玩具語料 8 輪後 vocab 是 12 + 8 = 20 個；其中 `to`、`tok`、`toke` 等 7 個在語料最後的切法裡已經用不到，但還在 vocab 裡（實測，<u>Section 2.2</u>）。
+> - Qwen2.5 的 vocab 151,665 = 256 個初始 byte + 151,387 條 merge rule + 22 個特殊 token（實測，<u>Section 2.5</u>）。
+> - **Encode 照學到的順序套用 merge，不是挑最長的 token**：語料裡沒有的 `tokenization` 從 13 個零件變成 9 tokens（實測，<u>Section 3.1</u>）。
+> - Training（<u>Section 2</u>）和 encoding（<u>Section 3</u>）的並排對照，以及換語料、重複 encode、成本的實測，見 [01c-training-vs-encoding.md](01c-training-vs-encoding.md)。
 
 > [!info] 查證
-> - 玩具 BPE（Section 1.3、2.1–2.4、3.1–3.2）：查證日期 2026-10-19；Python 3.14.6，只用標準函式庫，在 scratchpad 的拋棄式 venv 執行。
-> - Section 2.2「切法 ≠ vocab」的 vocab 表與 `encode('toke')`：2026-10-20 補測，Python 3.14.6，用 Section 3.2 同一份 code。
-> - Section 1.3 真實 tokenizer 切 `tokenization`：2026-10-21；Python 3.14.6、tiktoken 0.14.0、tokenizers 0.23.3、huggingface_hub 2.2.0，在 scratchpad 的拋棄式 venv 執行。`' tokenization'`（前面有空白）在 4 個 tokenizer 也都是 `' token'` + `ization`。同一天、同一個 venv 也查了 Section 1.3「現實中誰在用？」的 model 類型（`type(Tokenizer.model).__name__`）和 ByT5、CANINE 的 repo 檔案清單（`huggingface_hub.list_repo_files`）。
-> - Section 2.5 的 Qwen2.5 merges 與 vocab 組成：查證日期 2026-10-20；Python 3.14.4、huggingface_hub 2.2.0，在拋棄式 venv 執行。
-> - Tokenizer、vocab、`tokenizer.json` 的基本概念見 [01-tokenization.md](01-tokenization.md) Section 1；語料是什麼見 [01a-corpus.md](01a-corpus.md)。
+> - 玩具 BPE（<u>Section 1.3</u>、<u>Section 2.1</u>–<u>Section 2.4</u>、<u>Section 3.1</u>–<u>Section 3.2</u>）：查證日期 2026-10-19；Python 3.14.6，只用標準函式庫，在 scratchpad 的拋棄式 venv 執行。
+> - <u>Section 2.2</u>「切法 ≠ vocab」的 vocab 表與 `encode('toke')`：2026-10-20 補測，Python 3.14.6，用 <u>Section 3.2</u> 同一份 code。
+> - <u>Section 1.3</u> 真實 tokenizer 切 `tokenization`：2026-10-21；Python 3.14.6、tiktoken 0.14.0、tokenizers 0.23.3、huggingface_hub 2.2.0，在 scratchpad 的拋棄式 venv 執行。`' tokenization'`（前面有空白）在 4 個 tokenizer 也都是 `' token'` + `ization`。同一天、同一個 venv 也查了 <u>Section 1.3</u>「現實中誰在用？」的 model 類型（`type(Tokenizer.model).__name__`）和 ByT5、CANINE 的 repo 檔案清單（`huggingface_hub.list_repo_files`）。
+> - <u>Section 2.5</u> 的 Qwen2.5 merges 與 vocab 組成：查證日期 2026-10-20；Python 3.14.4、huggingface_hub 2.2.0，在拋棄式 venv 執行。
+> - Tokenizer、vocab、`tokenizer.json` 的基本概念見 [01-tokenization.md](01-tokenization.md) <u>Section 1</u>；語料是什麼見 [01a-corpus.md](01a-corpus.md)。
 
 ---
 ## 1. BPE 是什麼
@@ -37,6 +37,8 @@ Token 數決定三件事：
 
 >而 token 怎麼切，不是語言學規則，是 **tokenizer 在訓練語料上數出來的統計結果**。
 
+<br/>
+
 >理解 BPE 才能預測「哪種文字會比較貴」：`訓練語料裡常見的字串便宜，少見的貴`。
 
 ---
@@ -48,7 +50,7 @@ Token 數決定三件事：
 - **每一步**：把 `語料 (corpus)`（[01a-corpus.md](01a-corpus.md)）裡**最常一起出現的相鄰 pair** 合併成一個新 token
 - **停止條件**：vocabulary 達到目標大小
 
-GPT 系列、Llama、Qwen 都用 BPE 的變體（[01-tokenization.md](01-tokenization.md) Section 2.3 的 6 個 tokenizer 都是）。
+GPT 系列、Llama、Qwen 都用 BPE 的變體（[01-tokenization.md](01-tokenization.md) <u>Section 2.3</u> 的 6 個 tokenizer 都是）。
 
 ---
 ### 1.3 vocab 裡要放「多大塊」的東西？
@@ -65,13 +67,13 @@ GPT 系列、Llama、Qwen 都用 BPE 的變體（[01-tokenization.md](01-tokeniz
 >
 > - **內容**：6 種字，各附出現次數（`token` 出現 8 次…），合計 28 次
 > - **為什麼這麼小**：
->     - pair 次數能手算（`t+o = 8+6+4+3 = 21`），Section 2.2 才能逐輪列出切法
->     - 刻意讓 `token` 系列（21 次）遠多於 `context` 系列（7 次），才看得出常見字合成 1 個 token、少見字被切碎（Section 2.3）
+>     - pair 次數能手算（`t+o = 8+6+4+3 = 21`），<u>Section 2.2</u> 才能逐輪列出切法
+>     - 刻意讓 `token` 系列（21 次）遠多於 `context` 系列（7 次），才看得出常見字合成 1 個 token、少見字被切碎（<u>Section 2.3</u>）
 > - **和真實語料的差別**：
->     - 最小單位是字母 + `</w>`，不是 256 個 byte（[01-tokenization.md](01-tokenization.md) Section 3）
->     - 只學 8 次 merge，真實 tokenizer 學 5 萬到 20 萬次（Qwen2.5 是 151,387 次，Section 2.5）
+>     - 最小單位是字母 + `</w>`，不是 256 個 byte（[01-tokenization.md](01-tokenization.md) <u>Section 3</u>）
+>     - 只學 8 次 merge，真實 tokenizer 學 5 萬到 20 萬次（Qwen2.5 是 151,387 次，<u>Section 2.5</u>）
 >
-> 玩具語料是用來看懂演算法的，學到的 vocab 不拿來用。完整 code 和輸出見 Section 3.2。
+> 玩具語料是用來看懂演算法的，學到的 vocab 不拿來用。完整 code 和輸出見 <u>Section 3.2</u>。
 
 ---
 這一節要回答的問題：**vocab 這份零件清單裡，每個零件應該做多大？**
@@ -79,7 +81,7 @@ GPT 系列、Llama、Qwen 都用 BPE 的變體（[01-tokenization.md](01-tokeniz
 用一個玩具語料裡**沒出現過**的字 `tokenization` 當考題，看三種清單設計各自會怎樣。
 
 - 選它是因為它沒被語料收過，但前半段跟語料裡的 `token` 一樣，最能看出三種做法的差別。
-- 「零件」就是 token；`</w>` 是玩具 BPE 的字尾記號，也佔一個 token（真實的 GPT 系列改用前導空白標記字的開頭，見 Section 3.3）。
+- 「零件」就是 token；`</w>` 是玩具 BPE 的字尾記號，也佔一個 token（真實的 GPT 系列改用前導空白標記字的開頭，見 <u>Section 3.3</u>）。
 
 **① 一個零件 = 一整個字**（word-level）
 
@@ -104,7 +106,7 @@ GPT 系列、Llama、Qwen 都用 BPE 的變體（[01-tokenization.md](01-tokeniz
 
 清單保留 `a`–`z` 當保底，**再加上**語料裡常出現的片段，例如 `token`。
 
-- `tokenization` → `token` + `i` `z` `a` `t` `i` `o` `n` + `</w>`，共 9 個 token（實測，Section 3.2）。
+- `tokenization` → `token` + `i` `z` `a` `t` `i` `o` `n` + `</w>`，共 9 個 token（實測，<u>Section 3.2</u>）。
 - 認得的部分（`token`）用一個大零件，不認得的部分（`ization`）退回字母。
 
 > Subword 是 ① 和 ② 的折衷：有字母保底，所以不會有未知字；常見部分合成大零件，所以不會太長。
@@ -138,7 +140,7 @@ google/canine-c                同上
     - ByT5（Google）直接把每個 UTF-8 byte 當一個 token、沒有 merge；CANINE（Google）直接處理 Unicode 字元。這兩點引自論文，未實測。
     - 實測只能證明這兩個 repo 裡**沒有 vocab 或 merges 檔**，和「不需要學清單」一致。
     - 它們靠模型架構在內部把序列壓短，處理 ② 的「太長」問題，例如 CANINE 先做 downsampling（引自論文，未實測）。
-    - 部分 character-level：`bert-base-chinese` 的中文是一字一個 token（[01-tokenization.md](01-tokenization.md) Section 4.1），但英文仍用 WordPiece 切，`tokenization` 被切成 5 塊（實測）。
+    - 部分 character-level：`bert-base-chinese` 的中文是一字一個 token（[01-tokenization.md](01-tokenization.md) <u>Section 4.1</u>），但英文仍用 WordPiece 切，`tokenization` 被切成 5 塊（實測）。
 - **① word-level：現代 LLM 幾乎不用**
     - 早期 NLP 的詞向量（例如 word2vec、GloVe）是一個詞一個向量，沒見過的詞就沒辦法處理（未查證具體模型）。
     - HF 的 `tokenizers` 套件還保留 `WordLevel` 這種 model 類型（引自套件文件，未實測）。
@@ -176,16 +178,16 @@ google/canine-c                同上
     - 語料是什麼見 [01a-corpus.md](01a-corpus.md)
     - 目標 vocab 大小就是停止條件，例如 Qwen2.5 的 151,665
 2. **切成初始零件**
-    - 先用 `pre-tokenization` 的 regex 切成 chunk，merge 不會跨 chunk（[01-tokenization.md](01-tokenization.md) Section 4）
-    - 每個 chunk 再拆成最小單位：玩具語料是字母 + `</w>`；byte-level BPE 是 256 個 byte（[01-tokenization.md](01-tokenization.md) Section 3）
+    - 先用 `pre-tokenization` 的 regex 切成 chunk，merge 不會跨 chunk（[01-tokenization.md](01-tokenization.md) <u>Section 4</u>）
+    - 每個 chunk 再拆成最小單位：玩具語料是字母 + `</w>`；byte-level BPE 是 256 個 byte（[01-tokenization.md](01-tokenization.md) <u>Section 3</u>）
 3. **反覆合併**
-    - 數 pair → 合併次數最多的 → 記成下一條 merge rule → 重新數（Section 2.2 逐輪看）
+    - 數 pair → 合併次數最多的 → 記成下一條 merge rule → 重新數（<u>Section 2.2</u> 逐輪看）
 4. **加入特殊 token**
-    - `<|im_start|>` 這類 token 是人為加入的，不是合併出來的（[01-tokenization.md](01-tokenization.md) Section 1.4）
+    - `<|im_start|>` 這類 token 是人為加入的，不是合併出來的（[01-tokenization.md](01-tokenization.md) <u>Section 1.4</u>）
 
 > 產出：vocab（所有零件和編號）+ 有順序的 merge rules。
 
-玩具語料學到 8 條（Section 3.2 實測），`tokenization` 會用到前 4 條：
+玩具語料學到 8 條（<u>Section 3.2</u> 實測），`tokenization` 會用到前 4 條：
 
 ```text
 1. t     + o     → to
@@ -209,7 +211,7 @@ google/canine-c                同上
 ---
 ### 2.2 「反覆合併」逐輪看
 
-實測，用 Section 1.3 的玩具語料與 Section 3.2 的 `pair_counts` / `merge` 函式。
+實測，用 <u>Section 1.3</u> 的玩具語料與 <u>Section 3.2</u> 的 `pair_counts` / `merge` 函式。
 
 先講兩個詞：
 
@@ -267,7 +269,7 @@ for r in range(1, 3):
 ```
 
 - 對照：只用一開始的次數排序，前 8 名是 `t+o 21、o+k 21、k+e 21、e+n 21、s+</w> 8、n+</w> 8、z+e 7、x+t 7`（實測）。照這個順序會選到第 2 輪已經不存在的 `o+k`，也永遠不會有 `to+k`。
-- 第 2 輪 `to+k` 和 `k+e` 平手（21 次），code 依字典序挑了 `to+k`（Section 3.3）。
+- 第 2 輪 `to+k` 和 `k+e` 平手（21 次），code 依字典序挑了 `to+k`（<u>Section 3.3</u>）。
 
 > 每輪都要重新數：合併會讓舊 pair 消失、新 pair 冒出。
 
@@ -291,9 +293,9 @@ for r in range(1, 3):
 | 合計 | | **20** |
 
 - **中間產物留在 vocab 裡**：training 結束時，語料裡沒有任何字被切成 `to`、`tok`、`toke`，`k`、`s`、`x`、`z` 也一樣（實測），但這 7 個 token 都還在 vocab 裡。
-    - 真實 tokenizer 也是這樣：Qwen2.5 的 ID 256 `ĠĠ` 是第 1 輪合併出來的，後來雖然有更長的空白 token，它還是留在 vocab 裡（Section 2.5）。
+    - 真實 tokenizer 也是這樣：Qwen2.5 的 ID 256 `ĠĠ` 是第 1 輪合併出來的，後來雖然有更長的空白 token，它還是留在 vocab 裡（<u>Section 2.5</u>）。
 - **encoding 時還用得到**：新字 `toke` 套完 merge 1–3 變成 `['toke', '</w>']`（實測）。規則 4 要 `toke` 後面接 `n`，這裡接的是 `</w>`，所以就停在 `toke`。
-- `token` 和 `token</w>` 是**兩個不同的 token**：前者是 `tokens`、`tokenize` 的前綴，後者是一個完整的字（Section 3.3）。
+- `token` 和 `token</w>` 是**兩個不同的 token**：前者是 `tokens`、`tokenize` 的前綴，後者是一個完整的字（<u>Section 3.3</u>）。
 
 > Vocab = 初始零件 + 所有合併過的 token；切法只是當下用了其中哪幾個。
 
@@ -312,7 +314,7 @@ merge 5–8 完全相同            merge 5–8 完全相同
 ---
 ### 2.3 圖解：`token` 和 `context` 的命運
 
-玩具語料（Section 1.3）共 6 個字。把開頭相同的字的出現次數加起來，叫做一個「系列」：
+玩具語料（<u>Section 1.3</u>）共 6 個字。把開頭相同的字的出現次數加起來，叫做一個「系列」：
 
 | 系列 | 包含的字 | 合計 |
 | :-- | :-- | --: |
@@ -321,7 +323,7 @@ merge 5–8 完全相同            merge 5–8 完全相同
 
 > 所以 `t o`、`o k` 這些 pair 出現 21 次，`c o`、`o n` 只出現 7 次。
 
-整份語料**一共只合併 8 次**（不是每個字各 8 次），每次挑當下出現最多次的 pair。8 個名額的去向（Section 3.2 實測）：
+整份語料**一共只合併 8 次**（不是每個字各 8 次），每次挑當下出現最多次的 pair。8 個名額的去向（<u>Section 3.2</u> 實測）：
 
 ```text
 merge 1–4：t+o、to+k、tok+e、toke+n   各 21 次  → 全部給 token
@@ -332,7 +334,7 @@ merge 8：  x+t                        7 次     → context 終於輪到一次
 ```
 
 - `context` 的 pair 只有 7 次，永遠排在 21 次的 `token` 後面。
-- merge 7 和 8 同樣是 7 次，平手時依字典序先挑 `z+e`（Section 3.3）。
+- merge 7 和 8 同樣是 7 次，平手時依字典序先挑 `z+e`（<u>Section 3.3</u>）。
 
 > 結果：`token` 合成 1 個 token；`context` 只合併一次，還是 7 段。
 
@@ -356,7 +358,7 @@ flowchart LR
 ```
 
 - 前 4 次 merge 全部花在 `token` 上，因為每一對都出現 21 次；`context` 要等到第 8 次才輪到一次合併。
-- 這就是中文在英文為主的 tokenizer 裡比較貴的原因：中文字在訓練語料裡出現得少，沒有被合併成大 token（[01-tokenization.md](01-tokenization.md) Section 2）。
+- 這就是中文在英文為主的 tokenizer 裡比較貴的原因：中文字在訓練語料裡出現得少，沒有被合併成大 token（[01-tokenization.md](01-tokenization.md) <u>Section 2</u>）。
 
 ---
 ### 2.4 為什麼 merge rule 的順序重要？
@@ -366,7 +368,7 @@ flowchart LR
 - 規則 2 `to + k` 要先有 `to`，而 `to` 是規則 1 產生的
 - 順序亂掉，規則 2 就找不到 `to`，切出來的結果不同
 
-> 所以 encode 照「學到的順序」套用，不是挑最長的 token（Section 3.3）。
+> 所以 encode 照「學到的順序」套用，不是挑最長的 token（<u>Section 3.3</u>）。
 
 ---
 ### 2.5 真實 tokenizer 跑了幾輪？為什麼停在 vocab 大小？
@@ -390,7 +392,7 @@ BPE 151387
 
 - 共 151,387 條 merge rule，每條是空白隔開的兩段：「左 + 右 → 合併」。
 - `Ġ` 代表空白：第 1 條是「空白 + 空白」，第 4 條是「空白 + t」（例如 ` the` 的開頭）。
-- 前 5 條有 3 條是連續空白。**推論**：訓練語料裡程式碼縮排很多，呼應 [01-tokenization.md](01-tokenization.md) Section 4.5 的縮排實測。
+- 前 5 條有 3 條是連續空白。**推論**：訓練語料裡程式碼縮排很多，呼應 [01-tokenization.md](01-tokenization.md) <u>Section 4.5</u> 的縮排實測。
 
 ---
 **跑了幾輪？** 不是 151,665 輪。讀 vocab 的組成（實測）：
@@ -453,9 +455,9 @@ merges[0] = 'Ġ Ġ'
 大 vocab 和小 vocab 的取捨（**推論**，依 vocab 和模型參數的關係）：
 
 - **Vocab 大**（合併更多輪）：
-    - 同一段文字用的 token 更少：玩具語料 0 次 merge 時 `tokenization` 是 13 個，8 次 merge 後是 9 個（Section 3.1）
+    - 同一段文字用的 token 更少：玩具語料 0 次 merge 時 `tokenization` 是 13 個，8 次 merge 後是 9 個（<u>Section 3.1</u>）
     - 但 embedding 和輸出層更大
-    - 越後面合併出來的 token 越少見，模型練習到的機會越少（[01a-corpus.md](01a-corpus.md) Section 1.3）
+    - 越後面合併出來的 token 越少見，模型練習到的機會越少（[01a-corpus.md](01a-corpus.md) <u>Section 1.3</u>）
 - **Vocab 小**（合併較少輪）：模型參數少，但文字切得碎，token 數多，context window 和費用都吃得更多
 
 各家實際怎麼選 vocab 大小，未查證。
@@ -498,9 +500,9 @@ flowchart LR
     M -->|"merge rules 固定下來"| I
 ```
 
-- ① 只做一次，產出 **vocabulary + 有順序的 merge rules**；② 每次 encode 都照**學到的順序**套用 merge，不是挑最長的 token（Section 3.3）。
-- 圖裡的語料、merge 和 9 tokens 都是 Section 3.2 的實測輸出；`/w` 是結尾標記 `</w>`（mermaid label 不能放 `<` `>`）。
-- 現代 tokenizer 還有兩個變化：從 256 個 **byte** 開始合併（byte-level BPE，[01-tokenization.md](01-tokenization.md) Section 3），以及 merge 前先用 regex 切塊（pre-tokenization，[01-tokenization.md](01-tokenization.md) Section 4）。
+- ① 只做一次，產出 **vocabulary + 有順序的 merge rules**；② 每次 encode 都照**學到的順序**套用 merge，不是挑最長的 token（<u>Section 3.3</u>）。
+- 圖裡的語料、merge 和 9 tokens 都是 <u>Section 3.2</u> 的實測輸出；`/w` 是結尾標記 `</w>`（mermaid label 不能放 `<` `>`）。
+- 現代 tokenizer 還有兩個變化：從 256 個 **byte** 開始合併（byte-level BPE，[01-tokenization.md](01-tokenization.md) <u>Section 3</u>），以及 merge 前先用 regex 切塊（pre-tokenization，[01-tokenization.md](01-tokenization.md) <u>Section 4</u>）。
 
 ---
 ### 3.2 實測：完整 code
@@ -593,5 +595,5 @@ encode('tokenization') -> ['token', 'i', 'z', 'a', 't', 'i', 'o', 'n', '</w>']  
 
 - **Encode 時照「學到的順序」套用 merge**，不是挑最長的 token。這是 BPE 和 WordPiece（BERT 用的，挑最長匹配）的差別之一。
 - **平手怎麼辦**：merge 1 時 `t+o`、`o+k`、`k+e`、`e+n` 都是 21 次。這份 code 用字典序挑最大的（`('t','o')`），是實作細節；真實 tokenizer 各有自己的規則。
-- **結尾標記 `</w>`** 讓 `token`（整個字）和 `token` 前綴（`tokens` 的前半）可以是不同 token。GPT 系列改成把**前導空白**併進 token：[01-tokenization.md](01-tokenization.md) Section 2.3 的輸出裡是 `' engineering'`（前面有空白），HF 的 byte-level 輸出裡空白顯示成 `Ġ`（例如 `Ġreads`，見 [02-attention.md](02-attention.md) Section 3.3）。
-- **真實規模**：從 bytes（256 個）開始，學 5 萬到 20 萬個 merge（[01-tokenization.md](01-tokenization.md) Section 2.3 的 vocab 欄）。從 bytes 開始的版本叫 **byte-level BPE**，好處見 [01-tokenization.md](01-tokenization.md) Section 3。
+- **結尾標記 `</w>`** 讓 `token`（整個字）和 `token` 前綴（`tokens` 的前半）可以是不同 token。GPT 系列改成把**前導空白**併進 token：[01-tokenization.md](01-tokenization.md) <u>Section 2.3</u> 的輸出裡是 `' engineering'`（前面有空白），HF 的 byte-level 輸出裡空白顯示成 `Ġ`（例如 `Ġreads`，見 [02-attention.md](02-attention.md) <u>Section 3.3</u>）。
+- **真實規模**：從 bytes（256 個）開始，學 5 萬到 20 萬個 merge（[01-tokenization.md](01-tokenization.md) <u>Section 2.3</u> 的 vocab 欄）。從 bytes 開始的版本叫 **byte-level BPE**，好處見 [01-tokenization.md](01-tokenization.md) <u>Section 3</u>。

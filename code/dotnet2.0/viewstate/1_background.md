@@ -18,12 +18,14 @@ Request 2 (POST)  → new Page() → 執行 → Render → 銷毀 ❌
 
 所以 server 在 Request 2 開始的那一刻，**完全不記得** Request 1 發生過什麼事。
 
+---
 ## 但畫面看起來是連續的
 
 使用者的感受卻是：我在同一個頁面上，按了個按鈕，頁面刷新了一下，我剛才填的東西還在。
 
 這中間的落差，就是 ASP.NET 要想辦法補上的。
 
+---
 ## 唯一的辦法：問瀏覽器
 
 Server 自己記不住，那狀態只能存在 client 端，隨著下一次 request 一起送回來。
@@ -41,6 +43,7 @@ Server → （把狀態塞進 HTML）→ 瀏覽器
 
 這是關鍵限制。Server 不能決定瀏覽器送什麼 —— **瀏覽器有它自己的規則，那是 HTML 標準訂的，跟 ASP.NET 無關。**
 
+---
 ## 瀏覽器的規則
 
 按下 submit 時，瀏覽器掃描 `<form>` 內的元素，只送符合以下條件的：
@@ -51,6 +54,7 @@ Server → （把狀態塞進 HTML）→ 瀏覽器
 
 送出的格式是 `name=value`。
 
+---
 ## 舉例
 
 ```html
@@ -78,6 +82,7 @@ txtReason=發燒
 
 現在把 Web Forms 的控制項拿來對照這個規則。
 
+---
 ## 情況一：控制項 render 成 form 元素
 
 ```csharp
@@ -95,6 +100,7 @@ Server 在下一次 request 從 `Request.Form["txtReason"]` 就拿得到，直�
 
 > 我前面說的「通道 B」，就是指這種：**借用瀏覽器原生的表單提交行為。**
 
+---
 ## 情況二：控制項 render 成非 form 元素
 
 ```csharp

@@ -20,12 +20,29 @@
 - **[03-advanced-techniques](03-advanced-techniques/)** — 進階：Adaptive / Self-reflective RAG（Part 5）
   - [Adaptive-RAG](03-advanced-techniques/00-adaptive-rag.md) · [CRAG](03-advanced-techniques/01-crag.md) · [Self-RAG](03-advanced-techniques/02-self-rag.md) · [Agentic Routing](03-advanced-techniques/03-agentic-routing.md)
 - **[04-engineering](04-engineering/)** — [工程實作（LangGraph、多租戶安全）](04-engineering/langgraph-implementation.md)（Part 6）
-- **[05-evaluation](05-evaluation/)** — [評估（confusion matrix、CI 回歸）](05-evaluation/00-evaluation-and-metrics.md)（Part 7）
+- **[05-evaluation](05-evaluation/)** — [評估（confusion matrix、CI 回歸）](05-evaluation/00-evaluation-and-metrics/00-evaluation-and-metrics.md)（Part 7）
+  - [Eval set 樣本量決策模型](05-evaluation/01-eval-set-sample-size.model.md) — 每類要多少樣本，accuracy 的變動才有統計意義
+  - [Eval set 建構協定](05-evaluation/02-eval-set-construction.spec.md) — 建立下游共用的標註 query 集
+  - [Cascade router 實測記錄](05-evaluation/03-cascade-router-eval.log.md) — 三層 cascade 的真實誤判案例（待執行）
+  - [Embedding router threshold 曲線](05-evaluation/04-embedding-router-threshold-curve.log.md) — threshold 0.5→0.9 的掃描結果（待執行）
+  - [Router eval CI pipeline](05-evaluation/05-router-eval-ci-pipeline.spec.md) — 每次 commit 自動跑 router-only eval 和 drift 偵測
 - **[06-production](06-production/)** — [Production 考量（延遲、成本、上線策略）](06-production/00-production-considerations.md)（Part 8）
+  - [租戶隔離驗證協定](06-production/01-tenant-isolation-test-protocol.spec.md) — 驗證 leaf node 強制注入 `knowledge_base_id` filter
+  - [Router 故障降級鏈](06-production/02-router-fallback-chain.spec.md) — router timeout 或故障時的降級實作與數值
 - **[07-anti-patterns](07-anti-patterns/)** — [Anti-patterns](07-anti-patterns/anti-patterns.md)（Part 9）
 - **[08-learning-path](08-learning-path/)** — 學習路徑與練習（Part 10）
   - [四週動手計畫](08-learning-path/00-four-week-plan.md) · [必讀清單](08-learning-path/01-reading-list.md) · [面試 Q&A](08-learning-path/02-interview-qa.md)
+- **[09-decision-layer](09-decision-layer/)** — 決策層：要不要 routing、誤判成本、分層與拒答規則
+  - [Baseline router 稽核協定](09-decision-layer/00-baseline-router-audit-protocol.spec.md) · [Baseline 實測記錄](09-decision-layer/01-baseline-router-findings.log.md)（待執行）
+  - [誤判成本矩陣](09-decision-layer/02-misclassification-cost-matrix.model.md) — 哪些混淆對要給不對稱的代價權重
+  - [「不路由」vs「路由」期望成本比較](09-decision-layer/03-route-vs-no-route-expected-cost.model.md) · [決策記錄](09-decision-layer/04-route-vs-no-route-decision.log.md)（待執行）
+  - [Model routing 是否併入同一層](09-decision-layer/05-model-routing-integration.adr.md) — 和 query routing 合併或分開
+  - [Router 分層損益平衡](09-decision-layer/06-router-tier-cost-tradeoff.model.md) — 何時由規則 / embedding 升級到 LLM
+  - [拒答代價的不對稱規則](09-decision-layer/07-refusal-cost-asymmetry-rule.model.md) — `OUT_OF_SCOPE` 的門檻該往哪裡偏
+  - [NO_RETRIEVAL 分支是否併入 taxonomy](09-decision-layer/08-no-retrieval-branch-integration.adr.md)
 - **[appendix](appendix/)** — [快速決策卡](appendix/00-decision-cards.md) · [術語表](appendix/01-glossary.md) · [一句話總結](appendix/02-summary.md)
+- **[summary-notes](summary-notes/)** — [00–02 總結](summary-notes/00-to-02-summary.md) · [Static vs agentic](summary-notes/static-vs-agentic.md)
+- **追蹤與索引** — [知識缺口分析](gap-analysis.md) · [決策層建置進度](progress.md) · [Concept index](docs/concept-index.md)
 
 ---
 

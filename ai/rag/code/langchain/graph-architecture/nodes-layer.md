@@ -52,6 +52,7 @@ LangGraph Node (nodes/)  <── Extracts variables from AgentState
       ▼ (Invokes Pipeline)
 LCEL Chain (chains/)     <── Processes Prompt | LLM | Parser natively
 ```
+
 ---
 
 ## rewriter.py 
@@ -84,7 +85,7 @@ def rewrite_query(state: AgentState) -> Dict[str, Any]:
     return {"standalone_question": optimized_query}
 ```
 
-## ---
+---
 
 generator.py
 
@@ -130,7 +131,7 @@ def execute_generation(state: AgentState) -> Dict[str, Any]:
     return {"generation": parsed_response.answer}
 ```
 
-## ---
+---
 
 ## retrieval.py
 
@@ -139,7 +140,7 @@ def execute_generation(state: AgentState) -> Dict[str, Any]:
 
 \_
 
-## ---
+---
 
 ## grader.py
 

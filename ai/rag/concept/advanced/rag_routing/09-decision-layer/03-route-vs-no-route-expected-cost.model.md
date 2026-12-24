@@ -15,6 +15,7 @@ last_reviewed: 2026-08-07
 
 **前提**:必須已有(a) baseline 的失敗分佈([[01-baseline-router-findings.log]])、(b) 誤判成本矩陣([[02-misclassification-cost-matrix.model]])、(c) 候選 router 自身的準確率/混淆分佈(來自 `05-evaluation/03-cascade-router-eval.log.md`)。這是拿兩個**已知**選項比較,不是憑空假設一個還沒實作的 router 有多好。
 
+---
 ## 公式與輸入變數
 
 ```
@@ -55,6 +56,7 @@ def expected_cost_with_router(
     )
 ```
 
+---
 ## 計算範例
 
 **下列數字為示範用途,尚未代入真實資料**(需等 [[01-baseline-router-findings.log]] 與 `cascade-router-eval.log` 填入實際數字後,在 [[04-route-vs-no-route-decision.log]] 重新計算):
@@ -70,6 +72,7 @@ fail_cost = {"LOOKUP": 2, "GLOBAL": 10, "METADATA": 8, "MULTI_HOP": 6, "OUT_OF_S
 
 > [VERIFY]: `baseline_fail_rate` 假設 `GLOBAL`/`METADATA` 失敗率極高(0.8/0.9),這是根據 `00-foundations/01-first-principles.md` 的理論推導(崩潰②③)所做的合理猜測,**不是**從 [[01-baseline-router-findings.log]] 的真實數字取得——decision.log 必須用實測數字重跑這個計算,不可直接引用這裡的示範值。
 
+---
 ## 與其他決策模型的關係
 
 - 消費 [[02-misclassification-cost-matrix.model]] 與 [[01-baseline-router-findings.log]]

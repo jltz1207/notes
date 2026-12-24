@@ -7,6 +7,7 @@ related:
   - "[[1_plugin-essentials]]"
   - "[[2_install-step-by-step]]"
   - "[[3_auto-update]]"
+  - "[[6_marketplace-and-lifecycle]]"
 ---
 
 # Claude Code — Plugin 概念、安裝範圍與生效時機
@@ -82,6 +83,8 @@ Plugin 把這些變成**有版本、有來源、可一鍵安裝／停用**的單
 | **Project** | 專案級 | `<repo>/.claude/settings.json` | 此 repo 的所有 collaborator | ✅ commit 進 repo | 中 | 團隊共用同一套工具鏈 |
 | **Local** | 本地級 | `<repo>/.claude/settings.local.json` | 這台機器 + 這個 repo | 自動 gitignore | 高 | 個人試用、臨時覆寫團隊設定 |
 | **Managed** | 受管級 | `managed-settings.json` | 組織全體 | 由管理員下發 | 最高 | 政策強制，使用者無法修改或停用，且在 marketplace 中隱藏 |
+
+<br/>
 
 > **優先序**：`Plugin defaults → User → Project → Local → Managed`，Managed 為最終裁決。
 >

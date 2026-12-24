@@ -27,7 +27,7 @@ related:
 
 ### 1.1 圖解
 
-用 §2 的 deadlock 範例走一遍；括號裡是完整版該換成什麼：
+用 <u>Section 2</u> 的 deadlock 範例走一遍；括號裡是完整版該換成什麼：
 
 ```mermaid
 flowchart TD
@@ -103,7 +103,7 @@ flashrank model: ms-marco-MultiBERT-L-12
 ### 2.3 怎麼讀
 
 - 這個例子 Stage 1 的前兩名已經正確，rerank 沒有改變順序；它的價值在於**分數**：0.969 vs 0.0016，清楚指出只有第一筆真的在回答「怎麼修 deadlock」。
-- `top_n=2` 還是把 0.0016 那筆送出去。要過濾雜訊，可以在後面加分數門檻；但 [01-cross-encoders-and-rerankers.md](01-cross-encoders-and-rerankers.md) §3.3 實測同一對的分數會隨同批候選浮動，門檻要留餘裕（**推論**）。
+- `top_n=2` 還是把 0.0016 那筆送出去。要過濾雜訊，可以在後面加分數門檻；但 [01-cross-encoders-and-rerankers.md](01-cross-encoders-and-rerankers.md) <u>Section 3.3</u> 實測同一對的分數會隨同批候選浮動，門檻要留餘裕（**推論**）。
 - `relevance_score` 是 `np.float32`，不是 Python `float`。
 
 ---

@@ -1,5 +1,6 @@
 # Basic Syntax
 
+---
 # returning object
 
 ## Append chunks to vector store
@@ -54,8 +55,10 @@ print(f"Successfully added {len(new_chunks)} new chunks to the vault.")
 ]
 ```
 
+---
 # chunk\_size
 
+---
 ### chunk\_size: 
 
 - exact character size  

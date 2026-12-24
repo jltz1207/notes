@@ -2,6 +2,7 @@
 
 讓資料「原封不動通過」，有兩種經典用法。
 
+---
 ## A) 純粹複製：輸入什麼就吐回什麼
 
 ```python
@@ -9,6 +10,7 @@ identity_chain = RunnablePassthrough()
 print(identity_chain.invoke("Hello"))  # "Hello"
 ```
 
+---
 ## B) `.assign()`：保留舊欄位，追加新欄位
 
 想在保留原本 dict 的前提下追加新 key（合併 dict）時用 `.assign()`，不用像 `RunnableParallel` 一樣手動把舊欄位複製一遍：

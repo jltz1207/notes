@@ -14,6 +14,7 @@ thisdict = {
 }
 ```
 
+---
 ## Access Dictionary Items
 
 ```python
@@ -22,36 +23,42 @@ x = thisdict["brand"]
 x = thisdict.get("model")
 ```
 
+---
 ## Constructor
 
 ```python
 thisdict = dict(name = "John", age = 36, country = "Norway")
 ```
 
+---
 ## Get Keys
 
 ```python
 x = thisdict.keys() # dict_keys(['brand', 'model', 'year'])
 ```
 
+---
 ## Get Values
 
 ```python
 x = thisdict.values() # dict_values(['Ford', 'Mustang', 1964])
 ```
 
+---
 ## Get Items
 
 ```python
 x = thisdict.items() # dict_items([('brand', 'Ford'), ('model', 'Mustang'), ('year', 1964)])
 ```
 
+---
 ## Check
 
 ```python
 if "model" in thisdict: # check key
 ```
 
+---
 ## Change Value
 
 ```python
@@ -60,6 +67,7 @@ thisdict["year"] = 2018
 thisdict.update({"year": 2020})
 ```
 
+---
 ## Add
 
 ```python
@@ -68,6 +76,7 @@ thisdict["color"] = "red" # new key
 thisdict.update({"color": "red"})
 ```
 
+---
 ## Remove
 
 ```python
@@ -80,6 +89,7 @@ del thisdict["model"] # with key
 thisdict.clear() # make it empty
 ```
 
+---
 ## Loop
 
 ```python
@@ -102,6 +112,7 @@ for x, y in thisdict.items():
 # year 1964
 ```
 
+---
 ## Copy
 
 ```python
@@ -110,6 +121,7 @@ mydict = thisdict.copy()
 mydict = dict(thisdict)
 ```
 
+---
 ## Nested Dictionaries
 
 ```python
@@ -147,12 +159,14 @@ myfamily = {
 }
 ```
 
+---
 ### Access
 
 ```python
 print(myfamily["child2"]["name"])
 ```
 
+---
 ### Loop
 
 ```python

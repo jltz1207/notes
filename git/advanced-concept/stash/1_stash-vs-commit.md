@@ -16,6 +16,7 @@ related:
 > 測試環境：git 2.43.0、Linux x86_64
 > 以下輸出皆為實際執行結果（hash 會因環境不同而改變）。
 
+<br/>
 
 > 還沒 git add 過的檔案是 untracked，`預設的 git stash 不會收它`
 
@@ -165,7 +166,7 @@ M  lib.txt      # 維持 staged
 ?? new.txt
 ```
 
-> 常見說法是「stash 會記住 staged / unstaged，pop 時還原原樣」。實測結果：stash **有記錄** index（見第 4 節），但預設 `pop` / `apply` **不還原** staged 狀態，需要 `--index`。
+> 常見說法是「stash 會記住 staged / unstaged，pop 時還原原樣」。實測結果：stash **有記錄** index（見 <u>Section 4</u>），但預設 `pop` / `apply` **不還原** staged 狀態，需要 `--index`。
 
 ---
 ### 3.2 工作目錄有衝突的變更時，pop 會直接中止
@@ -289,7 +290,7 @@ graph BT
 | 取回方式 | 已在 branch 上，不需取回 | `git stash pop` / `apply` |
 | 是否需要完整、可運作 | 理想上是 | 不需要，半成品也可以 |
 
-底層格式很像（stash 也是 commit 物件，見第 4 節），差別主要在**用法與可見性**。
+底層格式很像（stash 也是 commit 物件，見 <u>Section 4</u>），差別主要在**用法與可見性**。
 
 ---
 ## 6. 該用哪一個？

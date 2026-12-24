@@ -82,6 +82,10 @@ Read in order; each file ends with a hands-on Verify exercise built on a shared 
 - [5_plugins/2_install-step-by-step.md](5_plugins/2_install-step-by-step.md) — Step by step: installing plugins one at a time from `jason-plugins`, installing a single skill, avoiding duplicates
 - [5_plugins/3_auto-update.md](5_plugins/3_auto-update.md) — Does a push auto-update installed plugins? The three conditions, the flow, and a troubleshooting checklist
 - [5_plugins/4_settings-keys.md](5_plugins/4_settings-keys.md) — `settings.json` plugin keys: `extraKnownMarketplaces` (source types, `autoUpdate`), `enabledPlugins` (precedence, user vs project auto-install), other plugin-related and managed-only keys
+- [5_plugins/5_context-cost.md](5_plugins/5_context-cost.md) — Always-on vs. on-invoke cost per component, why MCP is the largest, where to view it, and the "Not used recently" rules
+- [5_plugins/6_marketplace-and-lifecycle.md](5_plugins/6_marketplace-and-lifecycle.md) — `marketplace.json` format, plugin source types, entry name vs. manifest name, `renames`, `details` vs. `validate`, the `/plugin` panel, and when to reload
+- [5_plugins/7_plugin-manifest.md](5_plugins/7_plugin-manifest.md) — `plugin.json` fields, version strategies, `defaultEnabled` precedence, validation (and why `--strict` fails without `version`), `dependencies`
+- [5_plugins/progress.md](5_plugins/progress.md) — Learning map: plugin sub-topics, where each is covered, and what is not written yet
 
 ---
 ## 6_session-branching/ — /branch, /fork and /subtask

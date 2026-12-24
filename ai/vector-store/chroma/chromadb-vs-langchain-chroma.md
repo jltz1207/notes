@@ -21,6 +21,7 @@ vector_store = Chroma(
 )
 ```
 
+---
 ### The Under-10% Use Case (chromadb for the Connection Separately)
 
 - Use native `chromadb` to create a client first.
@@ -41,6 +42,7 @@ vector_store = Chroma(
 | **Flexibility** | Limited to Chroma-specific features. | High (works with all LangChain retrievers). |
 | **Level 3 Compatibility** | You'd have to code the Parent/Child logic manually. | Works natively with `ParentDocumentRetriever`. |
 
+---
 ### chromadb
 
 - Database structure (**Tenant → Database → Collection**).
@@ -51,6 +53,7 @@ When you talk about "ChromaDB" on its own, you are referring to the **Vector Dat
 - **API:** It has its own native Python client (`import chromadb`). If you use this, you have to manually handle things like IDs, embeddings, and querying.
 - **Control:** It gives you the "raw power" to manage collections and system settings directly.
 
+---
 ### langchain-chroma (The LangChain Wrapper)
 
 ```python
@@ -86,6 +89,7 @@ When you use Chroma inside LangChain, you are using a **high-level wrapper** (an
 
 **Lightweight applications:** If you want to keep your application's dependencies minimal. Installing LangChain brings along a massive ecosystem of packages; `chromadb` is much lighter.
 
+---
 ### Use langchain_chroma
 
 **You are building a RAG pipeline with LangChain:** If you are using LangChain's `Document` loaders, text splitters, and chains, using their Chroma wrapper is a no-brainer. It seamlessly accepts LangChain `Document` objects.

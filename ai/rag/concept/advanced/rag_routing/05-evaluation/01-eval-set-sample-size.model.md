@@ -15,6 +15,7 @@ last_reviewed: 2026-08-07
 
 適用於 static single-label router 的 eval。**不適用**於 agentic/多步驟決策的評估——那需要不同的統計框架(每一步的決策都可能影響下一步,不是獨立伯努利試驗),超出本篇範圍。
 
+---
 ## 公式與輸入變數
 
 用二項比例的 Wilson score 信賴區間(在小樣本、極端比例下比 normal approximation 穩定):
@@ -35,6 +36,7 @@ def wilson_ci(p_hat: float, n: int, z: float = 1.96) -> tuple[float, float]:
     return (center - half_width, center + half_width)
 ```
 
+---
 ## 計算範例
 
 若 5 類 taxonomy、eval set 共 75 條(每類約 15 條),某類觀察 accuracy = 80%(12/15 對):
@@ -57,6 +59,7 @@ def wilson_ci(p_hat: float, n: int, z: float = 1.96) -> tuple[float, float]:
 
 > [VERIFY]: 上面兩組數字是用 `wilson_ci()` 手動代入算出的近似值,未實際跑過程式驗證數值精度,套用前建議自己跑一次確認。
 
+---
 ## 與其他決策模型的關係
 
 - 本篇的樣本數估計是 [[02-eval-set-construction.spec]] 決定「每類要標多少條」的直接輸入,順序上必須先讀本篇

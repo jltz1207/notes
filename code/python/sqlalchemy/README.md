@@ -1,6 +1,6 @@
 # SQLAlchemy Notes — Index
 
-> Split from a single `SQLAlchemy & Alembic.md` export into per-topic files. Images that were inline base64 now live as real files in [images/](images/). Alembic-specific notes live in [../alembic/](../alembic/).
+> Split from a single `SQLAlchemy & Alembic.md` export into per-topic files. Images that were inline base64 now live as real files in an `images/` folder next to the note. Alembic-specific notes live in [../alembic/](../alembic/).
 
 **fundamentals/**
 - [orm-vs-core.md](fundamentals/orm-vs-core.md) — ORM vs Core, Dapper/Entity-Framework comparison
@@ -21,3 +21,6 @@
 - [joins-and-grouping.md](operations/joins-and-grouping.md) — Manual join syntax, `GROUP BY`, `HAVING`
 - [async-operations.md](operations/async-operations.md) — Async select/insert/update/delete/commit
 - [flush-vs-commit.md](operations/flush-vs-commit.md) — `flush()` vs `commit()`
+
+**remark/**
+- [await-precedence.md](remark/await-precedence.md) — `await` precedence: why `await db.execute(stmt).scalars().all()` fails

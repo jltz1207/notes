@@ -36,6 +36,7 @@ flowchart LR
 - [x] 新增 `concurrency/README.md`（學習路徑 + index）
 - [x] 更新 `code/python/basis/README.md` 的 Concurrency section，移除壞掉的 `asyncio/asyncio.md` link
 
+---
 ### 2.2 既有 notes（搬移前已存在）
 
 - [x] `03-asyncio-core/01-overview.md`
@@ -71,21 +72,22 @@ flowchart LR
 
 - [x] `README.md` 的 13 個 *(todo)* 已全部改成 link。
 
+---
 ### 3.1 驗證方式
 
 所有 code demo 都在 **Python 3.14.4**（Linux、16 核心）上實際跑過，note 裡的輸出和數字都來自實測。有幾個結果和常見教材不同，已經寫進 note：
 
 | 發現 | 寫在哪 |
 |---|---|
-| tight loop 的 `counter += 1`（4 threads × 100 萬次）結果仍正確，race 要靠 read-sleep-write 才能穩定重現 | `02-race-condition-and-lock.md` §1 |
-| CPU-bound：4 threads ≈ 1.9s、4 processes ≈ 0.75s、單一任務 ≈ 0.5s | `04-gil.md` §3、`02-process-pool-and-workers.md` §1 |
-| pickle lambda 在 3.14 拋出的是 `PicklingError`（舊版為 `AttributeError`） | `02-process-pool-and-workers.md` §2 |
-| 3.14 在 Linux 上預設的 start method 是 `forkserver` | `02-process-pool-and-workers.md` §2 |
-| TaskGroup 中 B 失敗後，D 在自己失敗前就被 cancel，所以 `ExceptionGroup` 只有 B | `02-taskgroup.md` §2 |
-| epoll 對一般檔案直接拒絕登記（`EPERM`）；`select`/`poll` 才是永遠回報可讀 | `05-os-kernel-and-io.md` §6 |
-| uvicorn worker 閒置時，event loop thread 停在 kernel 的 `do_epoll_wait` | `05-os-kernel-and-io.md` §9 |
-| async generator 提早 `break` 時，`finally` 延後到之後某個時間點才執行；用 `aclosing` 才會立即執行 | `06-async-iterators-and-generators.md` §4 |
-| `StreamingResponse`：async generator 跑在 `MainThread`；sync generator 經 `iterate_in_threadpool` 跑在 AnyIO worker thread；client 斷線時 generator 收到 `CancelledError` | `06-async-iterators-and-generators.md` §6 |
+| tight loop 的 `counter += 1`（4 threads × 100 萬次）結果仍正確，race 要靠 read-sleep-write 才能穩定重現 | `02-race-condition-and-lock.md` <u>Section 1</u> |
+| CPU-bound：4 threads ≈ 1.9s、4 processes ≈ 0.75s、單一任務 ≈ 0.5s | `04-gil.md` <u>Section 3</u>、`02-process-pool-and-workers.md` <u>Section 1</u> |
+| pickle lambda 在 3.14 拋出的是 `PicklingError`（舊版為 `AttributeError`） | `02-process-pool-and-workers.md` <u>Section 2</u> |
+| 3.14 在 Linux 上預設的 start method 是 `forkserver` | `02-process-pool-and-workers.md` <u>Section 2</u> |
+| TaskGroup 中 B 失敗後，D 在自己失敗前就被 cancel，所以 `ExceptionGroup` 只有 B | `02-taskgroup.md` <u>Section 2</u> |
+| epoll 對一般檔案直接拒絕登記（`EPERM`）；`select`/`poll` 才是永遠回報可讀 | `05-os-kernel-and-io.md` <u>Section 6</u> |
+| uvicorn worker 閒置時，event loop thread 停在 kernel 的 `do_epoll_wait` | `05-os-kernel-and-io.md` <u>Section 9</u> |
+| async generator 提早 `break` 時，`finally` 延後到之後某個時間點才執行；用 `aclosing` 才會立即執行 | `06-async-iterators-and-generators.md` <u>Section 4</u> |
+| `StreamingResponse`：async generator 跑在 `MainThread`；sync generator 經 `iterate_in_threadpool` 跑在 AnyIO worker thread；client 斷線時 generator 收到 `CancelledError` | `06-async-iterators-and-generators.md` <u>Section 6</u> |
 | 一個 worker 內有兩個獨立的 thread pool（asyncio default executor／AnyIO 40），`to_thread` 不會跨 worker 借 thread（100 次中 0 次跨 pid） | `02-event-loop-architecture.md`「其實有兩個 thread pool」 |
 
 依版本而定的說法（free-threaded build 的狀態、`get_event_loop` 的 deprecation、uvicorn / AnyIO 的預設值）沒有逐一查官方文件，之後如果依賴這些細節，要再查證。
@@ -96,6 +98,7 @@ flowchart LR
 
 uvicorn 相關內容放在 `code/python/fastapi/server/`（01 uvicorn 與 ASGI、02 啟動與選項、03 process 與 event loop 模型），不放進 concurrency。理由：concurrency 保持與 framework 無關；這邊只用 link 連過去。
 
+---
 ### 3.3 第二輪：缺口盤點（2026-09-18）
 
 盤點方式：23 篇 notes 逐一檢查 frontmatter／Self-Test，並用關鍵字搜尋各主題是否有被寫到。
@@ -131,17 +134,17 @@ uvicorn 相關內容放在 `code/python/fastapi/server/`（01 uvicorn 與 ASGI�
 | `05-event-loop-meets-threads/02-event-loop-architecture.md` | ❌ | ❌ |
 | `06-scaling-and-ecosystem/01-aiohttp.md` | ❌ | ❌（#18 會重寫） |
 
-- [ ] 補 frontmatter（含 `aliases`，順便解決 §5 的 wikilink 問題）與 Self-Test
+- [ ] 補 frontmatter（含 `aliases`，順便解決 <u>Section 5</u> 的 wikilink 問題）與 Self-Test
 - [ ] `02-event-loop-architecture.md` 第 290 行「約 40 條」統一為「上限 40」
 
 ---
 
 ## 4. 後續清理（寫完 notes 之後）
 
-- [x] `04-asyncio-api/01-gather.md` §2.5 → 加上 link 到 `01-concurrency-vs-parallelism.md`（原內容保留，未精簡）
-- [x] `05-event-loop-meets-threads/01-to-thread.md` §3.3 → 加上 link 到 `04-gil.md`
-- [x] `03-asyncio-core/01-overview.md` §2 → 加上 link 到 `03-process-thread-coroutine.md`
-- [ ] （待決定）`01-gather.md` §2.5 是否真的精簡成只剩 link
+- [x] `04-asyncio-api/01-gather.md` <u>Section 2.5</u> → 加上 link 到 `01-concurrency-vs-parallelism.md`（原內容保留，未精簡）
+- [x] `05-event-loop-meets-threads/01-to-thread.md` <u>Section 3.3</u> → 加上 link 到 `04-gil.md`
+- [x] `03-asyncio-core/01-overview.md` <u>Section 2</u> → 加上 link 到 `03-process-thread-coroutine.md`
+- [ ] （待決定）`01-gather.md` <u>Section 2.5</u> 是否真的精簡成只剩 link
 - [ ] （待決定）`oop-fundamentals/decorators.md` 的 race condition demo 要不要搬到 `02-race-condition-and-lock.md`；目前只是從新 note 引用它
 - [ ] 讀完一輪後，依 Self-Test 答錯的地方補強對應的 note
 

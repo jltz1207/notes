@@ -9,6 +9,7 @@
 - [Self-RAG](02-self-rag.md) — reflection token，決策 internalize 到模型
 - [Agentic Routing / ReAct](03-agentic-routing.md) — 迴圈中反覆決策
 
+---
 ## 5.5 選擇指南
 
 ```

@@ -401,6 +401,8 @@ AL 排程的 `handleNewBalance()` 重新計算四個日期。
   - 之後日期只會在 `forfeit_dt` 那天由 `grantLeave()` 各加 1 年。
   - 例外：修改入職日時 `updateStaffLeaveBalance()` 把日期設回入職日，下一次排程會重新計算。
 
+<br/>
+
   > **甚麼時候 `init_dt == next_init_dt`**：
   >
   > | 情況 | `init_dt == next_init_dt`？ | 原因 |
@@ -433,6 +435,8 @@ AL 排程的 `handleNewBalance()` 重新計算四個日期。
 |---|---|---|---|
 | 2007-06-11（這個同工） | 11 | 小於或等於 15 | **2007-06-01**（當月 1 號） |
 | 2026-03-20（示意） | 20 | 大於 15 | **2026-04-01**（下個月 1 號） |
+
+<br/>
 
 > **為甚麼這樣分**（推論）：
 >
@@ -533,6 +537,8 @@ ss.LeaveBalance.annualLeaveForfeitDate = ss.LeaveBalance.annualLeaveNextInitDate
 **(d) `next_forfeit_dt`：第二份年假用到哪天** -> <u>改 `HRM_LEAVE_BALANCE` 的 `next_forfeit_dt` 欄位 </u>
 
 `next_forfeit_dt` = `forfeit_dt` + 1 年 → 第二份比第一份遲一年開始，所以也遲一年到期。
+
+<br/>
 
 >**`next_forfeit_dt` 的用途**
 >

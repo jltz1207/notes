@@ -61,8 +61,10 @@ all_staff = [*admins, *users, "Guest"]
 # Result: ["Alice", "Bob", "Jason", "Marie", "Guest"]
 ```
 
+---
 # \*
 
+---
 # \*
 
 - means **"everything after this point must be passed as a keyword argument."**   

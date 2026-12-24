@@ -6,6 +6,7 @@
 - 依 vault 的 `CLAUDE.md` 不加 Self-Test（和全域規則衝突，以 vault 為準）。
 - 本機的香港 IP 一律寫成 `<home-ip>`，不寫實際值。
 
+---
 ## 狀態
 
 - [x] 01-architecture.md
@@ -13,6 +14,7 @@
 - [x] 03-claude-code-cli-proxy.md
 - [x] 04-troubleshooting.md
 
+---
 ## 待辦
 
 - [ ] 換一台低延遲的 VPN server 後，重測 API 延遲，更新 04 <u>Section 2.3</u> 和 03 <u>Section 2.3</u>

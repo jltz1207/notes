@@ -5,6 +5,7 @@
 - package manager (for project)  
 - similar to npm
 
+---
 ### 3. The Tool You Must Use: `uv` (The "Dotnet CLI" of Python)
 
 As a C# dev, you will hate standard Python `pip` because it's slow and global. You want `uv`.

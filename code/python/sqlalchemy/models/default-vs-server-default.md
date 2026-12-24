@@ -4,12 +4,14 @@
 
 The core difference is where the calculation happens: default executes inside your Python application, while server\_default executes inside your database engine (SQL Server, PostgreSQL, MySQL, etc.).
 
+---
 ### Python-side: `default` 
 
 - **How it works:** When you create an object and call `db.commit()`, SQLAlchemy evaluates the default value in Python and injects it into the `INSERT` statement sent to the database.
 - **Database perspective:** The database receives a fully formed value. As far as the database is concerned, you provided that data manually.
 - **Best used for:** Dynamic Python logic, generating UUIDs via Python libraries, or passing values that depend on Python state.
 
+---
 ### Database-side: server\_default
 
 - **How it works:** SQLAlchemy does *not* send a value for this column during an `INSERT` statement. Instead, it lets the table's schema definition handle it natively inside the database engine.
@@ -40,10 +42,10 @@ created_at: Mapped[datetime] = mapped_column(
 )
 ```
 
-\- \- \- \- \- \- 
-
+---
 ### Why hybrid approach?
 
+---
 ### **1\. 徹底消除「延遲載入（Lazy Loading）」的效能陷阱**
 
 如果**只使用** `server_default`，當 Python 程式碼執行完 `db.commit()` 後，SQLAlchemy 在RAM中是不知道這個預設值到底是什麼的。

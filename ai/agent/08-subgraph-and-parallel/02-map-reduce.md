@@ -134,6 +134,8 @@ for report in final_state["final_reports"]:
 - **有 `operator.add`**：每個 worker 完成時把報告「加」進 list。
   - LangGraph 管理流量，確保 `["Report A"] + ["Report G"] + ["Report M"]` 得到包含 3 份報告的完整 list。
 
+<br/>
+
 > **`operator.add` vs `add_messages`**：
 > - `operator.add`：「笨」加法器，就是 `list1 + list2`。適合簡單的 string、整數（`1 + 1 = 2`）或基本資料 list。
 > - `add_messages`：專為 AI `BaseMessage` object 設計的「聰明」加法器。不只 append，還會檢查 **Message ID**：state 裡已有同 ID 的 message 時，**更新**舊的那則，而不是 append 一個重複的。見 [04-reducers.md](../01-graph-basics/04-reducers.md) <u>Section 2.2</u>。

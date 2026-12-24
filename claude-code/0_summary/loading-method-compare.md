@@ -7,6 +7,7 @@ related:
   - "[[01-loading-mode]]"
   - "[[0b_loading-method]]"
   - "[[1_plugin-essentials]]"
+  - "[[5_context-cost]]"
 ---
 
 # Claude Code — 六種 loading method 對照

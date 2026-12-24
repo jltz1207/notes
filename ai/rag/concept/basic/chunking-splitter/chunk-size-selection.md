@@ -2,6 +2,7 @@
 
 ![Chunking 決策流程：快速 prototype 或結構簡單的文件用 Recursive；品質關鍵或主題常轉換的文件用 Semantic；右側表格列出 content type 對應的 strategy 與 chunk size（一般文件為 Recursive、500-1000）](images/chunking-decision-framework.png)
 
+---
 # determine the best chunk size
 
 ## Trade-off
@@ -34,6 +35,7 @@ Ask: *What kind of answers are users expecting?*
 * **Fact-based queries** (*"What is the port for DB connection?"*) $\\rightarrow$ **Smaller chunks** so the embedding points directly to the exact match.  
 * **Abstract / Summary queries** (*"Summarize our Q3 strategy"* or *"How does the auth flow work?"*) \-\> **Larger chunks** to avoid pulling 20 fragmented pieces.
 
+---
 ### **Step 2: Check Your Embedding Model's Optimal Capacity**
 
 Your embedding model places a hard or soft cap on accuracy:
@@ -41,6 +43,7 @@ Your embedding model places a hard or soft cap on accuracy:
 * Standard embedding models (like OpenAI `text-embedding-3-small` or HuggingFace `all-MiniLM-L6-v2`) hit diminishing returns on semantic quality if you pass input sequences near their hard upper limit.  
 * **Best practice:** Keep chunk size to roughly **25% – 50%** of your embedding model's maximum context length.
 
+---
 ### **Step 3: Implement Advanced Architecture (To Escape the Trade-Off)**
 
 If small chunks give great search results but the LLM still lacks context to write a good response, use **Parent-Document Retrieval (Small-to-Big Retrieval)**:

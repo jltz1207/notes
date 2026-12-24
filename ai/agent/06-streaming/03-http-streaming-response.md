@@ -45,6 +45,8 @@ sequenceDiagram
 - server 進入一個 loop：抓一小塊資料、準備好、直接寫進 socket；client 即時 decode 每一塊。
 - 最後一塊是長度 0 的 chunk，client 看到它才知道 body 結束（HTTP/1.1 chunked 規格；原圖沒有畫這一步）。
 
+<br/>
+
 > **Client 怎麼知道不要關閉連線**：
 > - 平常 browser 或 API client 會一直讀，直到收到 `Content-Length` 指定的確切 byte 數，碰到上限就停止讀取。
 > - streaming response 時，server 完全不送 `Content-Length` header。

@@ -115,6 +115,7 @@ BaseSettings          ONLY_IN_DEV  = dev_value
   2. **File Scan:** It looks for the `.env` file you defined in `Config`.
   3. **Merging:** It merges them. If `DATABASE_URL` is in your `.env` and also in your code, it **overwrites** the code's value with the `.env` value.
 
+---
 ### Pydantic’s Pros
 
 | Feature | `.env` Only | `config.py` |

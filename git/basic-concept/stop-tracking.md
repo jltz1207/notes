@@ -19,6 +19,7 @@ related:
 ## Stop tracking
 - Stop tracking 就是讓一個已經被 Git 追蹤的檔案，變回 Git 不再管理的狀態，但本機檔案保留不刪。
 - 所以還未被stage過的，不能stop tracking
+
 ---
 做法
 ```

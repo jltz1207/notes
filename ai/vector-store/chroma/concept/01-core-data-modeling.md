@@ -153,6 +153,7 @@ unique_id = generate_id(text_chunk)
 collection.add(ids=[unique_id], documents=[text_chunk])
 ```
 
+---
 ### Relational / Unified IDs
 
 If you are building an AI feature on top of an existing app (like a CRM or a Blog), your data already has a "Source of Truth" — your SQL database (PostgreSQL, MySQL, etc.).
@@ -186,6 +187,7 @@ In a traditional database like MySQL, if you want to add a "Price" column, you h
 
 Chroma doesn't care. It stores whatever you give it. This is incredibly useful for RAG because different data sources (e.g., a Slack message vs. a PDF chapter) often have different attributes you want to keep track of.
 
+---
 ### 1b) The hnsw:space Configuration
 
 When you create a collection, you are defining the **geometry** of the search space.

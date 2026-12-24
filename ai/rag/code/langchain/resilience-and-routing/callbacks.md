@@ -4,8 +4,7 @@
 
 Callbacks work as **asynchronous/synchronous event listeners** bound to the execution pipeline. They decouple operational code (token counting, logging, context checking, metrics tracking) from your primary application logic (prompts, chains, and models). 
 
-## 
-
+---
 ## Event Lifecycle
 
 ```
@@ -33,6 +32,7 @@ Callbacks work as **asynchronous/synchronous event listeners** bound to the exec
 | on\_chain\_start / end | When entering/exiting a LCEL chain or Graph node. | Pipeline step tracing and timing. |
 | on\_tool\_start / end | When an Agent calls or receives output from a Tool. | Agent execution inspection. |
 
+---
 ## Code
 
 from langchain\_core.callbacks import BaseCallbackHandler

@@ -36,6 +36,7 @@ def read_user_me(current_user: str = Depends(get_current_user)):
 
 ## 1\. uv add "python-jose\[cryptography\]"
 
+---
 ## 2\. createToken function (jwtService)
 
 from datetime import datetime, timedelta, timezone  
@@ -53,11 +54,13 @@ class JwtService:
 
 jwt\_service \= JwtService()
 
+---
 ## 3\. get\_current\_user function
 
 - handles subsequent request after login  
 - extract token from request header
 
+---
 ### **First Approach: Security Dependencies (RECOMMEND)**
 
 from datetime import datetime, timedelta, timezone  
@@ -100,7 +103,7 @@ async def get\_current\_user(token: str \= Depends(oauth2\_scheme), db:Session \
 * **Input**: Authorization: Bearer abc123xyz  
 * **Output**: abc123xyz
 
-
+---
 ## 4\. Routes
 
 from datetime import datetime, timedelta, timezone  

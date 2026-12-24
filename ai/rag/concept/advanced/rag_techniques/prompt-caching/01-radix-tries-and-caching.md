@@ -20,7 +20,7 @@ related:
 
 > [!info] 查證
 > - 查證日期：2026-10-16；Python 3.14.4。
-> - §2.3 的 radix trie 和 §4 的 block 重用是用 Python 寫的**模擬**（模仿 vLLM 的 automatic prefix caching 與 SGLang 的 RadixAttention 設計），驗證的是例子裡的數字和邏輯，不是真實 engine 的行為。沒有在 GPU inference server 上實測。
+> - <u>Section 2.3</u> 的 radix trie 和 <u>Section 4</u> 的 block 重用是用 Python 寫的**模擬**（模仿 vLLM 的 automatic prefix caching 與 SGLang 的 RadixAttention 設計），驗證的是例子裡的數字和邏輯，不是真實 engine 的行為。沒有在 GPU inference server 上實測。
 > - 商用 API（Claude、OpenAI）內部的實作沒有公開，「用 radix tree 管理 KV block」對它們而言是**推論**。Claude 的 TTL、隔離範圍、最低 token 數引自 Anthropic 官方 API 文件。
 
 ---
@@ -128,7 +128,7 @@ flowchart TD
     B -->|"[999]<br>ML."| E["Node E<br>只屬於 P2"]
 ```
 
-用 §2.3 的 `insert` / `show` 直接插入 token ID tuple（**模擬實測**）：
+用 <u>Section 2.3</u> 的 `insert` / `show` 直接插入 token ID tuple（**模擬實測**）：
 
 ```python
 root = {}
@@ -147,14 +147,14 @@ show(root)
 
 - P1、P2 共用 `[101, 400, 500, 200]`，只存一次；P3 只和它們共用 `[101, 400]`。
 - 和原筆記的差異：原筆記把 `[500]` 單獨畫成一條邊、`200` 重複畫在 C、E 兩條邊上。實測 `500` 後面只有一個 child `200`，兩者會合併成 `[500, 200]` 一條邊。
-- 原筆記在每個節點標了 GPU block 編號，這裡拿掉：實際 engine 是用固定大小的 block（§3）存 KV，不是一個節點一個 block。
+- 原筆記在每個節點標了 GPU block 編號，這裡拿掉：實際 engine 是用固定大小的 block（<u>Section 3</u>）存 KV，不是一個節點一個 block。
 
 ---
 ## 3. Inference server 的記憶體配置
 
 ### 3.1 圖解
 
-§4 的 Request 1 跑完之後，記憶體裡長這樣：
+<u>Section 4</u> 的 Request 1 跑完之後，記憶體裡長這樣：
 
 ```mermaid
 flowchart TB
@@ -174,7 +174,7 @@ flowchart TB
 ```
 
 - Block 2 沒填滿，**沒有登記進索引**，下一個 request 找不到它。
-- H1 的 hash 包含 Block 0 的 hash，所以「前面任何一個 token 不同」就會連帶對不上（§4 的 Request 3）。
+- H1 的 hash 包含 Block 0 的 hash，所以「前面任何一個 token 不同」就會連帶對不上（<u>Section 4</u> 的 Request 3）。
 
 - Server 把 GPU 記憶體切成**固定大小的 block**（例如每 block 16 tokens）。
 - 索引存的不是原始文字，而是**數字 token ID** 對應到實體 GPU 記憶體位址。
@@ -283,7 +283,7 @@ flowchart LR
 Blocks required = ⌈ system prompt tokens / 16 ⌉
 ```
 
-這是**無條件進位**（ceiling），不是原筆記說的整數除法。例：2,500 tokens → ⌈156.25⌉ = 157 個 block（實測）。最後一個 block 沒填滿時，依 §4 的規則不會被重用。block 依 context 順序排列。
+這是**無條件進位**（ceiling），不是原筆記說的整數除法。例：2,500 tokens → ⌈156.25⌉ = 157 個 block（實測）。最後一個 block 沒填滿時，依 <u>Section 4</u> 的規則不會被重用。block 依 context 順序排列。
 
 ---
 ### 5.2 誰共用 cache
@@ -343,7 +343,7 @@ flowchart LR
    - User A：`[PDF context: 10,000 tokens] + ["What is the policy?"]`
    - User B：`[PDF context: 10,000 tokens] + ["Summarize Section 4."]`
 
-   文件 prefix 完全一樣，User B 直接命中整份文件。注意：一般 RAG 每次撈到的 chunk 不同，**檢索 context 本身通常不會命中**；能命中的是放在它前面的固定部分（**推論**，依 §4 的 prefix 規則）。
+   文件 prefix 完全一樣，User B 直接命中整份文件。注意：一般 RAG 每次撈到的 chunk 不同，**檢索 context 本身通常不會命中**；能命中的是放在它前面的固定部分（**推論**，依 <u>Section 4</u> 的 prefix 規則）。
 
 ---
 ## Self-Test

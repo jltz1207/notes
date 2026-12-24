@@ -38,6 +38,7 @@ Client → kernel 分配連線 → 某個 worker process → 該 process 的唯�
 
 多開 worker process 的話，就是這張圖複製 N 份，每份各有自己的 loop 和 task 集合，互不相干。
 
+---
 ## 1. 範例 function
 
 ```python
@@ -55,6 +56,7 @@ def deposit_safe():
         balance = current + 1
 ```
 
+---
 ### 1.1 沒有 lock 會怎樣：lost update
 
 ```python
@@ -100,6 +102,7 @@ flowchart TD
     EL -->|"純 async，無 to_thread"| F2["函式在 main thread 執行<br/>（只有一條 thread）"]
 ```
 
+---
 ### 情境 A：`def` endpoint（最常見）
 
 ```python
@@ -116,6 +119,7 @@ def deposit():                       # sync endpoint -> runs in threadpool
 > 只差 `def` / `async def` 一個字，而且只要**同時有兩個以上 request** 就會發生。
 > 正式環境中，多使用者、前端平行請求、health check、retry 都可能撞在一起。
 
+---
 ### 情境 B：`async def` + `to_thread`
 
 ```python
@@ -127,6 +131,7 @@ async def deposit():
 
 endpoint 本身在 main thread，但 `deposit_safe` 被丟到 `ThreadPoolExecutor` 的 worker（見 [[asyncio.to_thread]]）。同時 10 個 request → 最多 10 條 worker thread 進入。
 
+---
 ### 情境 C：sync BackgroundTask
 
 ```python
@@ -138,6 +143,7 @@ async def deposit(bg: BackgroundTasks):
     return {"queued": True}
 ```
 
+---
 ### 情境 D：sync dependency 與 sync generator
 
 容易被忽略，但同樣走 threadpool：
@@ -151,6 +157,7 @@ def report():
     return StreamingResponse(sync_generator())   # sync generator -> threadpool
 ```
 
+---
 ### 情境 E：純 `async def`（不會有多條 thread，但仍有 race）
 
 ```python
@@ -176,6 +183,7 @@ async def deposit():
         await asyncio.sleep(0.001)
         balance = current + 1
 ```
+
 ---
 ## 2b.  ⭐ 當sync function 在Async Endpoint 
 - sync function 在 event loop 上執行時，event loop 在那段時間內完全不能做別的事。
@@ -210,6 +218,7 @@ async def deposit():
 
 絕大多數 endpoint 屬於前兩類，所以平常不加 lock 也相安無事。
 
+---
 ### 4.1 實務踩雷點一：in-memory cache
 
 ```python
@@ -222,6 +231,7 @@ def get_data(key: str):
     return cache[key]
 ```
 
+---
 ### 4.2 實務踩雷點二：共用 DB session
 
 ```python
@@ -252,13 +262,14 @@ flowchart TB
     LB --> P2["Process 2<br/>balance=23 / lock"]
     LB --> P3["Process 3<br/>balance=26 / lock"]
     LB --> P4["Process 4<br/>balance=26 / lock"]
-    P1 -.->|記憶體隔離，lock 互不影響| P2
+    P1 -.->|"記憶體隔離，lock 互不影響"| P2
 ```
 
 - lock 只鎖得住**自己 process 內**的 thread。
 - 每個 process 的 counter 各自累加，總數永遠對不上。
 - 所以 **in-memory counter 在正式環境幾乎都是錯的**。
 
+---
 ### 5.1 跨 request 的共享狀態應該放外部
 
 | 方案 | 說明 |
@@ -274,12 +285,12 @@ flowchart TB
 
 ```mermaid
 flowchart TD
-    A{"有共用可變狀態嗎？"} -->|沒有| OK["不需要 lock"]
-    A -->|有| B{"能不共用嗎？"}
-    B -->|可以| C["每個 request 各建一份<br/>（dependency / local 變數）"]
-    B -->|不行| D{"要跨 process 嗎？"}
-    D -->|要| E["移到 Redis / DB"]
-    D -->|不用| F{"競爭發生在哪一層？"}
+    A{"有共用可變狀態嗎？"} -->|"沒有"| OK["不需要 lock"]
+    A -->|"有"| B{"能不共用嗎？"}
+    B -->|"可以"| C["每個 request 各建一份<br/>（dependency / local 變數）"]
+    B -->|"不行"| D{"要跨 process 嗎？"}
+    D -->|"要"| E["移到 Redis / DB"]
+    D -->|"不用"| F{"競爭發生在哪一層？"}
     F -->|thread| G["threading.Lock"]
     F -->|coroutine| H["asyncio.Lock"]
 ```

@@ -142,6 +142,8 @@ function handler(event) {
 - Security group 允許 `CloudFront-VPCOrigins-Service-SG` 進來。它要等 VPC origin 建好才存在 **[文件]**。
 - EC2 要主動呼叫 Gemini / Groq / Tavily，所以需要 NAT。原理見 [NAT-Gateway.md](../../certified-solutions-architect–associate/self-notes/VPC/NAT-Gateway.md)。
 
+<br/>
+
 > **月費怎麼算**（一個月以 730 小時計）：
 > - NAT：0.045 × 730 = USD 32.85。單價是文件裡 Ohio region 的例子，其他 region 可能不同；流量每 GB 另收 0.045。
 > - Public IPv4：0.005 × 730 = USD 3.65。

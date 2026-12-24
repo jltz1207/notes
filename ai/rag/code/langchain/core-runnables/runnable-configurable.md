@@ -2,6 +2,7 @@
 
 > `.bind()` 是建構時定死；這兩個是「先留一個旋鈕，`invoke()` 時才轉」。
 
+---
 ## `configurable_fields` — 欄位可調
 
 ```python
@@ -17,6 +18,7 @@ tunable.invoke("...", config={"configurable": {"temp": 0.9}})   # 這次改成 0
 
 `id` 是之後在 `config["configurable"]` 裡用的 key；`name` / `description` 是給 LangServe playground 顯示用的。
 
+---
 ## `configurable_alternatives` — 整個元件可換
 
 ```python

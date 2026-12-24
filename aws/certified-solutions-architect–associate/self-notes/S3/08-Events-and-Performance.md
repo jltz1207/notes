@@ -77,6 +77,8 @@ flowchart LR
 - **沒完成的 multipart 會一直收費** **[文件]**：用 lifecycle 清理，見 [05-Storage-Classes.md](05-Storage-Classes.md) <u>Section 3</u>。
 - **Transfer Acceleration 用另一個網址**：`<bucket>.s3-accelerate.amazonaws.com`，bucket 名稱不能有 `.` **[文件]**。
 
+<br/>
+
 > **Transfer Acceleration 和 CloudFront 的分別**：兩個都用 edge location。
 > - CloudFront 會 cache，適合很多人**下載**同一個檔案。
 > - Transfer Acceleration 不 cache，主要用來加快**上傳**。

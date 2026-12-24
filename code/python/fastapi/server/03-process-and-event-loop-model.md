@@ -11,6 +11,7 @@ related: ["[[Uvicorn and ASGI]]", "[[Running Uvicorn]]", "[[Event Loop 架構（
 > 查證日期：2026-09-18（uvicorn 0.53.0、FastAPI 0.141.1、Starlette 1.6.0、AnyIO 4.15.1、Python 3.14.4）
 > 本篇的輸出都來自實測：用一個 endpoint 回傳 `os.getpid()`、`threading.current_thread().name`，以及 `asyncio.get_running_loop()` 的型別和 id。
 
+---
 ## TL;DR
 - **一個 worker process = 一個 event loop**，跑在該 process 的 main thread 上。
 - `--workers 4` → 4 個 process → **4 個 event loop**，各自獨立，**不共享 memory**。
@@ -112,6 +113,7 @@ INFO:     Started server process [36722]
 2. **lifespan startup 跑了兩次**：每個 worker 各載入一次（model、connection pool 都會各建立一份）。
 3. **分配不平均（1 : 5）**：worker 共用同一個 listening socket，由 OS 決定哪個 worker 接下連線，**不是 round-robin**。
 
+---
 ### 每個 worker 各一份的東西
 
 | 東西 | 後果 | 對策 |
@@ -166,6 +168,7 @@ def good_sync():
 
 實測 `anyio.from_thread.run` 內部的 coroutine 回報的是 `"thread":"MainThread"`，loop 的 id 和 `/async` 相同，也就是回到了主 loop。
 
+---
 ### 4.2 在 `async def` endpoint 裡 `asyncio.run()`
 
 ```
@@ -174,6 +177,7 @@ RuntimeError: asyncio.run() cannot be called from a running event loop
 
 `async def` 已經在主 loop 上執行，直接 `await` 就好。
 
+---
 ### 4.3 測試時的 loop 不同
 
 ```python
@@ -204,7 +208,7 @@ flowchart TD
 
 ## 延伸閱讀
 
-- event loop、thread pool 的底層原理：[02-event-loop-architecture.md](../../basis/concurrency/05-event-loop-meets-threads/02-event-loop-architecture.md)
+- event loop、thread pool 的底層原理：[02!-event-loop-architecture.md](../../basis/concurrency/05-event-loop-meets-threads/02!-event-loop-architecture.md)
 - sync ↔ async 的橋接方式：[03-calling-async-from-sync.md](../../basis/concurrency/05-event-loop-meets-threads/03-calling-async-from-sync.md)
 - process pool 與 worker 的擴展：[02-process-pool-and-workers.md](../../basis/concurrency/06-scaling-and-ecosystem/02-process-pool-and-workers.md)
 

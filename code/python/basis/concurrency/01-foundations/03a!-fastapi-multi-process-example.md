@@ -30,6 +30,7 @@ related: ["[[FastAPI 中的 thread 與 race condition]]", "[[asyncio.to_thread]]
 > `--workers 4` 指的是「4 個**處理 request** 的 process」。
 > 父 process 只負責 spawn 與監控子 process，**不處理 request**。
 
+---
 ### 1.1 怎麼確認
 
 ```bash
@@ -74,6 +75,7 @@ flowchart TB
 > [!warning] 父 process 不是 load balancer
 > request 完全不經過它，它沒有分流邏輯，也看不到流量。
 
+---
 ### 2.1 與真正的 load balancer 比較
 
 | | Nginx / ALB | uvicorn `--workers` |
@@ -83,6 +85,7 @@ flowchart TB
 | 分流單位 | request（HTTP 層） | **connection**（TCP 層） |
 | 可觀測性 | log、metrics、健康檢查 | 幾乎沒有 |
 
+---
 ### 2.2 分流單位是 connection，不是 request
 
 HTTP/1.1 預設 **keep-alive**，一條 TCP 連線會被重複使用。
@@ -95,6 +98,7 @@ HTTP/1.1 預設 **keep-alive**，一條 TCP 連線會被重複使用。
 > 看到 worker 負載嚴重不均，通常是 keep-alive 造成的，不是程式有問題。
 > 想測出分散效果，壓測工具要開足夠多的連線。
 
+---
 ### 2.3 分配不保證平均
 
 - kernel 挑哪個 worker **沒有平均的承諾**。
@@ -133,6 +137,7 @@ CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000"]
 
 好處：crash 隔離、資源限制清楚、監控單純，分流交給真正的 load balancer。
 
+---
 ### 4.2 完整架構
 
 ```mermaid
@@ -153,11 +158,12 @@ flowchart TB
 | coroutine | event loop | `await` 之間的交錯 |
 | thread | threadpool | sync 任務 |
 
+---
 ### 4.3 該開幾個 worker？
 
 - 起點：**CPU 核心數**；CPU-bound 較多時可用 `2 × 核心數 + 1`。
 - 純 I/O-bound 且寫成 `async def` 時，單一 process 就能撐相當高的併發。
-- **限制通常不是 CPU，而是 DB 連線上限與記憶體**（見第 3 節）。
+- **限制通常不是 CPU，而是 DB 連線上限與記憶體**（見 <u>Section 3</u>）。
 
 ---
 

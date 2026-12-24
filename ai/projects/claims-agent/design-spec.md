@@ -103,7 +103,7 @@ same_node: extract calls=2, amount=1200
 split_node: extract calls=1, amount=1200
 ```
 
-> `interrupt()` 要放在自己的 node，前面不要有收費或寫資料的動作。用法見 [02-dynamic-breakpoints.md](../../07-human-in-the-loop/02-dynamic-breakpoints.md)。
+> `interrupt()` 要放在自己的 node，前面不要有收費或寫資料的動作。用法見 [02-dynamic-breakpoints.md](../../agent/07-human-in-the-loop/02-dynamic-breakpoints.md)。
 
 ---
 
@@ -343,7 +343,7 @@ claims-agent/
 - **改 prompt、模型或檢索之後**：手動跑調整用的 30 宗，和上一次結果逐宗比較。
 - **每個 milestone 完成時**：才跑 20 宗 held-out。
 
-原因見 [02-building.md](../../../eval-set/02-building.md) <u>Section 4</u>。
+原因見 [02-building.md](../../eval-set/02-building.md) <u>Section 4</u>。
 
 ---
 

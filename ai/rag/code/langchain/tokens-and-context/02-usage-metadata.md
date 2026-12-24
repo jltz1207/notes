@@ -24,6 +24,8 @@ print("Input Tokens:", usage["input_tokens"])
 print("Output Tokens:", usage["output_tokens"])
 print("Total Tokens:", usage["total_tokens"])
 ```
+
+---
 ### b) OpenAI format in response_metadata
 
 ```python
@@ -33,6 +35,7 @@ input_tokens = token_usage.get("prompt_tokens")
 output_tokens = token_usage.get("completion_tokens")
 total_tokens = token_usage.get("total_tokens")
 ```
+
 ---
 
 ## Explanation
@@ -54,7 +57,6 @@ This is the amount of text the model *generated* in response. Generating output 
 
 #### \- \- \- \- \- \- \- \-
 
-#### 
 
 #### **C. Total Tokens**
 

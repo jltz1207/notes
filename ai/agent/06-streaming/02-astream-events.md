@@ -210,6 +210,8 @@ updated: 2026-10-30
 }
 ```
 
+<br/>
+
 > **node 層級 vs graph 層級的 `on_chain_end`**：
 > - 上面的 JSON 是 **node** 層級的 `on_chain_end`（`name` 是 node 名稱 `generate`）。
 > - 整個 graph 跑完時還會再送一個 `on_chain_end`，`name` 是 `"LangGraph"`（compile 後 graph 的預設名稱），`output` 是 graph 的最終 state。

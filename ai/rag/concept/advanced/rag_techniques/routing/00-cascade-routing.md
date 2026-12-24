@@ -20,9 +20,9 @@ related:
 
 > [!info] 查證
 > - 查證日期：2026-10-19；Python 3.14.6、fastembed 0.9.0（`sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`）、numpy 2.5.4，在拋棄式 venv 執行（Windows 筆電 CPU）。
-> - ① 用 [01-rule-based-routing.md](01-rule-based-routing.md) §3.1 的 `rule_route`；② 用 [02-semantic-routing.md](02-semantic-routing.md) §2.1 的範例句與 multilingual model，threshold 0.75。
+> - ① 用 [01-rule-based-routing.md](01-rule-based-routing.md) <u>Section 3.1</u> 的 `rule_route`；② 用 [02-semantic-routing.md](02-semantic-routing.md) <u>Section 2.1</u> 的範例句與 multilingual model，threshold 0.75。
 > - ③ LLM router **沒有實測**（沒有 API key），用 stub 代替，只記錄「走到這一層」。所以延遲數字只含 ① + ②。
-> - 單次呼叫的毫秒數抖動很大（§3.2 有一句跑出 27.5 ms），比較延遲時看 §3.3 的平均值。
+> - 單次呼叫的毫秒數抖動很大（<u>Section 3.2</u> 有一句跑出 27.5 ms），比較延遲時看 <u>Section 3.3</u> 的平均值。
 
 ---
 ## 1. 概念
@@ -42,7 +42,7 @@ Cascade 的想法：讓每一層只處理自己擅長的，其他往下傳。大
 ---
 ### 1.2 圖解：17 個 query 各停在哪一層
 
-數字和例子都是 §3.2 的實測：
+數字和例子都是 <u>Section 3.2</u> 的實測：
 
 ```mermaid
 flowchart TD
@@ -54,7 +54,7 @@ flowchart TD
 ```
 
 - 越往下，到達的 query 越少（17 → 6 → 3），而每一層的單價越高。
-- `password` 只差 0.004 就會在 ② 被接走；threshold 就是兩層之間的閥門（§4.2）。
+- `password` 只差 0.004 就會在 ② 被接走；threshold 就是兩層之間的閥門（<u>Section 4.2</u>）。
 
 ---
 ## 2. 設計原則
@@ -67,16 +67,16 @@ Cascade 成立的前提是每一層都能說「我不確定」。三層的棄權
 | :-- | :-- | :-- | :-- |
 | ① Rule-based | 第一條命中的規則 | 四條規則都沒命中 | `return None` |
 | ② Semantic | 最高分的路由 | 最高分低於 threshold | `best if score >= THRESHOLD else None` |
-| ③ LLM | LLM 的分類 | **不能棄權** | structured output 驗證失敗時，退回預設 `HYBRID_SEARCH`（[03](03-agentic-routing.md) §2.2） |
+| ③ LLM | LLM 的分類 | **不能棄權** | structured output 驗證失敗時，退回預設 `HYBRID_SEARCH`（[03](03-agentic-routing.md) <u>Section 2.2</u>） |
 
-只會「硬給答案」的 router（例如 semantic 拿掉 threshold、直接取最高分）放進 cascade 就會把後面的層架空。[02](02-semantic-routing.md) §3.2 的 bge-small 就是例子：拿掉 threshold，「如何重設密碼？」會被直接送進錯的 `FULL_PIPELINE`。
+只會「硬給答案」的 router（例如 semantic 拿掉 threshold、直接取最高分）放進 cascade 就會把後面的層架空。[02](02-semantic-routing.md) <u>Section 3.2</u> 的 bge-small 就是例子：拿掉 threshold，「如何重設密碼？」會被直接送進錯的 `FULL_PIPELINE`。
 
 ---
 ### 2.2 依成本排序，最便宜的放最前面
 
 ① 到 ② 單價差約 3,800 倍（0.85 µs → 3.2 ms），② 到 ③ 約 30–150 倍（③ 是原筆記估計）。把便宜的放前面，被它接走的 query 就完全不用付後面的成本。
 
-§3.4 的實測顯示，這 17 個 query 對調 ① ② 順序，結果一樣，所以這裡的排序**主要是為了成本，不是為了準確度**。
+<u>Section 3.4</u> 的實測顯示，這 17 個 query 對調 ① ② 順序，結果一樣，所以這裡的排序**主要是為了成本，不是為了準確度**。
 
 ---
 ### 2.3 最後一層一定要給答案
@@ -97,7 +97,7 @@ Cascade 的出口必須是「保證有輸出」的那一層。LLM router 本身�
 
 ### 3.1 code
 
-`rule_route` 同 [01](01-rule-based-routing.md) §3.1；`ROUTES` 和 `emb` 同 [02](02-semantic-routing.md) §2.1（改用 multilingual model），`semantic_route` 改成多回傳最高分的路由和分數，方便記錄：
+`rule_route` 同 [01](01-rule-based-routing.md) <u>Section 3.1</u>；`ROUTES` 和 `emb` 同 [02](02-semantic-routing.md) <u>Section 2.1</u>（改用 multilingual model），`semantic_route` 改成多回傳最高分的路由和分數，方便記錄：
 
 ```python
 m = TextEmbedding("sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2")
@@ -182,7 +182,7 @@ avg cascade(①+②, ③ stub) 2.58 ms/query vs semantic-only 5.33 ms/query over
 ```
 
 - `hi` 的 0.287 ms 是第一次呼叫 regex 的暖機成本；`hi, how do I reset…` 的 27.5 ms 是單次抖動，同類 query 都在 4–5 ms。
-- 「semantic first」底下沒有任何一行，代表對調順序後沒有 query 的路由改變（§3.4）。
+- 「semantic first」底下沒有任何一行，代表對調順序後沒有 query 的路由改變（<u>Section 3.4</u>）。
 
 ---
 ### 3.3 cascade vs 只用 semantic
@@ -230,13 +230,13 @@ flowchart LR
 | ① + ② 平均延遲（3 次執行） | 5.22–7.41 ms | 2.30–2.58 ms | 約一半以下 |
 
 - 省下的 5 次是 `Thanks!`、`compare SSO vs LDAP login`、`INC-7731 root cause`、`COVID-19 leave policy`、`我比較想知道怎麼重設密碼`，全部是被 ① 接走的。
-- 但其中 `COVID-19` 和「我比較想知道…」是 ① **判錯**的（見 §4.1）。省下的 LLM 呼叫有一部分是用準確度換的。
+- 但其中 `COVID-19` 和「我比較想知道…」是 ① **判錯**的（見 <u>Section 4.1</u>）。省下的 LLM 呼叫有一部分是用準確度換的。
 - `hi`、`JIRA-4802 status?`、`ERR_404_AUTH` 在只用 semantic 時拿到 1.000，因為它們**本身就是範例句**；這三句的分數不代表 semantic 的真實能力。
 
 ---
 ### 3.4 對調 ① ② 順序：結果相同
 
-§3.2 的「semantic first」區塊是空的：17 個 query 不管先跑哪一層，最後的路由都一樣。原因是兩層棄權的範圍剛好互補：
+<u>Section 3.2</u> 的「semantic first」區塊是空的：17 個 query 不管先跑哪一層，最後的路由都一樣。原因是兩層棄權的範圍剛好互補：
 
 - ① 誤判的兩句，② 本來就會棄權（`COVID-19` 0.301、「我比較想知道…」0.702），所以先跑 ② 之後還是落到 ①，得到同樣的錯誤答案。
 - 先跑 ② 時，它有把握的 9 句（例如 `hi` 1.000、`Error 0x80070005 on install` 0.764、`比較 Q3 和 Q4 的事故報告` 0.785）給出的路由，和 ① 對同一句的判斷一致，或 ① 本來就棄權。
@@ -258,7 +258,7 @@ flowchart LR
 - 所以**越前面的層，規則要越保守**。① 寧可多棄權（多花 3 ms 給 ②），也不要誤判；誤判的代價是整個 request 走錯路。
 
 > [!warning] 早停的錯誤不會留下痕跡
-> `COVID-19 leave policy` 在 ① 用 0.001 ms 就「成功」路由了，沒有任何錯誤或低分訊號。不記錄 §2.4 的 `(route, layer, score)`，事後很難發現是哪一層、哪一條規則造成的（**推論**）。
+> `COVID-19 leave policy` 在 ① 用 0.001 ms 就「成功」路由了，沒有任何錯誤或低分訊號。不記錄 <u>Section 2.4</u> 的 `(route, layer, score)`，事後很難發現是哪一層、哪一條規則造成的（**推論**）。
 
 ---
 ### 4.2 Threshold 是兩層之間的閥門
@@ -268,7 +268,7 @@ flowchart LR
 - 拉高 → ② 更保守，送到 LLM 的變多，成本上升、誤判下降。
 - 降低 → 反過來。`password` 0.746 只差 0.004，threshold 設 0.74 就會在 ② 被接到 `HYBRID_SEARCH`（**推論**，依實測分數計算，沒有重跑）。
 
-Threshold 要跟著 embedding model 校準，同一個 0.75 在不同模型上意思不同，見 [02](02-semantic-routing.md) §4。
+Threshold 要跟著 embedding model 校準，同一個 0.75 在不同模型上意思不同，見 [02](02-semantic-routing.md) <u>Section 4</u>。
 
 ---
 ### 4.3 這份實測沒有涵蓋的
@@ -294,5 +294,5 @@ flowchart TD
     LLM --> DEF
 ```
 
-- 不是每個系統都要三層；但不管幾層，出口一定要接一個 default route（§2.3）。
-- 只有 ③ 一層也是合法的 cascade，只是每個 query 都要付 LLM 的成本，就是 [03](03-agentic-routing.md) §1.1 列的缺點。
+- 不是每個系統都要三層；但不管幾層，出口一定要接一個 default route（<u>Section 2.3</u>）。
+- 只有 ③ 一層也是合法的 cascade，只是每個 query 都要付 LLM 的成本，就是 [03](03-agentic-routing.md) <u>Section 1.1</u> 列的缺點。

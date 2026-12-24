@@ -6,6 +6,7 @@
 - agent view 的基本概念（列表範圍、`/fork`、刪除與 worktree、狀態檔位置）已寫在 [../6_session-branching/3_agent-view.md](../6_session-branching/3_agent-view.md)，本資料夾不重複，只補：`/resume` 對比、狀態語意、bg vs 普通 session、使用時機與 attach。
 - 檔名沿用 vault 慣例 `N_name.md`。
 
+---
 ## 完成狀態
 
 - [x] [0_resume-vs-agent-view.md](0_resume-vs-agent-view.md)
@@ -13,6 +14,7 @@
 - [x] [2_bg-vs-normal-session.md](2_bg-vs-normal-session.md)
 - [x] [3_when-and-how.md](3_when-and-how.md)
 
+---
 ## 待辦（未查證項目）
 
 - 實測：直接關掉終端機視窗後，bg session 是否繼續跑。

@@ -87,7 +87,7 @@ response = await llm.ainvoke(messages, config=config)        # ✓ 傳
 原因：tracing 的 callback、`thread_id`、metadata 都在 `config` 裡。不傳的話，下游那次呼叫在 LangSmith 上會斷成孤立的一段，追不回同一條 trace。功能上通常還是會動，但觀測性會破。
 
 ---
-### 5.1 為什麼 <u>Section 2</u> 說會「往下滲」，這裡又要自己傳
+### 5.1 為什麼 Section 2 說會「往下滲」，這裡又要自己傳
 
 框架只負責把 config 送到 **node 的入口**；node **裡面**的 code 是你寫的，框架看不到你又呼叫了什麼：
 

@@ -30,6 +30,8 @@ $ docker run -d redis                  # 讓該 container 在背景執行
 $ docker run -d -p 8080:8080 --name my-container <image-id>
 ```
 
+<br/>
+
 > **Run container 和 run app 是同時發生的**：
 >
 > 1. **Image**：躺在硬碟裡的唯讀檔案，裝著作業系統底座、Python code、要灌進去的變數規格（`.env`）。像 App 的安裝光碟，還沒開始執行。

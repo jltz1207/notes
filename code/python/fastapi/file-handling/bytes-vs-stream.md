@@ -56,12 +56,13 @@ async def process_stream(file: UploadFile = File(...)):
 | **Size Limitations** | Strict. Limited by your server's available hardware RAM. | Infinite. Can handle gigabytes or terabytes of data effortlessly. |
 | **Data Type** | A static immutable/mutable sequence of integers (0-255). | An active, open connection/pointer you read from over time. |
 
-## ---
+---
 
 ## Handling 
 
 - two ways to access blob
 
+---
 ## (A) Bytes
 
 - raw binary data  
@@ -81,6 +82,7 @@ print(len(contents))  # Output: 1048576 (if the file is 1MB)
 
 —
 
+---
 ## (B) File-like object
 
 - handle/pointer to the data
@@ -97,4 +99,5 @@ print(type(file_handle)) # Output: <class 'tempfile.SpooledTemporaryFile'>
 # You can move the 'playhead' to the start of the file
 file_handle.seek(0)
 ```
+
 ---

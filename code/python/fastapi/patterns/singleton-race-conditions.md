@@ -7,6 +7,7 @@
 - Race Condition happens  
 - If User A and User B call the singleton at the exact same millisecond to update a variable, they will overwrite each other's data, leading to unpredictable bugs 
 
+---
 ### Stateless
 
 - Multiple threads can execute the same method at the same time without interfering with each other  
@@ -41,11 +42,13 @@ class store\_indexer:
 def get\_vector\_store\_indexer() \-\> store\_indexer:  
     return store\_indexer()
 
+---
 ### Explanation
 
 - lru\_cache(maxisize=1) \=\> makes it become a singleton  
 * must return same store\_index()
 
+---
 ### Fix
 
 1. Lock  

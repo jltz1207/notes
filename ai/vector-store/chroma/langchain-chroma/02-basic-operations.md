@@ -19,6 +19,7 @@ vector_store = Chroma(
 )
 ```
 
+---
 ### (B) Use Same Client From chromadb
 
 - chromadb works as a master vector database.
@@ -116,6 +117,7 @@ filtered_results = vector_store.similarity_search(
 )
 ```
 
+---
 ### Returning Object: results_with_score
 
 `List[Tuple[Document, float]]`
@@ -142,6 +144,7 @@ filtered_results = vector_store.similarity_search(
 ]
 ```
 
+---
 ### Nearest Neighbours (k=2)
 
 - Neighbours (documents)

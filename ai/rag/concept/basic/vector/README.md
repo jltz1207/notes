@@ -15,7 +15,7 @@ flowchart LR
 ```
 
 - 主線是 01 → 04，講 embedding model 這一側。
-- 02b 講 LLM 那一側，前提是 03 Section 0（tokenizer 在 model 外面），所以接在 03 後面當選讀。
+- 02b 講 LLM 那一側，前提是 03 <u>Section 0</u>（tokenizer 在 model 外面），所以接在 03 後面當選讀。
 
 ---
 ## 筆記

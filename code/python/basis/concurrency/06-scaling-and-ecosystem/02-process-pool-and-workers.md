@@ -77,6 +77,7 @@ with ProcessPoolExecutor() as pool:
 # (older versions raise AttributeError with a similar message)
 ```
 
+---
 ### start method
 
 | method | 行為 | 預設平台 |
@@ -110,7 +111,7 @@ async def handle(n):
 | blocking I/O | `asyncio.to_thread` |
 | CPU-bound | `loop.run_in_executor(process_pool, ...)` |
 
-`to_thread` 只能用 default 的 thread pool，所以 CPU-bound 工作必須改用 `run_in_executor` 並傳入 process pool。見 [[asyncio.to_thread]] §3.6。
+`to_thread` 只能用 default 的 thread pool，所以 CPU-bound 工作必須改用 `run_in_executor` 並傳入 process pool。見 [[asyncio.to_thread]] <u>Section 3.6</u>。
 
 ---
 

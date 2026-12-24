@@ -20,7 +20,7 @@ related:
 
 > [!info] 查證
 > - 查證日期：2026-10-16；Python 3.14.4、langchain-community 0.4.2、rank-bm25 0.2.2。
-> - §1–§3 的原理（BM25 公式、WAND、SPLADE）是教科書內容，未逐一對照論文；§4 是實測，並對照了 `langchain_community/retrievers/bm25.py` 和 `rank_bm25.py` 原始碼。
+> - <u>Section 1</u>–<u>Section 3</u> 的原理（BM25 公式、WAND、SPLADE）是教科書內容，未逐一對照論文；<u>Section 4</u> 是實測，並對照了 `langchain_community/retrievers/bm25.py` 和 `rank_bm25.py` 原始碼。
 
 ---
 ## 1. Dense vs Sparse
@@ -32,7 +32,7 @@ related:
 ---
 ### 1.2 圖解：兩個 query，兩種 retriever 各自看到什麼
 
-用 §1.3 實測的分數：
+用 <u>Section 1.3</u> 實測的分數：
 
 ```mermaid
 flowchart LR
@@ -95,7 +95,7 @@ ERR_4012
 
 ### 2.1 圖解：query「Fast vector!」走過五個步驟
 
-語料用 §2.3 的三份文件：
+語料用 <u>Section 2.3</u> 的三份文件：
 
 ```mermaid
 flowchart TD
@@ -105,7 +105,7 @@ flowchart TD
     S4 --> S5["Step 5（可選）Learned sparse（示意）<br>SPLADE 幫 Doc 1 加上 quick、embedding 等原文沒有的詞"]
 ```
 
-- Step 1–3 的數字是**實測**（用 §2.4 的 Lucene 公式手寫計算）：`fast`、`vector` 各出現在 3 份裡的 2 份，IDF 都是 `ln(1 + 1.5/2.5) = 0.47`。
+- Step 1–3 的數字是**實測**（用 <u>Section 2.4</u> 的 Lucene 公式手寫計算）：`fast`、`vector` 各出現在 3 份裡的 2 份，IDF 都是 `ln(1 + 1.5/2.5) = 0.47`。
 - Step 4、5 是示意，用來說明機制，沒有實際跑 WAND / SPLADE。
 
 ```python
@@ -140,7 +140,7 @@ Doc 3 0.47
 例：`"How to index documents?"` → `["index", "document"]`（how、to 被當成 stop words 移除，documents 被還原成 document）。
 
 > [!warning] 這是「理想的」前處理，不是每個工具的預設
-> LangChain `BM25Retriever` 預設**四步都沒做**，只用空白切（§4.1）。
+> LangChain `BM25Retriever` 預設**四步都沒做**，只用空白切（<u>Section 4.1</u>）。
 
 ---
 ### 2.3 Step 2：Inverted index
@@ -211,8 +211,8 @@ flowchart TD
     F --> O["回傳 3 筆<br>HTTP 500 · Snakes · Java<br>2 + 2 − 重疊 1 = 3"]
 ```
 
-- 兩邊各取 `k` 筆時，回傳 `k` 到 `2k` 筆，看重疊多少。原因和固定筆數的做法見 [02-ensemble-retriever-rrf.md](02-ensemble-retriever-rrf.md) §3。
-- 3 筆裡有 2 筆是雜訊：RRF 不會過濾低分，見 [03-hybrid-code-example.md](03-hybrid-code-example.md) §2.2。
+- 兩邊各取 `k` 筆時，回傳 `k` 到 `2k` 筆，看重疊多少。原因和固定筆數的做法見 [02-ensemble-retriever-rrf.md](02-ensemble-retriever-rrf.md) <u>Section 3</u>。
+- 3 筆裡有 2 筆是雜訊：RRF 不會過濾低分，見 [03-hybrid-code-example.md](03-hybrid-code-example.md) <u>Section 2.2</u>。
 
 ---
 ## 4. 實測：LangChain `BM25Retriever` 的實際行為
@@ -284,7 +284,7 @@ flowchart LR
 ```
 
 > [!warning] 中文語料一定要換 `preprocess_func`
-> 預設設定下，中文 BM25 等於「整句完全相同才命中」。最簡單的修法是 `preprocess_func=list`（unigram），比較好的做法是用中文分詞器（例如 jieba，**未實測**）或 bigram。背景見 [chunking/01-cjk-basics.md](../chunking/01-cjk-basics.md) §2。
+> 預設設定下，中文 BM25 等於「整句完全相同才命中」。最簡單的修法是 `preprocess_func=list`（unigram），比較好的做法是用中文分詞器（例如 jieba，**未實測**）或 bigram。背景見 [chunking/01-cjk-basics.md](../chunking/01-cjk-basics.md) <u>Section 2</u>。
 
 ---
 ### 4.3 `rank_bm25` 的 IDF 和 Lucene 不同
@@ -305,13 +305,13 @@ n=3: rank_bm25 raw=-0.847  lucene=0.357
 ```
 
 - 出現在**剛好一半**文件的詞，IDF = 0，對分數完全沒貢獻（實測上面 4 份文件裡的 `programming`、`The` 都是 0.0）。
-- 出現在**超過一半**的詞 IDF 為負，會被換成 `epsilon × 平均 IDF`；平均 IDF 本身也可能是負的，所以小語料會出現負分（[contextual-retrieval/02](../contextual-retrieval/02-code-example.md) §2.1 就遇到）。
+- 出現在**超過一半**的詞 IDF 為負，會被換成 `epsilon × 平均 IDF`；平均 IDF 本身也可能是負的，所以小語料會出現負分（[contextual-retrieval/02](../contextual-retrieval/02-code-example.md) <u>Section 2.1</u> 就遇到）。
 - 結論：**小語料的 BM25 實驗結果不可靠**，這是 `rank_bm25` 的實作特性，不是 BM25 本身的問題。Elasticsearch / OpenSearch 用的是 Lucene 版本。
 
 ---
 ### 4.4 分數全為 0 時仍會回傳 `k` 筆
 
-`get_top_n` 對分數做排序後直接取前 `k` 筆，不檢查分數是否 > 0。實測 query `snake`（文件裡只有 `Snakes`，對不到）時，BM25 仍回傳 `Snakes are limbless…` 排第一：所有分數都是 0，`argsort` 對同分取了索引最大的那份，剛好是它。**這是巧合，不是 BM25 找到的。**詳細輸出見 [03-hybrid-code-example.md](03-hybrid-code-example.md) §2。
+`get_top_n` 對分數做排序後直接取前 `k` 筆，不檢查分數是否 > 0。實測 query `snake`（文件裡只有 `Snakes`，對不到）時，BM25 仍回傳 `Snakes are limbless…` 排第一：所有分數都是 0，`argsort` 對同分取了索引最大的那份，剛好是它。**這是巧合，不是 BM25 找到的。**詳細輸出見 [03-hybrid-code-example.md](03-hybrid-code-example.md) <u>Section 2</u>。
 
 ---
 ## Self-Test

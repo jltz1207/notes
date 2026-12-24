@@ -1,5 +1,6 @@
 # Parameter
 
+---
 # Parameter
 
 ## \*search\_type
@@ -26,6 +27,7 @@ retriever_sim = vector_store.as_retriever(
 
 —-
 
+---
 ### B) mmr
 
 - finds chunks that are similar to the question but *different* from each other   
@@ -45,6 +47,7 @@ retriever_mmr = vector_store.as_retriever(
 
 —-
 
+---
 ### C) similarity\_score\_threshold
 
 - If the user asks something irrelevant, this retriever will return an empty list rather than a bad guess.
@@ -82,6 +85,7 @@ fetch\_k
 
 —-
 
+---
 ### score\_threshold
 
 - under **search\_type="similarity\_score\_threshold"**  
@@ -91,6 +95,7 @@ fetch\_k
 
 —-
 
+---
 ### filter (pre-filtering)
 
 - Simple Key-Value

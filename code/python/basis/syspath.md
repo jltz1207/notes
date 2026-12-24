@@ -43,6 +43,7 @@ project/
 - 直接執行 → `sys.path[0] = project/ingestion` → 看不到 `core/` → **炸**
 - `-m`（站在 `project/`）→ `sys.path[0] = project` → `core` 是 top-level package → **OK**
 
+---
 ### 驗證方法（read-then-verify）
 
 在目標模組開頭加一行：

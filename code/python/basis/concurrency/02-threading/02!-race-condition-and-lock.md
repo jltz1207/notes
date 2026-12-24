@@ -144,8 +144,8 @@ def inner():
 
 ```mermaid
 flowchart LR
-    T1["Thread 1<br/>持有 Lock A"] -->|等待| B["Lock B"]
-    T2["Thread 2<br/>持有 Lock B"] -->|等待| A["Lock A"]
+    T1["Thread 1<br/>持有 Lock A"] -->|"等待"| B["Lock B"]
+    T2["Thread 2<br/>持有 Lock B"] -->|"等待"| A["Lock A"]
     A -.-> T1
     B -.-> T2
 ```

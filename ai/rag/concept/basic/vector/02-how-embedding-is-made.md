@@ -12,15 +12,15 @@ related:
 # Embedding 怎麼產生
 
 > [!summary] TL;DR
-> - 一句話變成一個 vector 要經過 4 步：**① tokenize → ② lookup → ③ transformer → ④ pooling**。實測 `I'm debugging Java` 在 `all-MiniLM-L6-v2` 裡：9 個 token → `9 × 384`（static）→ `9 × 384`（contextual）→ `384`（Section 0）。
-> - **② lookup 是查表**：embedding matrix `30522 × 384`，`java` 永遠拿第 9262 列。所以兩句裡的 `java` 在這一步完全一樣（cosine 1.0000）（Section 2）。
-> - **③ transformer 讓 token 看到上下文**：6 層之後，兩個 `java` 的 cosine 降到 0.8839（Section 3）。
-> - **④ pooling 把 9 個 vector 壓成 1 個**：這個 model 用 mean pooling，然後 normalize 成長度 1。改用 `[CLS]` 會得到明顯不同的 vector（cos 只有 0.6378 / 0.4084），所以 **pooling 方式要跟 model 訓練時一致**（Section 4）。
-> - 和原筆記的差異：static 的 `java` **不是**「50% coffee、50% programming」，實測離 `software`（0.1959）比離 `coffee`（0.0767）近（Section 2.4）。
+> - 一句話變成一個 vector 要經過 4 步：**① tokenize → ② lookup → ③ transformer → ④ pooling**。實測 `I'm debugging Java` 在 `all-MiniLM-L6-v2` 裡：9 個 token → `9 × 384`（static）→ `9 × 384`（contextual）→ `384`（<u>Section 0</u>）。
+> - **② lookup 是查表**：embedding matrix `30522 × 384`，`java` 永遠拿第 9262 列。所以兩句裡的 `java` 在這一步完全一樣（cosine 1.0000）（<u>Section 2</u>）。
+> - **③ transformer 讓 token 看到上下文**：6 層之後，兩個 `java` 的 cosine 降到 0.8839（<u>Section 3</u>）。
+> - **④ pooling 把 9 個 vector 壓成 1 個**：這個 model 用 mean pooling，然後 normalize 成長度 1。改用 `[CLS]` 會得到明顯不同的 vector（cos 只有 0.6378 / 0.4084），所以 **pooling 方式要跟 model 訓練時一致**（<u>Section 4</u>）。
+> - 和原筆記的差異：static 的 `java` **不是**「50% coffee、50% programming」，實測離 `software`（0.1959）比離 `coffee`（0.0767）近（<u>Section 2.4</u>）。
 
 > [!info] 查證
-> - 全篇實測：2026-10-21；Python 3.13.14、sentence-transformers 6.1.0、transformers 5.20.2、torch 2.14.1，model `sentence-transformers/all-MiniLM-L6-v2`，在 scratchpad 的拋棄式 venv 執行（CPU）。完整 code 在 Section 5。
-> - Section 1.3 另外在 2026-10-21 用 Python 3.14.4、tokenizers 0.23.3 實測（只裝 `tokenizers`，pair encode 時關掉 padding）。
+> - 全篇實測：2026-10-21；Python 3.13.14、sentence-transformers 6.1.0、transformers 5.20.2、torch 2.14.1，model `sentence-transformers/all-MiniLM-L6-v2`，在 scratchpad 的拋棄式 venv 執行（CPU）。完整 code 在 <u>Section 5</u>。
+> - <u>Section 1.3</u> 另外在 2026-10-21 用 Python 3.14.4、tokenizers 0.23.3 實測（只裝 `tokenizers`，pair encode 時關掉 padding）。
 > - Running example 和 [01-what-is-embedding.md](01-what-is-embedding.md) 相同：**A = `I'm drinking a hot Java`**、**B = `I'm debugging Java`**。
 > - 只測了一個 model。OpenAI、Gemini 等 API model 的內部架構沒有公開，本篇的 shape 和 pooling 方式不一定適用於它們。
 
@@ -58,8 +58,8 @@ flowchart LR
 | tokens | `[CLS]` `i` `'` `m` `drinking` `a` `hot` `java` `[SEP]` | `[CLS]` `i` `'` `m` `de` `##bu` `##gging` `java` `[SEP]` |
 | IDs | `101 1045 1005 1049 5948 1037 2980 9262 102` | `101 1045 1005 1049 2139 8569 12588 9262 102` |
 
-- **`[CLS]`（101）和 `[SEP]`（102）** 是 tokenizer 自動加在頭尾的特殊 token，不是你的文字（在 Section 1.3 的 ④ 加上，各自的用途也在那裡）。
-- **`##`** 是 WordPiece 的標記：表示「接在前一段後面，中間沒有空白」。`debugging` 不在 vocab 裡，被切成 `de` + `##bu` + `##gging`（為什麼這樣切見 Section 1.3 的 ③）。
+- **`[CLS]`（101）和 `[SEP]`（102）** 是 tokenizer 自動加在頭尾的特殊 token，不是你的文字（在 <u>Section 1.3</u> 的 ④ 加上，各自的用途也在那裡）。
+- **`##`** 是 WordPiece 的標記：表示「接在前一段後面，中間沒有空白」。`debugging` 不在 vocab 裡，被切成 `de` + `##bu` + `##gging`（為什麼這樣切見 <u>Section 1.3</u> 的 ③）。
 - **全部變小寫**：這個 tokenizer 的 `do_lower_case=True`，`Java` 變成 `java`。
 - 兩句的 `java` 都是 **ID 9262**：到這一步為止，model 分不出它是咖啡還是程式語言。
 
@@ -72,15 +72,15 @@ flowchart LR
 > 這裡指 **encode**（把 chunk 或 query 轉成 token），不是 training tokenizer。
 > - **Encode = 文字 → token ID**：就是下面的 ①–④。輸入是整段文字，不一定剛好是一個一個 word；結果除了 `ids`，還有 `tokens`（給人看的字串）和 `type_ids`。
 > - **Decode = token ID → 文字**：方向相反，例如 `decode([2139, 8569, 12588])` → `debugging`（見 ③）。
-> - Training 只在 vocab 裡保留 `[CLS]` = 101、`[SEP]` = 102 的位置（推論，根據 Section 1.2 的 ID）；每次 encode 才照模板插進每句話。
+> - Training 只在 vocab 裡保留 `[CLS]` = 101、`[SEP]` = 102 的位置（推論，根據 <u>Section 1.2</u> 的 ID）；每次 encode 才照模板插進每句話。
 >
 > 容易混淆：`encode` 在不同地方意思不同。
 >
 > | 寫法 | 輸入 → 輸出 | 包含哪些步驟 |
 > | :-- | :-- | :-- |
 > | tokenizer 的 `encode()` | 文字 → token ID | 只有 tokenize（本節） |
-> | `SentenceTransformer.encode()` | 文字 → 384 維 vector | tokenize + lookup + transformer + pooling（Section 4.2 實測和手算一致） |
-> | BERT 的 **encoder** | token vector → contextual vector | 那 6 層 transformer（`model.encoder`，Section 3），和 tokenizer 無關 |
+> | `SentenceTransformer.encode()` | 文字 → 384 維 vector | tokenize + lookup + transformer + pooling（<u>Section 4.2</u> 實測和手算一致） |
+> | BERT 的 **encoder** | token vector → contextual vector | 那 6 層 transformer（`model.encoder`，<u>Section 3</u>），和 tokenizer 無關 |
 
 Tokenizer 把一句話變成 token ID 要走 4 步。以下是 B 句 `I'm debugging Java` 每一步的實測輸出。
 
@@ -115,7 +115,7 @@ pre_tokenizer : ['i', "'", 'm', 'debugging', 'java']
     - 有 `##`：這段**接在前一段後面，中間沒有空白**，例如 `##bu`、`##gging`。
     - 兩者是 vocab 裡不同的條目：實測 `bug` 是 ID 11829，`##bug` 不在 vocab 裡。
     - Decode 時靠它拼回去：實測 `decode([2139, 8569, 12588])` 得到 `debugging`，不是 `de bu gging`。
-- 字串（`tokens`）是給人看的；model 只用 ID（`ids`）去查 Section 2 的 embedding matrix。
+- 字串（`tokens`）是給人看的；model 只用 ID（`ids`）去查 <u>Section 2</u> 的 embedding matrix。
 - 5 段變成 7 個 token：
 
 | token | `i` | `'` | `m` | `de` | `##bu` | `##gging` | `java` |
@@ -127,6 +127,8 @@ model.tokenize("debugging") -> [('de', 2139), ('##bu', 8569), ('##gging', 12588)
 no special    : ['i', "'", 'm', 'de', '##bu', '##gging', 'java']
                 [1045, 1005, 1049, 2139, 8569, 12588, 9262]
 ```
+
+<br/>
 
 > **`debugging` 為什麼被切成 `de ##bu ##gging`？**
 >
@@ -166,6 +168,8 @@ no special    : ['i', "'", 'm', 'de', '##bu', '##gging', 'java']
 > - 這段 trace 是照 greedy longest-match-first 規則自己寫的 Python，對 model 的 vocab 查表跑出來的；結果和 tokenizer 實際輸出的 `de ##bu ##gging` 一致。
 > - Vocab 為什麼沒有 `debug`（推論）：vocab 是在訓練語料上數出來的，只有 30,522 個位置，`debug` 不夠常見；這個 model 用的語料未查證。
 
+<br/>
+
 > **ID 在 ③ 就出現了**，不是 ④ 之後才統一換。
 
 ---
@@ -173,7 +177,7 @@ no special    : ['i', "'", 'm', 'de', '##bu', '##gging', 'java']
 
 - 照模板在頭尾加上 `[CLS]`（101）和 `[SEP]`（102），中間 7 個 ID 不變。
 - 它們不是從文字切出來的，是 model 需要的格式標記；`add_special_tokens=False` 就會跳過這一步。
-- **`[CLS]`（Classification）**：永遠只在最前面加一個，是整句的總結位置（見 Section 4.3）。
+- **`[CLS]`（Classification）**：永遠只在最前面加一個，是整句的總結位置（見 <u>Section 4.3</u>）。
 - **`[SEP]`（Separator）**：每句結尾各加一個，標示句子的邊界。
 - 7 個變成 9 個 token：
 
@@ -188,13 +192,13 @@ post_processor: TemplateProcessing(single=[CLS] $A [SEP], pair=[CLS] $A [SEP] $B
 ```
 
 - `TemplateProcessing` 就是 ④ 的模板，`$A`、`$B` 是第一句和第二句。
-- 直接用 `tokenizers` 套件載入時，後面還會被 pad 成一長串 `[PAD]`（這個 model 的 `tokenizer.json` 有開 padding），上面的輸出已截掉；用 `AutoTokenizer` 的 Section 1.2 沒有這個現象。
+- 直接用 `tokenizers` 套件載入時，後面還會被 pad 成一長串 `[PAD]`（這個 model 的 `tokenizer.json` 有開 padding），上面的輸出已截掉；用 `AutoTokenizer` 的 <u>Section 1.2</u> 沒有這個現象。
 
 <br/>
 
 > **④ 的細節：兩句一起輸入**
 >
-> 一句話時 `[SEP]` 只出現在結尾（Section 1.2）。兩句話一起輸入時會出現兩次，實測把 A、B 當成一對 encode：
+> 一句話時 `[SEP]` 只出現在結尾（<u>Section 1.2</u>）。兩句話一起輸入時會出現兩次，實測把 A、B 當成一對 encode：
 >
 > ```
 > tokens  : [CLS] i ' m drinking a hot java [SEP] i ' m de ##bu ##gging java [SEP]
@@ -203,10 +207,12 @@ post_processor: TemplateProcessing(single=[CLS] $A [SEP], pair=[CLS] $A [SEP] $B
 > ```
 >
 > - 第一個 `[SEP]` 把 A 和 B 隔開，第二個標示結尾。
-> - `type_ids` 從第一個 `[SEP]` 之後變成 1，表示「這是第二句」：這就是 Section 2.5 的 `token_type_embeddings`（`2 × 384`）在查的東西。
+> - `type_ids` 從第一個 `[SEP]` 之後變成 1，表示「這是第二句」：這就是 <u>Section 2.5</u> 的 `token_type_embeddings`（`2 × 384`）在查的東西。
 > - 就算有兩句，`[CLS]` 也只有開頭那一個。
-> - 本篇用不到兩句的情況：`SentenceTransformer.encode()` 一次只 encode 一句，`type_ids` 全是 0（推論，根據 Section 1.2 每句都只有一個 `[SEP]`）。
+> - 本篇用不到兩句的情況：`SentenceTransformer.encode()` 一次只 encode 一句，`type_ids` 全是 0（推論，根據 <u>Section 1.2</u> 每句都只有一個 `[SEP]`）。
 > - 兩句一起輸入通常用在 cross-encoder reranker，要同時看 query 和文件（未實測）。
+
+<br/>
 
 > `[CLS]` 是「整句的總結位置」，`[SEP]` 是「句子之間的分隔線」。
 
@@ -219,15 +225,17 @@ post_processor: TemplateProcessing(single=[CLS] $A [SEP], pair=[CLS] $A [SEP] $B
 
 - 每一列 = 一個 token（共 30,522 列，就是 vocab 大小）
 - 每一欄 = 一個維度（dimension），共 384 欄
-    - 所以 `all-MiniLM-L6-v2` 的每個 embedding 都是 **384 dimension**（實測 shape `(30522, 384)`，見 Section 2.2）
+    - 所以 `all-MiniLM-L6-v2` 的每個 embedding 都是 **384 dimension**（實測 shape `(30522, 384)`，見 <u>Section 2.2</u>）
     - 不同 model 的 dimension 不同，看 `config.json` 的 `hidden_size`
 - **查字典 = 用 token ID 當列號，拿出那一列的 384 個數字**
 
 | 名詞 | 是什麼 | 形狀 | 在字典比喻裡是 | 例子 |
 | :-- | :-- | :-- | :-- | :-- |
 | Token ID | token 在 vocab 裡的編號 | scalar（整數） | 頁碼 | `java` 是 `9262` |
-| Embedding | 一個 token 對應的 vector | vector（1D，384 個 float） | 字典裡的一頁 | `java` 的 `[0.0164, -0.092, 0.0013, ...]`（Section 2.2 實測） |
+| Embedding | 一個 token 對應的 vector | vector（1D，384 個 float） | 字典裡的一頁 | `java` 的 `[0.0164, -0.092, 0.0013, ...]`（<u>Section 2.2</u> 實測） |
 | Embedding matrix | 所有 token 的 vector 疊在一起的表 | matrix（2D，`30522 × 384`） | 整本字典 | `model.embeddings.word_embeddings.weight` |
+
+<br/>
 
 >**三者的關係：**
 >
@@ -259,7 +267,7 @@ first 5 dims of row 'java': [0.0164, -0.092, 0.0013, -0.0003, -0.1965]
 | Dim 3 | 有毒嗎？ | 0.01（中性） | +0.75（是） |
 
 - 真實 model 的維度**通常無法這樣命名**：一個概念散在很多維裡，一維也混著很多概念。
-- 能實際觀察的是**整個 vector 之間的距離**，見 Section 2.4。
+- 能實際觀察的是**整個 vector 之間的距離**，見 <u>Section 2.4</u>。
 
 ---
 ### 2.4 實測：static 的 `java` 靠近誰？
@@ -272,7 +280,7 @@ first 5 dims of row 'java': [0.0164, -0.092, 0.0013, -0.0003, -0.1965]
 | `java` vs `snake` | -0.0256 |
 
 - 在這個 model 裡，static 的 `java` 偏向程式語言，幾乎不靠近 `coffee`。
-- 所以 A 句（喝咖啡）的意思**不可能只靠 lookup 得到**，要靠 Section 3 的上下文。
+- 所以 A 句（喝咖啡）的意思**不可能只靠 lookup 得到**，要靠 <u>Section 3</u> 的上下文。
 
 > [!note] 和原筆記的差異
 > 原筆記說 static 的 Java「大約 50% Coffee、50% Programming」。在 `all-MiniLM-L6-v2` 上不成立：離 `software` 0.1959、離 `coffee` 0.0767。這只是一個 model 的結果，其他 model 的 static vector 可能不同。
@@ -341,7 +349,7 @@ flowchart TB
 ```
 
 - 同一個 token ID，經過 transformer 後**不再相同**，這就是「contextual」。
-- 只推開到 0.8839：單一 token 的 vector 還是保有大量「我是 java」的資訊。兩句整體的差異更大（0.4997，Section 4.4），因為句子裡其他 token 也不一樣。
+- 只推開到 0.8839：單一 token 的 vector 還是保有大量「我是 java」的資訊。兩句整體的差異更大（0.4997，<u>Section 4.4</u>），因為句子裡其他 token 也不一樣。
 
 ---
 ### 3.4 實測
@@ -354,7 +362,7 @@ flowchart TB
 | ③ 6 層 transformer 之後 | 0.8839 | A 的 `java` 讀到 `drinking`、`hot`，B 的讀到 `de ##bu ##gging`，被推往不同方向 |
 
 - 相差的 0.1161 就是上下文造成的影響，也就是「contextual」的意思。
-- 降得不多：這個 vector 還保有大量「我是 java」的資訊，見 Section 3.3。
+- 降得不多：這個 vector 還保有大量「我是 java」的資訊，見 <u>Section 3.3</u>。
 
 Transformer 之後的 `java` 和單字比較：
 
@@ -366,7 +374,7 @@ Transformer 之後的 `java` 和單字比較：
 | `java`@B vs 單字 `software` | 0.1972 |
 
 - 方向對：A 的 `java` 比 B 的更靠近 `coffee`（0.1662 vs 0.1179）。
-- **但差距很小，這組 token 對單字的比較不太能下結論**。單字 `coffee` 是另外跑一次 `[CLS] coffee [SEP]` 取出來的，上下文不同，不是好的參照點。清楚的差異要看 Section 4.4 的整句比較。
+- **但差距很小，這組 token 對單字的比較不太能下結論**。單字 `coffee` 是另外跑一次 `[CLS] coffee [SEP]` 取出來的，上下文不同，不是好的參照點。清楚的差異要看 <u>Section 4.4</u> 的整句比較。
 
 ---
 ### 3.5 Static vs contextual 對照

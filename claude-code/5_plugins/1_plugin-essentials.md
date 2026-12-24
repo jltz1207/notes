@@ -9,6 +9,10 @@ related:
   - "[[0_concept]]"
   - "[[2_install-step-by-step]]"
   - "[[3_auto-update]]"
+  - "[[4_settings-keys]]"
+  - "[[5_context-cost]]"
+  - "[[6_marketplace-and-lifecycle]]"
+  - "[[7_plugin-manifest]]"
 ---
 
 # Claude Code — Plugin 重點：設定、指令、manifest、context cost
@@ -22,6 +26,7 @@ related:
 > [!note] 查證
 > - 查證日期：2026-12-17，Claude Code 2.1.332，Windows 11
 > - 標「實測」的在這個版本跑過；其餘整理自舊筆記（2026-08，依官方文件），這次未重新查證。
+> - 2026-12-24 補充：<u>Section 1</u>、<u>Section 4</u>、<u>Section 5</u> 的細節拆到獨立筆記，並更正 `--strict` 的建議。
 
 ---
 ## 1. 三層結構：marketplace → plugin → 元件
@@ -44,7 +49,8 @@ flowchart TD
 | 呼叫 skill | `/sync:sync-wsl` | `plugin.json` 的 `name` |
 
 - `@` 後面是 marketplace 自報的名稱，**不是 repo 路徑**。
-- 發佈後不要改 entry 的 `name`，否則既有安裝會失效。只想改顯示名稱就用 `displayName`。
+- 發佈後不要改 entry 的 `name`，否則既有安裝會失效。只想改顯示名稱就用 `displayName`，一定要改就加 `renames`。
+- 兩個 `name` 不同時會怎樣、entry 的 `source` 怎麼寫，見 [6_marketplace-and-lifecycle.md](6_marketplace-and-lifecycle.md) <u>Section 2</u>、<u>Section 3</u>。
 
 ---
 ## 2. `settings.json` 的兩個 key
@@ -65,7 +71,7 @@ flowchart TD
 
 - `true` 是啟用，`false` 是停用但保留安裝。
 - 官方的 `claude-plugins-official` 會自動註冊，不用宣告。
-- 寫在哪一份 `settings.json`，見 [0_concept.md](0_concept.md) <u>Section 2.3</u>。
+- 寫在哪一份 `settings.json`，見 [0_concept.md](0_concept.md) <u>Section 2.3</u>。兩個 key 的完整說明見 [4_settings-keys.md](4_settings-keys.md)。
 
 ---
 ## 3. 常用指令
@@ -80,9 +86,9 @@ flowchart TD
 | 移除 | `claude plugin uninstall sync@jason-plugins` |
 | 看裝了什麼 | `claude plugin list` |
 | 看元件和 token 成本 | `claude plugin details sync@jason-plugins` |
-| 檢查自己寫的 plugin | `claude plugin validate ./plugins/sync --strict` |
+| 檢查自己寫的 plugin | `claude plugin validate ./plugins/sync` |
 
-- 安裝的完整步驟見 [2_install-step-by-step.md](2_install-step-by-step.md)，更新見 [3_auto-update.md](3_auto-update.md)。
+- 安裝的完整步驟見 [2_install-step-by-step.md](2_install-step-by-step.md)，更新見 [3_auto-update.md](3_auto-update.md)，`/plugin` 面板和 reload 時機見 [6_marketplace-and-lifecycle.md](6_marketplace-and-lifecycle.md) <u>Section 6</u>、<u>Section 8</u>。
 - `/plugin` 不帶參數會開互動面板；plugin 沒出現時，先看 **Errors** 分頁。
 
 > [!warning] 移除 marketplace 會連帶解除安裝它的所有 plugin
@@ -111,7 +117,8 @@ sync/
 - `skills/`、`agents/`、`hooks/`、`.mcp.json` 放進 `.claude-plugin/` 會失效。
 - 沒寫 `version` 是刻意的：每個 commit 都算新版本。原因見 [3_auto-update.md](3_auto-update.md) <u>Section 3</u>。
 - `"defaultEnabled": false`：裝上但預設關閉，適合會連外部服務的 plugin。使用者自己的設定優先。
-- CI 的 `validate` 加 `--strict`，把 warning 也當成 error，可以抓出拼錯的欄位名。
+- CI 的 `validate` 加 `--strict`，會把 warning 也當成 error，可以抓出拼錯的欄位名。但省略 `version` 的 plugin（例如 `sync`）會因此失敗（實測）。
+- 完整欄位、版本策略、`dependencies`，見 [7_plugin-manifest.md](7_plugin-manifest.md)。
 
 ---
 ## 5. Context cost：裝越多，每個 session 越貴
@@ -136,3 +143,4 @@ sync-wsl                     ~90       ~530
 - **找出閒置的 plugin**：`/plugin` → **Installed** 的 **Not used recently**，列出至少兩週、跨 10 個 session 沒用過的。
     - 偶爾會用就 `disable`，確定不要才 `uninstall`。
     - Theme、output style 沒有「呼叫」紀錄，所以不會列入。
+- 逐元件的成本、MCP 的估算、哪些 plugin 不會被列入，見 [5_context-cost.md](5_context-cost.md)。

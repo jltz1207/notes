@@ -2,6 +2,7 @@
 
 Models don't read words, and they don't read individual letters. Instead, they read **Tokens**—which are mathematical chunks of characters that represent common sequences of text. 
 
+---
 ## What is a token
 
 A token is the atomic baseline unit of processing for an LLM.
@@ -12,6 +13,7 @@ A token is the atomic baseline unit of processing for an LLM.
 
 When text is sent to an LLM, it passes through a specialized preprocessing script called a **Tokenizer** (such as OpenAI's *tiktoken* or Hugging Face's *Byte-Pair Encoding* algorithms). The tokenizer breaks strings down into integer ID numbers that match a pre-built vocabulary matrix.
 
+---
 ### Visual Example of Tokenization:
 
 Take the phrase: `"Learning FastAPI is fantastic!"` A tokenizer doesn't see a string. It fragments the sentence into chunks and maps them to an array of integers:

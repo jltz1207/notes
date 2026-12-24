@@ -1,5 +1,6 @@
 # SQLAlchemy ORM
 
+---
 # ORM vs CORE
 
 ## SQLAlchemy (ORM/Core)
@@ -11,6 +12,7 @@ SQLAlchemy is actually "two libraries in one," which gives it more flexibility t
 1. **The Core (The "SQL Engine")**: Handles connection pooling, dialects (Postgres, MySQL, SQL Server), and raw SQL execution. It's similar to **Dapper**.
 2. **The ORM (The "Entity Mapper")**: Sits on top of the Core. It allows you to map Python classes to tables and handle complex joins as object properties.
 
+---
 ### ORM vs Core
 
 | Feature | ORM (The "Entity" way) | Core (The "SQL" way) |

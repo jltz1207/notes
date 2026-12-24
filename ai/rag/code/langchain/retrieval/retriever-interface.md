@@ -1,5 +1,6 @@
 # Retriever
 
+---
 # Retriever (interface)
 
 In programming, we use the word Interface or Abstract Class to describe a universal blueprint.
@@ -30,8 +31,10 @@ In LangChain, the "Retriever" blueprint only says one thing
 - Frameworks use this abstraction so that the rest of your application code doesn't have to change if your infrastructure changes   
 - it is a runnable
 
+---
 # as\_retriever
 
+---
 # as\_retriever
 
 - a utility method that transforms a **Vector Store** object into a **Retriever** object   
@@ -48,8 +51,7 @@ In LangChain, the "Retriever" blueprint only says one thing
 vector\_store.similarity\_search(query, k=4, filter={...})  
 vector\_store.max\_marginal\_relevance\_search(...)
 
-\- \- \- \- \- \-
-
+---
 ## Retriever Interface (High-Level Framework Standard) 
 
 When you use `as_retriever`, you are creating an object that fits perfectly into a **Chain**, allowing the AI to automatically "fetch" its own context before it speaks. 
@@ -75,6 +77,7 @@ retriever.invoke(query)
 
 - primary command used to tell your retriever to "Go get the data."
 
+---
 ## Steps
 
 1. **Embeds the Query:** It turns your text query into a vector (a list of numbers) using your embedding model (like Gemini).
@@ -82,6 +85,7 @@ retriever.invoke(query)
 3. **Applies Your "Librarian Rules":** It applies the `search_type` (like MMR for diversity) and `k` (the number of results) that you defined earlier.
 4. **Returns the "Document" List:** It gives you back a list of objects, not just raw text.
 
+---
 ## Returning Object
 
 - list of documents
@@ -99,6 +103,7 @@ retriever.invoke(query)
 ]
 ```
 
+---
 ## Code
 
 query \= "Tell me about the 401k match."   

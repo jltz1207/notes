@@ -1,5 +1,6 @@
 # Python Syntax
 
+---
 # List Comprehensions (The Python Shortcut)
 
 ## List Comprehensions
@@ -15,6 +16,7 @@ for user in users:
 active_usernames = [u.username for u in users if u.is_active]
 ```
 
+---
 ## Complicated Example
 
 ```python
@@ -32,6 +34,7 @@ shipping_tiers = [
 print(shipping_tiers)
 ```
 
+---
 # in
 
 ## To check if a key is inside a dictionary
@@ -40,6 +43,7 @@ my\_dict \= {"name": "Alice", "age": 25}
 if "name" in my\_dict:   
 print("Key exists\!") 
 
+---
 # getattr, get
 
 While both `getattr()` and `.get()` are used to retrieve values dynamically in Python, they are used for completely different data structures.
@@ -68,6 +72,7 @@ metadata_dict = getattr(ai_msg, "response_metadata", {})
 model_used = metadata_dict.get("model_name", "unknown-model")
 ```
 
+---
 # enumerate, zip
 
 ## Enumerate
@@ -87,8 +92,7 @@ for page_idx, page in enumerate(reader.pages):
         documents.append(chunk)
 ```
 
-\- \- \- \- \- \- \- \-
-
+---
 ### Example (with start argument）
 
 ```python
@@ -119,6 +123,7 @@ for name, score in zip(names, scores):
     print(f"{name} got a score of {score}")
 ```
 
+---
 # copy(), for dict, list, set
 
 user \= dict(username="jose", age=25)  

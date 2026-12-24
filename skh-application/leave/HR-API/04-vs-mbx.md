@@ -61,7 +61,7 @@ mbx 路徑：`C:\Repos\mbx\MsgBox.HR\Sys\bo\`；HR.API 路徑：`MVC-HR\HR.API\S
 ```mermaid
 flowchart LR
     subgraph mbx["mbx: 每月 1 日"]
-        M1["2026-05-01 job"] -->|"入職日 <= 04-15 的人全部派"| M2["txn 2026-05-01"]
+        M1["2026-05-01 job"] -->|"入職日在 04-15 或之前的人全部派"| M2["txn 2026-05-01"]
     end
     subgraph api["HR.API: cal_start_dt 的日"]
         A1["2026-04-29 job"] -->|"cal_start_dt 日 = 29"| A2["txn 2026-04-29"]

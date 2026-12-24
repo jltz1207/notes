@@ -256,4 +256,4 @@ graph = builder.compile(interrupt_before=['human_feedback'], checkpointer=memory
 display(Image(graph.get_graph(xray=1).draw_mermaid_png()))
 ```
 
-- `add_edge([...三個 writer...], "finalize_report")`：等三個平行的 writer 都完成才執行 reduce，見 [03-parallel-branch.md](../../08-subgraph-and-parallel/03-parallel-branch.md) <u>Section 4</u>。
+- `add_edge([...三個 writer...], "finalize_report")`：等三個平行的 writer 都完成才執行 reduce，見 [03-parallel-branch.md](../../agent/08-subgraph-and-parallel/03-parallel-branch.md) <u>Section 4</u>。

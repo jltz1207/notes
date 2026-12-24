@@ -2,6 +2,7 @@
 
 In Pydantic V2, all the built-in helper methods are prefixed with model\_ to avoid clashing with your own field names (like id or schema).
 
+---
 # model\_dump()
 
 ## model\_dump() (To Dictionary)
@@ -14,6 +15,7 @@ data_dict = user.model_dump()
 # Result: {'id': 1, 'name': 'Alice'}
 ```
 
+---
 ### exclude\_unset
 
 - giving the fields only when passing to init
@@ -34,6 +36,7 @@ print(user.model_dump(exclude_unset=True))
 # {'username': 'coder123'}  <-- Perfect for database PATCH updates!
 ```
 
+---
 ### exclude (The "Privacy" Shield)
 
 - pass a set of field names to exclude
@@ -51,6 +54,7 @@ public_data = user.model_dump(exclude={"password_hash", "internal_id"})
 # Result: {'username': 'alice'}
 ```
 
+---
 ### include (The "Focus" Lens) 
 
 - specify the only fields you care about. (set)
@@ -92,6 +96,7 @@ print(filtered_data)
 # Output: {'name': 'Alice', 'address': {'street': '123 Main St'}}
 ```
 
+---
 ### 2\) Filtering Lists (The `__all__` keyword) 
 
 - special key **{"\_\_all\_\_"}** to apply a filter to every item in that list.  
@@ -118,6 +123,7 @@ table_of_contents = my_book.model_dump(
 )
 ```
 
+---
 ### 3\) Deep Nesting
 
 - company 的所有 department 的所有 employee的 salary

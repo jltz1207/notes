@@ -83,6 +83,8 @@ CLI 和 desktop 都寫到這裡，每則 `user` / `assistant` 事件帶 `entrypo
 - 只有 ① 一定存在，② 到 ⑥ 有用到才會出現。
 - 對話內容只在 ① 和 ②；其餘檔案都很小，或只是 ① 的附件。
 
+<br/>
+
 > **`<id>` 是什麼**：
 >
 > 就是 session id（UUID），每個 session 一個；事件裡的 `sessionId`、desktop 的 `cliSessionId` 都是這個值（實測：132 個裡 128 個檔名和內容的 `sessionId` 完全一致）。

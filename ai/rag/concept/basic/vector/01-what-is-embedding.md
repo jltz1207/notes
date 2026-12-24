@@ -12,13 +12,13 @@ related:
 
 > [!summary] TL;DR
 > - **Embedding（向量）就是一串 float**，代表一段文字在 semantic space 裡的「座標」。意思相近 → 座標相近。
-> - 實測（`all-MiniLM-L6-v2`）：`I'm drinking a hot Java` 和 `I'm debugging Java` 都含 `Java`，但兩句的 cosine 只有 0.4997；前者離 `coffee` 較近（0.3952 vs 0.0758），後者離 `programming` 較近（0.3766 vs 0.2461）（Section 1.3）。
-> - **Embedding model 和 chat model 不一樣**：前者 text in → vector out，不會產生文字（Section 2）。
-> - **維度由 model 決定**，不能混用：384（MiniLM、BGE-small）、1536（`text-embedding-3-small`）、3072（`text-embedding-3-large`、Gemini 預設）。維度越高越細緻但越貴越慢（Section 3）。
+> - 實測（`all-MiniLM-L6-v2`）：`I'm drinking a hot Java` 和 `I'm debugging Java` 都含 `Java`，但兩句的 cosine 只有 0.4997；前者離 `coffee` 較近（0.3952 vs 0.0758），後者離 `programming` 較近（0.3766 vs 0.2461）（<u>Section 1.3</u>）。
+> - **Embedding model 和 chat model 不一樣**：前者 text in → vector out，不會產生文字（<u>Section 2</u>）。
+> - **維度由 model 決定**，不能混用：384（MiniLM、BGE-small）、1536（`text-embedding-3-small`）、3072（`text-embedding-3-large`、Gemini 預設）。維度越高越細緻但越貴越慢（<u>Section 3</u>）。
 
 > [!info] 查證
-> - Section 1.3 的 cosine：2026-10-21 實測；Python 3.13.14、sentence-transformers 6.1.0、transformers 5.20.2、torch 2.14.1，在 scratchpad 的拋棄式 venv 執行（code 見 [02-how-embedding-is-made.md](02-how-embedding-is-made.md) Section 4）。
-> - Section 3.2 的維度：OpenAI 和 Gemini 引自官方文件（查證日期 2026-10-21），未實測；`all-MiniLM-L6-v2`、`bge-small-en-v1.5` 讀 Hugging Face 上的 `config.json` 的 `hidden_size`（實測）。
+> - <u>Section 1.3</u> 的 cosine：2026-10-21 實測；Python 3.13.14、sentence-transformers 6.1.0、transformers 5.20.2、torch 2.14.1，在 scratchpad 的拋棄式 venv 執行（code 見 [02-how-embedding-is-made.md](02-how-embedding-is-made.md) <u>Section 4</u>）。
+> - <u>Section 3.2</u> 的維度：OpenAI 和 Gemini 引自官方文件（查證日期 2026-10-21），未實測；`all-MiniLM-L6-v2`、`bge-small-en-v1.5` 讀 Hugging Face 上的 `config.json` 的 `hidden_size`（實測）。
 > - 全系列的 running example 都是這兩句：**A = `I'm drinking a hot Java`**（咖啡）、**B = `I'm debugging Java`**（程式語言）。
 
 ---
@@ -90,19 +90,19 @@ flowchart LR
 
 - **Chat model**：text in → text out，用來「生成」。
 - **Embedding model**：text in → vector out，用來「比較」和「搜尋」。它不會回答問題。
-- RAG 兩個都用：embedding model 負責找資料，chat model 負責寫答案（見 [04-vectors-in-rag.md](04-vectors-in-rag.md) Section 3）。
+- RAG 兩個都用：embedding model 負責找資料，chat model 負責寫答案（見 [04-vectors-in-rag.md](04-vectors-in-rag.md) <u>Section 3</u>）。
 
 ---
 ## 3. 維度要幾維？
 
 ### 3.1 為什麼要注意
 
-維度（dimensions）＝ vector 有幾個 float。它是 **model 決定的**，不是你決定的（少數 API 允許縮短，見 Section 3.4）。
+維度（dimensions）＝ vector 有幾個 float。它是 **model 決定的**，不是你決定的（少數 API 允許縮短，見 <u>Section 3.4</u>）。
 
 它影響三件事：
 - **儲存量**：每個 vector 佔 `維度 × 4 bytes`（float32）
 - **速度**：維度越低，計算距離越快
-- **相容性**：一個 collection 只能放同一個維度。用 1536 維的 query 去查 384 維的 collection，Chroma 直接報錯（實測，見 [04-vectors-in-rag.md](04-vectors-in-rag.md) Section 4.1）
+- **相容性**：一個 collection 只能放同一個維度。用 1536 維的 query 去查 384 維的 collection，Chroma 直接報錯（實測，見 [04-vectors-in-rag.md](04-vectors-in-rag.md) <u>Section 4.1</u>）
 
 ---
 ### 3.2 常見 model 的維度
@@ -130,7 +130,7 @@ flowchart LR
 - **維度少** → 計算更快、更省空間
 - 原筆記的判斷：**1536 是平衡點**，適合當起點
 
-> 高維 model 不一定比較準：同一份資料的檢索品質要實際評估才知道（見 [04-vectors-in-rag.md](04-vectors-in-rag.md) Section 4.3）。
+> 高維 model 不一定比較準：同一份資料的檢索品質要實際評估才知道（見 [04-vectors-in-rag.md](04-vectors-in-rag.md) <u>Section 4.3</u>）。
 
 ---
 ### 3.4 細節：縮短維度

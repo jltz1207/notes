@@ -14,31 +14,31 @@ related:
 # Tokenization
 
 > [!summary] TL;DR
-> - **Tokenizer** 在模型前後各做一次翻譯：encode（文字 → token ID）、decode（token ID → 文字）。「Context engineering decides what goes into the prompt.」在 Qwen2.5 切成 9 塊、換成 9 個 ID（實測，Section 1.1）。
-> - **Vocab** 是 tokenizer 認得的所有 token 的總表。前導空白也是片段的一部分：`Ġengineering`（14667）和 `engineering`（97915）是兩個不同的 token（實測，Section 1.3）。Vocab 怎麼用 BPE 學出來見 [01b-bpe.md](01b-bpe.md)。
-> - **Context 裡的 token = vocab 品項被用了一次**：100 次 ` the` 佔 100 個 token，ID 都是 279；本篇全文 8,556 個 token 只用到 1,118 種 ID，是 vocab 的 0.74%（實測，Section 1.5）。
+> - **Tokenizer** 在模型前後各做一次翻譯：encode（文字 → token ID）、decode（token ID → 文字）。「Context engineering decides what goes into the prompt.」在 Qwen2.5 切成 9 塊、換成 9 個 ID（實測，<u>Section 1.1</u>）。
+> - **Vocab** 是 tokenizer 認得的所有 token 的總表。前導空白也是片段的一部分：`Ġengineering`（14667）和 `engineering`（97915）是兩個不同的 token（實測，<u>Section 1.3</u>）。Vocab 怎麼用 BPE 學出來見 [01b-bpe.md](01b-bpe.md)。
+> - **Context 裡的 token = vocab 品項被用了一次**：100 次 ` the` 佔 100 個 token，ID 都是 279；本篇全文 8,556 個 token 只用到 1,118 種 ID，是 vocab 的 0.74%（實測，<u>Section 1.5</u>）。
 > - **同一句話，不同 tokenizer 的 token 數可以差好幾倍**。英文句子在 6 個 tokenizer 都是 9 tokens；中文句子「上下文工程決定每次要把什麼放進 prompt。」從 11（Qwen2.5）到 38（GPT-2 的 `r50k_base`），差 3.5 倍（實測）。
-> - **一個 token 能裝多少文字由四個因素決定**：tokenizer 語料裡多常見（最主要）、vocab 大小（只是上限）、pre-tokenization 的 regex，以及文字本身（罕見字、前導空白、大小寫）（Section 5）。
+> - **一個 token 能裝多少文字由四個因素決定**：tokenizer 語料裡多常見（最主要）、vocab 大小（只是上限）、pre-tokenization 的 regex，以及文字本身（罕見字、前導空白、大小寫）（<u>Section 5</u>）。
 > - Vocab 大小不是唯一因素：Qwen2.5 的 vocab（151,665）比 `o200k_base`（200,019）小，中文句子反而更少 token（11 vs 15）。**推論**：訓練語料的中文比例決定有多少中文詞被合併成 token。
 > - **Byte-level BPE 沒有「未知字」**：vocab 裡沒有的字退回成 UTF-8 bytes，一個字變 2–4 個 token。`龘🦜` 兩個字元在 4 個 tokenizer 分別是 4–6 個 token（實測）。
-> - **BPE 之前還有一步 pre-tokenization**：先用 regex 切塊，merge 不跨塊。`2026` 在 `r50k_base` 是 `20|26`、`cl100k_base` 是 `202|6`、Qwen2.5 是 `2|0|2|6`；`' strawberry'` 是 1 個 token，模型看不到裡面的 3 個 `r`；8 格縮排在 `r50k_base` 讓同一段 code 從 7 變 13 tokens，因為它的 vocab 沒有連續空白（實測，Section 4）。
+> - **BPE 之前還有一步 pre-tokenization**：先用 regex 切塊，merge 不跨塊。`2026` 在 `r50k_base` 是 `20|26`、`cl100k_base` 是 `202|6`、Qwen2.5 是 `2|0|2|6`；`' strawberry'` 是 1 個 token，模型看不到裡面的 3 個 `r`；8 格縮排在 `r50k_base` 讓同一段 code 從 7 變 13 tokens，因為它的 vocab 沒有連續空白（實測，<u>Section 4</u>）。
 > - 不能用 tiktoken 估 Claude 的 token 數：Claude 的 tokenizer 沒有公開，要用官方 token counting API（引自官方文件，未實測；第 2 階段 `01-token-counting.md` 處理）。
 
 > [!info] 查證
 > - 查證日期：2026-10-19；Python 3.14.6、tiktoken 0.14.0、tokenizers 0.23.3、huggingface_hub 2.2.0，在 scratchpad 的拋棄式 venv 執行。
-> - Section 1.1 的 encode / decode、Section 1.3 的 vocab ID、Section 4 查證日期：2026-10-20；Python 3.14.4、tiktoken 0.14.0、tokenizers 0.23.3、huggingface_hub 2.2.0，同樣在拋棄式 venv 執行。
-> - Section 1.5 的重複 ` the` 與全文 distinct ID 統計：2026-10-20；Python 3.14.6、tokenizers 0.23.2、huggingface_hub 1.30.0（版本和上面不同，因為是在另一個環境補測）。
-> - Section 4.1 的英文 chunk、中文 chunk 與 BERT normalizer：2026-10-20；英文例句用 Python 3.14.6、tiktoken 0.14.0、tokenizers 0.23.3、huggingface_hub 2.2.0，中文與 BERT 用 Python 3.14.6、tokenizers 0.23.2、huggingface_hub 1.30.0。tiktoken 的 chunk 用 `regex.findall(enc._pat_str, s)` 取得，HF 的 chunk 用 `pre_tokenizer.pre_tokenize_str`（BERT 先跑 normalizer）。
+> - <u>Section 1.1</u> 的 encode / decode、<u>Section 1.3</u> 的 vocab ID、<u>Section 4</u> 查證日期：2026-10-20；Python 3.14.4、tiktoken 0.14.0、tokenizers 0.23.3、huggingface_hub 2.2.0，同樣在拋棄式 venv 執行。
+> - <u>Section 1.5</u> 的重複 ` the` 與全文 distinct ID 統計：2026-10-20；Python 3.14.6、tokenizers 0.23.2、huggingface_hub 1.30.0（版本和上面不同，因為是在另一個環境補測）。
+> - <u>Section 4.1</u> 的英文 chunk、中文 chunk 與 BERT normalizer：2026-10-20；英文例句用 Python 3.14.6、tiktoken 0.14.0、tokenizers 0.23.3、huggingface_hub 2.2.0，中文與 BERT 用 Python 3.14.6、tokenizers 0.23.2、huggingface_hub 1.30.0。tiktoken 的 chunk 用 `regex.findall(enc._pat_str, s)` 取得，HF 的 chunk 用 `pre_tokenizer.pre_tokenize_str`（BERT 先跑 normalizer）。
 > - HF tokenizer 直接讀各 repo 的 `tokenizer.json`。Llama 3 官方 repo（`meta-llama/`）需要申請權限，改用公開鏡像 `NousResearch/Meta-Llama-3-8B`。
 > - Claude 的 tokenizer 不公開，本篇**沒有** Claude 的實測數字。
 > - 已有筆記不重複：token 是什麼見 [01-token-basics.md](../../rag/code/langchain/tokens-and-context/01-token-basics.md)；Unicode / UTF-8 與 `cl100k_base`、`o200k_base` 的大量 tokens/字實測見 [01-cjk-basics.md](../../rag/concept/advanced/rag_techniques/chunking/01-cjk-basics.md)。BPE 演算法見 [01b-bpe.md](01b-bpe.md)，語料見 [01a-corpus.md](01a-corpus.md)。本篇只補 tokenizer / vocab 的基本概念、跨 tokenizer 比較，以及 pre-tokenization 對數字、拼字、縮排的影響。
 
 > [!tip] 閱讀順序
-> 1. 本篇 Section 1：tokenizer、vocab、`tokenizer.json` 是什麼
+> 1. 本篇 <u>Section 1</u>：tokenizer、vocab、`tokenizer.json` 是什麼
 > 2. [01a-corpus.md](01a-corpus.md)：vocab 是從什麼資料學出來的
 > 3. [01b-bpe.md](01b-bpe.md)：BPE 怎麼學出 vocab、怎麼切新字
-> 4. 回到本篇 Section 2–4：真實 tokenizer 之間的差異
-> 5. 本篇 Section 5：把前面整理成「一個 token 能裝多少文字」的四個因素
+> 4. 回到本篇 <u>Section 2</u>–<u>Section 4</u>：真實 tokenizer 之間的差異
+> 5. 本篇 <u>Section 5</u>：把前面整理成「一個 token 能裝多少文字」的四個因素
 
 ---
 ## 1. Tokenizer 與 vocab 是什麼
@@ -52,7 +52,7 @@ related:
 
 > BPE（[01b-bpe.md](01b-bpe.md)）是「怎麼切」的演算法；tokenizer 是實際執行切割、還負責換成數字的工具。
 
-用 Qwen2.5 的 tokenizer 實測，句子沿用 Section 2.3 的英文句：
+用 Qwen2.5 的 tokenizer 實測，句子沿用 <u>Section 2.3</u> 的英文句：
 
 ```python
 from tokenizers import Tokenizer
@@ -94,10 +94,10 @@ ID：    1972, 14667, 27627, 1128, 5780, 1119, 279, 9934, 13
 
 **Vocab（vocabulary，詞表）** 是 tokenizer 認得的**所有 token 的總表**，每個 token 配一個整數 ID。
 
-- **比喻**：vocab 是一份**零件清單**，所有文字都要用清單上的零件拼出來（[01b-bpe.md](01b-bpe.md) Section 1.3 會用這個比喻比較三種清單）
-- **怎麼來的**：training 時編出來的，編好後就固定（[01b-bpe.md](01b-bpe.md) Section 2.1）
-- **多大**：Qwen2.5 是 151,665 個 token，`o200k_base` 是 200,019 個（Section 2.3）
-- **存在哪**：Qwen2.5 的 `tokenizer.json` 裡，`model.vocab` 存 256 個初始 byte 加上合併出來的 token，共 151,643 個；`added_tokens` 存 22 個特殊 token（[01b-bpe.md](01b-bpe.md) Section 2.5）
+- **比喻**：vocab 是一份**零件清單**，所有文字都要用清單上的零件拼出來（[01b-bpe.md](01b-bpe.md) <u>Section 1.3</u> 會用這個比喻比較三種清單）
+- **怎麼來的**：training 時編出來的，編好後就固定（[01b-bpe.md](01b-bpe.md) <u>Section 2.1</u>）
+- **多大**：Qwen2.5 是 151,665 個 token，`o200k_base` 是 200,019 個（<u>Section 2.3</u>）
+- **存在哪**：Qwen2.5 的 `tokenizer.json` 裡，`model.vocab` 存 256 個初始 byte 加上合併出來的 token，共 151,643 個；`added_tokens` 存 22 個特殊 token（[01b-bpe.md](01b-bpe.md) <u>Section 2.5</u>）
 
 > Encode 就是查這份清單，把每一塊換成 ID；decode 就是反過來查。
 
@@ -111,7 +111,7 @@ ID：    1972, 14667, 27627, 1128, 5780, 1119, 279, 9934, 13
 
 > Token 不等於「字」，而是 tokenizer 認得的任何一個片段。
 
-把上面 encode 出來的 ID 反查回 vocab，再加幾個對照（Qwen2.5 實測，code 見 [01b-bpe.md](01b-bpe.md) Section 2.5）：
+把上面 encode 出來的 ID 反查回 vocab，再加幾個對照（Qwen2.5 實測，code 見 [01b-bpe.md](01b-bpe.md) <u>Section 2.5</u>）：
 
 ```text
 ID       片段              是什麼
@@ -127,7 +127,7 @@ ID       片段              是什麼
 ```
 
 - `Ġengineering`（14667）和 `engineering`（97915）是**兩個不同的 token**：前導空白也是片段的一部分。
-- 「上下」看起來像亂碼，因為 byte-level BPE 存的是 byte：6 個 UTF-8 byte 各換成一個可印出的替代字元，decode 時再換回來（Section 3）。
+- 「上下」看起來像亂碼，因為 byte-level BPE 存的是 byte：6 個 UTF-8 byte 各換成一個可印出的替代字元，decode 時再換回來（<u>Section 3</u>）。
 
 > Vocab 的每個 token 本質上是「一串 byte + 一個 ID」。
 
@@ -138,13 +138,13 @@ Qwen2.5 `tokenizer.json` 的主要欄位（實測）：
 
 | 部分 | 欄位 | 作用 | 見 |
 | :-- | :-- | :-- | :-- |
-| 切塊規則 | `pre_tokenizer` | 先用 regex 把文字切成 chunk | Section 4 |
-| 字典 | `model` | vocab（151,665 個 token 與 ID 的對照）和 merge rules | [01b-bpe.md](01b-bpe.md) Section 2.1 |
-| 特殊 token | `added_tokens` | 22 個，例如 `<\|im_start\|>`、`<\|im_end\|>`、`<\|endoftext\|>` | [01-token-counting.md](../02-api-cost-and-limits/01-token-counting.md) Section 1 |
-| 還原規則 | `decoder` | ID 換回文字時怎麼處理空白和 byte | Section 3 |
+| 切塊規則 | `pre_tokenizer` | 先用 regex 把文字切成 chunk | <u>Section 4</u> |
+| 字典 | `model` | vocab（151,665 個 token 與 ID 的對照）和 merge rules | [01b-bpe.md](01b-bpe.md) <u>Section 2.1</u> |
+| 特殊 token | `added_tokens` | 22 個，例如 `<\|im_start\|>`、`<\|im_end\|>`、`<\|endoftext\|>` | [01-token-counting.md](../02-api-cost-and-limits/01-token-counting.md) <u>Section 1</u> |
+| 還原規則 | `decoder` | ID 換回文字時怎麼處理空白和 byte | <u>Section 3</u> |
 
 - 特殊 token 不是從語料學來的，是人為加入的，用來標記角色和結尾；chat template 就是用它們組出來的。
-- **Tokenizer 和模型綁定**：模型只認得自己 tokenizer 的 ID。同一句話換一個 tokenizer，ID 和 token 數都不同（Section 2）。
+- **Tokenizer 和模型綁定**：模型只認得自己 tokenizer 的 ID。同一句話換一個 tokenizer，ID 和 token 數都不同（<u>Section 2</u>）。
 
 ---
 ### 1.5 Vocab 裡的 token，就是 context 裡的 token 嗎？
@@ -156,7 +156,7 @@ Qwen2.5 `tokenizer.json` 的主要欄位（實測）：
 
 > 用零件清單的比喻：vocab 是清單，context 是拼出來的成品。成品的每一塊都來自清單，但同一種零件可以用很多塊。
 
-沿用 Section 1.1 的句子（Qwen2.5 實測）：
+沿用 <u>Section 1.1</u> 的句子（Qwen2.5 實測）：
 
 ```text
 切成：  Context | Ġengineering | Ġdecides | Ġwhat | Ġgoes | Ġinto | Ġthe | Ġprompt | .
@@ -183,9 +183,9 @@ print(len(e.ids), len(set(e.ids)), e.tokens.count("Ġthe"), tok.token_to_id("Ġt
 ---
 **容易誤會的三個地方**
 
-- **Context 裡的 token 不一定是完整的字**：罕見字會退回 byte，`龘` 在 Qwen2.5 佔 2 個 token（Section 3.2）。
-    - 這 2 個 byte token 也是 vocab 裡的品項，因為 256 個初始 byte 本身就在 vocab 裡（[01b-bpe.md](01b-bpe.md) Section 2.5）。
-- **特殊 token 也算在 context 裡**：chat template 用 `<|im_start|>`（ID 151644）這類特殊 token 標記角色，它們同樣是 vocab 裡的品項，也會佔 context（Section 1.4）。
+- **Context 裡的 token 不一定是完整的字**：罕見字會退回 byte，`龘` 在 Qwen2.5 佔 2 個 token（<u>Section 3.2</u>）。
+    - 這 2 個 byte token 也是 vocab 裡的品項，因為 256 個初始 byte 本身就在 vocab 裡（[01b-bpe.md](01b-bpe.md) <u>Section 2.5</u>）。
+- **特殊 token 也算在 context 裡**：chat template 用 `<|im_start|>`（ID 151644）這類特殊 token 標記角色，它們同樣是 vocab 裡的品項，也會佔 context（<u>Section 1.4</u>）。
 - **Vocab 裡大部分品項，一段 context 根本用不到**：本篇筆記全文（加入本節前）用 Qwen2.5 切是 8,556 個 token，只用到 1,118 種 ID，佔 vocab 的 0.74%（實測）。
 
 ---
@@ -194,8 +194,8 @@ print(len(e.ids), len(set(e.ids)), e.tokens.count("Ġthe"), tok.token_to_id("Ġt
 ### 2.1 為什麼要注意
 
 - **估錯成本與上限**：用 tiktoken 數出 15 tokens，換到另一個模型可能是 38。Context window 用量、chunk 大小、費用全部跟著變。
-- **中文受影響最大**：英文在主流 tokenizer 間差異很小，中文差好幾倍（Section 2.3）。
-- **Tokenizer 和模型綁定**：模型只認得自己 tokenizer 的 token ID。換 tokenizer 等於換模型（embedding 模型同理，見 [03-tokenizer-model-pairing.md](../../rag/concept/basic/vector/03-tokenizer-model-pairing.md) Section 1）。
+- **中文受影響最大**：英文在主流 tokenizer 間差異很小，中文差好幾倍（<u>Section 2.3</u>）。
+- **Tokenizer 和模型綁定**：模型只認得自己 tokenizer 的 token ID。換 tokenizer 等於換模型（embedding 模型同理，見 [03-tokenizer-model-pairing.md](../../rag/concept/basic/vector/03-tokenizer-model-pairing.md) <u>Section 1</u>）。
 
 ---
 ### 2.2 圖解：同一句中文，6 種切法
@@ -284,7 +284,7 @@ for repo in ["Qwen/Qwen2.5-1.5B-Instruct", "HuggingFaceTB/SmolLM2-135M", "NousRe
 ---
 ### 2.5 限制
 
-- 只測了一句中文、一句英文，用來說明差異的方向和量級，不是 benchmark。更大樣本的 tokens/字（`cl100k_base` 約 1.13、`o200k_base` 約 0.72 tokens/字）見 [01-cjk-basics.md](../../rag/concept/advanced/rag_techniques/chunking/01-cjk-basics.md) Section 3。
+- 只測了一句中文、一句英文，用來說明差異的方向和量級，不是 benchmark。更大樣本的 tokens/字（`cl100k_base` 約 1.13、`o200k_base` 約 0.72 tokens/字）見 [01-cjk-basics.md](../../rag/concept/advanced/rag_techniques/chunking/01-cjk-basics.md) <u>Section 3</u>。
 - 這句中文用繁體字。簡體版本的 token 數可能不同（未實測）：訓練語料以簡體為主的 tokenizer，繁體字可能較少被合併。
 - **Claude 沒有實測**：tokenizer 不公開，tiktoken 的數字不能套用。官方提供 token counting endpoint 在送出前計數（引自官方文件，未實測）。
 
@@ -322,8 +322,8 @@ Byte-level BPE 的基本單位是 256 個 byte，所以**任何字串都能編�
 ---
 ### 3.3 細節
 
-- **單一 byte token 不是合法 UTF-8**：`e9be` 單獨 decode 會失敗。**推論**（依 Section 3.2 的 byte 切法）：streaming 輸出時，一個中文字可能分兩次吐出，client 要把 bytes 累積到湊成完整字元才顯示，否則會看到亂碼 `�`。
-- `r50k_base` 的中文句子 38 tokens 也是同一個原因：23 個字裡大多數沒被收進 vocab，全部退回 bytes（Section 2.3 輸出裡滿滿的 hex）。
+- **單一 byte token 不是合法 UTF-8**：`e9be` 單獨 decode 會失敗。**推論**（依 <u>Section 3.2</u> 的 byte 切法）：streaming 輸出時，一個中文字可能分兩次吐出，client 要把 bytes 累積到湊成完整字元才顯示，否則會看到亂碼 `�`。
+- `r50k_base` 的中文句子 38 tokens 也是同一個原因：23 個字裡大多數沒被收進 vocab，全部退回 bytes（<u>Section 2.3</u> 輸出裡滿滿的 hex）。
 
 ---
 ## 4. Pre-tokenization：BPE 之前先用 regex 切塊
@@ -361,7 +361,7 @@ Byte-level BPE 的基本單位是 256 個 byte，所以**任何字串都能編�
     - 大部分 chunk 本身就是 1 個 token
     - 只有 `␣GPT` 在 `cl100k_base` 的 vocab 裡沒有，被拆成 `␣G` + `PT`
 - **BPE 永遠不會跨過剪刀剪開的地方**：`123` 和 `45` 不可能再合成一個 token。
-- 玩具 BPE 的語料本來就以「一個字」為單位、字尾加 `</w>`，等於已經先剪好，所以 [01b-bpe.md](01b-bpe.md) Section 2.2 沒有任何 merge 跨過兩個字。
+- 玩具 BPE 的語料本來就以「一個字」為單位、字尾加 `</w>`，等於已經先剪好，所以 [01b-bpe.md](01b-bpe.md) <u>Section 2.2</u> 沒有任何 merge 跨過兩個字。
 
 **它在 tokenizer 裡的位置**：HF 的 `tokenizer.json` 裡，各步驟依序是
 
@@ -370,7 +370,7 @@ normalizer（可選）→ pre_tokenizer → model（BPE）→ 換成 ID
 ```
 
 - **normalizer**：BPE 系列（Qwen2.5 等）通常沒有這一步或很少做事；BERT（`bert-base-chinese`）在這一步替每個中文字前後加空白，`上下文 2026` 變成 `' 上  下  文  2026'`（實測，設定是 `BertNormalizer` 的 `handle_chinese_chars: true`）
-- **pre_tokenizer**：就是這裡講的剪刀，也是 Section 1.4 表格裡的欄位
+- **pre_tokenizer**：就是這裡講的剪刀，也是 <u>Section 1.4</u> 表格裡的欄位
 - **model**：BPE，用 merge rules 和 vocab 把每個 chunk 拼成 token
 
 **例外：中文幾乎剪不開**
@@ -386,9 +386,9 @@ normalizer（可選）→ pre_tokenizer → model（BPE）→ 換成 ID
 - **不讓 merge 跨過字的邊界**：如果不先剪，BPE 可能會學到 `dog.`、`dog!`、`dog?` 這種「字 + 標點」的 token，同一個字佔掉好幾個 vocab 名額。
     - GPT-2 論文就是用這個理由，禁止 BPE 跨字元類別合併，空白例外（引自 GPT-2 論文，未實測）。
 - **人為控制 BPE 本身管不到的事**：BPE 是從語料統計出來的，有些切法設計者想直接用規則決定：
-    - 數字最多幾位一組（影響算術）：`2026` 在 Qwen2.5 是 `2|0|2|6`，在 `cl100k_base` 是 `202|6`（Section 4.3）
-    - 空白、換行要不要和後面的字黏在一起（影響程式碼的 token 數）（Section 4.5）
-    - 大小寫、前導空白要不要分開（影響「數字母」這類任務）（Section 4.4）
+    - 數字最多幾位一組（影響算術）：`2026` 在 Qwen2.5 是 `2|0|2|6`，在 `cl100k_base` 是 `202|6`（<u>Section 4.3</u>）
+    - 空白、換行要不要和後面的字黏在一起（影響程式碼的 token 數）（<u>Section 4.5</u>）
+    - 大小寫、前導空白要不要分開（影響「數字母」這類任務）（<u>Section 4.4</u>）
     - 縮寫要不要切開：`o200k_base` 讓 `I'm`、` can't` 各自黏成一塊，`cl100k_base` 切成 `I` | `'m`、` can` | `'t`（實測）
 
 > Pre-tokenization 是**人寫的規則**；BPE 是**從語料學出來的統計**。前者畫邊界，後者在邊界裡合併。
@@ -407,7 +407,7 @@ flowchart LR
 ```
 
 - 同樣是 2 tokens，r50k 切成 `20|26`、cl100k 切成 `202|6`：**切點由 regex 決定，不是由數學意義決定**。r50k 的切法來自 BPE 學到的 merge，不同數字的切法沒有規律。
-- Qwen2.5 的 token 最多，但每個 digit 永遠各自一個 token，位數和位值一眼可見。**推論**：這是為了讓模型做算術時位數對齊。Section 4.3 只觀察到切法，沒有測算術準確率。
+- Qwen2.5 的 token 最多，但每個 digit 永遠各自一個 token，位數和位值一眼可見。**推論**：這是為了讓模型做算術時位數對齊。<u>Section 4.3</u> 只觀察到切法，沒有測算術準確率。
 
 ---
 ### 4.3 實測
@@ -520,7 +520,7 @@ vocab 裡有沒有連續空白：
 ---
 ### 4.6 細節
 
-- **Pre-tokenization 和 BPE 是兩步**：regex 決定 merge 不能跨過哪裡（Section 4.2 的數字），vocab 決定 chunk 內部能合併到多大（Section 4.5 的空白）。看到奇怪的切法時，先看是哪一步造成的。
+- **Pre-tokenization 和 BPE 是兩步**：regex 決定 merge 不能跨過哪裡（<u>Section 4.2</u> 的數字），vocab 決定 chunk 內部能合併到多大（<u>Section 4.5</u> 的空白）。看到奇怪的切法時，先看是哪一步造成的。
 - **讀 regex 的位置**：tiktoken 是 `enc._pat_str`（底線開頭，是內部屬性，未來版本可能改名）；HF 是 `tokenizer.json` 的 `pre_tokenizer`。
 - **Claude 一樣沒有實測**：pre-tokenization 規則沒有公開，本節的數字和切法都不能套用到 Claude。
 
@@ -529,13 +529,13 @@ vocab 裡有沒有連續空白：
 
 ### 5.1 為什麼要注意
 
-Token 越小，同一段文字的 token 數越多。這會直接影響三件事（[01b-bpe.md](01b-bpe.md) Section 1.1）：
+Token 越小，同一段文字的 token 數越多。這會直接影響三件事（[01b-bpe.md](01b-bpe.md) <u>Section 1.1</u>）：
 
 - API 費用
 - context window 用掉多少
 - `chunk_size` 實際有多大
 
-反過來，token 做大的代價是 vocab 要更大，模型的 embedding 和輸出層參數也跟著變多（**推論**，[01b-bpe.md](01b-bpe.md) Section 2.5）。
+反過來，token 做大的代價是 vocab 要更大，模型的 embedding 和輸出層參數也跟著變多（**推論**，[01b-bpe.md](01b-bpe.md) <u>Section 2.5</u>）。
 
 > Token 的大小不是固定的「一個字」或「一個詞」。
 
@@ -551,8 +551,8 @@ Token 越小，同一段文字的 token 數越多。這會直接影響三件事�
 
 BPE 每一輪挑最常見的 pair 合併，越常見的字串越早被合併成一個大 token。
 
-- 玩具語料裡 `token` 系列出現 21 次，合成 1 個 token；`context` 系列只有 7 次，最後還是 7 段（[01b-bpe.md](01b-bpe.md) Section 2.3）。
-- 同一句中文，Qwen2.5 切成 11 tokens，`r50k_base` 切成 38 tokens（Section 2.3–2.4）。
+- 玩具語料裡 `token` 系列出現 21 次，合成 1 個 token；`context` 系列只有 7 次，最後還是 7 段（[01b-bpe.md](01b-bpe.md) <u>Section 2.3</u>）。
+- 同一句中文，Qwen2.5 切成 11 tokens，`r50k_base` 切成 38 tokens（<u>Section 2.3</u>–<u>Section 2.4</u>）。
     - Qwen2.5 合出了 `決定`、`每次`、`什麼` 這類詞
     - `r50k_base` 大多退回 byte
 
@@ -562,9 +562,9 @@ BPE 每一輪挑最常見的 pair 合併，越常見的字串越早被合併成�
 
 Vocab 越大，合併的輪數越多，大 token 就越多。
 
-- 玩具語料 0 次 merge 時 `tokenization` 是 13 個 token，8 次 merge 後是 9 個（[01b-bpe.md](01b-bpe.md) Section 2.5）。
+- 玩具語料 0 次 merge 時 `tokenization` 是 13 個 token，8 次 merge 後是 9 個（[01b-bpe.md](01b-bpe.md) <u>Section 2.5</u>）。
 - 但 vocab 大小只是**上限**，不是決定因素：Qwen2.5 的 vocab（151,665）比 `o200k_base`（200,019）小，中文反而更少 token（11 vs 15）。
-    - **推論**：真正的決定因素是語料裡中文佔多少（Section 2.4）。
+    - **推論**：真正的決定因素是語料裡中文佔多少（<u>Section 2.4</u>）。
 
 > Vocab 大小是名額總數，語料決定名額分給誰。
 
@@ -572,16 +572,16 @@ Vocab 越大，合併的輪數越多，大 token 就越多。
 
 Merge 只在 regex 切出的 chunk 裡進行，所以 regex 決定了 token **最大**能到多大。
 
-- **數字**：`2026` 在 Qwen2.5 是每位數一塊（`2|0|2|6`），在 `cl100k_base` 最多 3 位一塊（`202|6`）（Section 4.3）。
-- **縮排**：`cl100k_base` 的 vocab 有連續空白的 token，所以 7 個空白是 1 個 token；`r50k_base` 沒有，只能一個空白一個 token（Section 4.5）。
-    - 嚴格說縮排是 vocab 的事，不是 regex：兩邊的 regex 都把 7 個空白切成同一個 chunk（Section 4.5）。
+- **數字**：`2026` 在 Qwen2.5 是每位數一塊（`2|0|2|6`），在 `cl100k_base` 最多 3 位一塊（`202|6`）（<u>Section 4.3</u>）。
+- **縮排**：`cl100k_base` 的 vocab 有連續空白的 token，所以 7 個空白是 1 個 token；`r50k_base` 沒有，只能一個空白一個 token（<u>Section 4.5</u>）。
+    - 嚴格說縮排是 vocab 的事，不是 regex：兩邊的 regex 都把 7 個空白切成同一個 chunk（<u>Section 4.5</u>）。
 
 > Regex 畫出上限，vocab 決定 chunk 內能合到多大。
 
 **④ 文字本身：字元種類、空白、大小寫**
 
-- **罕見字和 emoji**：vocab 沒收的字會退回 UTF-8 bytes，一個字變成 2–4 個 token（Section 3.2）。
+- **罕見字和 emoji**：vocab 沒收的字會退回 UTF-8 bytes，一個字變成 2–4 個 token（<u>Section 3.2</u>）。
     - 最小的 token 就是 1 個 byte，比 1 個字還小。
-- **前導空白和大小寫**：`' strawberry'` 是 1 個 token，`'strawberry'` 是 3 個，`' STRAWBERRY'` 是 4 個（Section 4.4）。
+- **前導空白和大小寫**：`' strawberry'` 是 1 個 token，`'strawberry'` 是 3 個，`' STRAWBERRY'` 是 4 個（<u>Section 4.4</u>）。
 
 > 一句話總結：token 的大小由 **tokenizer 語料、vocab 大小、regex** 加上**你的文字長什麼樣**一起決定。

@@ -16,6 +16,8 @@ METADATA      0.65          0.93
 驗證(entailment check):對每一句問裁判模型——「給定這段 context,這句能被推得出來嗎?」yes / no。
 支撐數 ÷ 總數 = 分數。
 ```
+
+---
 ### Prompt
 ```
 VERIFY_PROMPT = """給定 context,判斷每個 statement 能否被 context 直接推導或支持。
@@ -31,6 +33,7 @@ statements:
 只輸出 JSON: [{{"statement": "...", "verdict": 0 或 1, "reason": "..."}}]
 """
 ```
+
 ---
 
 **GLOBAL：分類準確率 0.94，但 faithfulness 只有 0.61。**

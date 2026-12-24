@@ -18,6 +18,7 @@ api_router.include_router(ai_tasks.router, prefix="/ai", tags=["AI Engineering"]
 
 \-
 
+---
 ## Endpoints/ (The "Individual Controllers")
 
 Example (`app/api/v1/endpoints/users.py`):
@@ -39,6 +40,7 @@ async def create_user():
 
 \-
 
+---
 ## Connection (In [`main.py`](http://main.py))
 
 \# app/main.py  
@@ -124,6 +126,7 @@ async def delete_user(user_id: int):
     return None
 ```
 
+---
 ### Error Status Code
 
 - 404
