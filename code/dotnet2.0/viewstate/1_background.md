@@ -9,7 +9,7 @@
 
 每一次 request 結束，ASP.NET 會把整個 Page 物件**銷毀**。下一次 request 來的時候，是一個**全新的 Page 物件**，記憶體裡什麼都沒有。
 
-```
+```text
 Request 1 (GET)   → new Page() → 執行 → Render → 銷毀 ❌
                                                         （記憶體清空）
 Request 2 (POST)  → new Page() → 執行 → Render → 銷毀 ❌
@@ -29,7 +29,7 @@ Request 2 (POST)  → new Page() → 執行 → Render → 銷毀 ❌
 
 Server 自己記不住，那狀態只能存在 client 端，隨著下一次 request 一起送回來。
 
-```
+```text
 Server → （把狀態塞進 HTML）→ 瀏覽器
 瀏覽器 → （POST 時把狀態送回）→ Server
 ```
@@ -66,7 +66,7 @@ Server → （把狀態塞進 HTML）→ 瀏覽器
 
 按下送出，瀏覽器實際送出的只有一筆：
 
-```
+```text
 txtReason=發燒
 ```
 
@@ -132,7 +132,7 @@ render 出來：
 
 不可能開一百個 hidden input，所以 ASP.NET 把所有要記的東西：
 
-```
+```text
 lblBalance.Text = "12.5"
 ddlLeaveType.Items = [年假, 病假, 事假]
 chkUrgent.Checked = false
@@ -146,7 +146,7 @@ ViewState["EmployeeId"] = 12345
 - 只把「有被動態改過的屬性」序列化
 - 存的是一棵樹
 
-```
+```text
 Page
 ├─ [0] (form)
 │   ├─ [0] lblBalance  → { Text: "12.5" }

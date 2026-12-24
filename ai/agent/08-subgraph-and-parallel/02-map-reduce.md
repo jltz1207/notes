@@ -103,7 +103,7 @@ for report in final_state["final_reports"]:
     print(f"✅ {report}")
 ```
 
-```
+```text
 --- STARTING MAP-REDUCE ---
 [Manager] 🚀 Fanning out 3 tasks in parallel...
   [Worker Clone] 🚀 Starting research on: Apple

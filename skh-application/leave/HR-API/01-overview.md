@@ -84,6 +84,7 @@ related:
 - 成功回 `{ success, jobName = "Scheduled Job AL, SKH", message, nextExecuteDate }`。
 - 這個 action 沒有 `[HttpGet]`、`[AllowAnonymous]`，method 上的 comment 寫「calculate projected AL」是從 `leaveCalculation` 抄過來的。
 
+---
 ### 3.2 `leaveCalculation`（`ApiController.cs:30-137`）
 
 | Query | 必填 | 說明 |
@@ -96,6 +97,7 @@ related:
 - `JobId = API_JOB_TYPE_PROJECTE_AL`，詳見 [03-projected-al.md](03-projected-al.md)。
 - 回傳 `staff[]`：`staffSeqNum`、`leftBalance`、`rightBalnce`（拼錯，原文如此）、`totalBalance`、`entitleDays`、`forfeitDays`、`transactions[]`（`txnDate`、`txnType`、`day`、`remark`）。
 
+---
 ### 3.3 `checkScheduleJobStatus`（`ApiController.cs:212-293`）
 
 - Query：`apiKey`、`scheduleJobId`（例如 `SCHEDULE_JOB_AL_SKH`）。

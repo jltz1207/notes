@@ -20,7 +20,7 @@ LangChain 的「Retriever」規格只說一件事：
 
 **Local file retriever**：打開**本機的 `notes.txt`**，用 Python 基本的字串比對逐行檢查，回傳符合的句子。
 
-![BaseRetriever 是統一介面：LLM application 同樣呼叫 retriever.invoke(query)，背後可以是 vector database、search engine、SQL database 或 local file，最後都回傳 LangChain documents 的 list](../images/image16.png)
+![BaseRetriever 是統一介面：LLM application 同樣呼叫 retriever.invoke(query)，背後可以是 vector database、search engine、SQL database 或 local file，最後都回傳 LangChain documents 的 list](images/image16.png)
 
 ---
 ## 這樣設計的好處

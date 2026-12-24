@@ -66,7 +66,7 @@ if __name__ == "__main__":
 
 > [!warning] 要傳字串，不要傳物件
 > `uvicorn.run(app, reload=True)` 不會啟動 server，實測只印出這行就結束：
-> ```
+> ```text
 > WARNING:  You must pass the application as an import string to enable 'reload' or 'workers'.
 > ```
 > reload 和多 worker 都要在**新的 process** 裡重新 import app，只給物件的話，新 process 找不到它。
@@ -99,7 +99,7 @@ flowchart TB
 
 實測兩者一起用時：
 
-```
+```text
 WARNING:  "workers" flag is ignored when reloading is enabled.
 ```
 

@@ -26,7 +26,7 @@ checked_against_version: "code.claude.com/docs/en/hooks (fetched 2026-08-10)"
 ## 1. `SessionStart`沒有**阻擋/決策控制能力**
 
 ### SessionStart沒有東西可以擋，因為它發生的時機根本沒有「待決定的動作」。
-```
+```text
 SessionStart 觸發
       ↓
 （此刻沒有任何「待決定的動作」存在）
@@ -36,7 +36,7 @@ SessionStart 觸發
 
 ---
 ### 對比「能阻擋」的 event
-```
+```text
 PreToolUse   → 工具「還沒跑」    → 擋得住（不讓它跑）
 Stop         → Claude「想結束」  → 擋得住（不准停，繼續講）
 UserPromptSubmit → 提示「還沒處理」→ 擋得住（丟掉這個提示）
@@ -49,7 +49,7 @@ UserPromptSubmit → 提示「還沒處理」→ 擋得住（丟掉這個提示�
 「注入 context」= 在對話正式開始前，主動把一些背景資訊塞進 Claude 的腦袋，讓它一開口就已經知道這些事，不用你手動打字告訴它。
 最經典的例子就是官方那支 git 狀態注入：
 - 注入的資料只是「餵給 Claude 看」，不改變任何流程、不擋任何動作
-```
+```python
 # session-context.py — session 一開始就跑
 output = {
     "hookSpecificOutput": {

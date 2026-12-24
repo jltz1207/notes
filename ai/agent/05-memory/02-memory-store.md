@@ -55,7 +55,7 @@ memories[0].dict()
 # model to dict, list of object (includes key, value)
 ```
 
-```
+```text
 {'value': {'food_preference': 'I like pizza'},
  'key': 'a754b8c5-e8b7-40ec-834b-c426a9a7c7cc',
  'namespace': ['1', 'memories'],
@@ -75,7 +75,7 @@ memory = in_memory_store.get(namespace_for_memory, key)
 memory.dict()
 ```
 
-```
+```text
 {'value': {'food_preference': 'I like pizza'},
  'key': 'a754b8c5-e8b7-40ec-834b-c426a9a7c7cc',
  'namespace': ['1', 'memories'],

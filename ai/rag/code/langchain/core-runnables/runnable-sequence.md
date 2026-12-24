@@ -16,7 +16,7 @@ chain.invoke({"text": "你好"})        # 'Hello'
 ---
 ## 串接時 In/Out 如何對齊
 
-```
+```text
 prompt              llm                   parser
 Runnable[dict, PromptValue] | Runnable[PromptValue, AIMessage] | Runnable[AIMessage, str]
          ↑IN         OUT↑  ═══════════╪  ↑IN          OUT↑ ════╪ ↑IN        OUT↑

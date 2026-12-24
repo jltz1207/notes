@@ -25,7 +25,7 @@ prompt = ChatPromptTemplate.from_messages([
 
 - **`BasePromptTemplate`** 是所有 Prompt 範本的最高祖先 
 
-![Prompt template 的繼承關係：BasePromptTemplate 底下有 ChatPromptTemplate 和 BaseMessagePromptTemplate；後者再分成 System、Human、AI 三種 message prompt，ChatPromptTemplate 由這三種組成](../images/image31.png)
+![Prompt template 的繼承關係：BasePromptTemplate 底下有 ChatPromptTemplate 和 BaseMessagePromptTemplate；後者再分成 System、Human、AI 三種 message prompt，ChatPromptTemplate 由這三種組成](images/image31.png)
 
 ---
 ## Implementation

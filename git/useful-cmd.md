@@ -14,7 +14,7 @@ related: []
 ---
 ## 在所有 remote branch 搜尋文字
 
-```
+```bash
 git grep "codeTextSplit(string" $(git branch -r | grep -v '\->' | sed 's/^ *//') -- "**/viewStaffSalary.aspx.cs"
 ```
 

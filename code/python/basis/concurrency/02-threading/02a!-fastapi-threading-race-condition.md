@@ -25,7 +25,7 @@ related: ["[[asyncio.to_thread]]", "[[Python asyncio]]", "[[Event Loop vs asynci
 
 **每條連線的完整路徑**
 
-```
+```text
 Client → kernel 分配連線 → 某個 worker process → 該 process 的唯一 event loop → Task
 ```
 
@@ -67,7 +67,7 @@ def deposit_unsafe():
     balance = current + 1
 ```
 
-```
+```text
 時間   thread-1                thread-2                balance
 t0     current = balance (0)                              0
 t1                             current = balance (0)      0
@@ -78,7 +78,7 @@ t4                             balance = 0 + 1            1   ← 少算一次
 
 實測（100 條 thread 各加 1）：
 
-```
+```text
 unsafe balance: 6          ← 幾乎全部互相覆蓋
 safe balance: 100
 ```

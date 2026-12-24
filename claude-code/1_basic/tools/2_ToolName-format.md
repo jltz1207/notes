@@ -24,7 +24,7 @@ related:
     - 把 ToolName 換成真正的 tool 名字
     - 把 specifier 換成該 tool 接受的 parameter
 
-```
+```text
 Bash(npm run *)
 Read(~/secrets/**)
 Edit(/src/**)

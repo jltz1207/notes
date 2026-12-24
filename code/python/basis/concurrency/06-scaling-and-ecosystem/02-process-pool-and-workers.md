@@ -117,7 +117,7 @@ async def handle(n):
 ## 4. Web server 層級：uvicorn workers
 
 - 一個 process 永遠只有一條 main thread
-```
+```text
 Process 1 ── main thread ── event loop ── + anyio threadpool
 Process 2 ── main thread ── event loop ── + anyio threadpool
 Process 3 ── ...

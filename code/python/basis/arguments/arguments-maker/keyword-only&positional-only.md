@@ -9,7 +9,7 @@ class RoutedAgentState(BaseGraphFactory):
         resolver: QueryResolver | None = None
     )
 ```
-```
+```python
 # ✅ 合法 —— 全部用 keyword
 RoutedAgentState.build(router=my_router, resolver=my_resolver)
 

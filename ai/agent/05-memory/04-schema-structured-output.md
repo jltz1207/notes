@@ -223,7 +223,7 @@ class TelegramAndTrustFallPreferences(BaseModel):
 
 Error：
 
-```
+```text
 1 validation error for TelegramAndTrustFallPreferences
 pertinent_user_preferences.communication_preferences.semaphore
   Input should be a valid dictionary or instance of Semaphore [type=model_type, input_value=None, input_type=NoneType]

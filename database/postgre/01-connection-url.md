@@ -57,7 +57,7 @@ related: ["[[psql and pgAdmin]]", "[[asyncpg vs psycopg]]", "[[Stale Singleton C
 
 ### 1.1 格式
 
-```
+```text
 postgresql://[user[:password]@][host][:port][/dbname][?param1=value1&...]
 ```
 
@@ -136,7 +136,7 @@ postgresql://[user[:password]@][host][:port][/dbname][?param1=value1&...]
 ---
 ### 1.2 本機與正式環境的例子
 
-```
+```text
 # 本機
 postgresql://postgres:password@localhost:5432/my_db
 
@@ -526,7 +526,7 @@ SQLAlchemy 2.1.8 各寫法實際選用的 driver：
 
 > **這些 URL 會直接送到 PostgreSQL 嗎**：不會。任何連線 URL（包括 `postgresql://`）都只在 client 端被讀。
 >
-> ```
+> ```text
 > postgresql+psycopg://...   → SQLAlchemy 拆成參數 → psycopg  → libpq        → 網路 → PostgreSQL
 > postgresql+psycopg2://...  → SQLAlchemy 拆成參數 → psycopg2 → libpq        → 網路 → PostgreSQL
 > postgresql+asyncpg://...   → SQLAlchemy 拆成參數 → asyncpg（自己實作協定） → 網路 → PostgreSQL

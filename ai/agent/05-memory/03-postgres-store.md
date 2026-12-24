@@ -89,7 +89,7 @@ with PostgresStore.from_conn_string(DB_URL) as store:
     print("PostgresStore get in same process:", store.get(namespace, "user_memory").value)
 ```
 
-```
+```text
 InMemoryStore get in same process: {'memory': '- Name: Lance\n- Likes: pizza'}
 PostgresStore get in same process: {'memory': '- Name: Lance\n- Likes: pizza'}
 ```
@@ -112,7 +112,7 @@ with PostgresStore.from_conn_string(DB_URL) as store:
     print("search:", [i.key for i in store.search(("memory",))])
 ```
 
-```
+```text
 InMemoryStore get in new process: None
 PostgresStore get in new process: {'namespace': ['memory', '1'], 'key': 'user_memory', 'value': {'memory': '- Name: Lance\n- Likes: pizza'}, 'created_at': '2026-11-06T12:14:10.849313+08:00', 'updated_at': '2026-11-06T12:14:10.849313+08:00'}
 search: ['user_memory']
@@ -160,7 +160,7 @@ with psycopg.connect(sys.argv[1]) as conn:
     print("migrations:", conn.execute("select max(v) from store_migrations").fetchone())
 ```
 
-```
+```text
 PostgreSQL 16.15 on x86_64-pc-linux-gnu
 table: store
 table: store_migrations
@@ -241,7 +241,7 @@ with PostgresStore.from_conn_string(FRESH) as store:
     store.put(("memory", "1"), "user_memory", {"memory": "x"})
 ```
 
-```
+```text
 UndefinedTable : relation "store" does not exist
 ```
 
@@ -277,7 +277,7 @@ with PostgresStore.from_conn_string(DB_URL) as store:
     print("list_namespaces:", store.list_namespaces())
 ```
 
-```
+```text
 value: {'memory': '- Name: Lance\n- Likes: pasta'}
 created_at same: True
 updated_at changed: 2026-11-06 12:14:10.849313+08:00 -> 2026-11-06 12:14:47.389214+08:00
@@ -337,7 +337,7 @@ with psycopg.connect(url, row_factory=dict_row, prepare_threshold=0) as conn:
 
 全新 database 上的 error：
 
-```
+```text
 Failed to apply migration 1.
 Sql=
 -- For faster lookups by prefix
@@ -486,7 +486,7 @@ with ConnectionPool(DB_URL, max_size=10, kwargs=kwargs, open=True) as pool:
 ---
 ### 5.3 實測
 
-```
+```text
 thread 1 | 'Hi, my name is Lance' -> [memory seen] 'No existing memory found.'
   messages in thread 1: 2
 thread 2 | "What's my name?" -> [memory seen] '- Name: Lance'
@@ -497,7 +497,7 @@ checkpoint threads: [{'thread_id': '1'}, {'thread_id': '2'}]
 
 跑完後 database 裡的 table：
 
-```
+```text
 ['checkpoint_blobs', 'checkpoint_migrations', 'checkpoint_writes', 'checkpoints', 'store', 'store_migrations']
 ```
 
@@ -527,7 +527,7 @@ async def main():
 asyncio.run(main())
 ```
 
-```
+```text
 aget: {'memory': '- Name: Lance\n- Likes: pasta'}
 asearch with filter: [(('memory', '1'), 'user_memory')]
 ```

@@ -139,7 +139,7 @@ sequenceDiagram
 > **`repeatable read` 下不會重算**：
 >
 > 同樣的情況，B 拿到鎖後直接失敗（引自官方文件 *13.2.2*，未實測）：
-> ```
+> ```text
 > ERROR:  could not serialize access due to concurrent update
 > ```
 > app 要 rollback，再從頭重試整個 transaction。見 [01-mvcc-and-snapshots.md](01-mvcc-and-snapshots.md) <u>Section 2.3</u>。

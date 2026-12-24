@@ -32,7 +32,7 @@ related:
 
 Skill 不是一個「執行中的程式」，它是**被載入 context 的一段指示文字**。所以流程是：
 
-```
+```text
 Claude 判斷要用 study-plan
   → SKILL.md 內容進入 context
   → Claude 照著做，做到「詢問 goal」這步 → 輸出問題，turn 結束
@@ -66,7 +66,7 @@ Skill 是一個包含 `SKILL.md` 的目錄，`SKILL.md` 由 YAML frontmatter 加
 - 其中 `description` 欄位決定 Claude 何時調用這個 Skill。
 - 所以 description 寫得夠具體、包含觸發詞，是 Skill 好不好用的關鍵，比內文更重要。
 
-```
+```text
 .claude/
 └── skills/                        # 所有 project-level Skill 都放這
     ├── pdf-forms/                 # Skill 1:一個 Skill = 一個資料夾
@@ -132,7 +132,7 @@ Skill 是一個包含 `SKILL.md` 的目錄，`SKILL.md` 由 YAML frontmatter 加
 
 script 執行與否，取決於作者在 `SKILL.md` 裡怎麼寫：
 
-```
+```text
 Run analyze_form.py to extract fields → Claude 判斷該執行時就執行
 ```
 
@@ -154,14 +154,14 @@ Run analyze_form.py to extract fields → Claude 判斷該執行時就執行
 
 **通則**：
 
-```
+```text
 呼叫名 = [plugin 的 name + ":"] + skill 的 name
 ```
 
 ---
 ### 4.2 加不加參數
 
-```
+```text
 加上的例子:
 /study-notes:study-plan 我想學 LangGraph 的 state management，目標是能在 AsistAi 裡重構現有的 graph
 ```

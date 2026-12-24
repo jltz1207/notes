@@ -324,7 +324,7 @@
 
 ## 你現在的位置
 
-```
+```text
 [✓] 技術層面的認知（chunking, hybrid, rerank, routing）
 [~] Eval harness            ← 最大缺口
 [ ] Production 工程          ← 第二大缺口
@@ -335,42 +335,42 @@
 ## 建議路徑
 
 ### Milestone 1：測量能力（2–3 週）★最高優先
-```
+```text
 Golden set（100 條）→ retrieval/generation 分離量測 → failure taxonomy（手工分類 50 個錯誤）→ ablation 框架
 ```
 **驗收**：能用數據回答「rerank 為我的系統帶來多少 recall 提升，代價是多少 ms」
 
 ---
 ### Milestone 2：檢索品質（3–4 週）
-```
+```text
 BM25 手接 → RRF → contextual retrieval → parent-child → 完整 (k, n) 網格掃描
 ```
 **驗收**：recall@5 相對 baseline 提升 > 20%，且每一項提升都有數據歸因
 
 ---
 ### Milestone 3：生成可信度（2 週）
-```
+```text
 Span-level citation → faithfulness 驗證 → 拒答機制 → context 順序優化
 ```
 **驗收**：任何答案都能追溯到來源；無答案問題的拒答率 > 90%
 
 ---
 ### Milestone 4：Production（3–4 週）
-```
+```text
 延遲預算 → 快取層 → 完整 trace → 增量索引 → embedding 版本遷移
 ```
 **驗收**：p95 < 3s；能在不停機下換 embedding model
 
 ---
 ### Milestone 5：Security（1–2 週）
-```
+```text
 Injection 自我測試 → ACL 檢索 → PII 處理 → 稽核日誌
 ```
 **驗收**：自己寫的 10 個 injection payload 全部無效
 
 ---
 ### Milestone 6：進階選修
-```
+```text
 GraphRAG / RAPTOR / embedding fine-tuning / 多模態
 ```
 

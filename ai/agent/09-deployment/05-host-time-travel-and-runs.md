@@ -55,7 +55,7 @@ async for chunk in client.runs.stream(to_fork['metadata']['thread_id'],
 
 問題：建了一個 fork thread、在某個 checkpoint 改了 state，然後用這個新 state 跑 stream，這個 fork thread 的整段歷史會怎樣？
 
-```
+```text
 Original Timeline:  [Step -1] ──▶ [Step 0] ──▶ [Step 1] ──▶ [Step 2 (Fork Point)] ──▶ [Step 3 (Old Future)] ──▶ [Step 4 (Old Future)]
 
 New Forked Timeline:                                      └──▶ [Step 2 + Your New State Changes] ──▶ [Step 3 (New Future Streamed Nodes...)]

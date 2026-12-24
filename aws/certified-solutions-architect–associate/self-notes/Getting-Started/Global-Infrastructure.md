@@ -1,6 +1,6 @@
 # AWS Global Infrastructure：Regions、Availability Zones
 
-對應 slides §1 [Getting Started with AWS](<../../slides/Phase1 - 基礎/[Phase1] - [01 Getting Started with AWS].pdf>)（完整版 p.14–23 = split 檔第 1–10 頁）。
+對應 slides <u>Section 1</u> [Getting Started with AWS](<../../slides/Phase1 - 基礎/[Phase1] - [01 Getting Started with AWS].pdf>)（完整版 p.14–23 = split 檔第 1–10 頁）。
 
 ---
 ## 什麼是 AWS

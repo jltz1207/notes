@@ -38,7 +38,7 @@ thread = await client.threads.create()
 thread
 ```
 
-```
+```text
 {'thread_id': '7f71c0dd-768b-4e53-8349-42bdd10e7caf',
  'created_at': '2024-11-14T19:36:08.459457+00:00',
  'updated_at': '2024-11-14T19:36:08.459457+00:00',
@@ -58,7 +58,7 @@ info = await client.threads.get(thread["thread_id"])
 info
 ```
 
-```
+```text
 {'thread_id': '01dc8ddc 5585 7473 8138 d2158308f3dc',
  'created_at': '2026 06 03T14:23:38.887059100:00',
  'updated_at': '2026-06-03T15:59:56.782696+00:00',
@@ -95,7 +95,7 @@ for m in convert_to_messages(copied_thread_state['values']['messages']):
     m.pretty_print()
 ```
 
-```
+```text
 ================================ Human Message ================================
 
 Give me a summary of all ToDos.
@@ -196,7 +196,7 @@ states = await client.threads.get_history(thread['thread_id'])
 
 Step 0 最舊的歷史（checkpoint 0）是 preflight：
 
-```
+```text
 {'values': {'user_feedback': [], 'messages': []},
  'next': ['__start__'],
  'tasks': [{'id': '0623ca60-e0e1-bf6b-0794-8882da6d26f0',
@@ -226,7 +226,7 @@ thread2_state = await client.threads.get_state(thread2['thread_id'])
 thread2_state
 ```
 
-```
+```text
 {'values': {},
  'next': [],
  'tasks': [],

@@ -47,7 +47,7 @@ walk-up（沿 cwd 往上爬）與 fixed location（寫死的位置）。兩者�
 ### cwd 是什麼
 
 * `cwd` (Current Working Directory) 就是你目前在 Terminal（終端機）打開並執行 Claude Code 的那一個資料夾。
-```
+```text
 如果你在 VS Code 打開了 /Users/alex/projects/my-app 這個資料夾：
 cwd 就會是： /Users/alex/projects/my-app
 ```
@@ -65,7 +65,7 @@ cwd 就會是： /Users/alex/projects/my-app
 
 ##### 只走主幹，不會橫移到旁支
 
-```
+```text
 / (filesystem root)
 └── Users/
     ├── bob/                    <-- 旁支（Side branch）！不在主幹上
@@ -150,7 +150,7 @@ cwd 就會是： /Users/alex/projects/my-app
 
 從 `foo/bar/` 啟動，兩層都有檔案：
 
-```
+```text
 foo/
 ├── CLAUDE.md            ← 第 1
 ├── CLAUDE.local.md      ← 第 2
@@ -179,7 +179,7 @@ Session 啟動時，它會依序檢查以下每一個資料夾裡有沒有 `CLAU
 ---
 ### Soft Weighting 陷阱
 
-```
+```text
 很多人會直覺認為：「如果上層寫了 Indent = 2，但我子目錄想要 Indent = 4，那我只要在子目錄的 CLAUDE.md 寫 Indent = 4 排在後面，LLM 就會聽子目錄的了。」
 ```
 

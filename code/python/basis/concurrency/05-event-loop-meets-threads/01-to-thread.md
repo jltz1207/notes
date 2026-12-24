@@ -80,7 +80,7 @@ asyncio.run(main())
 
 輸出：
 
-```
+```text
 bad:
   tick 1.5      ← ticker waited 1.5s before its first run
   tick 2.0
@@ -302,7 +302,7 @@ asyncio.run(main())
 
 輸出：
 
-```
+```text
 [main] task cancelled
 [thread] slow() finished anyway     ← still runs to completion
 ```

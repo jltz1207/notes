@@ -48,5 +48,5 @@ flowchart LR
 | `vol-new456`（Encrypted） | **ACTIVE** | EC2 重啟後的正式 volume |
 | `vol-old123`（Unencrypted） | **INACTIVE** | 保留作 backup / rollback |
 
-- 切換 root volume 需要先 Stop EC2（見 [EBS.md](EBS.md) §Root Volume vs 其他 Volume）。
+- 切換 root volume 需要先 Stop EC2（見 [EBS.md](EBS.md) <u>Section Root Volume vs 其他 Volume</u>）。
 - Snapshot 之後寫入舊 volume 的資料不會出現在新 volume 裡，所以切換前要停止寫入。（推論：步驟 ① 的 snapshot 只包含建立當下的資料）

@@ -22,7 +22,7 @@ source: https://code.claude.com/docs/en/hooks
 
 先建立畫面。你的 SessionStart hook 就像一個關卡，資料一進一出：
 
-```
+```text
 Claude Code ──(輸入端: 灌一包 JSON)──→ 你的 hook ──(輸出端: 回一包 JSON)──→ Claude Code
              session 怎麼開的等資訊              你想注入的 context 等
 ```
@@ -52,7 +52,7 @@ Claude Code ──(輸入端: 灌一包 JSON)──→ 你的 hook ──(輸出
 
 這是最有用的一個。它告訴你 session 的**啟動情境**，讓你的 hook 能「看情況做不同的事」：
 
-```
+```text
 "startup"  → 全新開一個 session
 "resume"   → 用 --continue / --resume 恢復舊 session
 "clear"    → 清空後重開
@@ -98,7 +98,7 @@ Claude Code ──(輸入端: 灌一包 JSON)──→ 你的 hook ──(輸出
     - 觸發一次帶 `reloadSkills: true` 的 `SessionStart`(但 `SessionStart` 本身通常只在開始/恢復時觸發,不是任意時間點都能手動叫用——這意味著 `reloadSkills` 實務上主要在 `resume`/`fork` 這類「session 重新進場」的時間點有意義,而不是「session 進行中臨時刷新」的通用手段)。
 
 在 SessionStart hook 的 script 裡定義：
-```
+```python
 output = {
     "hookSpecificOutput": {
         "hookEventName": "SessionStart",

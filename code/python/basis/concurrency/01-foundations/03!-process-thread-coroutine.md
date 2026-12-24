@@ -16,7 +16,7 @@ related: ["[[Concurrency vs Parallelism]]", "[[GIL]]", "[[Python asyncio]]", "[[
 
 ---
 ## 1. 結構關係
-```
+```text
 Process A                          Process B
 ├── main thread                    ├── main thread
 ├── worker thread A-1              ├── worker thread B-1

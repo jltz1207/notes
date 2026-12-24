@@ -1,6 +1,6 @@
 # Edges Layer
 
-```
+```text
 src/app/
 ├── ...
 ├── agent/                              # LangGraph Orchestration Layer

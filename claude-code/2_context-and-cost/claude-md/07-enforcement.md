@@ -61,7 +61,7 @@ CLAUDE.md 裡的一行字。**判斷關鍵字：before、after、every。**
 `permissions.deny` 在 client 端阻擋 tools、commands 或 file paths。**這才是阻止 Claude 讀
 `.env` 的東西** — 而不是 CLAUDE.md 裡一句禮貌的請求。
 
-```
+```jsonc
 // .claude/settings.json
 {
   "permissions": {
@@ -83,7 +83,7 @@ CLAUDE.md 裡的一行字。**判斷關鍵字：before、after、every。**
 
 - 它仍然是 guidance,不是 enforcement。system prompt 一樣是文字
 
-```
+```bash
 claude --append-system-prompt "回應一律使用繁體中文,不要用簡體。"
 ```
 
@@ -91,7 +91,7 @@ claude --append-system-prompt "回應一律使用繁體中文,不要用簡體。
 ## Managed CLAUDE.md vs managed settings
 
 ### Managed 是什麼?
-```
+```text
 Managed 是 IT/資安部門透過 MDM、Group Policy、Ansible 推到全公司每台機器的設定,個人無法覆蓋
 - Windows: C:\Program Files\ClaudeCode\CLAUDE.md
 - C:\Program Files\ClaudeCode\managed-settings.json

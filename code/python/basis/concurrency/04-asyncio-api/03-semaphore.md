@@ -147,7 +147,7 @@ asyncio.run(main())
 
 輸出：
 
-```
+```text
 no limit       peak=50  time=0.5s  results[:3]=['r0', 'r1', 'r2']
 Semaphore(10)  peak=10  time=2.5s  results[:3]=['r0', 'r1', 'r2']
 ```

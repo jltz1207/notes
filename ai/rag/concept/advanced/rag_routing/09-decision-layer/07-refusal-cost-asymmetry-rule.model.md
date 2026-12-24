@@ -20,7 +20,7 @@ last_reviewed: 2026-08-07
 
 規則:`OUT_OF_SCOPE` 的判定門檻應該設得比其他類別的判定門檻更高:
 
-```
+```text
 confidence(OUT_OF_SCOPE) > threshold_refuse   才真的拒答
 threshold_refuse > threshold_normal_route     (拒答門檻 > 一般路由門檻)
 ```

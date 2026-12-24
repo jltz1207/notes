@@ -78,7 +78,7 @@ for snapshot in graph.get_state_history(config):
     print("---")
 ```
 
-```
+```text
 {'log': 'Log 1[added][added][added][added][added]', 'ans': 7}
 {'step': 26, 'source': 'loop', 'parents': {}}
 ---

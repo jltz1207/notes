@@ -155,7 +155,7 @@ Collection 設 `space="cosine"`（用 cosine 算距離）
 
 > **Distance 和 similarity 怎麼換算**：
 >
-> ```
+> ```text
 > cosine distance = 1 − cosine similarity
 > ```
 >
@@ -186,7 +186,7 @@ Collection 設 `space="cosine"`（用 cosine 算距離）
 >
 > 用 2 維算一次（示意，未實測）：
 >
-> ```
+> ```text
 > a = (0, 0)
 > b = (3, 4)
 >
@@ -246,7 +246,7 @@ Ingestion、indexing、query **全部用同一個 model**（同一個 tokenizer�
 
 實測：用 1536 維的 vector 去查 384 維的 collection：
 
-```
+```text
 query with 1536-dim vector -> InvalidArgumentError: Collection expecting embedding with dimension of 384, got 1536
 ```
 

@@ -1,6 +1,6 @@
 # EC2 基礎：配置選項、User Data、Stop vs Terminate
 
-對應 slides §3 [EC2 – Basics](<../../../slides/Phase2 - Compute 與 Storage 核心/[Phase2] - [03 EC2 – Basics].pdf>)（完整版 p.41–77 = split 檔第 1–37 頁）。
+對應 slides <u>Section 3</u> [EC2 – Basics](<../../../slides/Phase2 - Compute 與 Storage 核心/[Phase2] - [03 EC2 – Basics].pdf>)（完整版 p.41–77 = split 檔第 1–37 頁）。
 
 ---
 ## Amazon EC2 是什麼
@@ -37,7 +37,7 @@
 - **權限**：以 **Root user** 權限執行，可以修改系統配置。
 - **架構集成**：大規模部署時，User Data 通常放在 **Auto Scaling Group** 的 **Launch Template** 內，確保所有自動生成的 instance 完成相同的初始化。
 
-AMI 和 User Data 的分工見 [../Instance-Storage/AMI.md](../Instance-Storage/AMI.md) §AMI vs User Data。
+AMI 和 User Data 的分工見 [../Instance-Storage/AMI.md](../Instance-Storage/AMI.md) <u>Section AMI vs User Data</u>。
 
 ---
 ## Stop vs Terminate

@@ -153,7 +153,7 @@ Pillar 4、5 不直接關於「parallel」，而是關於 **validation 的可靠
 - 講者說不是每次都需要 Claude + Codex 雙重 review，但想徹底一點時很有用。目標是**讓 agent 盡量處理掉 validation**，輪到人 review 時要處理的東西就更少。
 
 >下載指南
->>```
+>>```text
 >>/plugin marketplace add openai/codex-plugin-cc
 >>/plugin install codex@openai-codex
 >>/reload-plugins

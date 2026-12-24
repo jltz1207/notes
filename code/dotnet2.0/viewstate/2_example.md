@@ -56,7 +56,7 @@ lblBalance.ViewState["Text"] = "12.5";
 
 **Server 端：**
 
-```
+```text
 new Page()
   ↓
 IsPostBack = false（request 裡沒有 __VIEWSTATE）
@@ -97,7 +97,7 @@ Render
 ## Request 2：Server 收到 POST
 
 **此刻 server 手上只有這三筆資料**，
-```
+```text
 __VIEWSTATE=/wEPDwUJODU0...     ← hidden input，合格
 txtReason=發燒                   ← text input，合格（value 是使用者打的新值）
 btnSubmit=送出                   ← 被按下的 submit，合格
@@ -105,7 +105,7 @@ btnSubmit=送出                   ← 被按下的 submit，合格
 
 和一個全新的、空白的 Page 物件。
 
-```
+```text
 new Page()
   → lblBalance.Text 現在是 ""（空的，預設值）
   → txtReason.Text 現在是 ""
@@ -116,14 +116,14 @@ new Page()
 ---
 ### 步驟 1：判斷 IsPostBack
 
-```
+```text
 request 裡有 __VIEWSTATE → IsPostBack = true
 ```
 
 ---
 ### 步驟 2：LoadViewState
 
-```
+```text
 取出 __VIEWSTATE 的值
   → Base64 解碼
   → 反序列化
@@ -134,7 +134,7 @@ request 裡有 __VIEWSTATE → IsPostBack = true
 ---
 ### 步驟 3：LoadPostData
 
-```
+```text
 掃描 Request.Form 的每一筆
   → "txtReason" = "發燒"
   → 找到 ID 為 txtReason 的控制項
@@ -144,7 +144,7 @@ request 裡有 __VIEWSTATE → IsPostBack = true
 ---
 ### 步驟 4：Page_Load
 
-```
+```text
 IsPostBack = true → 跳過 if 區塊，不重設 lblBalance
 ```
 
@@ -153,7 +153,7 @@ IsPostBack = true → 跳過 if 區塊，不重設 lblBalance
 ---
 ### 步驟 5：btnSubmit_Click
 
-```
+```text
 lblBalance.Text → "12.5"   （來自通道 A）
 txtReason.Text  → "發燒"   （來自通道 B）
 ```

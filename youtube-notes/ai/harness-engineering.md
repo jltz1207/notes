@@ -81,7 +81,7 @@ status: draft
 ---
 ### 公式
 
-```
+```text
 Harness = Agent − Model
 ```
 

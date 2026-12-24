@@ -7,7 +7,7 @@
 
 ### 流程
 
-```
+```text
 [ Your App ] ─( 1. Primary Model Call )──→ [ API Server ]
       ▲                                            |
       |                                    (Takes too long / 429 Error)
@@ -83,7 +83,7 @@ class LLMFactory():
 **`abatch()`（非同步）**：用 non-blocking 的 `asyncio` coroutine。
 - 處理大量 I/O-bound 的 task（例如呼叫 LLM API）時，記憶體和系統資源的用量明顯較少。
 
-```
+```text
 Thread Timeline (Single Event Loop Thread)
 --------------------------------------------------------------
 [Task 1: Send Request] → [Yield Control]

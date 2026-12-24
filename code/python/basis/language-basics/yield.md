@@ -16,7 +16,7 @@
    gen_values()
    ```
 
-   ```
+   ```text
    <generator object gen_values at 0x790bb5e90ca0>
    ```
 
@@ -37,7 +37,7 @@
 	print(next(gen_values_obj))
 	```
 
-	```
+	```text
 	1
 	2
 	3
@@ -141,7 +141,7 @@ print(next(zen))
 
 - zen 是一個 generator（如上面賦值之後）
 
-  ```
+  ```text
   <generator object fetch_lines at 0x0000027551D1CF90>
   ```
 

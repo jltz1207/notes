@@ -233,7 +233,7 @@ flowchart TB
 
 實測（FastAPI 0.141.1、uvicorn 0.53.0、uvloop、`--workers 2`；同時打 100 次呼叫 `to_thread` 的 `async def` endpoint，以及 20 次 `def` endpoint）：
 
-```
+```text
 50 × to_thread：loop 在 pid 38608 的 MainThread → fn 跑在 ThreadPoolExecutor-0_N，同一個 pid
 50 × to_thread：loop 在 pid 38609 的 MainThread → fn 跑在 ThreadPoolExecutor-0_N，同一個 pid
 10 × def：pid 38608 的 AnyIO worker thread
@@ -245,7 +245,7 @@ flowchart TB
 ---
 ### 總量估算
 
-```
+```text
 blocking 用的 thread 上限 ≈ worker 數 × (40 + min(32, cpu_count + 4))
 ```
 

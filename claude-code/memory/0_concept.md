@@ -33,7 +33,7 @@ Auto memory 本身（誰寫、200 行上限、開關）見 [05-auto-memory.md](.
 
 Claude Code 在 `~/.claude/projects/` 底下為每個專案開一個資料夾，transcript 和 memory 都放這裡：
 
-```
+```text
 <home>\.claude\projects\
 ├── C--Users-jthlee-Documents-Jason-codespace-dev-AsistAi\
 │   ├── <session>.jsonl                     ← transcript

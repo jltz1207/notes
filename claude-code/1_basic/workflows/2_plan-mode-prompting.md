@@ -30,7 +30,7 @@ related:
 ---
 ## 2. 例子：AI Hook Lab 的 prompt
 
-```
+```text
 我要做一个真实可用的AI文案网页App,叫AI Hook Lab。
 
 功能:用户输入一个主题,选择平台和内容类型,AI一次生成10个不同风格的爆款开头hook。每个结果包含:

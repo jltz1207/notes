@@ -87,7 +87,7 @@ print("max_connections:", a.execute("SHOW max_connections").fetchone()[0])
 
 實測輸出：
 
-```
+```text
 a pid: 43311
 b pid: 43312
 a tz: UTC
@@ -103,7 +103,7 @@ max_connections: 100
 
 開 3 條 connection 後查 OS process（postmaster 的 PID 是 `43290`）：
 
-```
+```text
     PID    PPID CMD
   43531   43290 postgres: postgres postgres 127.0.0.1(43156) idle in transaction
   43532   43290 postgres: postgres postgres 127.0.0.1(43166) idle in transaction

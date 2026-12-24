@@ -39,7 +39,7 @@ $ langgraph build -t my-image
 
 LangGraph CLI 讀取專案目錄裡的設定檔（通常是 `langgraph.json`），執行一個多步驟的 build 自動化 pipeline：
 
-```
+```text
     [ Your Code Directory ]
    (langgraph.json + graphs + code)
               |
@@ -136,7 +136,7 @@ graph = builder.compile()
 
 條件一，安裝 package：
 
-```
+```text
 langgraph-checkpoint-redis>=0.1.0
 redis>=5.0.0
 ```
@@ -167,14 +167,14 @@ graph = builder.compile(checkpointer=production_checkpointer, store=your_postgre
 
 條件一，安裝 package：
 
-```
+```text
 langgraph-checkpoint-postgres>=0.1.0
 psycopg[binary]>=3.1.0
 ```
 
 條件二，環境變數：
 
-```
+```text
 -e DATABASE_URI="postgresql://postgres:password@localhost:5432/my_agent_db"
 ```
 
@@ -209,7 +209,7 @@ graph = builder.compile(
 
 `langgraph build` 會建立一個 Docker image：
 
-```
+```text
 [ Your Python File ]  ──▶  langgraph build  ──▶  [ Docker Image ]
    (The Blueprint)                                (The Complete Factory)
                                                    Contains:
@@ -222,7 +222,7 @@ graph = builder.compile(
 - image 裡內建的 server 引擎被明確設計成會讀取它所在機器的環境變數。
 - 用 `docker run` 啟動 image、並提供 `-e REDIS_URI="..."` 和 `-e DATABASE_URI="..."` 時，image 裡的 server 引擎醒來後，執行的啟動流程如下：
 
-```
+```text
 Docker Container Starts
         |
         ▼

@@ -79,7 +79,7 @@ flowchart LR
 ---
 ### 0.3 實測：repo 裡是兩組檔案
 
-```
+```text
 sentence-transformers/all-MiniLM-L6-v2
   tokenizer files: ['special_tokens_map.json', 'tokenizer.json', 'tokenizer_config.json', 'vocab.txt']
   weight files   : ['model.safetensors', 'pytorch_model.bin']
@@ -159,7 +159,7 @@ flowchart LR
 
 ` NullPointerException` 在 cl100k 是 1 個 token，ID `57950`；MiniLM 的 vocab 只有 30,522 個：
 
-```
+```text
 cl100k ids: [57950]  MiniLM vocab size: 30522
 ERROR: IndexError index out of range in self
 ```
@@ -214,7 +214,7 @@ client.embeddings.create(
 
 實測：把 HTTP client 換成假的，攔截這三次呼叫實際送出的 request body（**沒有真的送出**）：
 
-```
+```text
 A url : POST https://api.openai.com/v1/embeddings
 A body: {'model': 'text-embedding-3-small', 'input': "I'm debugging Java", 'encoding_format': 'base64'}
 tiktoken encoding: cl100k_base [40, 2846, 28803, 8102]
@@ -299,7 +299,7 @@ sequenceDiagram
 
 攔截到的請求：
 
-```
+```text
 POST https://api-inference.huggingface.co/pipeline/feature-extraction/sentence-transformers/all-MiniLM-L6-v2
 body: {'inputs': ["I'm debugging Java"], 'options': {'wait_for_model': True}}
 ```

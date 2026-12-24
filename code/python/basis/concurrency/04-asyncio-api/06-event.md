@@ -48,7 +48,7 @@ ev.set()
 
 兩者都在 200 ms 時上傳 `doc-A`，實測：
 
-```
+```text
   202 ms upload: doc-A queued
  1001 ms polling worker: picked doc-A
   201 ms upload: doc-A queued, ev.set()
@@ -98,7 +98,7 @@ async def main():
     await ev.wait()                # already set
 ```
 
-```
+```text
     0 ms A: waiting
     0 ms B: waiting
  1007 ms main: set()
@@ -152,7 +152,7 @@ with contextlib.suppress(TimeoutError):            # ④ timeout is normal, not 
 
 timeout 設 1 秒，實測：
 
-```
+```text
  1007 ms case 1 (nobody sets): TimeoutError
  1222 ms case 2 (set after 0.2 s): returned after 215 ms
  1222 ms case 3 (already set): returned after 0 ms
@@ -177,7 +177,7 @@ with contextlib.suppress(TimeoutError):
         await ev.wait()
 ```
 
-```
+```text
  1723 ms asyncio.timeout(0.5) + ev.wait(): gave up after 501 ms
 ```
 
@@ -197,7 +197,7 @@ while True:
 
 用 app 真正的 worker class、把 DB 換成記憶體 dict、poll interval 改成 1 秒實測（Python 3.12.13），節錄：
 
-```
+```text
    516 ms  [upload  ] INSERT doc-A PENDING, commit
    517 ms  [upload  ] notify_ingestion_worker() -> return 202      # _wake.set()
    532 ms  [worker  ] claim_next -> doc-A PENDING -> PROCESSING

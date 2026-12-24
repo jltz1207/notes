@@ -61,7 +61,7 @@ flowchart LR
 >
 > 實測：開 100 條只在等待的 Python thread：
 >
-> ```
+> ```text
 > 100 idle threads: VmSize +7203 MB, VmRSS +2.7 MB
 > ```
 >
@@ -134,7 +134,7 @@ pip install "sqlalchemy[asyncio]" "psycopg[binary]"
 
 實測：SQLAlchemy 2.1.8 只裝 `sqlalchemy` 本體就 `import sqlalchemy.ext.asyncio`，會得到：
 
-```
+```text
 ImportError: The SQLAlchemy asyncio module requires that the Python 'greenlet' library is installed.
 In order to ensure this dependency is available, use the 'sqlalchemy[asyncio]' install target:
 'pip install sqlalchemy[asyncio]'
@@ -181,14 +181,14 @@ user_res, kb_res = await asyncio.gather(user_task, kb_task)   # ❌
 
 實測（SQLite + aiosqlite，SQL 改成 `SELECT 'user 42'`、`SELECT 'kb 7'`）：
 
-```
+```text
 same session  -> InvalidRequestError - This session is provisioning a new connection;
                  concurrent operations are not permitted
 ```
 
 而且離開 `async with SessionLocal() as session:` 時，`close()` 也會失敗：
 
-```
+```text
 sqlalchemy.exc.IllegalStateChangeError: Method 'close()' can't be called here;
 method '_connection_for_bind()' is already in progress ...
 ```
@@ -233,7 +233,7 @@ user, kb = await asyncio.gather(fetch_user(42), fetch_kb(7))
 
 實測（SQLite，結構相同，SQL 換成常數）：
 
-```
+```text
 separate sessions -> OK ['user 42', 'kb 7']
 ```
 

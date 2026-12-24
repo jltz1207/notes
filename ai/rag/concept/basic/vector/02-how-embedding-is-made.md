@@ -90,7 +90,7 @@ Tokenizer 把一句話變成 token ID 要走 4 步。以下是 B 句 `I'm debugg
 - 這個 tokenizer 的 `do_lower_case=True`，所以 `Java` 變成 `java`。
 - 只改字元，不切開。
 
-```
+```text
 normalizer    : i'm debugging java
 ```
 
@@ -101,7 +101,7 @@ normalizer    : i'm debugging java
 - `debugging` 這時還是完整的一段，也還沒有 ID。
 - 結果是 5 段字串。
 
-```
+```text
 pre_tokenizer : ['i', "'", 'm', 'debugging', 'java']
 ```
 
@@ -122,7 +122,7 @@ pre_tokenizer : ['i', "'", 'm', 'debugging', 'java']
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | ID | 1045 | 1005 | 1049 | 2139 | 8569 | 12588 | 9262 |
 
-```
+```text
 model.tokenize("debugging") -> [('de', 2139), ('##bu', 8569), ('##gging', 12588)]
 no special    : ['i', "'", 'm', 'de', '##bu', '##gging', 'java']
                 [1045, 1005, 1049, 2139, 8569, 12588, 9262]
@@ -138,7 +138,7 @@ no special    : ['i', "'", 'm', 'de', '##bu', '##gging', 'java']
 >
 > 實測逐步查 vocab：
 >
-> ```
+> ```text
 > try debugging   miss
 > try debuggin    miss
 > try debuggi     miss
@@ -185,7 +185,7 @@ no special    : ['i', "'", 'm', 'de', '##bu', '##gging', 'java']
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | ID | **101** | 1045 | 1005 | 1049 | 2139 | 8569 | 12588 | 9262 | **102** |
 
-```
+```text
 with special  : ['[CLS]', 'i', "'", 'm', 'de', '##bu', '##gging', 'java', '[SEP]']
                 [101, 1045, 1005, 1049, 2139, 8569, 12588, 9262, 102]
 post_processor: TemplateProcessing(single=[CLS] $A [SEP], pair=[CLS] $A [SEP] $B [SEP], ...)
@@ -200,7 +200,7 @@ post_processor: TemplateProcessing(single=[CLS] $A [SEP], pair=[CLS] $A [SEP] $B
 >
 > 一句話時 `[SEP]` 只出現在結尾（<u>Section 1.2</u>）。兩句話一起輸入時會出現兩次，實測把 A、B 當成一對 encode：
 >
-> ```
+> ```text
 > tokens  : [CLS] i ' m drinking a hot java [SEP] i ' m de ##bu ##gging java [SEP]
 > ids     : 101 1045 1005 1049 5948 1037 2980 9262 102 1045 1005 1049 2139 8569 12588 9262 102
 > type_ids: 0   0    0    0    0    0    0    0    0   1    1    1    1    1    1     1    1
@@ -247,7 +247,7 @@ post_processor: TemplateProcessing(single=[CLS] $A [SEP], pair=[CLS] $A [SEP] $B
 ---
 ### 2.2 實測
 
-```
+```text
 word_embeddings shape: (30522, 384)
 id of 'java': 9262
 first 5 dims of row 'java': [0.0164, -0.092, 0.0013, -0.0003, -0.1965]
@@ -290,7 +290,7 @@ first 5 dims of row 'java': [0.0164, -0.092, 0.0013, -0.0003, -0.1965]
 
 實測 `model.embeddings`：
 
-```
+```text
 BertEmbeddings(
   (word_embeddings): Embedding(30522, 384, padding_idx=0)
   (position_embeddings): Embedding(512, 384)
@@ -411,7 +411,7 @@ flowchart LR
 - **為什麼取平均**：每個 token 都對最後的「味道」有貢獻。如果一句話大部分 token 都偏向「技術」，平均之後整句也會被拉到技術那一區。
 - 實測 `all-MiniLM-L6-v2` 的設定：
 
-```
+```text
 modules: ['Transformer', 'Pooling', 'Normalize']
 pooling config: {'embedding_dimension': 384, 'pooling_mode': 'mean', 'include_prompt': True}
 ```

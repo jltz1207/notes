@@ -10,7 +10,7 @@ Context Retrieval
 
 Hybrid search + reranking
 
-```
+```text
 [User Query] ──┬──> [Dense Vector Search]  ─┐
                └──> [Sparse BM25 Search]   ─┴──> [Reciprocal Rank Fusion] ──> [Reranker Model] ──> [Top Contexts]
 ```
@@ -90,7 +90,7 @@ Vector database（例如 Pinecone、Weaviate、Qdrant、PGVector）不是全部�
 2. **動態調整 top-K：**
    - 依文件數調整取回的 vector 數（K），例如單一文件 K = 5，10 份文件共 K = 20。
 
-```
+```text
 [User Toggles Docs]
       |
       ▼
@@ -140,7 +140,7 @@ Query transformation：**Query rewriting 與 HyDE（Hypothetical Document Embedd
 ---
 # architect
 
-```
+```text
 [ Document Uploaded ]
           |
     ┌─────┴─────┐

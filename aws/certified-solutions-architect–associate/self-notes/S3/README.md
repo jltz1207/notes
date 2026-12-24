@@ -1,6 +1,6 @@
 # S3 — Index
 
-對應 slides [§10 Amazon S3](<../../slides/Phase4 - S3 與 Content Delivery/[Phase4] - [10 Amazon S3].pdf>)、[§11 S3 – Advanced](<../../slides/Phase4 - S3 與 Content Delivery/[Phase4] - [11 S3 – Advanced].pdf>)、[§12 S3 – Security](<../../slides/Phase4 - S3 與 Content Delivery/[Phase4] - [12 S3 – Security].pdf>)。
+對應 slides [<u>Section 10</u> Amazon S3](<../../slides/Phase4 - S3 與 Content Delivery/[Phase4] - [10 Amazon S3].pdf>)、[<u>Section 11</u> S3 – Advanced](<../../slides/Phase4 - S3 與 Content Delivery/[Phase4] - [11 S3 – Advanced].pdf>)、[<u>Section 12</u> S3 – Security](<../../slides/Phase4 - S3 與 Content Delivery/[Phase4] - [12 S3 – Security].pdf>)。
 
 檔名的數字是閱讀次序。只想看懂 AsistAI 的部署，看 01–03 就夠。
 
@@ -21,4 +21,4 @@
 - [07-Sharing-and-Protection.md](07-Sharing-and-Protection.md) — Pre-signed URL、Object Lock、Access Points、access logs
 - [08-Events-and-Performance.md](08-Events-and-Performance.md) — Event notifications、multipart upload、Transfer Acceleration、每秒 request 上限、Batch Operations、Storage Lens、Requester Pays
 
-待補（另開筆記）：slides §14 Storage Extras（Snowball、FSx、Storage Gateway）
+待補（另開筆記）：slides <u>Section 14</u> Storage Extras（Snowball、FSx、Storage Gateway）

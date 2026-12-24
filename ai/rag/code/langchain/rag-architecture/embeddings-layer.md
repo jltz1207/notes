@@ -2,7 +2,7 @@
 
 ## Embeddings Layer
 
-```
+```text
 rag/                                    # LangChain LCEL pipeline
 ├── pipeline.py                         # composed LCEL chain (the "|" pipeline)
 ├── retriever.py                        # wraps ChromaDB as a LangChain retriever

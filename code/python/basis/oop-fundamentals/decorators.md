@@ -283,7 +283,7 @@ client.timeout = -5     # CRASHES safely with: ValueError: Timeout must be a pos
 ---
 ## 例子（maxsize=20）
 
-```
+```text
 [ Mechanic / App Code ]            [ Tool Rack / @lru_cache(maxsize=20) ]            [ Vault / Heavy Source ]
 
 -- 1. GetTool("10mm Wrench") ----------------->
@@ -378,7 +378,7 @@ t2.join()
 print(f"\nFinal Value in Database: {shared_database_value}")
 ```
 
-```
+```text
 [Thread-1] Read cached value: 0
 [Thread-2] Read cached value: 0   <--- CACHE HIT! Thread-2 gets the exact same 0.
 [Thread-1] Saved new value: 1
@@ -404,8 +404,7 @@ Final Value in Database: 1
 
 Cache 的最終目標是高的 **hit rate**：在 cache 裡找到需要的東西，不用重算或查 database 的比例。
 
----
-### ![Cache size 與 hit rate 的折線圖：size 16 時約 75%，到 128 時約 96%，之後加到 1024 只升到約 99%](../images/image76.png)
+![Cache size 與 hit rate 的折線圖：size 16 時約 75%，到 128 時約 96%，之後加到 1024 只升到約 99%](images/image76.png)
 
 `maxsize` 太小（例如 `1`）：
 - 可能出現 **cache thrashing**。

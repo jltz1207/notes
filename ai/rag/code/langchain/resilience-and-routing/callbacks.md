@@ -11,7 +11,7 @@ Callback 是綁在執行 pipeline 上的 **event listener（同步或非同步�
 ---
 ## Event Lifecycle
 
-```
+```text
 [ Your App ]
   |
   1. Calls model.invoke()

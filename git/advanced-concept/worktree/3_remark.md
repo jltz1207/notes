@@ -32,7 +32,7 @@ related:
 ---
 ## 錯誤 #2：手動搬移 main worktree 後，`worktree move` 失敗
 
-```
+```text
 fatal: validation failed, cannot move working tree:
 '.../Jason-storage/demo-web/proj-main/.git' does not exist
 ```
@@ -55,7 +55,7 @@ git worktree move proj-main ../proj-main
 
 `-b main-branch ... master` 的 `master` 只是**起點**，意思是「新 branch 從 master 當時的那個 commit 開始」。建立之後，`main-branch` 就是一條**獨立的 branch**，跟 `master`、`main` 是平行的關係，沒有誰包含誰：
 
-```
+```text
 .git 裡的 branch 清單（所有 worktree 共用）：
   master       → C1
   main         → C1 或其他 commit
@@ -69,7 +69,7 @@ git worktree move proj-main ../proj-main
 
 每個 worktree 的 checkout 是**各自獨立**的。你在 `demo-web` 從 `master` 切到 `main`，只改變 `demo-web` 這張桌子，`proj-main` 那張桌子完全不受影響：
 
-```
+```text
 操作前：
   demo-web/   → master
   proj-main/  → main-branch
@@ -86,7 +86,7 @@ git worktree move proj-main ../proj-main
 
 未 commit 的改動只屬於它所在的 worktree 資料夾。SourceTree 的每個分頁只顯示**該分頁資料夾**的狀態：
 
-```
+```text
 demo-web 分頁              → 看不到 proj-main 的改動
 舊路徑 proj-main 分頁      → 資料夾已搬走，分頁失效
 demo-web\proj-main 分頁    → ✓ 看得到

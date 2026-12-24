@@ -41,7 +41,7 @@ t1.join()                        # block main thread until t1 finishes
 t2.join()
 ```
 
-```
+```text
 A start on Thread-1 (worker)
 B start on my-worker
 main continues

@@ -32,7 +32,7 @@ source: https://code.claude.com/docs/en/memory
 ---
 ### 1 · 到底有沒有載入？
 
-```
+```text
 /context
 ```
 
@@ -49,7 +49,7 @@ path-scoped rule？你啟動的目錄是不是剛好跳過了它（`01`）？你
 ---
 ### 3 · 打開來看
 
-```
+```text
 /memory
 ```
 
@@ -62,7 +62,7 @@ VS Code 這類 GUI 編輯器會另開視窗，你可以繼續使用 session；Vi
 ---
 ### 4 · 取得完整載入軌跡
 
-```
+```text
 InstructionsLoaded hook
 ```
 
@@ -120,7 +120,7 @@ CLAUDE.md **不論多長都會完整載入**，但超過約 200 行會消耗更�
 2. **精簡。** 砍掉任何 Claude 能從 codebase 推導出來的內容。
 3. **Imports（`03`）** — 只有整理效果，**不省** context。
 
-```
+```text
 /doctor
 ```
 

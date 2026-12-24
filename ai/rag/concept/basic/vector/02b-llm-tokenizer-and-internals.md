@@ -47,7 +47,7 @@ sequenceDiagram
 ---
 ### 1.2 實測：同一句在 LLM 的 tokenizer
 
-```
+```text
 Qwen/Qwen2.5-0.5B-Instruct
   tokenizer files: ['merges.txt', 'tokenizer.json', 'tokenizer_config.json']
   weight files   : ['model.safetensors']
@@ -108,7 +108,7 @@ flowchart TB
 ---
 ### 2.3 實測：兩個 model 的 `config.json`
 
-```
+```text
 Qwen/Qwen2.5-0.5B-Instruct {'architectures': ['Qwen2ForCausalLM'], 'vocab_size': 151936, 'hidden_size': 896, 'num_hidden_layers': 24, 'tie_word_embeddings': True}
 sentence-transformers/all-MiniLM-L6-v2 {'architectures': ['BertModel'], 'vocab_size': 30522, 'hidden_size': 384, 'num_hidden_layers': 6, 'tie_word_embeddings': None}
 ```
@@ -195,7 +195,7 @@ flowchart TB
 | `I'm debugging Java` | 9 | 4 |
 | 一段 RAG prompt（見下方） | 26 | 22 |
 
-```
+```text
 Context:
 I'm drinking a hot Java
 I'm debugging Java

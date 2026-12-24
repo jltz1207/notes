@@ -1,6 +1,6 @@
 # Graphs Layer
 
-```
+```text
 src/app/
 ├── ...
 ├── agent/                              # LangGraph Orchestration Layer
@@ -43,7 +43,7 @@ src/app/
 
 ---
 
-```
+```text
 [Adaptive RAG]  START → Query Classifier → (KB Search OR Web Search OR Direct Answer) → END
 
 [CRAG]          START → KB Search → Relevance Grader ──→ [Sufficient] → Generate → END

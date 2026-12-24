@@ -5,7 +5,7 @@
 ---
 ## 繼承鏈
 
-```
+```text
 pydantic.BaseModel
    └─ Serializable                    # to_json / lc_id / lc_secrets
         └─ RunnableSerializable ──── Runnable[In, Out]   # invoke / | / batch

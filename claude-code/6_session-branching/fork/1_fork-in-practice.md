@@ -52,7 +52,7 @@ flowchart TD
 ---
 ### Directive 範本
 
-```
+```text
 /fork 請 /video-to-transcript day9, day10 的video。只處理 day9、day10 的檔案，不要動其他日子的檔案。執行前先確認 python 的路徑。
 ```
 

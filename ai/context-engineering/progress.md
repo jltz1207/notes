@@ -79,7 +79,7 @@ flowchart LR
 | Token counting（官方 tokenizer、input/output 上限） | [01-token-counting.md](02-api-cost-and-limits/01-token-counting.md) | `usage_metadata` 與 token budget 已有筆記，這篇只補送出前用官方 token counting API 精確計數、各模型 input / output 上限 |
 | Prompt caching（前綴規則、cache 斷點、TTL、prompt 結構設計） | 不另寫 | 已有完整筆記，見下表 |
 | Latency 組成（prefill / TTFT 與 decode） | [02-latency.md](02-api-cost-and-limits/02-latency.md) | 既有筆記只有 TTFT vs throughput 的定義，這篇補 prefill（決定 TTFT）與 decode（決定吐字速度） |
-| 應用程式的 context 控制（預算、`trim_messages`、`token_counter`、結束原因、壓縮時機） | [03-context-budget-in-apps.md](02-api-cost-and-limits/03-context-budget-in-apps.md) | 既有的 [01-context-window-management.md](../rag/concept/advanced/rag_techniques/production-patterns/01-context-window-management.md) 只講 RAG 的三層策略與分配比例（未實測）。這篇用 LangChain 從 app 角度串起整個流程，並實測 counter 誤差與前綴穩定度（2026-10-26 新增，沒有跑模型，只用 Qwen tokenizer 計數）。2026-10-28：<u>Section 6</u> 改用 LangChain `SummarizationMiddleware`（`create_agent` + fake model 實測），ACME 對話重建、全篇數字重測；腳本在 `02-api-cost-and-limits/scripts/03-context-budget/` |
+| 應用程式的 context 控制（預算、`trim_messages`、`token_counter`、結束原因、壓縮時機） | [03-context-budget-in-apps.md](02-api-cost-and-limits/03-context-budget-in-apps.md) | 既有的 [01-context-window-management.md](../rag/concept/advanced/rag_techniques/production-patterns/01-context-window-management.md) 只講 RAG 的三層策略與分配比例（未實測）。這篇用 LangChain 從 app 角度串起整個流程，並實測 counter 誤差與前綴穩定度（2026-10-26 新增，沒有跑模型，只用 Qwen tokenizer 計數）。2026-10-28：該篇的 <u>Section 6</u> 改用 LangChain `SummarizationMiddleware`（`create_agent` + fake model 實測），ACME 對話重建、全篇數字重測；腳本在 `02-api-cost-and-limits/scripts/03-context-budget/` |
 
 **相關的既有筆記**
 

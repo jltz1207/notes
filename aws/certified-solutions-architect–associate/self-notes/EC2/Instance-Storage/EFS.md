@@ -3,7 +3,7 @@
 ## 是什麼
 
 - 給多台 EC2 instances 共用的**共享資料夾**（類似企業內部的 NAS，或可以讓多台電腦同時同步讀寫的 Google Drive / OneDrive）。
-- EFS 有自己的 ENI（即 Mount Target，見下面 §Mount Target）。
+- EFS 有自己的 ENI（即 Mount Target，見下面 <u>Section Mount Target</u>）。
 
 ```mermaid
 flowchart TD

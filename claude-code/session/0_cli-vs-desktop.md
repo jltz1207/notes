@@ -51,7 +51,7 @@ flowchart LR
 ---
 ### 2.2 整體目錄結構
 
-```
+```text
 <home>\
 ├── .claude\                                   ← CLI 和 desktop 共用，所有 Claude 帳號共用
 │   ├── CLAUDE.md

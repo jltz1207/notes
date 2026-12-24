@@ -160,7 +160,7 @@ docker run -d --restart unless-stopped nginx
 > - 你打的 `docker run`、`docker stop` 只是 client，負責把指令轉成 API request 送給 daemon。
 > - daemon 才真正去 build image、建網路、啟動和監看 container（見 [../01-fundamentals/02-engine-architecture.md](../01-fundamentals/02-engine-architecture.md) <u>Section 1.2</u>）。
 >
-> ```
+> ```text
 > 你打 docker run nginx
 >    │  docker CLI（client）：只負責傳話
 >    ▼

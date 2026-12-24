@@ -1,6 +1,6 @@
 # EC2 Basics — Index
 
-對應 slides §3 [Amazon EC2 – Basics](<../../../slides/Phase2 - Compute 與 Storage 核心/[Phase2] - [03 EC2 – Basics].pdf>)（完整版 p.41–77 = split 檔第 1–37 頁）。
+對應 slides <u>Section 3</u> [Amazon EC2 – Basics](<../../../slides/Phase2 - Compute 與 Storage 核心/[Phase2] - [03 EC2 – Basics].pdf>)（完整版 p.41–77 = split 檔第 1–37 頁）。
 
 - [Overview.md](Overview.md) — EC2 是什麼、啟動配置選項、User Data、Stop vs Terminate
 - [Instance-Types.md](Instance-Types.md) — General Purpose / Compute / Memory / Storage Optimized 四大類別與使用場景

@@ -75,7 +75,7 @@ flowchart LR
 ---
 ### 2.3 完整的目錄結構
 
-```
+```text
 <home>\.claude\
 ├── CLAUDE.md                                   ← 只剩一行 @~/dotfiles/claude/CLAUDE.md
 ├── projects\

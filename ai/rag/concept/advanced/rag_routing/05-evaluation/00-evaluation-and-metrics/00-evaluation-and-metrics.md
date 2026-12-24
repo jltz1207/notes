@@ -51,7 +51,7 @@
 
 誤判的代價不對稱：
 
-```
+```text
 GLOBAL → LOOKUP         代價高   答案嚴重不完整，且使用者不會察覺
 任何 → OUT_OF_SCOPE     代價極高  明明能答卻拒答，體驗最差
 LOOKUP → GLOBAL         代價中   答案太籠統，但方向對

@@ -1,6 +1,6 @@
 # 5. Router latency p50/p95
 
-```
+```text
 p50 = 190ms —> 一半的請求比它快，一半比它慢。也就是中位數
 p95 = 1400ms —> 95% 的請求比它快，只有最慢的 5% 超過它
 p99 = 4200ms —> 99% 比它快，只有最慢的 1% 超過它
@@ -8,7 +8,7 @@ p99 = 4200ms —> 99% 比它快，只有最慢的 1% 超過它
 
 **具體體感**：
 
-```
+```text
 使用者按下送出
   ↓
 [ 空白 ] query resolver 300ms (pre-router)
@@ -36,7 +36,7 @@ p99 = 4200ms —> 99% 比它快，只有最慢的 1% 超過它
 ### ⭐ CoT（先推理再分類）
 - 這是最貴的一格，而且貴得不成比例。
 - 原因在於它動的是輸出token
-```
+```text
 不用 CoT：直接輸出 {"route": "GLOBAL"}          ≈ 10 tokens
 用 CoT：  先寫 100 字推理，再輸出結論            ≈ 150 tokens
 ```
@@ -84,7 +84,7 @@ resolver_key = f"{kb_id}:resolver:{history_hash}:{raw_query_hash}"
     - 改寫後的「reranker 的延遲」是穩定的，命中率高得多。
 - **history_hash**
     - = 把這段對話歷史算成一個固定長度的字串
-```
+```text
 第 1 輪：history = []              → hash_0
 第 2 輪：history = [Q1, A1]        → hash_1
 第 3 輪：history = [Q1,A1,Q2,A2]   → hash_2
@@ -96,7 +96,7 @@ resolver_key = f"{kb_id}:resolver:{history_hash}:{raw_query_hash}"
 ### semantic cache
 把 query 的 embedding 拿去比對，相似度超過閾值就命中。「合約付款期限幾天」和「付款期限是多久」exact match 撈不到，semantic cache 可以。代價是多一次 embedding 呼叫（但那很便宜），以及要小心閾值設太鬆會命中錯誤的 cache。
 
-```
+```text
 新 query「付款期限是多久」
    ↓
 [Embedding model]  →  [0.23, -0.11, 0.87, ...]   ← 一個向量，不是文字

@@ -1,6 +1,6 @@
 # EC2 Associate — Index
 
-對應 slides §4 [Amazon EC2 – Associate](<../../../slides/Phase2 - Compute 與 Storage 核心/[Phase2] - [04 EC2 – Associate].pdf>)（完整版 p.78–93 = split 檔第 1–16 頁）。
+對應 slides <u>Section 4</u> [Amazon EC2 – Associate](<../../../slides/Phase2 - Compute 與 Storage 核心/[Phase2] - [04 EC2 – Associate].pdf>)（完整版 p.78–93 = split 檔第 1–16 頁）。
 
 - [IP-Addresses.md](IP-Addresses.md) — Private vs Public vs Elastic IP、Stop / Start 後 IP 變化、為何避免 Elastic IP（每帳戶預設 5 個）
 - [Placement-Groups.md](Placement-Groups.md) — Cluster / Spread / Partition 比較（10 Gbps、每 AZ 7 台 / 7 partitions）與選擇

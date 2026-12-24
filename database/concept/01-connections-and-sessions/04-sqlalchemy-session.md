@@ -46,7 +46,7 @@ graph TD
 
 實測：連續建立 4 個 `Session`，各自查 `pg_backend_pid()`：
 
-```
+```text
 pids over 4 Sessions: [43472, 43472, 43472, 43472]
 ```
 
@@ -100,7 +100,7 @@ with Session(engine) as s:
 
 實測：把 engine 指向沒有 server 的 port，任何真正的連線都會報錯。
 
-```
+```text
 s.add() 之後       checkedout: 0
 離開 with          沒有報錯，checkedout: 0，物件已不在 Session 裡
 改成先 s.flush()   OperationalError（這時才嘗試借 connection）
@@ -183,7 +183,7 @@ def get_db():
 
 用 generator 手動模擬 FastAPI 的呼叫方式，實測：
 
-```
+```text
 same Session object? False           ← 兩次呼叫各得到一個新的 Session
 pid 43661 checkedout 1               ← 執行 SQL 後借出 1 條
   finally: db.close()                ← FastAPI 結束 dependency 時跑到 finally

@@ -18,7 +18,7 @@ related:
 
 ---
 ## ✨`demo-web` 其實包含兩部分：
-```
+```text
 demo-web/
 ├── .git/          ← 倉庫：所有 commit、所有 branch 的歷史都在這裡
 ├── index.html     ┐
@@ -34,7 +34,7 @@ demo-web/
 ---
 ## ✨Done Change
 
-```
+```text
 git worktree add  -b main-branch  ../proj-main  master
 └──────┬───────┘  └─────┬──────┘  └─────┬─────┘  └──┬──┘
     指令           新 branch 名稱    資料夾位置     起點
@@ -57,7 +57,7 @@ git worktree add  -b main-branch  ../proj-main  master
 
 `git worktree add` 會在別的地方**多開一個資料夾**，當作第二張桌子，並且**共用同一座檔案庫**：
 
-```
+```text
 Jason-storage/
 ├── demo-web/        ← 桌子 1：攤開 master
 │   └── .git/        ← 唯一的檔案庫

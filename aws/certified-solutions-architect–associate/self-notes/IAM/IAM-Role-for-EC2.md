@@ -1,6 +1,6 @@
 # 用 IAM Role 授權 EC2 存取 AWS
 
-概念見 [Concept.md](Concept.md) §IAM Roles。
+概念見 [Concept.md](Concept.md) <u>Section IAM Roles</u>。
 
 ---
 ## 為什麼要用 IAM Role
@@ -37,5 +37,5 @@
 }
 ```
 
-- 這個 call 成功，是因為 role 帶有 `iam:List*`（見 [Hands-On.md](Hands-On.md) §例子 2）。
+- 這個 call 成功，是因為 role 帶有 `iam:List*`（見 [Hands-On.md](Hands-On.md) <u>Section 例子 2</u>）。
 - 如果 role 沒有 attach 這個 policy，同一個指令會被拒絕。

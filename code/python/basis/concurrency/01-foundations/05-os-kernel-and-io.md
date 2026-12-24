@@ -81,7 +81,7 @@ resource.getrlimit(resource.RLIMIT_NOFILE)   # (1048576, 1048576) on this machin
 
 每條連線都占用一個 fd。上限太低（有些系統預設只有 1024）時，連線一多就會出現：
 
-```
+```text
 OSError: [Errno 24] Too many open files
 ```
 
@@ -172,7 +172,7 @@ while True:                                # the "event loop"
 
 實測：3 個 client 同時連線，**單一 thread** 全部正確回應：
 
-```
+```text
 echo: hello 0
 echo: hello 1
 echo: hello 2
@@ -309,7 +309,7 @@ kernel 不知道 coroutine 的存在。在 kernel 眼中，一個跑著 1 萬個
 
 啟動一個 uvicorn worker，打過一次 `def` endpoint 和一次 `async def` endpoint 之後，讀取 `/proc/<pid>/fd` 和 `/proc/<pid>/task/*/wchan`（每條 thread 目前停在 kernel 的哪個函式）：
 
-```
+```text
 fds: socket ×3, eventpoll ×1, io_uring ×2, eventfd ×1, pipe ×4, file/device ×4
 
 thread python3           state=S (sleeping)  kernel-wait=do_epoll_wait   ← event loop thread
@@ -333,7 +333,7 @@ thread AnyIO worker th…  state=S (sleeping)  kernel-wait=futex_do_wait   ← r
 ---
 ## 10. 全貌：各層分工
 
-```
+```text
 你的 endpoint     → 商業邏輯
 FastAPI           → routing、驗證、DI
 uvicorn           → HTTP 解析、建立 event loop、管理 worker

@@ -54,7 +54,7 @@ def inter_annotator_agreement(labels_a: list[str], labels_b: list[str]) -> float
     return agree / len(labels_a)
 ```
 
-> [VERIFY]: 本篇假設沿用 `05-evaluation/00-evaluation-and-metrics.md` <u>Section 7.2</u> 給出的 JSONL 欄位格式(`query` / `expected_route` / `gt_chunks`)。那篇本身是 SHALLOW 且未曾實際跑過,建立前應先核對是否有其他既有 eval harness 已經在用不同的欄位命名。
+> [VERIFY]: 本篇假設沿用 [00-evaluation-and-metrics.md](00-evaluation-and-metrics/00-evaluation-and-metrics.md) <u>Section 7.2</u> 給出的 JSONL 欄位格式(`query` / `expected_route` / `gt_chunks`)。那篇本身是 SHALLOW 且未曾實際跑過,建立前應先核對是否有其他既有 eval harness 已經在用不同的欄位命名。
 
 ---
 ## 成功判準

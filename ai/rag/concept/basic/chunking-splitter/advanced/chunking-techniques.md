@@ -133,7 +133,7 @@ Chunk size：100 個字元
 splitter = RecursiveCharacterTextSplitter(chunk_size=500, chunk_overlap=200, separators=["\n\n", "\n", " ", ""])
 ```
 
-```
+```text
 [ Document Start ] ----------------------------------------------------------->
 
 Chunk 1:  |============== 500 chars ================|
@@ -243,7 +243,7 @@ for chunk in chunks:
 ---
 ## Level 2 的陷阱
 
-Level 2 仍然可能失去「全域 context」。段落寫 "As mentioned in <u>Section 1</u>..." 時，如果 <u>Section 1</u> 在另一個 chunk，AI 就不知道它說了什麼。所以最後需要 **Level 3**。
+Level 2 仍然可能失去「全域 context」。段落寫 "As mentioned in Section 1..." 時，如果 Section 1 在另一個 chunk，AI 就不知道它說了什麼。所以最後需要 **Level 3**。
 
 ---
 # 2.3 Table Handling
@@ -288,7 +288,7 @@ Multi-Vector Retriever 把兩種文字分開：用來 embedding / vector search 
 - 標準 RAG：embed 進 vector database 的 chunk，就是餵給 LLM 的內容。
 - Multi-Vector：同一份文件或 payload，可以建立**多個 vector 或表示法**。
 
-```
+```text
 [ Summary / Question / Sub-chunk Vector ] --(Points to ID)--> [ Raw / Parent Document in Docstore ]
 ```
 
@@ -408,7 +408,7 @@ for i, doc in enumerate(retrieved_docs):
 
 - 兩個儲存空間
 
-```
+```text
 User Query
     |
     ▼

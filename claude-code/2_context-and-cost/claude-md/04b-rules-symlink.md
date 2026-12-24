@@ -53,7 +53,7 @@ ln -s ~/company-standards/security.md .claude/rules/security.md
 ---
 ## 實際長相
 
-```
+```text
 ~/shared-claude-rules/          ← 實體，可以自己是個 git repo
 ├── python-style.md
 └── testing.md

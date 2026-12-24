@@ -4,7 +4,7 @@
 
 **RAG 部分節錄**
 
-```
+```text
 rag/                                    # LangChain LCEL pipeline
 ├── pipeline.py                         # composed LCEL chain (the "|" pipeline)
 ├── retriever.py                        # wraps ChromaDB as a LangChain retriever

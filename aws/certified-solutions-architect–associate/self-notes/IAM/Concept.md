@@ -1,6 +1,6 @@
 # IAM 核心概念
 
-對應 slides §2 [IAM](<../../slides/Phase1 - 基礎/[Phase1] - [02 IAM].pdf>)（完整版 p.24–40 = split 檔第 1–17 頁）。
+對應 slides <u>Section 2</u> [IAM](<../../slides/Phase1 - 基礎/[Phase1] - [02 IAM].pdf>)（完整版 p.24–40 = split 檔第 1–17 頁）。
 
 IAM (Identity and Access Management) 是 AWS 的核心安全服務，屬於 **Global service**，不局限於特定 Region。
 

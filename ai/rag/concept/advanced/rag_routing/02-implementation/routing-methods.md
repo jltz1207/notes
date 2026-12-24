@@ -11,7 +11,7 @@
 | Fine-tuned encoder | ~10ms | 極低 | 最高 | 差 | ❌ 需大量標註 |
 
 **建議演進路徑：**
-```
+```text
 LLM structured output（驗證 taxonomy）
     ↓ 累積 500+ 標註（從 log + 人工修正）
 Embedding routing（延遲 500ms → 20ms）

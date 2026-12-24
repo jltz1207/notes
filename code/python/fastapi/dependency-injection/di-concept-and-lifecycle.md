@@ -40,7 +40,7 @@ App 啟動時，FastAPI 用 Python 的 `inspect` library 檢查每個 route。
 
 （DAG）
 
-![DAG 範例：a 指向 b、c、d、e；b 指向 d；c 指向 d、e；d 指向 e，沒有循環](../images/image16.png)
+![DAG 範例：a 指向 b、c、d、e；b 指向 d；c 指向 d、e；d 指向 e，沒有循環](images/image16.png)
 
 ---
 ## 和 ASP.NET Core 對照

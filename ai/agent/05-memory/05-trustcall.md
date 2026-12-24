@@ -94,7 +94,7 @@ result = trustcall_extractor.invoke({"messages": [SystemMessage(content=system_m
 print(result)
 ```
 
-```
+```text
 {
     'messages': [
         AIMessage(
@@ -177,7 +177,7 @@ result = trustcall_extractor.invoke({"messages": [SystemMessage(content=system_m
 print(result)
 ```
 
-```
+```text
 {
     'messages': [
         AIMessage(
@@ -374,7 +374,7 @@ memory_collection = model_with_structure.invoke([HumanMessage("My name is Lance.
 memory_collection.memories
 ```
 
-```
+```text
 [Memory(content="User's name is Lance."),
  Memory(content='Lance likes to bike.')]
 ```
@@ -495,7 +495,7 @@ existing_memories
 print(result)
 ```
 
-```
+```text
 {
     'messages': [
         AIMessage(
@@ -555,7 +555,7 @@ result = trustcall_extractor.invoke({"messages": [SystemMessage(content=system_m
 print(result)
 ```
 
-```
+```text
 {
     'messages': [
         AIMessage(

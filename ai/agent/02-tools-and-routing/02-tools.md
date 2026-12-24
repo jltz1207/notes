@@ -121,7 +121,7 @@ model.bind_tools([get_weather])
 
 ### 4.1 只有 AIMessage 有 tool_calls
 
-```
+```text
 1. HumanMessage  --> "Add 'Buy milk' to my list."
         |
         ▼

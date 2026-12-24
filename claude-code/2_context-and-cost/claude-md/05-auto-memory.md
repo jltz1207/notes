@@ -40,7 +40,7 @@ source: https://code.claude.com/docs/en/memory
 ---
 ## 存放位置
 
-```
+```text
 ~/.claude/projects/<project>/memory/
 ├── MEMORY.md          # 精簡索引 — 每個 session 都載入
 ├── debugging.md       # 詳細筆記
@@ -98,7 +98,7 @@ port 保持 LISTEN 狀態。用 --reload-dir 限制監看範圍可緩解。
 
 Session 裡直接跑:
 
-```
+```text
 /memory
 ```
 
@@ -111,7 +111,7 @@ Session 裡直接跑:
 
 跟 Claude 講「記住這個」,例如:
 
-```
+```text
 記住這個專案的測試要先起 local Postgres 在 5433
 ```
 
@@ -140,7 +140,7 @@ Claude Code 每次寫入後會量測並主動執行這條限制:
 > 對照 CLAUDE.md:**不論多長都完整載入** —— 但越短遵守度越好。
 
 例子
-```
+```text
 Memory
 
 - 測試指令是 uv run pytest，不是 pytest → testing.md
@@ -169,7 +169,7 @@ hooks 的是同一道關卡。
 當 Claude 寫入一個以 YAML frontmatter 開頭的 memory 檔案時，Claude Code 會在 `modified` 欄位
 記錄寫入時間（ISO 8601）— 讓你和 Claude 讀回這條筆記時，都知道這項事實有多新。
 
-```
+```text
 為什麼需要?
 
 因為 memory 會過期,而過期的 memory 比沒有 memory 更糟。
@@ -199,7 +199,7 @@ Subagent 可透過 `memory` 欄位維護**自己的** auto memory，那是另一
 
 全部都是純 markdown，可讀、可改、可刪。
 
-```
+```text
 /memory
 ```
 

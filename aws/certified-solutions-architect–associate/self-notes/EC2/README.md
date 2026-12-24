@@ -1,9 +1,9 @@
 # EC2 — Index
 
-對應 slides §3–5：[§3 EC2 – Basics](<../../slides/Phase2 - Compute 與 Storage 核心/[Phase2] - [03 EC2 – Basics].pdf>)、[§4 EC2 – Associate](<../../slides/Phase2 - Compute 與 Storage 核心/[Phase2] - [04 EC2 – Associate].pdf>)、[§5 EC2 – Instance Storage](<../../slides/Phase2 - Compute 與 Storage 核心/[Phase2] - [05 EC2 – Instance Storage].pdf>)（完整版 p.41–118）。三個 subfolder 按 slides 的 section 劃分。
+對應 slides <u>Section 3</u>–<u>Section 5</u>：[<u>Section 3</u> EC2 – Basics](<../../slides/Phase2 - Compute 與 Storage 核心/[Phase2] - [03 EC2 – Basics].pdf>)、[<u>Section 4</u> EC2 – Associate](<../../slides/Phase2 - Compute 與 Storage 核心/[Phase2] - [04 EC2 – Associate].pdf>)、[<u>Section 5</u> EC2 – Instance Storage](<../../slides/Phase2 - Compute 與 Storage 核心/[Phase2] - [05 EC2 – Instance Storage].pdf>)（完整版 p.41–118）。三個 subfolder 按 slides 的 section 劃分。
 
 ---
-## Basics（slides §3）
+## Basics（slides Section 3）
 
 - [Basics/Overview.md](Basics/Overview.md) — EC2 是什麼、啟動配置選項、User Data、Stop vs Terminate
 - [Basics/Instance-Types.md](Basics/Instance-Types.md) — General Purpose / Compute / Memory / Storage Optimized
@@ -12,7 +12,7 @@
 - [Basics/Purchasing-Options.md](Basics/Purchasing-Options.md) — On-Demand / RI / Savings Plans / Spot / Dedicated / Capacity Reservations
 
 ---
-## Associate（slides §4）
+## Associate（slides Section 4）
 
 - [Associate/IP-Addresses.md](Associate/IP-Addresses.md) — Private vs Public vs Elastic IP
 - [Associate/Placement-Groups.md](Associate/Placement-Groups.md) — Cluster / Spread / Partition
@@ -20,7 +20,7 @@
 - [Associate/Hibernate.md](Associate/Hibernate.md) — Hibernate 運作與限制
 
 ---
-## Instance Storage（slides §5）
+## Instance Storage（slides Section 5）
 
 - [Instance-Storage/EBS.md](Instance-Storage/EBS.md) — EBS Volume、Volume Types、Root vs 其他 volume、Snapshot
 - [Instance-Storage/EBS-Encryption.md](Instance-Storage/EBS-Encryption.md) — 加密範圍、為何不能原地加密、加密流程

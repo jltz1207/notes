@@ -73,7 +73,7 @@ with psycopg.connect(DSN, autocommit=True) as c:
 
 server log 收到的 statement：
 
-```
+```text
 BEGIN                                        ← driver 自動補上
 INSERT INTO t2 VALUES (10) /* first */
 SAVEPOINT "_pg3_1"                           ← 已在 transaction 裡，transaction() 變成 savepoint
@@ -137,7 +137,7 @@ stateDiagram-v2
 > **`INERROR` 狀態**：
 >
 > transaction 中有 statement 出錯後，後續指令都會被拒絕，必須先 rollback。實測：
-> ```
+> ```text
 > c.execute("SELECT 1/0")  -> DivisionByZero；狀態變成 INERROR
 > c.execute("SELECT 1")    -> InFailedSqlTransaction - current transaction is aborted,
 >                             commands ignored until end of transaction block
@@ -200,7 +200,7 @@ sequenceDiagram
 
 `PostgresSaver.setup()` 會執行 migration。實測 `BasePostgresSaver.MIGRATIONS` 裡有 3 條 `CONCURRENTLY`：
 
-```
+```sql
 CREATE INDEX CONCURRENTLY IF NOT EXISTS checkpoints_thread_id_idx ON checkpoints ...
 CREATE INDEX CONCURRENTLY IF NOT EXISTS checkpoint_blobs_thread_id_idx ON checkpoint_blobs ...
 CREATE INDEX CONCURRENTLY IF NOT EXISTS checkpoint_writes_thread_id_idx ON checkpoint_writes ...

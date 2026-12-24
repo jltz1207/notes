@@ -32,7 +32,7 @@ class NoOpRouter(BaseRouter):           # ← 關鍵
 
 這段的解法是把這個決策從 router 裡整個拆出去，變成上游一個無條件的階段。這樣 router 就得到一條乾淨的不變式：進到 router 的永遠是完整問句。它不再需要 FOLLOW_UP 這個類別，taxonomy 也回到「每一類都對應真實 pipeline」的乾淨狀態。
 
-```
+```text
 原始 query + 對話歷史
     ↓
 [Query Resolver] 需要改寫嗎？→ 產生 standalone query
@@ -141,7 +141,7 @@ METADATA_QUERIES = {
 ---
 ### `MULTI_HOP`
 
-```
+```text
 decompose → retrieve(sub_q1) → 檢查是否足夠
     ↓ 不足（依已得結果生成 next sub_q）
 retrieve → 檢查 … → 達 max_steps 或足夠
@@ -153,7 +153,7 @@ synthesize
 ## 6.5 Streaming 與延遲體感
 
 Router 落在 TTFT（Time To First Token）之前，使用者體感是「空白等待」。
-```
+```text
 送出 → [resolver] → [router] → [retrieve] → [rerank] → [LLM 生成] → 第一個 token
        ~300ms      ~200ms     ~400ms      ~300ms
        └──────────── 全部發生在使用者看到任何東西之前 ────────────┘

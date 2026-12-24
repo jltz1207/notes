@@ -2,7 +2,7 @@
 
 ## EBS Volume 是什麼
 
-- **Persistent**：即使 instance 被 terminate，資料依然存在（前提是 Delete on Termination 已關閉，見下面 §Root Volume vs 其他 Volume），可以把資料取回。
+- **Persistent**：即使 instance 被 terminate，資料依然存在（前提是 Delete on Termination 已關閉，見下面 <u>Section Root Volume vs 其他 Volume</u>），可以把資料取回。
 - **綁定單一 AZ**：位於 `us-east-1a` 的 volume 不能直接掛載到 `us-east-1b` 的 instance，除非先建立 Snapshot。
 - **Network drive，不是物理硬碟**：透過網絡與 instance 通訊，因此可能有些許 latency。
 

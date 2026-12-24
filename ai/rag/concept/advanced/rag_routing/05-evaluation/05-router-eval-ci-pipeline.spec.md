@@ -73,7 +73,7 @@ jobs:
       - run: python scripts/run_router_eval.py --eval-set eval/router_eval_set.jsonl --baseline eval/baseline_result.json
 ```
 
-> [VERIFY]: `max_drop=0.03`(掉 3% 擋 merge)沿用 `05-evaluation/00-evaluation-and-metrics.md` <u>Section 7.6</u> 的既有建議,但那個數字未經 [01-eval-set-sample-size.model.md](01-eval-set-sample-size.model.md) 的信賴區間驗證——若 eval set 每類只有 15–20 條,3% 的變動可能完全落在雜訊範圍內,門檻需要重新校準。
+> [VERIFY]: `max_drop=0.03`(掉 3% 擋 merge)沿用 [00-evaluation-and-metrics.md](00-evaluation-and-metrics/00-evaluation-and-metrics.md) <u>Section 7.6</u> 的既有建議,但那個數字未經 [01-eval-set-sample-size.model.md](01-eval-set-sample-size.model.md) 的信賴區間驗證——若 eval set 每類只有 15–20 條,3% 的變動可能完全落在雜訊範圍內,門檻需要重新校準。
 > [VERIFY]: 上面的 CI workflow yaml 只是示意結構,實際 CI 系統是否為 GitHub Actions、實際腳本路徑,需要核對 AsistAi 目前用的 CI 設定。
 
 ---

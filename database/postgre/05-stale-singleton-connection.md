@@ -26,7 +26,7 @@ related: ["[[Connection Pooling]]", "[[PostgreSQL Connection URL]]", "[[asyncpg 
 - 剛啟動時，`/chat` 正常
 - 隔天早上（或 DB 重啟後），第一個 `/chat` 失敗：
 
-```
+```text
 psycopg.OperationalError: consuming input failed: server closed the connection unexpectedly
 ```
 
@@ -111,7 +111,7 @@ sequenceDiagram
 
 錯誤在 LangGraph 裡的呼叫路徑（來自原專案的 traceback）：
 
-```
+```text
 graph.astream_events(...)
   → AsyncPregelLoop.__aenter__
     → checkpointer.aget_tuple(...)
@@ -291,7 +291,7 @@ sequenceDiagram
 
 在 connection URL 加上 libpq 參數：
 
-```
+```text
 postgresql://app:...@db:5432/loginapi_db?keepalives=1&keepalives_idle=30&keepalives_interval=10&keepalives_count=5
 ```
 

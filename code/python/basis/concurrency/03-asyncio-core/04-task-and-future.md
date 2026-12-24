@@ -86,7 +86,7 @@ async def main():
     rb = await tb
 ```
 
-```
+```text
 A start
 B start
 A end
@@ -148,7 +148,7 @@ sequenceDiagram
 >     print("[main] after await asyncio.sleep(0)")
 > ```
 >
-> ```
+> ```text
 > [main] task created
 > [main] after time.sleep(1)
 > [main] after await no_wait()
@@ -191,7 +191,7 @@ async def main():
 
 > [!warning] Task exception was never retrieved
 > task 失敗了，但沒有任何人 `await` 它或呼叫 `.exception()` 的話，task 被回收時，asyncio 會印出：
-> ```
+> ```text
 > Task exception was never retrieved
 > ```
 > 這代表錯誤被**默默吞掉**了。

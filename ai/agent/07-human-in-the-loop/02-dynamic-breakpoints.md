@@ -48,7 +48,7 @@ decision = interrupt({
 
 Studio 裡看到的樣子：
 
-```
+```text
 INTERRUPT
   question
 Please approve this action
@@ -91,7 +91,7 @@ if "__interrupt__" in interrupted_result:
     print(final_result)
 ```
 
-```
+```text
 {'messages': [HumanMessage(content='How are you', additional_kwargs={}, response_metadata={}, id='ef911c7d-9d55-4cbb-97f6-e4af6fbe5f9a'), HumanMessage(content='How are you', additional_kwargs={}, response_metadata={}, id='ee464711-4e80-4e9e-a385-197b0d25a835')], '__interrupt__': [Interrupt(value={'question': 'Please approve this action', 'preview': AIMessage(content='I am fine.', additional_kwargs={}, response_metadata={}, tool_calls=[], invalid_tool_calls=[], id='4c03d4fb995f752a6558db7774fc555')})]}
 
 --- INTERRUPT ---

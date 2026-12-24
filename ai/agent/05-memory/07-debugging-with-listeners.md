@@ -89,7 +89,7 @@ for m in result["messages"]:
     m.pretty_print()
 ```
 
-```
+```text
 ============================== Ai Message ==============================
 Tool Calls:
   Memory (call_NkjwwJGjrgxHzTb7KwD8lTaH)
@@ -127,7 +127,7 @@ for m in result["response_metadata"]:
     print(m)
 ```
 
-```
+```text
 {'id': 'call_bF0w0hE4YZmGyDbuJVe1mh5H', 'json_doc_id': '0'}
 {'id': 'call_fQAxxRypV914Xev6nJ9VKw3X'}
 ```
@@ -141,7 +141,7 @@ for m in result["messages"]:
     m.pretty_print()
 ```
 
-```
+```text
 ================================== Ai Message ==================================
 Tool Calls:
   Memory (call_bF0w0hE4YZmGyDbuJVe1mh5H)
@@ -164,7 +164,7 @@ for m in result["responses"]:
     print(m)
 ```
 
-```
+```text
 content='Lance had a nice bike rice in San Francisco this morning. Afterward, he went to Tartine and ate a croissant. He was also thinking about his trip to Japan and going back this winter.'
 content='Lance went to Tartine and ate a croissant. He was also thinking about his trip to Japan and going back this winter.'
 ```
@@ -267,7 +267,7 @@ changes = extract_tool_info(spy.called_tools, schema_name)
 print(changes)
 ```
 
-```
+```text
 Document 0 updated:
 Plan: 1. Replace the existing content with the updated memory that includes the new activities: going to Tartine for a croissant and thinking about going back to Japan this winter.
 Added content: Lance had a nice bike ride in San Francisco this morning. Afterward, he went to Tartine and ate a croissant. He was also thinking about his trip to Japan and going back this winter.

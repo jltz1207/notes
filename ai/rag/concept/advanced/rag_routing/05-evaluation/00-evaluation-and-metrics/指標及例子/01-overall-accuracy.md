@@ -2,7 +2,7 @@
 
 資料見 [README 的 Eval Set 例子](README.md#eval-set-例子)。
 
-```
+```text
 對的：#1 #3 #5 #8 #9 #10  = 6 題
 錯的：#2 #4 #6 #7          = 4 題
 

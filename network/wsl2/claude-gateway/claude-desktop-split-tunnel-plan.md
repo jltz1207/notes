@@ -78,7 +78,7 @@ flowchart LR
    sudo apt update && sudo apt install -y tinyproxy
    ```
 2. 備份並修改 `/etc/tinyproxy/tinyproxy.conf`，確保以下設定（其餘保持預設）：
-   ```
+   ```text
    Port 8888
    Listen 0.0.0.0
    Allow 127.0.0.1

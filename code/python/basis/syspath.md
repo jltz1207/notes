@@ -30,7 +30,7 @@ py -m ingestion.loader      # module 路徑 → 走 import 機制
 
 所以：
 
-```
+```text
 project/
 ├── ingestion/
 │   └── loader.py      ← from core.config import settings

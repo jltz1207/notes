@@ -114,7 +114,7 @@ const result = await client.runs.stream(
 
 ### 6.1 目錄結構
 
-```
+```text
 my-project/
 ├── studio/
 │   ├── langgraph.json      <-- The configuration file

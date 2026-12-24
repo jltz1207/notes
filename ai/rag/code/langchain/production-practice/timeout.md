@@ -9,7 +9,7 @@
 | **失敗時** | 直接中止 → 拋出 asyncio.TimeoutError | 平順恢復 → 接住錯誤，改跑備案 |
 | **執行模式** | 只支援非同步（async/await） | 同步（invoke）和非同步（ainvoke）都支援 |
 
-```
+```text
 [ Outer Guardrail: asyncio.timeout(15.0) ]
   └── [ LangGraph Step Execution ]
        └── [ LLM Call: GPT-4o (3s timeout) ]
@@ -60,7 +60,7 @@ response = smart_model.invoke("Synthesize this document.")
 
 Production 的 LangGraph 系統通常**兩個一起用**：
 
-```
+```text
 [ Outer Guardrail: asyncio.timeout(15.0) ]
   └── [ LangGraph Step Execution ]
        └── [ LLM Call: GPT-4o (3s timeout) ]

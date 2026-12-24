@@ -27,7 +27,7 @@ related:
 
 ### 1.1 路徑
 
-```
+```text
 <home>\.claude\projects\
 └── C--Users-jthlee-Documents-Jason-storage-notes--claude-worktrees-notes-refactor-claude\
     |
@@ -64,7 +64,7 @@ CLI 和 desktop 都寫到這裡，每則 `user` / `assistant` 事件帶 `entrypo
 
 一個 session 在 project 資料夾裡最多有這些檔案（**實測**，掃過本機全部 project 資料夾）：
 
-```
+```text
 <project 資料夾>\
 ├── <id>.jsonl                      ← ① 主 transcript：對話本身 + session 狀態
 ├── <id>\

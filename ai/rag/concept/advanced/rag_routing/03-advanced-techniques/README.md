@@ -12,7 +12,7 @@
 ---
 ## 5.5 選擇指南
 
-```
+```text
 先做：Static pre-routing（Part 4）
 再做：Post-retrieval corrective（CRAG 精神，成本極低）
 考慮：NO_RETRIEVAL 分支（Adaptive-RAG 精神，省錢）

@@ -113,6 +113,7 @@ staff no. 004916 的 AL 那行（`leave breakdown.xlsx` 的 `Bal` sheet）：
 
 - 到了 `forfeit_dt`，如果舊 `bal` 少於 12 小時（0.5 天），不會 forfeit，而是加進新的 `bal`（`AlScheduledJobSkh.cs:97-106`）。
 
+---
 ### 3.2 用例子驗算
 
 用 staff no. 004916 的資料（`Bal`、`txn`、`breakdown` sheet）：

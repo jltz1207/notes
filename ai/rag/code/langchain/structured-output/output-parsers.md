@@ -3,7 +3,7 @@
 ---
 # OutputParser
 
-![BaseOutputParser（繼承自 Runnable，支援 LCEL）分兩類：純文字／標記類有 StrOutputParser、JsonOutputParser、MarkdownListOutputParser；結構化／物件類有 PydanticOutputParser、SimpleJsonOutputParser、EnumOutputParser](../images/image73.png)
+![BaseOutputParser（繼承自 Runnable，支援 LCEL）分兩類：純文字／標記類有 StrOutputParser、JsonOutputParser、MarkdownListOutputParser；結構化／物件類有 PydanticOutputParser、SimpleJsonOutputParser、EnumOutputParser](images/image73.png)
 
 - 繼承了 `Runnable` , all of these has **invoke()**, **stream()** etc.  
 - 它們可以無縫地放在 LCEL 鏈的最後端

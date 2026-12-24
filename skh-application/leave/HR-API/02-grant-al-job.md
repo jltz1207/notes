@@ -126,6 +126,7 @@ flowchart TD
 - 例子：`cal_start_dt = 2026-04-29` 的同工（日期取自 `ScheduledJobService.cs:305-307` 的 comment，示意）。
 - 被剔除的同工都會把 staff ID 分批（每批 100 個）寫 log，說明原因（`LogFilteredStaffIds()`，`:840-853`）。
 
+---
 ### 3.1 撈人（`LeaveRepository.getStaffFromLvBalance()`，`:1364-1408`）
 
 每日 loop 的第一步：找出當日要處理 AL 的同工名單。這一步只撈人；按 `cal_start_dt` 篩出當日到期的同工是 3.3 `filter()` 的事。
@@ -261,6 +262,7 @@ var dueOnCalStartStaff = scheduleJobId == AppConst.SCHEDULE_JOB_AL_SKH
 > - `IsCalStartDueOnExecuteDate()` 最後的 `atMonthEnd && start.Day >= maxDays` 看來多餘：`Math.Min(start.Day, maxDays)` 已處理月尾，這一行不會改變結果。
 > - `LogDueStaffWithoutLeaveGrant()` 第 2 步的條件是 `lastTxn.Day >= expectedTxn.Day`；同月較後日子如有非 ENTITLE 的 txn（例如人手調整），也會被當作已派，該同工不會出現在 log。
 
+---
 ### 3.2 rank / policy（`determineLeaveRankPolicyApplied()`，`:559-682`）
 
 - 年資用 `SPI_YEAR_SERVICE_CAL_DATE`（`ss.servedDate`），空值才用 `SPI_DATE_JOIN`（V47，`LeaveRepository.cs:1336-1358`）。
@@ -268,6 +270,7 @@ var dueOnCalStartStaff = scheduleJobId == AppConst.SCHEDULE_JOB_AL_SKH
 - 先找相同 employment type 的 rank，沒有就用 All；再找相同 full / part time，沒有就用 All。兩者都不符 → 當作沒有 leave rank，剔除，不派 0 天、不寫 0 天 txn（V61）。
 - `LeaveRankSymbolSKH`：1 = Empty（不限）、2 = `<`、3 = `<=`，左右兩邊都成立就採用該 rank 的 policy。
 
+---
 ### 3.3 filter（`AlScheduledJobSkhService.filter()`，`:24-94`）
 
 - 剔除沒有 AL row、`cal_start_dt` 空的同工；不會用入職日代替（V59）。
@@ -276,6 +279,7 @@ var dueOnCalStartStaff = scheduleJobId == AppConst.SCHEDULE_JOB_AL_SKH
   - 或今天是月底、`cal_start_dt.Day >= 本月天數`（例如 31 號的人在 4 月 30 日派）
 - 今天已有 ENTITLE txn（`lastTxn` 同年同月而日 >= 今天）就不重派。
 
+---
 ### 3.4 新同工開帳（`handleNewBalance()`，`:388-452`）
 
 - 只處理 `init_dt` 和 `next_init_dt` 都是空的同工（V52）。不可用 `init == next_init` 判斷：production 有一批人靠 Max Days 限制、`expiry` 刻意留空，但 `init` 與 `next_init` 相同，舊條件會每次 job 把 `forfeit_dt` 填上（`:397-399` comment）。
@@ -306,6 +310,7 @@ var dueOnCalStartStaff = scheduleJobId == AppConst.SCHEDULE_JOB_AL_SKH
 - 其他 policy：全部加到 `bal`。
 - `RollLeaveCycle()`（`:501-539`）：`next_forfeit_dt` 空就保持空白，不自動補日期；有推進才寫「leave cycle updated」log（V64）。
 
+---
 ### 5.2 Pro-rata（`grantLeaveWithProRata()` → `HandleJobChangeProRata()`，`:356-496`）
 
 - 期間：`periodStart` = 本期起點；足月轉職 `periodEnd = 今天 - 1`，不足月 `periodEnd = 今天`（含當日）。
@@ -313,14 +318,17 @@ var dueOnCalStartStaff = scheduleJobId == AppConst.SCHEDULE_JOB_AL_SKH
 - 轉職：轉職日前用舊 policy、轉職日起用新 policy，各一筆 txn（0 日不寫）；只更新 `bal` / `overflow_bal`，不做 forfeit 換年（`ApplyProRataBalanceUpdate()`）。
 - 轉職當期跳過 max limit forfeit，避免用新 rank 的上限沒收舊 rank 累積的餘額（`LeaveScheduledJobService.cs:326-328`）。
 
+---
 ### 5.3 第 12 個月補尾數（`adjust()`，`:453-549`）
 
 只在 leave type `annualLeaveAdjustFlag = "N"` 時做：本月是足額 txn、前 11 個月（由 `cre_by = SCHEDULE_JOB_AL_SKH` 的 txn 取）每月都一樣，就把本月改成 `initEntitleDays - 前 11 個月總和`，抹平四捨五入誤差。
 
+---
 ### 5.4 Max limit forfeit（`HandleMaxLimitForfeit()`，`:321-371`）
 
 `noLimit = "T"`、`maxLimit > 0`、`bal / 24 > maxLimit` → 超出部分寫 FORFEIT txn，`bal = maxLimit × 24`。V42 加 `maxLimit > 0` 條件（`<= 0` 視為無上限，對齊 `LeaveService.balanceBound`）。
 
+---
 ### 5.5 推進 `cal_start_dt`（`UpdateNextBalanceCalcDate()`，`:742-778`）
 
 - 下個月、日 = `cal_start_dt` 的日；該月沒有那一日就取月底。

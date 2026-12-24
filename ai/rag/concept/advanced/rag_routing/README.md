@@ -48,7 +48,7 @@
 
 按依賴關係排序，routing 之後值得依序攻克。本專案的 `rag_techniques` 已經開了其中幾個主題的資料夾，可以直接接著寫；沒有資料夾的（生成端、索引結構、進階）代表還沒開始，需要的話再新建。
 
-```
+```text
 [已完成] Eval harness → Routing
     ↓
 1. Retrieval 品質      hybrid + fusion (RRF) + rerank + contextual retrieval

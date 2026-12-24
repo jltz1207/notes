@@ -31,7 +31,7 @@ updated: 2026-10-30
 
 `astream_events` 會針對 node *裡面*發生的**每一個微動作**，給你一大串超細粒度的 event 瀑布：
 
-```
+```text
 [Node Starts]
   1. on_chain_start      -> "agent_node" has started execution.
 
@@ -91,7 +91,7 @@ updated: 2026-10-30
 > 2. 把 FastAPI route handler 和 LangGraph workflow 包成一個 async task object。
 > 3. 把那個 task 丟進 **Ready Queue**，下一個 loop tick 開始處理。
 >
-> ```
+> ```text
 > +-----------------------------+
 > |  1. Fetch Next Task         | <------+
 > |  Grabs a task from "Ready"  |        |
@@ -323,7 +323,7 @@ async for event in graph.astream_events(inputs, version="v2"):
 
 範例：
 
-```
+```text
 1. 🟩 on_chain_start       (Name: "LangGraph" - The overall container starts)
 │
 ├── 🟦 on_chain_start     (Name: "agent_node" - The node begins execution)

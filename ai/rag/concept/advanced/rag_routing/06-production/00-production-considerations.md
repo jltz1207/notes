@@ -2,7 +2,7 @@
 
 ## 8.1 延遲預算
 
-```
+```text
 Query resolution（條件觸發）  ~200ms
 Router（LLM）                 ~500ms
 Router（embedding）           ~20ms
@@ -55,7 +55,7 @@ Router 呼叫量 = 總查詢量（每次都跑），**單位成本敏感度極�
 ---
 ## 8.5 上線策略
 
-```
+```text
 1. Shadow mode   router 跑但不生效，只記錄。累積 1–2 週離線評估
 2. 單分支上線     只讓 GLOBAL 生效（收益最大最安全），其餘走 default
 3. 逐步開放       其餘路徑

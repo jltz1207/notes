@@ -64,7 +64,7 @@ Session 中途才進來，由 Claude 讀取檔案觸發：
 ## 執行細節 vs 規劃細節 （決定在哪個file寫）
 
 ### path-scoped rule 要等 Claude 讀到符合的檔案才進 context
-```
+```text
 但 Claude 做決策的順序是:
 1. 理解需求
 2. 規劃架構、決定方案      ← rule 還不在 context
@@ -82,7 +82,7 @@ paths: ["src/indexer/**"]
 - 現有 collection 都是 768 維(Google text-embedding-004)
 - 換 embedding model 需要重建全部 collection,不可混用
 ```
-```
+```text
 你問:「幫我加一個支援本地 Ollama embedding 的選項,讓使用者可以選。」
 
 Claude 開始規劃時,還沒讀任何 `src/indexer/` 的檔案。它可能設計出一個乾淨的 provider 抽象層,讓 Google 和 Ollama 可以動態切換 —— 架構上很漂亮,而且是你要的功能。

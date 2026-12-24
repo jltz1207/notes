@@ -171,7 +171,7 @@ sequenceDiagram
 > **如果 A 在 ⑤ 之後也想改這個 row**：
 >
 > 在 `repeatable read` 下，A 對已經被 B 改過並 commit 的 row 執行 `UPDATE`，會直接失敗（引自官方文件，未實測）：
-> ```
+> ```text
 > ERROR:  could not serialize access due to concurrent update
 > ```
 > app 要 rollback 再重試整個 transaction。`read committed` 下的行為不同，見 [02-row-locking.md](02-row-locking.md) <u>Section 2.2</u>。

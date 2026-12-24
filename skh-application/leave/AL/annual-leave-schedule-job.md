@@ -485,7 +485,7 @@ ss.LeaveBalance.annualLeaveNextInitDate = ss.LeaveBalance.annualLeaveInitDate.Ad
 
 > `forfeitPeriod` 不是由派假那天起計，而是由那一份年假派齊之後（`next_init_dt`）起計。
 >
-> ```
+> ```text
 > forfeit_dt = next_init_dt + forfeitPeriod
 > ```
 >

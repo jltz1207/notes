@@ -17,7 +17,7 @@ related:
 
 ---
 ## Structure
-```
+```text
 pdf-forms/
 ├── SKILL.md
 └── scripts/
@@ -27,7 +27,7 @@ pdf-forms/
 
 ---
 ## SKILL.md
-```
+```markdown
 ---
 name: pdf-form-filling
 description: Fills PDF form fields from provided data. Use when the user

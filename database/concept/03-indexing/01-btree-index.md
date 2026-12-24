@@ -52,7 +52,7 @@ flowchart LR
 
 `CREATE INDEX` 之後，database 另外維護一份**按 email 排序**的清單，每一筆附上「這個 row 在 table 的哪裡」：
 
-```
+```text
 aaron@example.com   → table 的 page 8812, 第 3 筆
 amy@example.com     → page 1, 第 1 筆
 ben@example.com     → page 1, 第 2 筆
@@ -155,7 +155,7 @@ EXPLAIN SELECT * FROM users WHERE email = 'jason@example.com';
 
 建 index 前後，plan 的**形狀**大致如下（示意，未實測，cost 數字省略）：
 
-```
+```text
 -- 建 index 前
 Seq Scan on users
   Filter: (email = 'jason@example.com'::text)

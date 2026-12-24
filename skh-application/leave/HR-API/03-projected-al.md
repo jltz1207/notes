@@ -39,6 +39,7 @@ related:
   - 等待時顯示轉圈（V38），成功後顯示 `jsonObj.staff[0].totalBalance`
 - form 改成 `onsubmit="return false;"`，按鈕 `preventDefault()`，避免整頁 submit。
 
+---
 ### 1.2 Controller（`HRss.Web/Controllers/HomeController.cs` `GetProjectedAL()`）
 
 - 參數由 `(spi_seq_num, calDate)` 改為 `(staffIDString, lastWorkingDate, joinedDate)`；移除 `[AllowAnonymous]`，保留 `[ValidateAntiForgeryToken]`。
@@ -46,6 +47,7 @@ related:
 - 直接把 HR.API 的 JSON 字串回傳給前端；出錯時 HTTP 500 加 `{ message }`。
 - module setting 為空 → 回 `{"error": "Configuration error: API URL is missing."}`。
 
+---
 ### 1.3 其他 HRESS 改動：`LeaveBalanceViewModel`（V46）
 
 `HRss.Web/Model/Home/Shared/LeaveBalanceViewModel.cs:155-162`：用 `init_dt` 的月 / 日配今年 / 明年組日期時，若 `init_dt` 是 02-29、而今年不是閏年，`new DateTime()` 會出「unrepresentable date」exception。改為 `Math.Min(day, DaysInMonth)`，02-29 在平年變 02-28。
@@ -85,11 +87,13 @@ flowchart LR
 - 每個模擬日都經過 `LeaveScheduledJobService.execute()`；超過終點的那一個月不算，改為補算終點那天（`ScheduledJobService.cs:277-280`）。
 - 最後一段走 pro-rata，`periodEnd = lastWorkingDate`（含當日），remark 寫 `Termination:` 而不是 `Pro-Rata:`（`RemarkForProjectedTermination()`）。
 
+---
 ### 3.1 起點（`ResolveProjectedCalcStartDate()`，`ScheduledJobService.cs:308-322`）
 
 - `cal_start_dt <= lastWorkingDate` → 由 `cal_start_dt` 開始。
 - `cal_start_dt` 已推到下期（例如 04-29），而 `lastWorkingDate`（例如 03-30）在上一個派假日（03-29）之後 → 直接由 `lastWorkingDate` 開始，只結算尾段；`HandleJobChangeProRata()` 的 `grantAlreadyDoneThisCycle` 讓 `periodStart = lastWorkingDate`，不重複計入已派的 03-29（`AlScheduledJobSkhService.cs:387-394`）。
 
+---
 ### 3.2 最後工作日的特殊情況
 
 | 情況 | 處理 | 位置 |
@@ -102,6 +106,7 @@ flowchart LR
 
 - 「剛好是派假日」要在 `SplitStaffByJobChangeAsync()` 之前判斷：split 會把 31 號入職的 `BalanceCalcDate` 回推到 06-30，再用 06-30 對 07-31 會判定不是派假日（`LeaveScheduledJobService.cs:200-212` comment）。
 
+---
 ### 3.3 回傳（`ExecuteScheduleJob.cs:110-160`）
 
 - `totalBalance = (最後一個月的 bal + overflow_bal) / 24`

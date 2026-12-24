@@ -46,7 +46,7 @@ Embedding model 對準確度有硬性或軟性的上限：
 
 小 chunk 搜尋效果很好，但 LLM 仍缺 context 寫不出好答案時，用 **Parent-Document Retrieval（Small-to-Big Retrieval）**：
 
-```
+```text
 [ Embed & Search Small Chunks (128 tokens) ]
                   ↓
 [ Identify Matches in Vector DB ]

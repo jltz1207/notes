@@ -81,7 +81,7 @@ Claude Code CLI 在初始化專案 Context 時，程式碼內建了固定的搜�
 ---
 ## `/init` — 產生第一版草稿
 
-```
+```text
 /init
 ```
 
@@ -110,7 +110,7 @@ CLAUDE_CODE_NEW_INIT=1
 ### worktree 是什麼
 `git worktree` 讓同一個 repo 同時 checkout 多個分支到不同資料夾，共用同一份 `.git` 物件庫：
 
-```
+```text
 ~/code/asistai/          ← 主 worktree，分支 main
 ~/code/asistai-hotfix/   ← 第二個 worktree，分支 hotfix
 ~/code/asistai-rag/      ← 第三個，分支 feature/reranker

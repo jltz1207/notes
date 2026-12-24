@@ -22,7 +22,7 @@ related:
 
 這是最乾淨、最符合 Claude Code 設計的做法。Claude Code 會依**你啟動時所在的目錄**去找 `.claude/settings.json`——所以你只要把這個 hook 設定**移到 subfolder 專屬的位置**就好。
 
-```
+```text
 notes/
 ├── .claude/settings.json          ← 若 hook 放這，整個 notes 都會觸發（你不要的）
 └── claude-code/

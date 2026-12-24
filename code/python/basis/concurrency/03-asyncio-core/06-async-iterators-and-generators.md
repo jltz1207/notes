@@ -75,7 +75,7 @@ async def main():
 asyncio.run(main())
 ```
 
-```
+```text
 0.1s 'Hello'
 0.2s ','
 0.3s ' world'
@@ -180,7 +180,7 @@ print("after loop B")
 
 實測輸出：
 
-```
+```text
 [A] open connection
 after loop A
 after sleep(0) A            <- A still not closed
@@ -252,7 +252,7 @@ async def stream():
 
 實測（client 收到 2 行後就中斷連線）：
 
-```
+```text
 client got: token0 on MainThread
 client got: token1 on MainThread
 ---- server log

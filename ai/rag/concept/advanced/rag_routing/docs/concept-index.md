@@ -24,7 +24,7 @@
 | README.md | 全書索引導覽 | 待分類 |
 | gap-analysis.md | 20 個 canonical 概念 vs 現有筆記落差、依賴排序學習路徑 | 待分類(meta) |
 | progress.md | 09-decision-layer 建置追蹤 + 16 條累積 VERIFY 清單 | 待分類(meta) |
-| -summary/00-to-02-summary.md、overall_summary.md | 全庫/分段總結（衍生文件） | 待分類 |
+| summary-notes/00-to-02-summary.md | 00–02 分段總結（衍生文件） | 待分類 |
 | 00-foundations/00-mental-model.md | RAG 三層架構定位、參數調整 vs routing 判準 | architecture |
 | 00-foundations/01-first-principles.md | 標準 RAG 四假設、五種崩潰形態 | constraint |
 | 01-taxonomy/00-classification-dimensions.md | 五座標維度（時機/依據/次數/輸出/對象） | pattern |
@@ -65,34 +65,34 @@
 | Post-retrieval routing 性價比最高 | pattern | 檢索後加一個 if 判斷分數 | 優先於完整 pre-retrieval router | `00-classification-dimensions.md`, `01-crag.md` |
 | Query Taxonomy 七類（**已拍板**） | architecture | LOOKUP(default)/GLOBAL/METADATA/MULTI_HOP/OUT_OF_SCOPE/NO_RETRIEVAL/META | 決定 router 輸出空間與各分支下游處理；已達 4–7 類上限 | `01-query-taxonomy-design.md`、`08-no-retrieval-branch-integration.adr.md`（已拍板） |
 | NO_RETRIEVAL ≠ OUT_OF_SCOPE | constraint | 前者常識性問題不需檢索但正常作答；後者與知識庫無關該拒答 | 兩者範例集需刻意區分，避免誤判成拒答 | `08-no-retrieval-branch-integration.adr.md` |
-| FOLLOW_UP 非類別 | constraint | 缺 context 無法分類，需在 router 前做對話歷史消歧 | Query Resolver 是獨立於 router 的必要前置步驟 | `01-query-taxonomy-design.md`, `langgraph-implementation.md §6.2` |
-| Taxonomy 設計五原則 | constraint | 4–7 類／互斥／可判定(>90%)／有下游差異／有 default | Router accuracy 上限由 taxonomy 品質決定 | `01-query-taxonomy-design.md §3.1/3.4` |
-| 從 log 歸納 taxonomy 流程 | pattern | 收集 200–500 條真實 query → clustering → 人工合併「路徑相同」的群 | 不要憑空設計 taxonomy | `01-query-taxonomy-design.md §3.3` |
-| 三層 Cascade Router | pattern+tool | 規則(<1ms,~30%)→embedding(~20ms,~60%)→LLM(~500ms,~10%) | 實作順序與程式碼骨架依據 | `routing-methods.md §4.5` |
-| Embedding router 取 max 不取 centroid，threshold=0.70（**已拍板**） | constraint | 用範例 query embedding，取最相似單點 | 避免類別內多樣性稀釋判斷力 | `routing-methods.md §4.3` |
-| Confidence 來源選擇 | constraint | 相似度分數/logprobs 可信；LLM 自報信心不可信 | 觀測與 threshold 設計不能用 LLM 自報信心 | `routing-methods.md §4.4` |
+| FOLLOW_UP 非類別 | constraint | 缺 context 無法分類，需在 router 前做對話歷史消歧 | Query Resolver 是獨立於 router 的必要前置步驟 | `01-query-taxonomy-design.md`, `langgraph-implementation.md` <u>Section 6.2</u> |
+| Taxonomy 設計五原則 | constraint | 4–7 類／互斥／可判定(>90%)／有下游差異／有 default | Router accuracy 上限由 taxonomy 品質決定 | `01-query-taxonomy-design.md` <u>Section 3.1</u>、<u>Section 3.4</u> |
+| 從 log 歸納 taxonomy 流程 | pattern | 收集 200–500 條真實 query → clustering → 人工合併「路徑相同」的群 | 不要憑空設計 taxonomy | `01-query-taxonomy-design.md` <u>Section 3.3</u> |
+| 三層 Cascade Router | pattern+tool | 規則(<1ms,~30%)→embedding(~20ms,~60%)→LLM(~500ms,~10%) | 實作順序與程式碼骨架依據 | `routing-methods.md` <u>Section 4.5</u> |
+| Embedding router 取 max 不取 centroid，threshold=0.70（**已拍板**） | constraint | 用範例 query embedding，取最相似單點 | 避免類別內多樣性稀釋判斷力 | `routing-methods.md` <u>Section 4.3</u> |
+| Confidence 來源選擇 | constraint | 相似度分數/logprobs 可信；LLM 自報信心不可信 | 觀測與 threshold 設計不能用 LLM 自報信心 | `routing-methods.md` <u>Section 4.4</u> |
 
 ---
 ### 工程實作層
 | Concept | 類型 | 定義 | Implication | Source |
 |---|---|---|---|---|
-| BaseRouter ABC + NoOpRouter | architecture | 各 router 實作共用介面；NoOp 回傳固定 LOOKUP | 開/關 router 共用同一程式碼路徑 | `langgraph-implementation.md §6.1` |
-| Pre-router 對話歷史處理 | pattern | Query Resolver 拆出 FOLLOW_UP 決策 | router taxonomy 回到乾淨狀態 | `langgraph-implementation.md §6.2` |
-| LangGraph 骨架 | architecture | `RAGState` + `add_conditional_edges`，confidence<0.70 保底走 LOOKUP | 定義 graph 節點與分派邏輯 | `langgraph-implementation.md §6.3` |
-| GLOBAL 用 document summary index | pattern | ingestion 階段預生成摘要存 DB | 需加版本追蹤欄位 | `langgraph-implementation.md §6.4` |
-| METADATA 禁 text-to-SQL | constraint | 改用白名單參數化查詢字典 | 犧牲彈性換多租戶安全 | `langgraph-implementation.md §6.4`, `anti-patterns.md` |
-| Router 落在 TTFT 之前 | pattern | 需 emit streaming status event | 前端需接 routing event | `langgraph-implementation.md §6.5` |
-| 租戶隔離不依賴 router | constraint | leaf node 強制注入 `knowledge_base_id` | 安全邊界必須是確定性強制項 | `langgraph-implementation.md §6.6` |
+| BaseRouter ABC + NoOpRouter | architecture | 各 router 實作共用介面；NoOp 回傳固定 LOOKUP | 開/關 router 共用同一程式碼路徑 | `langgraph-implementation.md` <u>Section 6.1</u> |
+| Pre-router 對話歷史處理 | pattern | Query Resolver 拆出 FOLLOW_UP 決策 | router taxonomy 回到乾淨狀態 | `langgraph-implementation.md` <u>Section 6.2</u> |
+| LangGraph 骨架 | architecture | `RAGState` + `add_conditional_edges`，confidence<0.70 保底走 LOOKUP | 定義 graph 節點與分派邏輯 | `langgraph-implementation.md` <u>Section 6.3</u> |
+| GLOBAL 用 document summary index | pattern | ingestion 階段預生成摘要存 DB | 需加版本追蹤欄位 | `langgraph-implementation.md` <u>Section 6.4</u> |
+| METADATA 禁 text-to-SQL | constraint | 改用白名單參數化查詢字典 | 犧牲彈性換多租戶安全 | `langgraph-implementation.md` <u>Section 6.4</u>, `anti-patterns.md` |
+| Router 落在 TTFT 之前 | pattern | 需 emit streaming status event | 前端需接 routing event | `langgraph-implementation.md` <u>Section 6.5</u> |
+| 租戶隔離不依賴 router | constraint | leaf node 強制注入 `knowledge_base_id` | 安全邊界必須是確定性強制項 | `langgraph-implementation.md` <u>Section 6.6</u> |
 | Gemini-only（**已拍板**，取代原 model routing ADR） | constraint | 不做 Ollama/Gemini 動態 model routing | LLM 層一律呼叫 Gemini，省一次額外分類呼叫 | `05-model-routing-integration.adr.md`（已拍板） |
 
 ---
 ### 評估層
 | Concept | 類型 | 定義 | Implication | Source |
 |---|---|---|---|---|
-| Router 需獨立評估 | constraint | router 錯誤會偽裝成 retrieval 錯誤 | 必須有 `expected_route` + confusion matrix | `00-evaluation-and-metrics.md §7.1` |
-| Eval set schema | tool | `query/expected_route/gt_chunks/source/is_boundary_case` | router-only eval 與完整 eval 共用同一批資料 | `00-evaluation-and-metrics.md §7.2` |
-| 8 條評估指標 | pattern | accuracy/per-class recall/confusion matrix/cost-weighted error/latency/confidence 分佈/downstream success/route 分佈漂移 | 任何一條單獨看都會誤導 | `00-evaluation-and-metrics.md §7.3` |
-| Cost-weighted error 偏誤方向 | constraint | 誤拒代價 > 誤答代價 | Threshold 設計方向的直接依據 | `00-evaluation-and-metrics.md §7.4` |
+| Router 需獨立評估 | constraint | router 錯誤會偽裝成 retrieval 錯誤 | 必須有 `expected_route` + confusion matrix | `00-evaluation-and-metrics.md` <u>Section 7.1</u> |
+| Eval set schema | tool | `query/expected_route/gt_chunks/source/is_boundary_case` | router-only eval 與完整 eval 共用同一批資料 | `00-evaluation-and-metrics.md` <u>Section 7.2</u> |
+| 8 條評估指標 | pattern | accuracy/per-class recall/confusion matrix/cost-weighted error/latency/confidence 分佈/downstream success/route 分佈漂移 | 任何一條單獨看都會誤導 | `00-evaluation-and-metrics.md` <u>Section 7.3</u> |
+| Cost-weighted error 偏誤方向 | constraint | 誤拒代價 > 誤答代價 | Threshold 設計方向的直接依據 | `00-evaluation-and-metrics.md` <u>Section 7.4</u> |
 | CI 回歸機制 | constraint+tool | Router-only eval 每次 commit 跑，掉幅超門檻擋 merge | 具體 CI 工具未定案（見〇-5） | `05-router-eval-ci-pipeline.spec.md` |
 | Wilson CI 樣本量模型（**已拍板，每類≥20**） | tool | 用 Wilson score CI 算 per-class accuracy 信賴區間 | n=15 時區間寬 ~39pp，不足以下結論 | `01-eval-set-sample-size.model.md` |
 | Eval set 建構協定 | constraint | 每類≥20條、邊界案例≥20%、雙人標註一致率>90% | 一致率不達標要回頭修 taxonomy | `02-eval-set-construction.spec.md` |
@@ -104,12 +104,12 @@
 ### Production / Ops 層
 | Concept | 類型 | 定義 | Implication | Source |
 |---|---|---|---|---|
-| 延遲預算與優化順序 | constraint | 條件觸發 resolution→router 改 embedding→快取→樂觀並行 | 效能優化的優先順序不能顛倒 | `00-production-considerations.md §8.1` |
-| 成本優化 | constraint | 用便宜模型/短 prompt/embedding 化 | Router 呼叫量=總查詢量，單位成本極敏感 | `00-production-considerations.md §8.2` |
-| 快取策略 | pattern | query embedding 快取 + route decision 快取，key 含 tenant context | 快取 key 錯誤會跨租戶洩漏 | `00-production-considerations.md §8.3` |
-| 觀測 schema | tool | `trace_id/route/confidence/router_latency_ms/router_version/...` | `router_version` 是歸因 accuracy 變化的關鍵欄位 | `00-production-considerations.md §8.4` |
-| 上線階梯 | pattern | Shadow→單分支(GLOBAL)→逐步開放→持續監控 | 不可一次全開 | `00-production-considerations.md §8.5` |
-| 7 種 Failure Modes | constraint | 含 prompt injection、租戶洩漏 | 每種都要有對應防禦設計 | `00-production-considerations.md §8.6` |
+| 延遲預算與優化順序 | constraint | 條件觸發 resolution→router 改 embedding→快取→樂觀並行 | 效能優化的優先順序不能顛倒 | `00-production-considerations.md` <u>Section 8.1</u> |
+| 成本優化 | constraint | 用便宜模型/短 prompt/embedding 化 | Router 呼叫量=總查詢量，單位成本極敏感 | `00-production-considerations.md` <u>Section 8.2</u> |
+| 快取策略 | pattern | query embedding 快取 + route decision 快取，key 含 tenant context | 快取 key 錯誤會跨租戶洩漏 | `00-production-considerations.md` <u>Section 8.3</u> |
+| 觀測 schema | tool | `trace_id/route/confidence/router_latency_ms/router_version/...` | `router_version` 是歸因 accuracy 變化的關鍵欄位 | `00-production-considerations.md` <u>Section 8.4</u> |
+| 上線階梯 | pattern | Shadow→單分支(GLOBAL)→逐步開放→持續監控 | 不可一次全開 | `00-production-considerations.md` <u>Section 8.5</u> |
+| 7 種 Failure Modes | constraint | 含 prompt injection、租戶洩漏 | 每種都要有對應防禦設計 | `00-production-considerations.md` <u>Section 8.6</u> |
 | 租戶隔離驗證協定 | constraint+tool | 用 A 租戶 session 夾帶 B 的 filter，斷言結果不含 B 內容 | 0 容忍測試 | `01-tenant-isolation-test-protocol.spec.md` |
 | Router 故障降級鏈 | pattern+tool | LLM(0.8s)→embedding(0.1s)→規則(0.05s)→default | Router 掛不等於服務掛 | `02-router-fallback-chain.spec.md` |
 
@@ -119,9 +119,9 @@
 
 | Concept | 類型 | 定義 | Implication | Source |
 |---|---|---|---|---|
-| Prompt caching | pattern | LLM router 呼叫時，把固定的 taxonomy instructions/few-shot 範例與逐請求變動的 query 分開組裝，讓 provider（Gemini）端的 prompt cache 命中，省下重複前綴的處理時間與 token 成本 | cascade 第三層每次呼叫都重複貼相同的分類定義，是目前骨架中最容易忽略的延遲/成本來源；`LLMRouter` 實作時 prompt 組裝順序（固定前綴在前、query 在後）要固定，否則快取失效 | 使用者新增；呼應 `00-production-considerations.md §8.2`（用便宜模型/短 prompt）的方向，但 prompt caching 本身未見於原 notes |
-| Router + Retriever 投機並行 | pattern | 不等 router 決策完成，先對最可能路徑（default `LOOKUP`）發起檢索；router 判定路徑一致就沿用結果，判定不同才丟棄重跑 | 需要 asyncio 任務層級的取消/丟棄機制，且只對 default 路徑投機，不能對每個分支都預發（成本會爆） | 這是原 notes 已有概念的正式落地：`00-production-considerations.md §8.1`「樂觀並行 —— router 與 dense retrieval 同時發，router 若判定不需要就丟棄」 |
-| Semantic cache | pattern | Route decision 快取從單純「normalize+hash 精確匹配」升級為「向量相似度找語意相近的歷史 query，直接複用其 route decision」 | 命中率高於 exact-hash，但需要獨立的相似度門檻（不可沿用 embedding router 的 threshold）與 tenant-scoped key，且要處理「快取命中但其實 taxonomy 已改版」的失效問題（可比照 `router_version`） | 使用者新增，擴充自 `00-production-considerations.md §8.3`「Route decision 快取（可快取數小時）」——原 notes 只提精確 key，未提語意相似度匹配 |
+| Prompt caching | pattern | LLM router 呼叫時，把固定的 taxonomy instructions/few-shot 範例與逐請求變動的 query 分開組裝，讓 provider（Gemini）端的 prompt cache 命中，省下重複前綴的處理時間與 token 成本 | cascade 第三層每次呼叫都重複貼相同的分類定義，是目前骨架中最容易忽略的延遲/成本來源；`LLMRouter` 實作時 prompt 組裝順序（固定前綴在前、query 在後）要固定，否則快取失效 | 使用者新增；呼應 `00-production-considerations.md` <u>Section 8.2</u>（用便宜模型/短 prompt）的方向，但 prompt caching 本身未見於原 notes |
+| Router + Retriever 投機並行 | pattern | 不等 router 決策完成，先對最可能路徑（default `LOOKUP`）發起檢索；router 判定路徑一致就沿用結果，判定不同才丟棄重跑 | 需要 asyncio 任務層級的取消/丟棄機制，且只對 default 路徑投機，不能對每個分支都預發（成本會爆） | 這是原 notes 已有概念的正式落地：`00-production-considerations.md` <u>Section 8.1</u>「樂觀並行 —— router 與 dense retrieval 同時發，router 若判定不需要就丟棄」 |
+| Semantic cache | pattern | Route decision 快取從單純「normalize+hash 精確匹配」升級為「向量相似度找語意相近的歷史 query，直接複用其 route decision」 | 命中率高於 exact-hash，但需要獨立的相似度門檻（不可沿用 embedding router 的 threshold）與 tenant-scoped key，且要處理「快取命中但其實 taxonomy 已改版」的失效問題（可比照 `router_version`） | 使用者新增，擴充自 `00-production-considerations.md` <u>Section 8.3</u>「Route decision 快取（可快取數小時）」——原 notes 只提精確 key，未提語意相似度匹配 |
 
 ---
 ### 決策經濟學層（09-decision-layer）
@@ -168,4 +168,4 @@ Adaptive-RAG（NO_RETRIEVAL 的理論來源，已落地）／CRAG（post-retriev
 ---
 ## 四、狀態總帳（可信度）
 
-不重複列，參考 `-summary/overall_summary.md` 第十一節「狀態總帳」——完整整理哪些程式碼骨架可信、哪些數字是示範值、16 條累積 VERIFY 清單。**新增提醒**：該節提到的 Ollama/Gemini 成本比較示範數字，因本專案已拍板只用 Gemini，套用前需重新用 Gemini 實際定價校準，不能直接沿用。
+不重複列，見 [progress.md](../progress.md) 的「累積 VERIFY 標記清單」（16 條待查證項目，包括哪些數字是示範值）。**新增提醒**：`09-decision-layer` 筆記裡的 Ollama/Gemini 成本比較示範數字，因本專案已拍板只用 Gemini，套用前需重新用 Gemini 實際定價校準，不能直接沿用。

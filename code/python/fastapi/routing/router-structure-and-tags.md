@@ -77,7 +77,7 @@ api_router.include_router(users.router, prefix="/users", tags=["Users"])
 
 - 把相關的 endpoint 放在一起
 - 畫面上的差別：
-  ![Swagger UI 的 Users 區塊：GET /api/v1/users/（Get Users）和 GET /api/v1/users/info（Getinfo）](../images/image28.png)
+  ![Swagger UI 的 Users 區塊：GET /api/v1/users/（Get Users）和 GET /api/v1/users/info（Getinfo）](images/image28.png)
 
 ```python
 # app/api/v1/endpoints/users.py
@@ -118,4 +118,4 @@ app = FastAPI(openapi_tags=tags_metadata)
 
 **畫面上的差別：**
 
-![Swagger UI 的 AI tag：旁邊有描述 Powerful AI processing endpoints. 和連結 Learn more about our AI Model](../images/image32.png)
+![Swagger UI 的 AI tag：旁邊有描述 Powerful AI processing endpoints. 和連結 Learn more about our AI Model](images/image32.png)

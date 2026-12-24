@@ -243,7 +243,7 @@ related:
 - 意思是：每當 Claude 用完 `Write` 或 `Edit` 之後，跑這三支 script。
 - 三支是**同時**跑的：
 
-```
+```text
 ├─ format_file.py   ┐
 ├─ lint_file.py     ├─ 三支「同時」發車，不等彼此
 └─ audit_log.py     ┘

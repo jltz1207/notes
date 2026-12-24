@@ -2,7 +2,7 @@
 
 **核心想法**：檢索後加一個 evaluator 判斷結果品質，分三種情況：
 
-```
+```text
 Correct    → 正常生成（可再做知識精煉）
 Ambiguous  → 結合檢索結果 + web search
 Incorrect  → 丟棄檢索結果，改走 web search 或拒答

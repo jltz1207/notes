@@ -69,7 +69,7 @@ flowchart LR
 
 Request（`>` 開頭是 curl 送出去的內容）：
 
-```
+```text
 * Established connection to www.google.com (142.251.155.119 port 80) from 10.62.225.145 port 18561
 > GET /search?q=%E8%AB%8B%E5%81%87%E7%90%86%E7%94%B1 HTTP/1.1
 > Host: www.google.com
@@ -92,7 +92,7 @@ Request（`>` 開頭是 curl 送出去的內容）：
 > URL 裡不能直接放中文，所以會先把每個字轉成 UTF-8 bytes，每個 byte 再寫成 `%` 加兩位 hex。這叫 **percent-encoding**（URL encoding）。
 > 「請假理由」4 個字，每個字是 3 個 bytes（**實測**，Python `str.encode('utf-8')`）：
 >
-> ```
+> ```text
 > 請 → E8 AB 8B → %E8%AB%8B
 > 假 → E5 81 87 → %E5%81%87
 > 理 → E7 90 86 → %E7%90%86
@@ -103,7 +103,7 @@ Request（`>` 開頭是 curl 送出去的內容）：
 
 Response（`<` 開頭是 Google 回傳的內容，**實測**節錄，cookie 值已截短）：
 
-```
+```text
 < HTTP/1.1 200 OK
 < Content-Type: text/html; charset=ISO-8859-1
 < Date: Thu, 12 Nov 2026 15:09:44 GMT
@@ -126,7 +126,7 @@ Response（`<` 開頭是 Google 回傳的內容，**實測**節錄，cookie 值�
 
 用 Chrome 打開同一個網址時，request 會多出很多 header。下面是**示意**，Chrome 版本號不是實測值；`NID` 就是上面 response 發的那個 cookie：
 
-```
+```text
 GET /search?q=%E8%AB%8B%E5%81%87%E7%90%86%E7%94%B1 HTTP/1.1
 Host: www.google.com
 User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36
@@ -179,7 +179,7 @@ sequenceDiagram
 
 **① DNS query**（**實測**，`nslookup www.google.com`，節錄）：
 
-```
+```text
 Server:  a86dec71673e
 Address:  10.0.0.243
 
@@ -196,7 +196,7 @@ Addresses:  ...
 
 **② TCP 連線**（**實測**，Python 腳本印出的 socket 兩端）：
 
-```
+```text
 TCP: ('10.62.225.145', 19740) -> ('142.251.150.119', 443)
 ```
 
@@ -206,7 +206,7 @@ TCP: ('10.62.225.145', 19740) -> ('142.251.150.119', 443)
 
 腳本攔下 TLS 送出的第一個封包，在裡面搜尋 `www.google.com` 這串 bytes：
 
-```
+```text
 == ClientHello (first record sent): 1521 bytes
 record type 0x16, handshake type 0x01
 SNI found at offset 130 : 00 00 00 13 00 11 00 00 0e 77 77 77 2e 67 6f 6f 67 6c 65 2e 63 6f 6d
@@ -217,7 +217,7 @@ as ASCII: www.google.com
 - `0x16` 代表這是 TLS 的 handshake record，`0x01` 代表它是 `ClientHello`。
 - 第 130 byte 開始就是 SNI extension，逐欄拆開如下：
 
-```
+```text
 00 00     → extension type 0 = server_name（SNI）
 00 13     → 這個 extension 長 0x13 = 19 bytes
 00 11     → 名稱清單長 0x11 = 17 bytes
@@ -242,7 +242,7 @@ as ASCII: www.google.com
 
 Handshake 完成後，腳本送出一個和 <u>Section 2.1</u> 類似的 request（`User-Agent` 改成 `python-ssl-demo`，加了 `Connection: close`），比較加密前後的樣子：
 
-```
+```text
 == Negotiated: TLSv1.3 TLS_AES_256_GCM_SHA384
 == Plaintext request: 146 bytes
 == On the wire      : 168 bytes
@@ -267,7 +267,7 @@ first 48 bytes: 17 03 03 00 a3 b0 c6 90 dc ce d4 98 93 3d 68 ab 4b a5 7c a8 cf c
 >
 > 加起來就是：
 >
-> ```
+> ```text
 > 加密部分 = 146（request）+ 1（內部類型）+ 16（tag）= 163 = 0xa3
 > 整個 record = 5（header）+ 163 = 168
 > ```
@@ -276,7 +276,7 @@ first 48 bytes: 17 03 03 00 a3 b0 c6 90 dc ce d4 98 93 3d 68 ab 4b a5 7c a8 cf c
 
 綜合 ① 到 ④，③ 的 firewall 能記錄到的大概是這樣。格式和時間是**示意**；IP、port、SNI、168 bytes 是實測值；response 大小沒有量：
 
-```
+```text
 時間      來源                  目的地                SNI             request    response
 15:20:01  10.62.225.145:19740 → 142.251.150.119:443  www.google.com  168 bytes  （未量）
 ```
@@ -349,7 +349,7 @@ sequenceDiagram
 
 ⑥ 這一步 proxy 看到的 request（示意，cookie 值取自 <u>Section 2.1</u> 的實測 response）：
 
-```
+```text
 GET /search?q=%E8%AB%8B%E5%81%87%E7%90%86%E7%94%B1 HTTP/1.1
 Host: www.google.com
 User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) ... Chrome/142.0.0.0 Safari/537.36
@@ -365,7 +365,7 @@ Cookie: NID=CvgBCAESqgEBM9AglxEy...; AEC=Aaa9EJpiZY57...; __Secure-STRP=ABNhA6je
 
 Proxy 最後寫進 log 的大概是這樣（示意，欄位依廠商而不同）：
 
-```
+```text
 時間      使用者           URL                                       類別            動作   bytes
 15:20:01  CORP\jason       https://www.google.com/search?q=請假理由   Search Engines  允許   168 / 85,312
 ```
@@ -398,7 +398,7 @@ Proxy 最後寫進 log 的大概是這樣（示意，欄位依廠商而不同）
 
 **EDR 的網路事件**：記錄「哪個 process 連去哪裡」
 
-```
+```text
 process      chrome.exe（PID 8124）
 user         CORP\jason
 dns_query    www.google.com → 142.251.150.119
@@ -410,7 +410,7 @@ connection   10.62.225.145:19740 → 142.251.150.119:443
 
 **監控軟體記錄的視窗標題**：
 
-```
+```text
 15:20:02  chrome.exe  「請假理由 - Google 搜尋」
 ```
 
@@ -465,7 +465,7 @@ connection   10.62.225.145:19740 → 142.251.150.119:443
 - 你曾經**安裝公司給的 profile 或 certificate**，例如為了收公司 email 而登記了 MDM。這種情況下要看 profile 的內容，可能已經回到 <u>Section 2.3</u> 的情況。
 - 用帳號登入 Wi-Fi（captive portal 或 802.1X）時，公司可以把 <u>Section 2.2</u> 的 metadata 和**你的身分**對應起來。同一行 log 會變成這樣（示意）：
 
-```
+```text
 時間      使用者      裝置       目的地                SNI             request
 15:20:01  jason       手機 MAC   142.251.150.119:443   www.google.com  168 bytes
 ```
@@ -479,7 +479,7 @@ connection   10.62.225.145:19740 → 142.251.150.119:443
 
 **實測**：
 
-```
+```text
 Current WinHTTP proxy settings:
 
     Direct access (no proxy server).
@@ -498,7 +498,7 @@ Current WinHTTP proxy settings:
 
 **實測**（節錄）：
 
-```
+```text
 * Host www.google.com:443 was resolved.
 * IPv4: 142.251.151.119, 142.251.150.119, 142.251.152.119, ...
 * ALPN: curl offers http/1.1
@@ -533,7 +533,7 @@ Current WinHTTP proxy settings:
 
 **實測**：用 <u>Section 2.2</u> 的 Python 腳本，在 handshake 完成後讀取 server 給的 certificate：
 
-```
+```text
 == Negotiated: TLSv1.3 TLS_AES_256_GCM_SHA384
 Subject: {'commonName': 'www.google.com'}
 Issuer : {'countryName': 'US', 'organizationName': 'Google Trust Services', 'commonName': 'WE2'}

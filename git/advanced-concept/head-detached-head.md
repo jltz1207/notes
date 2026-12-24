@@ -26,13 +26,13 @@ related:
 
 **正常狀態**：`HEAD` 指向一個 **branch**，branch 再指向 commit。
 
-```
+```text
 HEAD → main → C3
 ```
 
 **Detached HEAD**：`HEAD` 直接指向一個 **commit**，中間沒有 branch。
 
-```
+```text
 HEAD → C2        main → C3
 ```
 
@@ -55,14 +55,14 @@ git checkout main~2     # 相對寫法也是 commit → detached
 
 正常狀態下 commit，**branch 會跟著往前移**：
 
-```
+```text
 之前：HEAD → main → C3
 之後：HEAD → main → C4
 ```
 
 Detached 狀態下 commit，**只有 HEAD 往前移，沒有 branch 記錄它**：
 
-```
+```text
 C1 ─ C2 ─ C3   ← main
       └─ D1    ← HEAD（沒有 branch 名稱）
 ```

@@ -77,9 +77,9 @@ related:
    > **詳細解釋、例子和程式碼**見 [annual-leave-schedule-job.md](annual-leave-schedule-job.md)：
    >
    > - <u>Section 3</u>：`handleNewBalance()` 在排程中的位置
-   > - <u>Section 5</u>：怎樣認出要計算、甚麼時候 `init_dt == next_init_dt`
-   > - <u>Section 5.1</u> (a)–(d)：逐個日期解釋、時間線、`next_forfeit_dt` 的用途、為甚麼叫 overflow
-   > - <u>Section 5.2</u>：`handleNewBalance()` 完整程式碼
+   > - <u>Section 6</u>：怎樣認出要計算、甚麼時候 `init_dt == next_init_dt`
+   > - <u>Section 6.1</u> (a)–(d)：逐個日期解釋、時間線、`next_forfeit_dt` 的用途、為甚麼叫 overflow
+   > - <u>Section 6.2</u>：`handleNewBalance()` 完整程式碼
 
 3. **之後每年**：到了 `forfeit_dt`，`AlScheduledJobSkh.cs:130-133` 把四個日期全部加 1 年。
 
@@ -118,6 +118,7 @@ related:
 - **這個 function 平時不會被用到**：它只在 `grantDaysAuto()` 的 grant / forfeit 流程中，同工完全沒有 balance 紀錄時才會被呼叫（`:532-534`）。一般 AL 用的是 mbx 排程設定的日期。
 - **兩邊規則不一致**：如果真的經 HRESS 建立 AL balance，init date 會變成例如 06-11，和 mbx 的 06-01 不同。這可能是另一個潛在問題，但和這張單無關。
 
+---
 ### 3.1 為甚麼 HRESS 只有一處寫 init date
 
 建立同工和 leave balance 都由 MsgBox（mbx）負責，HRESS 只用已存在的 balance。

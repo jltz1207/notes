@@ -122,7 +122,7 @@ v2.1.208 起放寬:若 `old_string` 精確且無歧義地匹配**當前內容**,
 
 以下指令算數,但必須是**單一檔案、無 pipe、無重導向**:
 
-```
+```text
 cat  head  tail  sed -n 'X,Yp'  grep  egrep  fgrep
 ```
 
@@ -302,7 +302,7 @@ Claude 自己管 timeout——需要更久時它會在該次呼叫帶 `timeout` 
 
 只有這些被認定為良性:
 
-```
+```text
 grep  rg  egrep  fgrep  find  diff  test  [  git diff  git grep
 ```
 

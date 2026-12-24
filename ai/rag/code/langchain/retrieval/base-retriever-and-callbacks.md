@@ -48,7 +48,7 @@ def _get_relevant_documents(
 ---
 ## Visualization in LCEL
 
-```
+```text
 Your LCEL Pipeline
       |
       ▼  (Automatically spawns)

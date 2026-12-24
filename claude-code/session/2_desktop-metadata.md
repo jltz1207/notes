@@ -37,7 +37,7 @@ related:
 
 逐層看路徑（**實測**，本機的資料夾）：
 
-```
+```text
 C:\Users\jthlee\AppData\Local\Claude-Data\
 └── claude_<id>\                              ← <app>：這個 Windows 使用者的 desktop app 資料（本機只有 1 個）
     ├── config.json                           ← lastKnownAccountUuid（目前帳號，見 Section 3）

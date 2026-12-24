@@ -103,7 +103,7 @@ with ThreadPoolExecutor(max_workers=3) as pool:
             print("fail", url, e)
 ```
 
-```
+```text
 fail bad cannot fetch bad
 done c c: ok
 done a a: ok

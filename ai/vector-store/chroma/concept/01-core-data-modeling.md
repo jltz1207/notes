@@ -6,7 +6,7 @@
 
 ![Chroma 的階層：一個 Tenant 底下有多個 Database，每個 Database 有多個 Collection，每個 Collection 有多個 Doc](images/chroma-tenancy-hierarchy.png)
 
-```
+```text
 [Tenant: North_America_Region]
   |-- [Database: Retail_Banking]
   |     |-- [Collection: Customer_FAQs]   --> (Vectors for front-line tellers)
@@ -103,7 +103,7 @@ collection.add(
 | **Embedding** | 選填* | Vector（一串數字）。沒有提供時，Chroma 會從 Document 產生。 |
 | **Metadata** | 選填 | 額外資訊的 dictionary（例如 `{"author": "John", "page": 12}`）。 |
 
-```
+```text
 Collection: [ langchain_documentation ]
   Embedding Model Matrix: [ text-embedding-3-small ]
     [ Entry 01 ]

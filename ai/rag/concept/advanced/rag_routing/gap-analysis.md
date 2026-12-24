@@ -21,7 +21,7 @@
 | `03-advanced-techniques/02-self-rag.md` | 5.3 Self-RAG | 56 | reflection token 概念 | STUB |
 | `03-advanced-techniques/03-agentic-routing.md` | 5.4 Agentic Routing | 63 | ReAct 迴圈 + 護欄清單 | STUB |
 | `04-engineering/langgraph-implementation.md` | Part 6 工程實作 | 452 | BaseRouter ABC、NoOpRouter、pre-router 對話處理、完整 LangGraph 骨架程式碼、各分支下游處理、多租戶隔離 | SHALLOW（全庫工程面最強） |
-| `05-evaluation/00-evaluation-and-metrics.md` | Part 7 評估 | 231 | golden set 格式、指標清單、confusion matrix、cost-weighted error、CI 回歸門檻 | SHALLOW |
+| [00-evaluation-and-metrics.md](05-evaluation/00-evaluation-and-metrics/00-evaluation-and-metrics.md) | Part 7 評估 | 231 | golden set 格式、指標清單、confusion matrix、cost-weighted error、CI 回歸門檻 | SHALLOW |
 | `06-production/00-production-considerations.md` | Part 8 Production | 270 | 延遲預算、成本、快取、觀測 schema、上線策略（shadow mode）、Failure Modes 表 | SHALLOW |
 | `07-anti-patterns/anti-patterns.md` | Part 9 Anti-patterns | 148 | 11 條反模式對照表 | SHALLOW |
 | `08-learning-path/00-four-week-plan.md` | 10.1 四週計畫 | 182 | 學習排程 | 計畫，不計深度 |
@@ -110,7 +110,7 @@
 | 2.4 | Reflection vs 外掛決策取捨 | COVERED_SHALLOW | `03-advanced-techniques/02-self-rag.md` 是 STUB（56字） |
 | 2.5 | 路由對象正交性 | COVERED_SHALLOW | `01-taxonomy/00-classification-dimensions.md` 維度五有表格，但 Index/Prompt/Tool routing 均只有一行帶過 |
 | 2.6 | Model routing 在 Ollama/Gemini 場景的應用 | MISSING | 僅 `00-classification-dimensions.md` 維度五提及 RouteLLM「值得注意」，未連結到 AsistAi 實際的 Ollama+Gemini 混用場景，無成本模型、無 code |
-| 3.1 | 誤判成本矩陣建構方法 | COVERED_SHALLOW | `05-evaluation/00-evaluation-and-metrics.md` <u>Section 7.4</u> 有方向性排序表，缺量化權重公式 |
+| 3.1 | 誤判成本矩陣建構方法 | COVERED_SHALLOW | [00-evaluation-and-metrics.md](05-evaluation/00-evaluation-and-metrics/00-evaluation-and-metrics.md) <u>Section 7.4</u> 有方向性排序表，缺量化權重公式 |
 | 3.2 | 拒答代價特殊地位 | COVERED_SHALLOW | 散見 `00-evaluation-and-metrics.md` <u>Section 7.4</u> + `00-production-considerations.md` <u>Section 8.6</u> + `anti-patterns.md`，有共識但未整合成單一決策規則 |
 | 3.3 | Threshold accuracy-coverage curve | MENTIONED_ONLY | `02-implementation/routing-methods.md` <u>Section 4.3</u> 與 `00-production-considerations.md` <u>Section 8.1</u> 各一句話提及方法，從未真正跑出一條 curve |
 | 3.4 | 「不路由」期望成本顯式運算 | **MISSING** | 僅 `appendix/00-decision-cards.md` 的定性經驗法則（「佔比>15%→要」），沒有任何 E[cost] 公式或數值比較框架 |

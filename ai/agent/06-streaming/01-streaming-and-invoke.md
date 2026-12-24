@@ -24,7 +24,7 @@ LangGraph 的 streaming 不只是串流文字，還可以串流：
 ---
 ## 2. updates vs values
 
-```
+```text
                 mode="updates"           mode="values"
 node 1  │    {"messages": ["a"]}      {"messages": ["a"]}
 node 2  │    {"messages": ["b"]}      {"messages": ["a", "b"]}
@@ -151,7 +151,7 @@ for chunk, metadata in graph.stream(inputs, stream_mode="messages"):
 
 輸出（示意，未實測；假設 `inputs = {"messages": [("user", "Hi!")]}`，`agent` node 回覆 "Hello! How can I help you today?"）：
 
-```
+```text
 Hello|!| How| can| I| help| you| today|?|
 ```
 

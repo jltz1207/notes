@@ -202,7 +202,7 @@ nodes = [make_finalize_node(llm) for llm in llms]
 ---
 ## 7. 決策流程
 
-```
+```text
 有外部依賴嗎？
 ├─ 沒有 → plain function
 └─ 有

@@ -199,7 +199,7 @@ sequenceDiagram
   - **agent view 裡的 background session row**：把 session 背景化時，若已有 row 用了這個對話名稱，新 row 會被**編號**，例如 `my-session (2)`，原有 row 的名稱不動；要改名就在 agent view 選中該 row 按 `Ctrl+R`。
 - 命名格式建議用「原任務 + 分支方向」，例如 `asistai-retriever` 對 `asistai-retriever-hybrid-search`。
 
-```
+```text
 /rename payment-refactor-strategy      # inside a forked session
 /branch payment-refactor-strategy      # name at creation
 ```

@@ -95,7 +95,7 @@ User 說：*「嗨，我是 Jason，我今晚前要買牛奶。」*
 ---
 ## 3. 流程
 
-```
+```text
 task_mAIstro → route_message ──┬──▶ [update_profile node] ──┐
                                 │                             ├──▶ (Merge Receipts) ──▶ Back to task_mAIstro
                                 └──▶ [update_todos node]  ────┘

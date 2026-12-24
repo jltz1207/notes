@@ -5,7 +5,7 @@ LangChain 宣告式的元件串接方式，用 pipe 運算子 `|` 串接多個 `
 ---
 ## 資料流
 
-```
+```text
 [使用者輸入: Dict]
       ↓
    (Prompt)
@@ -21,7 +21,7 @@ LangChain 宣告式的元件串接方式，用 pipe 運算子 `|` 串接多個 `
 [最終結果: String/JSON]
 ```
 
-![LCEL 的資料流：chain = prompt | model | parser，prompt 的輸出是 model 的 input，model 的輸出是 parser 的 input，最後由 parser 產生 output](../images/image39.png)
+![LCEL 的資料流：chain = prompt | model | parser，prompt 的輸出是 model 的 input，model 的輸出是 parser 的 input，最後由 parser 產生 output](images/image39.png)
 
 ---
 ## 範例

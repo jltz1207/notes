@@ -60,7 +60,7 @@ async def event_stream() -> AsyncGenerator[str, None]:
 - FastAPI 對到 route，呼叫你的 endpoint。
 - 因為它回傳 `StreamingResponse`，FastAPI 立刻把 **HTTP response header** 送回 client：
 
-```
+```text
 HTTP/1.1 200 OK
 Content-Type: text/plain (or text/event-stream)
 Transfer-Encoding: chunked
@@ -115,7 +115,7 @@ generator 會在**兩個地方**停下來，停下來後交給不同的對象：
 >
 > 順序是：
 >
-> ```
+> ```text
 > generator yield chunk → 停住
 > server 拿到 chunk → await send(...) 寫進 socket
 > send 完成 → 回到 async for 開頭 → 再 await __anext__()

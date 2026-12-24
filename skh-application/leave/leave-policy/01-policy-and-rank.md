@@ -40,7 +40,7 @@ related:
 ---
 ## 2. 同工怎樣連到 policy
 
-```
+```text
 HRM_SPI_STAFF_PERSONAL_INFO（同工）
   → HRM_SAC_STAFF_ACTION_CHANGE（sac_action_type = 'G'，rank 異動）
       SAC_DEST_OBJ_ID = rank 的 GRA_SEQ_NUM

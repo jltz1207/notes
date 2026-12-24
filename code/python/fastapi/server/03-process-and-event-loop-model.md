@@ -74,7 +74,7 @@ def s():
     return info()
 ```
 
-```
+```text
 /async → {"pid":36628, "thread":"MainThread",          "loop":"uvloop.Loop#1065929664"}
 /sync  → {"pid":36628, "thread":"AnyIO worker thread", "loop":"NO RUNNING LOOP"}
 ```
@@ -93,7 +93,7 @@ anyio.to_thread.current_default_thread_limiter().total_tokens   # 40
 ---
 ## 3. 實測：`--workers 2`
 
-```
+```text
 INFO:     Started parent process [36718]
 INFO:     Started server process [36721]
 [lifespan startup] pid=36721 loop=136712712814640
@@ -103,7 +103,7 @@ INFO:     Started server process [36722]
 
 連打 6 次 `/async`：
 
-```
+```text
 1 × {"pid":36721, "thread":"MainThread", "loop":"uvloop.Loop#136712712814640"}
 5 × {"pid":36722, "thread":"MainThread", "loop":"uvloop.Loop#136030389006384"}
 ```
@@ -141,7 +141,7 @@ def bad():                                         # runs in an AnyIO worker thr
     asyncio.run(asyncio.wait_for(state["queue"].get(), 0.1))   # a NEW, temporary loop
 ```
 
-```
+```text
 RuntimeError: <Queue at 0x72f0acc71450 maxsize=0 _getters[1]> is bound to a different event loop
 ```
 
@@ -170,7 +170,7 @@ def good_sync():
 ---
 ### 4.2 在 `async def` endpoint 裡 `asyncio.run()`
 
-```
+```text
 RuntimeError: asyncio.run() cannot be called from a running event loop
 ```
 

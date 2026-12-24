@@ -18,7 +18,7 @@ last_reviewed: 2026-08-07
 ---
 ## 公式與輸入變數
 
-```
+```text
 router 自身邊際成本(升級到更貴的一層) = Δ延遲成本 + Δ金錢成本(呼叫次數 × 單價差)
 下游節省(升級帶來的好處)           = Δaccuracy × 平均誤判代價(用 misclassification-cost-matrix 的權重)
 

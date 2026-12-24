@@ -1,6 +1,6 @@
 # 8. 線上 route 分佈漂移
 
-```
+```text
 日期      LOOKUP  GLOBAL  METADATA  OUT_OF_SCOPE
 07-28       64%     11%       8%          17%
 07-29       65%     10%       8%          17%

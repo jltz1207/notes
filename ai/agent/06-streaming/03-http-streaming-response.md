@@ -124,7 +124,7 @@ while True:
 
 用 `curl --raw`（不拆 chunk 包裝）接上面的 server，再用 `od -c` 印出每個 byte：
 
-```
+```text
 0000000   7  \r  \n   H   e   l   l   o   ,      \r  \n   7  \r  \n   w
 0000020   o   r   l   d   ,      \r  \n   1   1  \r  \n   t   h   i   s
 0000040       i   s       a       s   t   r   e   a   m   !  \r  \n   0
@@ -214,7 +214,7 @@ chunked 只解決「body 什麼時候結束」，沒有定義「一則訊息」�
 
 用 `curl` 接上面的 server，再用 `od -c` 印出每個 byte（沒有長度欄，只有 `data:` 和 `\n\n`）：
 
-```
+```text
 0000000   d   a   t   a   :       H   e   l   l   o  \n  \n   d   a   t
 0000020   a   :           w   o   r   l   d  \n  \n   d   a   t   a   :
 0000040       ,      \n  \n   d   a   t   a   :       t   h   i   s  \n
@@ -225,7 +225,7 @@ chunked 只解決「body 什麼時候結束」，沒有定義「一則訊息」�
 
 改用符合規格的 `EventSource` client 接同一個 server（每則間隔改成 0.2 秒），收到的 message：
 
-```
+```text
 [48ms] open #1
 [249ms] message data="Hello"
 [446ms] message data=" world"
@@ -278,7 +278,7 @@ total opens=2 messages=14
 
 client 只送**一個 request**、收到**一個 response**；「一起用」是指這個 response 的 header 同時帶兩個，各管一件事：
 
-```
+```text
 HTTP/1.1 200 OK
 Content-Type: text/event-stream     ← SSE：body 裡的文字是 event 格式
 Transfer-Encoding: chunked          ← chunked：body 用 chunk 一塊一塊送
@@ -331,7 +331,7 @@ SSE 是建在 raw text stream 上的輕量 protocol，就是專門為了解決�
 - 它引入一個嚴格、以行為單位的格式，扮演「信封」的角色。
 - 依 protocol 規定，每個 event payload 都以 `data:` 開頭、以兩個換行（`\n\n`）結尾。
 
-```
+```text
 // The browser's SSE parser sees this:
 event: token
 data: {"type": "token", "val": "Hello"}

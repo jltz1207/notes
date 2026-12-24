@@ -18,7 +18,7 @@ last_reviewed: 2026-08-07
 ---
 ## 公式與輸入變數
 
-```
+```text
 E[cost | no_router] = Σ_c  P(c) · (1 - baseline_accuracy(c)) · cost(c → LOOKUP)
 
 E[cost | router]    = Σ_c  Σ_j  P(c) · P(predict=j | true=c) · C[c][j]

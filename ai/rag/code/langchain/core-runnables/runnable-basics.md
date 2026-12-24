@@ -184,7 +184,7 @@ LangChain 大多數核心元件（`ChatOpenAI`、`ChatPromptTemplate`、`StrOutp
 step.invoke({"question": 12345, "chat_history": "Not a list!"})
 ```
 
-```
+```text
 ValidationError: 2 validation errors for ConversationInput
 question
   Input should be a valid string [type=string_type, input_value=12345, input_type=int]

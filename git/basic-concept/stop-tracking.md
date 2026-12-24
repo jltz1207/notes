@@ -22,7 +22,7 @@ related:
 
 ---
 做法
-```
+```bash
 git rm --cached path/to/file        # single file
 git rm -r --cached path/to/folder   # whole folder
 git commit -m "Stop tracking path/to/file"

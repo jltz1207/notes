@@ -16,7 +16,7 @@
 | 連接方式 | EC2 與硬碟分開，經數據中心內部網絡 (Storage Area Network) 連接，封包要經過網絡 | **直接插在宿主機主機板上的實體硬碟**（通常是高速 NVMe SSD），EC2 就運行在這台宿主機上 |
 | 效能 | 有些許網絡延遲 | 極高 IOPS |
 | 持久性 | Persistent | Ephemeral（見下表） |
-| 怎麼取得 | Console 隨時新建並掛載 | 選 instance type 時決定（見下面 §怎麼取得） |
+| 怎麼取得 | Console 隨時新建並掛載 | 選 instance type 時決定（見下面 <u>Section 怎麼取得</u>） |
 
 ---
 ## 資料什麼時候會消失

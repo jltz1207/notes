@@ -250,7 +250,7 @@ pool.wait()
 
 實測（Python 3.14.4）程式結束時出現：
 
-```
+```text
 Exception ignored while calling deallocator <function ConnectionPool.__del__ ...>:
   ...
 PythonFinalizationError: cannot join thread at interpreter shutdown

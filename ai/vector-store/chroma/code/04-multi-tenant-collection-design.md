@@ -29,7 +29,7 @@
 ---
 ## 結構範例
 
-```
+```text
 ingestion_service                    retriever (LCEL pipeline)
   writes chunks                        reads chunks
         |                                   |
@@ -52,7 +52,7 @@ ingestion_service                    retriever (LCEL pipeline)
       (HTTP server or local disk)
 ```
 
-```
+```text
 ChromaDB instance (single-node)
 |
 |-- collection: org_acme123                     <- one org, one collection
@@ -66,7 +66,7 @@ ChromaDB instance (single-node)
       `-- chunks where knowledge_base_id = kb_xyz  ...
 ```
 
-```
+```text
 vectorstore/
 ├── schema.py
 ├── collection_manager.py

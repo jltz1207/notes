@@ -104,7 +104,7 @@ Plugin 把這些變成**有版本、有來源、可一鍵安裝／停用**的單
 
 各層級的設定會合併，優先序由**低到高**為：
 
-```
+```text
 Plugin defaults → User → Project → Local → Managed
 ```
 

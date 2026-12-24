@@ -108,7 +108,7 @@ result = await graph.ainvoke(
 ---
 ## 流程圖
 
-```
+```text
 START → entry (設 started_at_ms, 歸零 counters)
           ↓
         agent ──[有 tool_calls?]──否──→ END

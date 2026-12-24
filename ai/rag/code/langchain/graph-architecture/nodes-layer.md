@@ -1,6 +1,6 @@
 # Nodes Layer
 
-```
+```text
 src/app/
 ├── ...
 ├── agent/                              # LangGraph Orchestration Layer
@@ -43,7 +43,7 @@ src/app/
 
 - base.py 可以省略
 
-```
+```text
 LangGraph Layer (graphs/)
       |
       ▼ (Calls Node)

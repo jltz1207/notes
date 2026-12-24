@@ -33,20 +33,20 @@ related:
 
 用於第一則訊息：
 
-```
+```text
 [Role/Context] + [Specific Objective] + [Constraints/Rules] + [Verification Step]
 ```
 
 例子：
 
-```
+```text
 1. You are an expert backend engineer.
 2. Refactor the login function in src/auth/service.js to use async/await instead of promises.
 3. Keep the existing error handling structure. Do not modify the database schema.
 4. Once done, run npm test to ensure all auth tests pass.
 ```
 
-```
+```text
 1. You are an expert frontend engineer.
 2. Refactor the UserAvatar component in src/components/common/UserAvatar.tsx from a class component to a functional component using hooks.
 3. Keep the existing Tailwind CSS classes identical and do not alter the component's props interface.

@@ -218,7 +218,7 @@ SELECT * FROM alembic_version;
 ---
 ### 3.2 ⚠️ 忘了打 `;`
 
-```
+```text
 loginapi_db=# SELECT * FROM users
 loginapi_db-#
 ```

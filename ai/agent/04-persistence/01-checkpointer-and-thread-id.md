@@ -28,7 +28,7 @@ Checkpointer（本地測試用 `MemorySaver`、production 用 `PostgresSaver`）
 
 - `config["configurable"]` 裡傳的 `thread_id`，會被 checkpointer 當成 database 的 primary / partition key，把同一段對話的所有 state 歷史歸在一起。
 
-```
+```text
 Database / Memory Checkpoint Store
 
  THREAD: "session_101"
@@ -146,7 +146,7 @@ Jason 回來時發生的事：
 
 每次 `invoke` 時，新的 input 和 checkpoint 裡的舊 state 這樣合併：
 
-```
+```text
 1. graph.invoke(input_state, config) is called
         ↓
 2. SqliteSaver loads the last checkpoint for thread_id="1"
@@ -241,7 +241,7 @@ graph_state
 
 輸出：
 
-```
+```text
 {'messages': [HumanMessage(content='Hi, could you please tell me a joke?', additional_kwargs={}, response_metadata={}, id='bfca1740-d4ac-4ab6-a1c9-3a3317d73ac0'), HumanMessage(content='Hi, could you please tell me a joke?', additional_kwargs={}, response_metadata={}, id='1dc7cbb9-ac90-4f15-90bb-18a22c3f4b0b'), AIMessage(content='Why did the scarecrow win an award?\n\nBecause he was outstanding in his field!', additional_kwargs={}, response_metadata={'finish_reason': 'STOP', 'model_name': 'gemini-2.5-flash', 'safety_ratings': [], 'model_provider': 'google_genai'}, id='lc_run--019e0363-04d5-78b1-ad45-89152385f4f9-0', tool_calls=[], invalid_tool_calls=[], usage_metadata={'input_tokens': 22, 'output_tokens': 53, 'total_tokens': 75, 'input_token_details': {'cache_read': 0}, 'output_token_details': {'reasoning': 35}}), HumanMessage(content='Tell me another one please', additional_kwargs={}, response_metadata={}, id='f2f90f96-521a-482c-9cea-2654d5346ee4'), AIMessage(content="Why don't scientists trust atoms?\n\nBecause they make up everything!", additional_kwargs={}, response_metadata={'finish_reason': 'STOP', 'model_name': 'gemini-2.5-flash', 'safety_ratings': [], 'model_provider': 'google_genai'}, id='lc_run--019e036d-9b0e-7473-95a1-ad04ee49ba1e-0', tool_calls=[], invalid_tool_calls=[], usage_metadata={'input_tokens': 47, 'output_tokens': 38, 'total_tokens': 85, 'input_token_details': {'cache_read': 0}, 'output_token_details': {'reasoning': 23}})], 'user_id': '6b25a050-dd61-49af-8ed8-af06034a5f8f'}
 ```
 
@@ -272,7 +272,7 @@ with psycopg.connect(DB_URL, autocommit=True) as setup_conn:
 ---
 ### 6.2 Database URL 格式
 
-```
+```text
 postgresql://[user][:password]@[host][:port]/[dbname][?param1=value1&...]
 ```
 

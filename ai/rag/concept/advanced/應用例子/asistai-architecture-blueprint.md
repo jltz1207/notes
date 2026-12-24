@@ -21,7 +21,7 @@
 
 ## NotebookLM 的核心使用者旅程
 
-```
+```text
 建立 notebook
    ↓
 上傳來源（PDF / 網頁 / 純文字 / 影片字幕），通常 5–50 份
@@ -102,7 +102,7 @@ Eval（Layer 4）在任何形態下都是 `★★★★`。**產品形態不影�
 ---
 # 4. 完整架構圖
 
-```
+```text
 ┌───────────────────────── INGESTION（Celery，非同步） ─────────────────────────┐
 │                                                                              │
 │  上傳 → 型別偵測 → 解析器分派                                                  │
@@ -166,7 +166,7 @@ Eval（Layer 4）在任何形態下都是 `★★★★`。**產品形態不影�
 文件摘要必須在 ingestion 就生成，不能查詢時才算——那樣「摘要這個 notebook」要等 30 秒。這是需求 C 與 D 的交集。
 
 **② Parent-child 是這個產品的核心資料結構**
-```
+```text
 child chunk（~300 token）→ 用來檢索 + 精確引用定位
 parent chunk（~1500 token）→ 用來生成，提供完整語境
 ```
@@ -246,7 +246,7 @@ class Note(Base):
 ---
 # 6. 模組結構
 
-```
+```text
 src/
 ├── ingestion/
 │   ├── parsers/
@@ -377,7 +377,7 @@ class PipelineConfig:
 
 ---
 ### 1a. 解析與 ingestion（需求 D）
-```
+```text
 概念：型別偵測、layout-aware parsing、正規化保留位置資訊、進度事件
 產出：上傳 20MB PDF < 60s ready，前端有真實進度
 ```
@@ -385,14 +385,14 @@ class PipelineConfig:
 
 ---
 ### 1b. Parent-child chunking（需求 B + 品質）
-```
+```text
 概念：parent-child、adaptive chunking（已有）、contextual retrieval
 產出：child 用於檢索與引用定位，parent 用於生成
 ```
 
 ---
 ### 1c. Summary index（需求 C）
-```
+```text
 概念：document summary index、map-reduce
 產出：ingestion 時生成 summary/topics/questions，存 DB
       「摘要這個 notebook」延遲 < 3s
@@ -400,14 +400,14 @@ class PipelineConfig:
 
 ---
 ### 1d. Citation pipeline（需求 B）
-```
+```text
 概念：span-level citation、citation resolver
 產出：答案每句帶 [^chunk_id]，前端可跳轉到原文高亮
 ```
 
 ---
 ### 1e. 拒答（需求 A）
-```
+```text
 概念：abstention、post-retrieval gate
 產出：無答案問題的拒答率 > 90%
 ```
@@ -417,7 +417,7 @@ class PipelineConfig:
 ---
 ## Phase 2 — 檢索品質（3 週）
 
-```
+```text
 BM25 接入 → RRF 融合 → cross-encoder rerank → parent expansion
     → (k, n) 網格掃描 → contextual prefix 的 A/B
 ```
@@ -431,7 +431,7 @@ BM25 接入 → RRF 融合 → cross-encoder rerank → parent expansion
 ---
 ## Phase 3 — Routing 與對話（3 週）
 
-```
+```text
 Query resolver（對話歷史）→ cascade router → 各分支實作
     → routing status 事件（streaming 透明度）
 ```
@@ -443,7 +443,7 @@ Query resolver（對話歷史）→ cascade router → 各分支實作
 ---
 ## Phase 4 — Production 與安全（4 週）
 
-```
+```text
 延遲預算拆解 → embedding 快取 → 完整 trace → 增量索引
     → embedding 版本遷移演練 → injection 自我測試 → ACL（若有分享功能）
 ```

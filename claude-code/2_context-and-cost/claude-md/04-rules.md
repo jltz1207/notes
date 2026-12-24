@@ -32,7 +32,7 @@ source: https://code.claude.com/docs/en/memory
 把 markdown 檔案丟進 `.claude/rules/`。一個檔案一個主題，檔名要有描述性。所有 `.md` 都是
 **遞迴探索**的，所以可以再分子目錄：
 
-```
+```text
 your-project/
 ├── .claude/
 │   ├── CLAUDE.md           # 專案主要指令
@@ -163,7 +163,7 @@ paths:
 bracket expression 的 `[` — 例如 `photos [2024/**` — 是無效的：**它什麼都比對不到，但同一條
 rule 的其他 pattern 仍正常運作。** 要比對字面的 `[` 請跳脫：
 
-```
+```text
 photos \[2024/**
 ```
 
@@ -175,7 +175,7 @@ photos \[2024/**
 
 `~/.claude/rules/` 對你機器上每個專案都生效：
 
-```
+```text
 ~/.claude/rules/
 ├── preferences.md
 └── workflows.md

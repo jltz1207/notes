@@ -120,7 +120,7 @@ for n in (1, 2):
 
 輸出：
 
-```
+```text
 request 1: {'status': 'Order Placed!'}
 request 2: IntegrityError - (psycopg.errors.CheckViolation) new row for relation "inventory"
            violates check constraint "inventory_stock_check"
@@ -129,7 +129,7 @@ orders: 1 stock: 0 payments: 1
 
 server log（`log_statement = 'all'`，方括號是 backend PID）：
 
-```
+```text
 [43682] statement: BEGIN
 [43682] execute <unnamed>: INSERT INTO orders2 (user_id, item_id) VALUES ($1::INTEGER, $2::INTEGER) RETURNING orders2.id
 [43682] execute <unnamed>: UPDATE inventory SET stock=(inventory.stock - $1::INTEGER) WHERE inventory.item_id = $2::INTEGER

@@ -72,7 +72,7 @@
 
 不要憑空設計，照這個流程：
 
-```
+```text
 1. 收集 200–500 條真實 query（沒有 production 就自己模擬 + 找朋友問）
 2. 用 embedding 做 clustering（KMeans / HDBSCAN），看自然分成幾群
 3. 人工檢視每群，寫下「這群的共同點」與「該用什麼路徑處理」

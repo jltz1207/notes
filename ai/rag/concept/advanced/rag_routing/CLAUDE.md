@@ -44,7 +44,7 @@ Router 呼叫失敗 → 降級鏈：LLM router → embedding router → 規則 r
 - `FOLLOW_UP` 不建 taxonomy 類別，改在 router 前設獨立的 Query Resolver → router 因此得到「永遠只收到完整問句」的不變式 → `01-taxonomy/01-query-taxonomy-design.md` + `langgraph-implementation.md §6.2`
 - `METADATA` 分支禁止 text-to-SQL，一律用白名單參數化查詢 → 多租戶環境下犧牲彈性換安全與可預測性 → `langgraph-implementation.md §6.4`、`07-anti-patterns/anti-patterns.md`
 - 租戶隔離一律在 leaf node 強制注入 `knowledge_base_id`，不得依賴 router 的 `filters` 輸出 → router 是機率性元件，安全邊界必須是確定性強制項 → `langgraph-implementation.md §6.6`
-- Router 必須獨立於 end-to-end RAG 做評估（confusion matrix、per-class recall）→ router 錯誤會偽裝成 retrieval 錯誤 → `05-evaluation/00-evaluation-and-metrics.md §7.1`
+- Router 必須獨立於 end-to-end RAG 做評估（confusion matrix、per-class recall）→ router 錯誤會偽裝成 retrieval 錯誤 → `05-evaluation/00-evaluation-and-metrics/00-evaluation-and-metrics.md §7.1`
 - Confidence 一律用 embedding 相似度或 logprobs，不用 LLM 自報信心 → LLM 自報信心系統性過度自信 → `routing-methods.md §4.4`
 - `OUT_OF_SCOPE`（拒答）判定門檻要設得比其他類別高 → 誤拒代價遠高於誤答，設計偏誤方向要「寧可多做」 → `09-decision-layer/07-refusal-cost-asymmetry-rule.model.md`
 - Default route 固定為 `LOOKUP`，任何分支都不能把 default 改成拒答 → 誤判時拒答的使用者體感最差 → `07-anti-patterns/anti-patterns.md`

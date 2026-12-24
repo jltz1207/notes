@@ -28,7 +28,7 @@ related:
 ---
 ## 1. 呼叫鏈
 
-```
+```text
 ApplyLeave 頁按呈交（LD 2189669：AL 2026-05-28 至 06-01）
   → HomeController.ApplyLeave()                    HomeController.cs:849
       → LeaveService.CreateLeaveApplication()      LeaveService.cs:719
@@ -215,7 +215,7 @@ gantt
 
 **(f) 例子：LD 2189669（2026-05-28 至 06-01，5 天 = 120 小時）**
 
-```
+```text
 可用 bal = 90 小時（3.75 天）
 Case D，假設 IsRestrictForfeit = 'F'
   1. 開始至 2026-06-01 17:00 = 120 小時 ≥ 90 → 要縮短

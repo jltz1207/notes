@@ -265,7 +265,7 @@ flowchart TD
 
 **① 還有資料是 `cancelled`**
 
-```
+```text
 ERROR:  invalid input value for enum status_enum_new: "cancelled"
 ```
 
@@ -273,7 +273,7 @@ ERROR:  invalid input value for enum status_enum_new: "cancelled"
 
 **② 欄位有 default**
 
-```
+```text
 ERROR:  default for column "status" cannot be cast automatically to type status_enum_new
 ```
 
@@ -281,7 +281,7 @@ ERROR:  default for column "status" cannot be cast automatically to type status_
 
 **③ 還有其他東西在用舊型別**
 
-```
+```text
 ERROR:  cannot drop type status_enum because other objects depend on it
 ```
 

@@ -37,7 +37,7 @@ checked_against_version: null
   - 任何程式——不只 hook——跑完、結束的那一瞬間，一定會回傳一個 exit code 給啟動它的人。這是作業系統的鐵律，沒有例外。
   - `程式啟動 → 執行中… → 程式結束 ←── 就在這一刻，吐出 exit code`
 - 例子
-```
+```text
 ① Claude 用了 Edit 改某個檔案 → 檔案「已經改好了」
         ↓
 ② Claude Code 看到 matcher 命中 (Write|Edit) → 觸發這一組 hooks
@@ -60,7 +60,7 @@ checked_against_version: null
 ---
 ## **通道 2:JSON stdout**(細粒度,可攜帶額外語意)
 - 印 JSON 到 stdout 這條更精細的管道
-```
+```text
 allow → 直接放行
 deny  → 直接擋掉
 ask   → 不自己決定，「跳出來問使用者」    ← exit code 做不到這個
@@ -89,7 +89,7 @@ Hook 可以在 stdout 印出結構化 JSON,而非只靠 exit code:
 ## 在哪裡決定？script
 
 ### 通道 1：exit code——用「程式怎麼結束」回話
-```
+```python
 # check.py
 import sys, json
 payload = json.load(sys.stdin)
@@ -103,7 +103,7 @@ else:
 
 ---
 ### 通道 2：JSON stdout——用「印一段 JSON」回話
-```
+```python
 # check.py
 import sys, json
 payload = json.load(sys.stdin)

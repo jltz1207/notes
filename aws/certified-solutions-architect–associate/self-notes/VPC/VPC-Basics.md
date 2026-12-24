@@ -1,6 +1,6 @@
 # VPC 基礎
 
-對應 slides §25 [Amazon VPC](<../../slides/Phase8 - Networking/[Phase8] - [25 Amazon VPC].pdf>)（完整版 p.700–777 = split 檔第 1–78 頁）。目前涵蓋基本元件，VPC Peering、Endpoints、VPN、Direct Connect 等待補。
+對應 slides <u>Section 25</u> [Amazon VPC](<../../slides/Phase8 - Networking/[Phase8] - [25 Amazon VPC].pdf>)（完整版 p.700–777 = split 檔第 1–78 頁）。目前涵蓋基本元件，VPC Peering、Endpoints、VPN、Direct Connect 等待補。
 
 其他 VPC 元件各有獨立檔案：
 
@@ -42,7 +42,7 @@ flowchart LR
     V --> D["10.0.4.0/24<br>Private Subnet AZ-B"]
 ```
 
-- 每個 `/24` subnet 有 2^8 = 256 個 IP，但 AWS 會先拿走 5 個（見下面 §AWS 保留的 5 個 IP）。
+- 每個 `/24` subnet 有 2^8 = 256 個 IP，但 AWS 會先拿走 5 個（見下面 <u>Section AWS 保留的 5 個 IP</u>）。
 
 ---
 ### 1.1 `/16` 和 `/24` 是指什麼？
@@ -88,7 +88,7 @@ VPC 涵蓋整個 Region。你把 VPC 的 CIDR 切成較小的區塊，稱為 **S
 
 > **VPC 就是 private subnet 嗎**：不是。VPC 是整個私有網路，private subnet 只是它裡面的一小塊。一個 VPC 可以同時有 public 和 private subnet：
 >
-> ```
+> ```text
 > VPC 10.0.0.0/16
 > ├── Public subnet  10.0.1.0/24  ← NAT Gateway
 > └── Private subnet 10.0.3.0/24  ← App Server

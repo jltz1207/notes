@@ -3,24 +3,24 @@
 來源：[AWS Certified Solutions Architect Slides v49.pdf](<slides/AWS Certified Solutions Architect Slides v49.pdf>)，共 **879 頁**，分成 **30 個 section**（目錄在 p.3–5）。
 
 > [!note] 頁碼對照
-> 表中「頁碼」是**完整版 PDF** 的頁碼。每個 section 另有 split PDF（按 Section 名稱打開，存放在 `slides/PhaseN - …/`），split 檔從第 1 頁開始：split 檔第 k 頁 = 完整版第（起始頁 + k − 1）頁。例：§5 完整版 p.94–118 = split 檔第 1–25 頁。
+> 表中「頁碼」是**完整版 PDF** 的頁碼。每個 section 另有 split PDF（按 Section 名稱打開，存放在 `slides/PhaseN - …/`），split 檔從第 1 頁開始：split 檔第 k 頁 = 完整版第（起始頁 + k − 1）頁。例：<u>Section 5</u> 完整版 p.94–118 = split 檔第 1–25 頁。
 
 ---
 ## 總覽
 
 ```mermaid
 flowchart TD
-    P1["Phase 1 基礎<br>§1–2 · p.14–40"] --> P2["Phase 2 Compute 與 Storage 核心<br>§3–5 · p.41–118"]
-    P2 --> P3["Phase 3 HA、Database、DNS<br>§6–9 · p.119–267"]
-    P3 ==>|"checkpoint：§9 Classic SA"| P4["Phase 4 S3 與 Content Delivery<br>§10–14 · p.268–376"]
-    P4 --> P5["Phase 5 Decoupling 與 Modern Compute<br>§15–18 · p.377–515"]
-    P5 ==>|"checkpoint：§18 Serverless Architectures"| P6["Phase 6 Data、Analytics、ML<br>§19–21 · p.516–577"]
-    P6 --> P7["Phase 7 Operations、Identity、Security<br>§22–24 · p.578–699"]
-    P7 --> P8["Phase 8 Networking（VPC）<br>§25 · p.700–777"]
-    P8 ==>|"checkpoint：§27 More SA"| P9["Phase 9 架構整合與考試準備<br>§26–30 · p.778–877"]
+    P1["Phase 1 基礎<br>Section 1–2 · p.14–40"] --> P2["Phase 2 Compute 與 Storage 核心<br>Section 3–5 · p.41–118"]
+    P2 --> P3["Phase 3 HA、Database、DNS<br>Section 6–9 · p.119–267"]
+    P3 ==>|"checkpoint：Section 9 Classic SA"| P4["Phase 4 S3 與 Content Delivery<br>Section 10–14 · p.268–376"]
+    P4 --> P5["Phase 5 Decoupling 與 Modern Compute<br>Section 15–18 · p.377–515"]
+    P5 ==>|"checkpoint：Section 18 Serverless Architectures"| P6["Phase 6 Data、Analytics、ML<br>Section 19–21 · p.516–577"]
+    P6 --> P7["Phase 7 Operations、Identity、Security<br>Section 22–24 · p.578–699"]
+    P7 --> P8["Phase 8 Networking（VPC）<br>Section 25 · p.700–777"]
+    P8 ==>|"checkpoint：Section 27 More SA"| P9["Phase 9 架構整合與考試準備<br>Section 26–30 · p.778–877"]
 ```
 
-- 三個 checkpoint（§9、§18、§27）都是 case study sections。到了這幾節，先試試能不能從頭解釋每個架構選擇，再繼續往下讀。
+- 三個 checkpoint（<u>Section 9</u>、<u>Section 18</u>、<u>Section 27</u>）都是 case study sections。到了這幾節，先試試能不能從頭解釋每個架構選擇，再繼續往下讀。
 - 份量最重的是 Phase 8，VPC 一個 section 就有 78 頁；其次是 Phase 5 和 Phase 4。
 
 ---
@@ -51,7 +51,7 @@ flowchart TD
 | 9 | [Classic Solutions Architecture](<slides/Phase3 - HA、Database、DNS/[Phase3] - [09 Classic Solutions Architecture].pdf>) | 228–267 | • 用三個 case study 把 Phase 1–3 串起來：WhatIsTheTime.com（stateless）<br>• MyClothes.com（stateful）<br>• MyWordPress.com；3-tier 架構<br>• **Elastic Beanstalk** |
 
 > [!note] Checkpoint
-> §9 是第一個 checkpoint。如果三個 case study 看不懂，先回頭補 Phase 2–3，再往下讀。
+> <u>Section 9</u> 是第一個 checkpoint。如果三個 case study 看不懂，先回頭補 Phase 2–3，再往下讀。
 
 ---
 ## Phase 4｜S3 與 Content Delivery（p.268–376）
@@ -100,7 +100,7 @@ flowchart TD
 | 25 | [Amazon VPC](<slides/Phase8 - Networking/[Phase8] - [25 Amazon VPC].pdf>) | 700–777 | • CIDR<br>• Subnets<br>• Internet Gateway<br>• Route Tables<br>• Bastion Host<br>• **NAT Instance vs NAT Gateway**<br>• **NACL vs Security Group**（Ephemeral Ports）<br>• **VPC Peering**<br>• **VPC Endpoints**（Gateway vs Interface / PrivateLink）<br>• Flow Logs<br>• **Site-to-Site VPN**<br>• VPN CloudHub<br>• **Direct Connect**<br>• **Transit Gateway**<br>• Traffic Mirroring<br>• IPv6 與 Egress-only IGW<br>• Networking Costs<br>• Network Firewall |
 
 > [!note] 前面埋下的伏筆
-> VPC 是最大的單一 section，共 78 頁。在 §3 讀到的 Security Group、在 §17 讀到的「Lambda in VPC」，到這裡才會完整串起來。
+> VPC 是最大的單一 section，共 78 頁。在 <u>Section 3</u> 讀到的 Security Group、在 <u>Section 17</u> 讀到的「Lambda in VPC」，到這裡才會完整串起來。
 
 ---
 ## Phase 9｜架構整合與考試準備（p.778–877）
@@ -118,14 +118,14 @@ flowchart TD
 
 | Section | 頁數 |
 |---|---|
-| §25 Amazon VPC | 78 |
-| §10–12 S3（三節合計） | 69 |
-| §17 Serverless Overview | 53 |
-| §22 Monitoring, Audit & Performance | 44 |
-| §6 High Availability & Scalability | 42 |
-| §8 Amazon Route 53 | 34 |
-| §20 Data & Analytics | 33 |
-| §7 RDS, Aurora & ElastiCache | 33 |
+| <u>Section 25</u> Amazon VPC | 78 |
+| <u>Section 10</u>–<u>Section 12</u> S3（三節合計） | 69 |
+| <u>Section 17</u> Serverless Overview | 53 |
+| <u>Section 22</u> Monitoring, Audit & Performance | 44 |
+| <u>Section 6</u> High Availability & Scalability | 42 |
+| <u>Section 8</u> Amazon Route 53 | 34 |
+| <u>Section 20</u> Data & Analytics | 33 |
+| <u>Section 7</u> RDS, Aurora & ElastiCache | 33 |
 
 - 讀書時間大致按頁數比例分配就可以，VPC 要預留最多時間。
 

@@ -2,7 +2,7 @@
 
 最泛用也最貴。Agent 在迴圈中反覆決定呼叫什麼工具：
 
-```
+```text
 Thought → Action → Observation → Thought → ... → Answer
 ```
 

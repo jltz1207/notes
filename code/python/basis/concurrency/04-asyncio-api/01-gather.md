@@ -73,7 +73,7 @@ sequenceDiagram
 ---
 ### 2.2 時間軸
 
-```
+```text
 Time →        0ms                 100ms      200ms          500ms
 Event loop   |A1|B1|C1|---idle----|A2|-------|B2|-----------|C2|
               ↑ runs only one at a time; each piece takes only microseconds
@@ -113,7 +113,7 @@ asyncio.run(main())
 
 輸出：
 
-```
+```text
 A start
 B start
 C start
@@ -235,7 +235,7 @@ asyncio.run(main())
 
 輸出：
 
-```
+```text
   [A] finished after 0.1s
 caught: B failed
 --- main moved on ---
@@ -267,7 +267,7 @@ asyncio.run(main())
 
 輸出：
 
-```
+```text
   [A] finished after 0.1s
   [C] finished after 0.5s
 results: ['A', ValueError('B failed'), 'C']

@@ -32,7 +32,7 @@ LangGraph 的 ReAct agent **也是用 `add_conditional_edges` 實作的**(`tools
 ---
 ## 什麼情況才算 agentic router
 
-```
+```text
 LLM ─→ tool_call ─→ result ─┐
  ↑                          │
  └──────────────────────────┘   ← 這條 back edge 才是關鍵
