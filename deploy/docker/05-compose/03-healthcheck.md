@@ -35,11 +35,11 @@ Healthcheck 解決的問題：container 看起來還活著（Running），跟它
 
 ```dockerfile
 # 在 Dockerfile 裡定義底層健康檢查
-HEALTHCHECK --interval=30s --timeout=3s \
+HEALTHCHECK --interval=10s --timeout=3s \
   CMD curl -f http://localhost:8000/healthz || exit 1
 ```
 
-> 意思是：每 30 秒從 container 裡面打自己的 `/healthz`，3 秒內回 2xx 就是 healthy，連續 3 次失敗就是 unhealthy。
+> 意思是：每 10 秒從 container 裡面打自己的 `/healthz`，3 秒內回 2xx 就是 healthy，連續 3 次失敗就是 unhealthy。
 
 ---
 ### 2.1 逐段拆解
@@ -47,7 +47,7 @@ HEALTHCHECK --interval=30s --timeout=3s \
 | 片段 | 意思 |
 |---|---|
 | `HEALTHCHECK` | Dockerfile 指令，替這個 image 定義健康檢查；用這個 image 跑的 container 都會自動執行 |
-| `--interval=30s` | 每 30 秒檢查一次；container 啟動 30 秒後做第一次 |
+| `--interval=10s` | 每 10 秒檢查一次；container 啟動 10 秒後做第一次 |
 | `--timeout=3s` | 單次檢查超過 3 秒沒結束，就算這次失敗 |
 | `\` | 換行，下一行接著同一個指令 |
 | `CMD` | 後面是檢查時要跑的指令；這裡的 `CMD` 屬於 `HEALTHCHECK`，不是 Dockerfile 那個啟動用的 `CMD` |
@@ -63,7 +63,7 @@ HEALTHCHECK --interval=30s --timeout=3s \
 ---
 ### 2.2 每次檢查時 Docker 做什麼
 
-每隔一個 `interval`（這裡是 30 秒），Docker 做三件事：
+每隔一個 `interval`（這裡是 10 秒），Docker 做三件事：
 1. **建立獨立的微型 process**：Docker Daemon 穿透命名空間（namespace）的隔離牆，在 container 內部強行執行你寫的 `CMD`（這裡是 `curl -f ...`）。
 2. **捕獲結束代碼（exit code）**：Docker 不看文字輸出，只看指令執行完的 exit code：
     - `0`：指令成功 → container **healthy**。
@@ -82,7 +82,7 @@ HEALTHCHECK --interval=30s --timeout=3s \
     - 解法二：改用 Python 檢查，不需要 `curl`：
 
 ```dockerfile
-HEALTHCHECK --interval=30s --timeout=3s \
+HEALTHCHECK --interval=10s --timeout=3s \
   CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz')" || exit 1
 ```
 
@@ -101,28 +101,39 @@ def healthz():
 ---
 ## 3. 參數
 
-### 3.1 `interval: 30s`：檢查頻率
-
-- Docker engine 背景有一個計時器，每隔 30 秒主動醒來一次，執行上面定義的 `test` 健檢指令（也就是去打 `http://localhost:8000/health`）。
+數值用 <u>Section 4.2</u> `backend-api` 的設定：`interval: 10s`、`timeout: 3s`、`retries: 3`、`start_period: 45s`。
 
 ---
-### 3.2 `timeout: 10s`：每次等多久
+### 3.1 `interval: 10s`：檢查頻率
 
-- Docker 每 30 秒去打你的 API 時，如果 API 剛好卡住或反應很慢，Docker 不會無限期等下去。
-- 只等 **10 秒**；10 秒過去 API 連半個字都沒回應，就判定「這一次的定期檢查失敗（timeout）」。
+- Docker engine 背景有一個計時器，每隔 10 秒主動醒來一次，執行 `test` 定義的健檢指令（也就是去打 `http://localhost:8000/healthz`）。
+
+---
+### 3.2 `timeout: 3s`：每次等多久
+
+- Docker 每 10 秒去打你的 API 時，如果 API 剛好卡住或反應很慢，Docker 不會無限期等下去。
+- 只等 **3 秒**；3 秒過去 API 連半個字都沒回應，就判定「這一次的定期檢查失敗（timeout）」。
 
 ---
 ### 3.3 `retries: 3`：判定死亡的容忍度
 
 - 網路偶爾會抖動，或 API 剛好在處理大檔案，導致某一兩次檢查失敗；Docker 不會失敗一次就判死。
-- 只有**連續失敗 3 次**（大概卡了一分多鐘都沒救）時，Docker 才把狀態從 `healthy` 改為 `unhealthy`。
+- 只有**連續失敗 3 次**時，Docker 才把狀態從 `healthy` 改為 `unhealthy`。
+- 以每次都卡到 timeout 為例，從第 1 次失敗的檢查開始算（推論，依官方文件「前一次檢查結束後，再等一個 `interval`」）：
+    - 第 1 次：0–3 秒，timeout
+    - 第 2 次：13–16 秒，timeout
+    - 第 3 次：26–29 秒，timeout → `unhealthy`
+    - 合計 3 × 3 + 2 × 10 = 29 秒；服務若剛好在兩次檢查之間卡住，最多再多等 10 秒才碰到第 1 次檢查。
 
 ---
-### 3.4 `start_period: 40s`：開機寬限期
+### 3.4 `start_period: 45s`：開機寬限期
 
 - FastAPI 或後端程式開機時，可能要連資料庫、讀環境變數、載入 AI 模型（Ollama / LangGraph 等），會花一點時間；開機前幾秒 API 沒辦法回應 `curl`。
-- 一開機就每 30 秒檢查，container 可能還沒醒就被誤判。
-- 這個設定代表：**container 開機的前 40 秒內，檢查失敗了都當沒看到**，給它充足的暖機時間。
+- 一開機就每 10 秒檢查，container 可能還沒醒就被誤判。
+- 這個設定代表：**container 開機的前 45 秒內，檢查失敗了都當沒看到**，給它充足的暖機時間。
+- 寬限期內的兩個細節（引自官方文件，未實測，查證日期 2026-12-24）：
+    - 檢查頻率看 `start_interval`（預設 5 秒，需要 Docker Engine 25.0 以上），不是 `interval`。
+    - 只要有一次檢查成功，就算開機完成；之後的連續失敗會開始計入 `retries`，即使 45 秒還沒到。
 
 ---
 ## 4. 實戰：Web server
